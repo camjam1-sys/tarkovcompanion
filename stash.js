@@ -60,6 +60,127 @@ async function scanAt(img, cx, cy) {
   return { passes, cell, cursor: { x: cx, y: cy } };
 }
 
+/* ---------- the in-raid extract list (double-press O), read from a screenshot ---------- */
+let lineWorker = null;
+async function lineReader() {
+  if (lineWorker) return lineWorker;
+  const { createWorker, PSM } = require('tesseract.js');
+  lineWorker = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') });
+  await lineWorker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
+  return lineWorker;
+}
+function grayPng(crop, f, th) { // th: keep pixels brighter than th as black text; no th: inverted grey
+  const s = crop.getSize();
+  const big = crop.resize({ width: Math.round(s.width * f), height: Math.round(s.height * f), quality: 'best' });
+  const z = big.getSize(), b = Buffer.from(big.toBitmap());
+  for (let i = 0; i < b.length; i += 4) { const g = 0.114 * b[i] + 0.587 * b[i + 1] + 0.299 * b[i + 2]; const v = th ? (g > th ? 0 : 255) : 255 - g; b[i] = b[i + 1] = b[i + 2] = v; b[i + 3] = 255; }
+  return nativeImage.createFromBitmap(b, { width: z.width, height: z.height }).toPNG();
+}
+const EXRX = /(EXIT|TRANSIT)\s*[0-9OoQS@]{1,3}[\s._:|-]+(.+)/i;
+// Returns { exits:[...], transits:[...] } or null when the list isn't on screen.
+async function readExtracts(img) {
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) return null;
+  const x0 = Math.max(0, Math.round(W - 0.56 * H)), x1 = Math.min(W, Math.round(W - 0.12 * H));
+  const panel = img.crop({ x: x0, y: Math.round(0.05 * H), width: x1 - x0, height: Math.round(0.7 * H) });
+  const w = await reader();
+  const quick = await w.recognize(grayPng(panel, 1.5), {}, { text: true });
+  if (!/(EXIT|TRANSIT)\s*[0-9OoQS@]/i.test(quick.data.text || '')) return null;
+  const lw = await lineReader();
+  const exits = new Map(), transits = new Map();
+  const rowH = Math.round(0.04 * H), step = Math.max(4, Math.round(0.016 * H)), f = (3 * 1080) / H;
+  for (let y = Math.round(0.055 * H); y < Math.round(0.75 * H); y += step) {
+    const strip = img.crop({ x: x0, y, width: x1 - x0, height: Math.min(rowH, H - y) });
+    for (const th of [120, 0]) {
+      const t = ((await lw.recognize(grayPng(strip, f, th), {}, { text: true })).data.text || '').trim();
+      const m = EXRX.exec(t);
+      if (!m) continue;
+      const name = m[2].replace(/[|~_“”"'`]+/g, ' ').replace(/\s{2,}/g, ' ').replace(/[\s:;.,-]+$/, '').trim();
+      if (name.length < 3) continue;
+      const bag = /^transit/i.test(m[1]) ? transits : exits;
+      const k = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+      bag.set(k, (bag.get(k) || []).concat(name));
+    }
+  }
+  const pick = (bag) => [...bag.values()].map((v) => v.sort((a, b) => v.filter((x) => x === b).length - v.filter((x) => x === a).length)[0]);
+  return { exits: pick(exits), transits: pick(transits) };
+}
+
+/* ---------- menu screenshots: the Traders screen (standing under each trader) ---------- */
+let digitWorker = null;
+async function digitReader() {
+  if (digitWorker) return digitWorker;
+  const { createWorker, PSM } = require('tesseract.js');
+  digitWorker = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') });
+  await digitWorker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789.-' });
+  return digitWorker;
+}
+const TRADER_NAMES = ['Prapor', 'Therapist', 'Fence', 'Skier', 'Peacekeeper', 'Mechanic', 'Ragman', 'Jaeger', 'Ref', 'Lightkeeper', 'BTR Driver'];
+const nrm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+async function readTraders(img) {
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) return null;
+  const top = img.crop({ x: 0, y: 0, width: W, height: Math.round(0.4 * H) });
+  const f = (2.5 * 1080) / H;
+  const { data } = await (await reader()).recognize(prep(top, f, 'a'), {}, { text: true, blocks: true });
+  const seen = new Map();
+  for (const w of wordsOf(data)) {
+    const t = nrm(w.text);
+    const name = TRADER_NAMES.find((n) => nrm(n) === t || (t.length >= 5 && nrm(n).startsWith(t.slice(0, 5)) && Math.abs(nrm(n).length - t.length) <= 2));
+    if (name && !seen.has(name)) seen.set(name, { x0: w.bbox.x0 / f, y0: w.bbox.y0 / f, x1: w.bbox.x1 / f, y1: w.bbox.y1 / f });
+  }
+  if (seen.size < 4) return null;
+  const k = H / 1080, dw = await digitReader(), out = [];
+  for (const [name, b] of seen) {
+    const cx = (b.x0 + b.x1) / 2;
+    const box = { x: Math.max(0, Math.round(cx - 22 * k)), y: Math.round(b.y1 + 18 * k), width: Math.round(84 * k), height: Math.round(24 * k) };
+    if (box.y + box.height > H || box.x + box.width > W) continue;
+    const crop = img.crop(box), reads = [];
+    for (const [ff, treat] of [[4, 'a'], [4, 'b'], [5, 'a']]) {
+      const t = ((await dw.recognize(prep(crop, ff * 1080 / H, treat), {}, { text: true })).data.text || '').replace(/[^0-9.-]/g, '');
+      if (t) reads.push(t);
+    }
+    if (reads.length) out.push({ name, reads });
+  }
+  return out.length ? { kind: 'traders', traders: out } : null;
+}
+
+/* ---------- Stash tab: read every item label on a whole screenshot ---------- */
+// 1) a coarse read in overlapping strips finds some labels; 2) labels that are real short names show where
+// each item grid's rows are; 3) each row's thin label band is read on its own (much more reliable).
+async function readStashShot(img, shorts) {
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) throw new Error('that picture could not be opened');
+  const k = H / 1080, cell = 63 * k, w = await reader(), known = new Set(shorts || []);
+  const read = async (box, f, treat) => {
+    const { data } = await w.recognize(prep(img.crop(box), f, treat), {}, { text: true, blocks: true });
+    return wordsOf(data).filter((x) => x && x.text && String(x.text).trim() && (x.confidence == null || x.confidence > 30))
+      .map((x) => ({ text: String(x.text).trim(), x0: box.x + x.bbox.x0 / f, y0: box.y + x.bbox.y0 / f, x1: box.x + x.bbox.x1 / f, y1: box.y + x.bbox.y1 / f }));
+  };
+  const coarse = [];
+  for (let y = 0; y < H; y += 3 * cell) { const h = Math.round(Math.min(4 * cell, H - y)); if (h < 8) break; coarse.push(...(await read({ x: 0, y: Math.round(y), width: W, height: h }, 2.5 / k, 'a'))); }
+  const groups = [];
+  for (const x of coarse) {
+    const t = x.text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if (t.length < 3 || !known.has(t)) continue;
+    const top = x.y0 - 4 * k, ph = ((top % cell) + cell) % cell;
+    let g = groups.find((G) => Math.min(Math.abs(G.ph - ph), cell - Math.abs(G.ph - ph)) < 5 * k);
+    if (!g) groups.push((g = { ph, xs: [], ys: [] }));
+    g.xs.push(x.x1); g.ys.push(top);
+  }
+  const bandsA = [], bandsB = [];
+  for (const g of groups) {
+    if (g.xs.length < 2) continue;
+    const x0 = Math.max(0, Math.min(...g.xs) - 4 * cell), x1 = Math.min(W, Math.max(...g.xs) + cell);
+    for (let t = Math.min(...g.ys) - 2 * cell; t <= Math.max(...g.ys) + 3 * cell; t += cell) {
+      if (t < 0 || t + 17 * k >= H) continue;
+      const box = { x: Math.round(x0), y: Math.round(t + k), width: Math.round(x1 - x0), height: Math.round(16 * k) };
+      bandsA.push(...(await read(box, 3 / k, 'a'))); bandsB.push(...(await read(box, 3 / k, 'b')));
+    }
+  }
+  return { W, H, cell, passes: [coarse, bandsA, bandsB], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
+}
+
 /* ---------- the pop-up card ---------- */
 function ensureCard() {
   if (card && !card.isDestroyed()) return card;
@@ -124,16 +245,23 @@ async function stashData(mode) {
   try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
-    const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en'].map((f) => get(f).catch((e) => (f.endsWith('_en') ? {} : Promise.reject(e)))));
+    const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [] };
+    const out = { at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const img = {};
+    for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
+      if (!t || !t.id) continue;
+      if (t.imageLink && /^https:\/\/assets\.tarkov\.dev\//.test(t.imageLink)) img[t.id] = t.imageLink;
+      const name = TR(t.id) || prettify(t.normalizedName);
+      if (Array.isArray(t.levels) && t.levels.length) out.traders.push({ id: t.id, name, img: img[t.id] || '', levels: t.levels.map((L) => ({ l: +L.level, lvl: +L.requiredPlayerLevel || 0, rep: +L.requiredReputation || 0 })) });
+    }
     const fm = items.fleaMarket; if (fm) out.flea = { min: +fm.minPlayerLevel || 15, ro: +fm.sellOfferFeeRate || 0.05, rr: +fm.sellRequirementFeeRate || 0.05 };
     for (const it of Object.values(items.items || {})) {
       const types = it.types || [];
       if (types.includes('preset')) continue;
       const n = T(it.id + ' Name') || '', s = T(it.id + ' ShortName') || '';
       if (!n && !s) continue;
-      const sell = (it.sellToTrader || []).filter((x) => x && x.trader && +x.priceRUB > 0).map((x) => [TR(x.trader) || 'Trader', Math.round(+x.priceRUB)]).sort((a, b) => b[1] - a[1]);
+      const sell = (it.sellToTrader || []).filter((x) => x && x.trader && +x.priceRUB > 0).map((x) => [TR(x.trader) || 'Trader', Math.round(+x.priceRUB), img[x.trader] || '']).sort((a, b) => b[1] - a[1]);
       out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), minFlea: +it.minLevelForFlea || 0, sell });
     }
     for (const st of Object.values(hideout || {})) {
@@ -161,10 +289,30 @@ function setup(boardGetter) {
   ipcMain.handle('stash:data', (_e, mode) => stashData(mode));
   ipcMain.handle('stash:show', (_e, data) => showCard(data));
   ipcMain.handle('stash:test', async (_e, bytes, x, y) => scanAt(nativeImage.createFromBuffer(Buffer.from(bytes)), +x, +y));
+  ipcMain.handle('shot:extracts', async (_e, src) => {
+    let img = null;
+    if (typeof src === 'string') { if (!/\.(png|jpe?g|bmp)$/i.test(src)) return null; const f = src.replace(/^~(?=[\\/])/, app.getPath('home')); img = nativeImage.createFromPath(f); }
+    else if (src) img = nativeImage.createFromBuffer(Buffer.from(src));
+    if (!img || img.isEmpty()) return null;
+    return readExtracts(img);
+  });
+  ipcMain.handle('shot:menu', async (_e, src) => {
+    if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
+    const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
+    if (!img || img.isEmpty()) return null;
+    return readTraders(img);
+  });
+  ipcMain.handle('stash:scanShot', async (_e, src, shorts) => {
+    let img = null;
+    if (typeof src === 'string') { if (!/\.(png|jpe?g|bmp)$/i.test(src)) throw new Error('not a picture'); img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home'))); }
+    else if (src) img = nativeImage.createFromBuffer(Buffer.from(src));
+    if (!img || img.isEmpty()) throw new Error('that picture could not be opened');
+    return readStashShot(img, Array.isArray(shorts) ? shorts.slice(0, 20000) : []);
+  });
   ipcMain.handle('stash:hotkey', () => (globalShortcut.isRegistered(HOTKEY) ? HOTKEY : ''));
   ipcMain.handle('card:size', (_e, h) => placeCard(h));
   try { globalShortcut.register(HOTKEY, onHotkey); } catch { /* taken by another app */ }
 }
-function shutdown() { if (ocrWorker) ocrWorker.terminate().catch(() => {}); ocrWorker = null; }
+function shutdown() { [ocrWorker, lineWorker, digitWorker].forEach((w) => w && w.terminate().catch(() => {})); ocrWorker = lineWorker = digitWorker = null; }
 
 module.exports = { setup, shutdown, HOTKEY };

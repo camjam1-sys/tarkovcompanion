@@ -107,6 +107,24 @@ ipcMain.handle('eft:installReg', () => new Promise((resolve) => {
     (err, stdout) => resolve(err ? '' : String(stdout || '')));
 }));
 
+// ---------- screenshot clean-up (the person turns it on; only Tarkov's Screenshots folder, only pictures) ----------
+const shotDirOk = (d) => /escape from tarkov[\\/]+screenshots[\\/]*$/i.test(expand(d));
+async function shotFiles(d) {
+  const dir = expand(d), out = [];
+  for (const e of await fs.promises.readdir(dir, { withFileTypes: true })) {
+    if (!e.isFile() || !/\.(png|jpe?g|bmp)$/i.test(e.name)) continue;
+    try { const st = await fs.promises.stat(path.join(dir, e.name)); out.push({ f: path.join(dir, e.name), size: st.size, t: st.mtimeMs }); } catch { /* gone */ }
+  }
+  return out;
+}
+ipcMain.handle('shots:info', async (_e, d) => { if (!shotDirOk(d)) throw new Error('not the Tarkov Screenshots folder'); const fl = await shotFiles(d); return { n: fl.length, bytes: fl.reduce((a, x) => a + x.size, 0) }; });
+ipcMain.handle('shots:clean', async (_e, d, olderMs) => {
+  if (!shotDirOk(d)) throw new Error('not the Tarkov Screenshots folder');
+  const age = Math.max(60 * 60 * 1000, +olderMs || 0), cut = Date.now() - age; let n = 0, bytes = 0;
+  for (const x of await shotFiles(d)) if (x.t < cut) { try { await fs.promises.unlink(x.f); n++; bytes += x.size; } catch { /* in use */ } }
+  return { n, bytes };
+});
+
 // ---------- TarkovTracker: called from here so the token never leaves this computer ----------
 ipcMain.handle('tt:fetch', async (_e, url, token) => {
   url = String(url || '');

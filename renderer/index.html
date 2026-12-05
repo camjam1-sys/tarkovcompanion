@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tarkov Squad Board</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.lovable.cloud https://*.supabase.co; connect-src 'self' https://*.lovable.cloud wss://*.lovable.cloud https://*.supabase.co wss://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.lovable.cloud https://*.supabase.co https://assets.tarkov.dev; connect-src 'self' https://*.lovable.cloud wss://*.lovable.cloud https://*.supabase.co wss://*.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
 <style>
@@ -174,6 +174,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .lg-box label{display:grid;gap:4px;font-weight:600}.lg-box input{width:100%}
 .lg-row{display:flex;gap:8px;flex-wrap:wrap}.lg-sub{color:var(--mut);margin:0;font-size:14px}.lg-msg{min-height:1.3em;margin:0}
 #nav a[hidden]{display:none}
+.mapin.arm>*:not(img){pointer-events:none} /* while marking, taps always reach the map */
 .appver{margin-left:12px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .exm{position:absolute;transform:translate(-8px,-50%);z-index:3;pointer-events:auto;display:flex;align-items:center;gap:4px}
 .exm i{flex:none;width:16px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%238fe000'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%238fe000'/%3E%3Cg fill='none' stroke='%238fe000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000a)}
@@ -182,7 +183,11 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .stcard{border:1px solid var(--line);border-left:5px solid var(--v);border-radius:10px;padding:10px 12px;background:var(--panel);margin-top:10px;max-width:420px;display:grid;gap:4px}
 .sttop{display:flex;gap:8px;align-items:center}.sttop b{flex:1;font-size:16px}
 .stpill{font:800 12px sans-serif;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--v);color:#101208}
-.stl{display:flex;gap:8px}.stl b{min-width:62px;color:var(--mut);font-weight:600}
+.stl{display:flex;gap:8px;align-items:center}
+.sbview{position:relative;margin-top:8px;border-radius:8px;overflow:hidden;line-height:0}.sbview>img{width:100%;display:block}
+.sbx{position:absolute;padding:0;margin:0;min-height:0;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:3px;cursor:pointer}
+.sbx.dim{opacity:.12}.sbx.on{box-shadow:0 0 0 3px #fff;z-index:2}
+.sbx img{position:absolute;left:2px;bottom:2px;width:min(18px,40%);aspect-ratio:1;border-radius:50%;border:1px solid #000;object-fit:cover}.trimg{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}.stl b{min-width:62px;color:var(--mut);font-weight:600}
 .sttest{position:relative;display:inline-block;max-width:100%;margin-top:6px;cursor:crosshair}.sttest img{max-width:100%;display:block;border-radius:6px}
 .stdot{position:absolute;width:14px;height:14px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #000a;pointer-events:none}
 .appexit{margin-left:10px}
@@ -201,7 +206,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
     <div><h1>Squad <span>Board</span></h1><div class="sub">Escape from Tarkov quests, tracked together</div></div>
     <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><button id="lvDn" aria-label="Level down">−</button><b id="lvNum">Lv 1</b><button id="lvUp" aria-label="Level up">+</button></div></div>
   </div>
-  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#setup">Settings</a></nav>
+  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#setup">Settings</a></nav>
 </header>
 <main id="main"><p class="muted">Loading…</p></main>
 <script src="vendor/supabase.js"></script>
@@ -474,7 +479,7 @@ function vMaps(setup=false){
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
   const arm=S.marking&&S.marking.map===map?S.marking:null;
   const q=S.quick&&S.quick.map===map?S.quick:null,qt=arm&&arm.task?S.byId.get(arm.task):null;
-  const armBar=arm?`<div class="arm-bar"><span style="flex:1">${arm.note?'Tap the map to drop a note pin.':`${q?`<b>${q.i+1}/${q.queue.length}</b> · `:''}${arm.area?(arm.center?'<b>Now tap the edge of the area</b> · ':'<b>Tap the centre of the area</b> · '):''}${qt?esc(qt.n)+': ':''}${esc(arm.d)}`}</span>${q?'<button class="btn sm" data-act="qskip">Skip</button>':''}<button class="btn sm" data-act="unarm">${q?'Stop':'Cancel'}</button></div>`:'';
+  const armBar=arm?`<div class="arm-bar"><span style="flex:1">${arm.note?'Tap the map to drop a note pin.':`${q?`<b>${q.i+1}/${q.queue.length}</b> · `:arm.cal&&S.calQ?`<b>${S.calQ.i+1}/${S.calQ.queue.length}</b> · `:''}${arm.area?(arm.center?'<b>Now tap the edge of the area</b> · ':'<b>Tap the centre of the area</b> · '):''}${qt?esc(qt.n)+': ':''}${esc(arm.d)}`}</span>${q?'<button class="btn sm" data-act="qskip">Skip</button>':arm.cal&&S.calQ?'<button class="btn sm" data-act="calqskip">Skip</button>':''}<button class="btn sm" data-act="unarm">${q||(arm.cal&&S.calQ)?'Stop':'Cancel'}</button></div>`:'';
   const zoom=ZOOMS[S.mapv.zoom]||1;
   const legend=shown.map((r,i)=>`<li><button class="lg" data-act="focus" data-id="${esc(r.t.id)}"><span class="qn" style="background:${QCOL[i%QCOL.length]}">${i+1}</span><span>${esc(r.t.n)}${reqs(r.t,false)}<br><span class="loc">${r.objs.filter(o=>onMap(r.t,o,map)).map(o=>esc(o.d)+(o.k&&o.k.length?' ('+esc(o.k.join(' or '))+')':'')).join(' · ')}</span></span></button></li>`).join('');
   const fsbar=`<div class="fsbar">${D.overlay?`<select data-act="ovmap" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<b>${esc(map)}</b>`}<div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
@@ -561,7 +566,7 @@ function vSetup(){
 }
 
 /* ---------- render & routing ---------- */
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,hideout:()=>vHideout()};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():'')};
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 function render(){
   const v=view(),ae=document.activeElement,keep=ae&&ae.id,pos=ae&&ae.selectionStart;
@@ -630,7 +635,7 @@ main.addEventListener('click',async e=>{
   else if(a==='obj'){meSets.obj.has(id)?meSets.obj.delete(id):meSets.obj.add(id);changed()}
   else if(a==='who'){S.mapv.off[id]=!b.checked;render()}
   else if(a==='goraid'){S.mapv.map=b.dataset.v;location.hash='#maps'}
-  else if(a==='mode'){S.mode=b.dataset.v==='pve'?'pve':'pvp';LS.set('tsb-mode',S.mode);render();if(!S.info)loadBuiltin()}
+  else if(a==='mode'){LS.set('tsb-mode-manual',true);setMode(b.dataset.v)}
   else if(a==='unshare'&&S.db){try{await S.db.doc('dataset/main').delete()}catch(err){const m=$('#impMsg');if(m)m.textContent='Only the owner or an Editor can do that.'}}
   else if(a==='savename'){S.me.name=$('#nm').value.trim();changed()}
   else if(a==='load'){importText($('#paste').value)}
@@ -705,7 +710,11 @@ const D={api:null,app:false,on:false,perm:{},logDir:'',shotDir:'',raidMap:'',log
   overlay:false,hot:false,shown:true,install:'',sync:Object.assign({logs:true,pos:true},LS.get('tsb-sync')||{}),
   tt:Object.assign({base:'https://tarkovtracker.org/api/v2',auto:true},LS.get('tsb-tt')||{})};
 const POS_TTL=45*60000;
-const SHOT=/(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)_(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)/;
+/* Tarkov writes the position into the file name: "..._x, y, z_qx, qy, qz, qw_...". Some upload or copy tools
+   turn the ", " into "_", so that form is accepted too (decimals required there, so the date can't be mistaken for a number). */
+const SHOT_A=/(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)_(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)/;
+const SHOT_B=/(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)/;
+const SHOT={test:n=>SHOT_A.test(String(n||''))||SHOT_B.test(String(n||'')),exec:n=>SHOT_A.exec(String(n||''))||SHOT_B.exec(String(n||''))};
 function parseShot(name){const m=SHOT.exec(String(name||''));if(!m)return null;const [x,y,z,qx,qy,qz,qw]=m.slice(1).map(Number);
   /* forward vector of the camera: rotate (0,0,1) by the quaternion, keep the ground plane */
   return {x,y,z,fx:2*(qw*qy+qx*qz),fz:1-2*(qx*qx+qy*qy)}}
@@ -730,7 +739,7 @@ function posMarks(map,fit,ps){if(!fit.f)return '';let h='';const ar=S.ar[slug(ma
   return h}
 function posBar(map,fit,ps){
   const rows=Object.entries(S.positions).filter(([id,p])=>p&&Date.now()-(+p.at||0)<POS_TTL).map(([id,p])=>{const pl=ps.find(x=>x.id===id);return pl?`<span class="chk">${dotOf(pl)}${esc(pname(pl))}: ${esc(p.map)} · ${esc(ago(p.at))}</span>`:''}).join('');
-  return `<div class="bar nofs posbar">${rows||'<span class="muted">No live positions yet. In raid, take a screenshot (Print Screen) to share yours.</span>'}
+  return exBar(map)+`<div class="bar nofs posbar">${rows||'<span class="muted">No live positions yet. In raid, take a screenshot (Print Screen) to share yours.</span>'}
    <button class="btn sm pri" data-act="shotlatest" title="Shares the newest in-raid screenshot from your Screenshots folder">Share my latest screenshot on ${esc(map)}</button>
    ${shotDir?`<button class="btn sm" data-act="shotfolder" title="Watching ${esc(shotDir.name||'')}">Change folder</button>`:''}
    <label class="btn sm" title="Pick one screenshot by hand, or drag one from File Explorer onto the map">Pick a file<input type="file" id="shotIn" accept="image/png,image/jpeg,image/bmp" hidden></label><input type="file" id="shotDirIn" webkitdirectory multiple hidden>
@@ -755,7 +764,7 @@ async function shareNamed(n,t){const p=parseShot(n);if(!p){S.note='That file nam
   const mins=Math.round((Date.now()-t)/60000);
   if(await sharePos(S.mapv.map,p)){S.note=`Your position on ${S.mapv.map} is shared with the squad${mins>=10?` (that screenshot is ${mins} minutes old)`:''}.`;render()}}
 /* full-screen button: the desktop app reads the Screenshots folder itself; elsewhere the folder picker is used */
-async function shareMine(){if(D.app&&D.shotDir){const nb=await newestShot().catch(()=>null);if(!nb){S.note='No in-raid screenshots yet. Press Print Screen during a raid first.';render();return}await shareNamed(nb.n,nb.t);return}await shareLatest()}
+async function shareMine(){if(D.app&&D.shotDir){const nb=await newestShot().catch(()=>null);if(!nb){S.note='No in-raid screenshots yet. Press Print Screen during a raid first.';render();return}await shareNamed(nb.n,nb.t);readExtractsFrom(D.shotDir+'/'+nb.n);return}await shareLatest()}
 async function shareLatest(){let h=shotDir;if(!h){h=await pickShotFolder();if(!h)return}
   let b=null;try{b=await latestFromHandle(h)}catch(e){S.note=`The board couldn't read the Screenshots folder (${e&&e.name||'error'}: ${String(e&&e.message||e).slice(0,140)}). Press "Change folder" and pick it again, or use "Pick a file".`;render();return}
   if(!b){S.note='The board needs permission to read that folder. Press the button again and allow it.';render();return}
@@ -803,11 +812,13 @@ async function tickLogs(){
     let text;try{text=await D.api.fs.readFile(p,'utf8')}catch(e){continue}
     if(isN)applyQuests(questsFromLog(text));
     else{D.appAt=Date.now();const all=[...text.matchAll(/Location: ([A-Za-z0-9_]+)/g)];const id=all.length?all[all.length-1][1].toLowerCase():'';const map=LOC[id]||'';
+      const rid=[...text.matchAll(/shortId: ([A-Za-z0-9]+)/g)],sid=[...text.matchAll(/Sid: ([A-Za-z0-9_-]+)/g)];const raid=(rid.length?rid[rid.length-1][1]:'')||(sid.length?sid[sid.length-1][1]:'');
+      const rm=[...text.matchAll(/RaidMode: ([A-Za-z]+)/g)];const rmode=rm.length?rm[rm.length-1][1].toLowerCase():'';if(rmode==='local'||rmode==='online'){const want=rmode==='local'?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}if(raid&&raid!==D.raidId){D.raidId=raid;render()}
       if(map&&map!==D.raidMap){D.raidMap=map;if(allMaps().includes(map)&&(D.overlay||view()==='maps')){S.mapv.map=map;S.focus=null}render()}}}}
 async function newestShot(){const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&SHOT.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function tickShots(){if(!D.shotDir||!D.sync.pos)return;const b=await newestShot();if(!b||b.n===D.lastShot)return;D.lastShot=b.n;
-  if(Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;const map=D.raidMap||S.mapv.map;if(map)await sharePos(map,p)}
+  if(Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;const map=D.raidMap||S.mapv.map;if(map)await sharePos(map,p);readExtractsFrom(D.shotDir+'/'+b.n,map)}
 async function scanOldLogs(){if(!D.logDir){D.status='Set the Logs folder first.';render();return}
   D.status='Reading past game logs…';render();let found=[],n=0;
   try{for(const folder of (await logFolders()).slice(-80)){const dir=D.logDir+'/'+folder;
@@ -874,6 +885,8 @@ function vDesk(){
   const files=fa==='granted'?`<div class="bar"><label class="chk"><input type="checkbox" id="syncLogs"${D.sync.logs?' checked':''}> Tick quests from game logs</label><label class="chk"><input type="checkbox" id="syncPos"${D.sync.pos?' checked':''}> Share my position from screenshots</label></div>
      <div class="bar"><input id="logDir" value="${esc(D.logDir)}" placeholder="EFT Logs folder" style="flex:1 1 320px" aria-label="EFT Logs folder"><button class="btn sm" data-act="savelogdir">Save</button><button class="btn sm" data-act="scanlogs">Read past logs</button></div>
      <div class="bar"><input id="shotDir" value="${esc(D.shotDir)}" placeholder="EFT Screenshots folder" style="flex:1 1 320px" aria-label="EFT Screenshots folder"><button class="btn sm" data-act="saveshotdir">Save</button></div>
+     ${D.shotDir&&N2&&N2.shotsClean?`<div class="bar"><span>Screenshot clean-up:</span><select id="shotClean" aria-label="Delete old screenshots">${[['0','Off'],['1','Delete screenshots older than 1 day'],['3','older than 3 days'],['7','older than 7 days']].map(([v,l])=>`<option value="${v}"${String(LS.get('tsb-shotclean')||0)===v?' selected':''}>${l}</option>`).join('')}</select>
+       <button class="btn sm" data-act="shotcleannow"${LS.get('tsb-shotclean')?'':' disabled'}>Delete now</button><span class="muted">${D.shotInfo?`${D.shotInfo.n} screenshots, ${(D.shotInfo.bytes/1048576).toFixed(0)} MB`:''} · deleted for good (not to the Recycle Bin)</span></div>`:''}
      <p class="sum">${D.logDir?'Watching the newest log.':'<b>Logs folder not found.</b> Paste its path above.'} ${D.raidMap?`Last raid map: <b>${esc(D.raidMap)}</b>.`:''} ${D.shotDir?'Take a screenshot in raid and your dot appears on the map for the squad.':'<b>Screenshots folder not found.</b> Paste its path above.'}</p>`
     :true?`<p class="sum">To share where you are, take a screenshot in raid, then on Maps press <b>Share position from a screenshot</b> and pick it (newest file in Documents\\Escape from Tarkov\\Screenshots). To tick finished quests, read your Logs folder:</p>
      <div class="bar"><label class="btn">Read quests from my Logs folder<input type="file" id="logIn" webkitdirectory multiple hidden></label></div>`
@@ -915,10 +928,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(a==='posclear'){if(!S.db||!S.meId)return;delete S.positions[S.meId];render();try{await S.db.doc('positions/'+S.meId).set({map:'',at:0})}catch(err){}}
 });
 document.addEventListener('change',async e=>{const t=e.target;
-  if(t.id==='shotIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';await shareNamed(f.name,f.lastModified)}
+  if(t.id==='shotIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';await shareNamed(f.name,f.lastModified);readExtractsFrom(await f.arrayBuffer())}
   else if(t.id==='shotDirIn'&&t.files){const fs=[...t.files].filter(f=>SHOT.test(f.name));t.value='';
     if(!fs.length){S.note='No in-raid screenshots in that folder. Pick Documents\\Escape from Tarkov\\Screenshots.';render();return}
-    const f=fs.reduce((a,b)=>b.lastModified>a.lastModified?b:a);await shareNamed(f.name,f.lastModified)}
+    const f=fs.reduce((a,b)=>b.lastModified>a.lastModified?b:a);await shareNamed(f.name,f.lastModified);readExtractsFrom(await f.arrayBuffer())}
   else if(t.id==='logIn'&&t.files){const fs=[...t.files].filter(f=>/notifications/i.test(f.name)&&f.size<30e6);let found=[];for(const f of fs){try{found=found.concat(questsFromLog(await f.text()))}catch(err){}}t.value='';
     const added=applyQuests(found);D.status=`Read ${fs.length} log file${fs.length===1?'':'s'}: ${added.length?`ticked ${added.length} quest${added.length===1?'':'s'}`:'nothing new to tick'}.`;render()}
   else if(t.id==='syncLogs'||t.id==='syncPos'){D.sync[t.id==='syncLogs'?'logs':'pos']=t.checked;LS.set('tsb-sync',D.sync)}
@@ -931,7 +944,7 @@ setInterval(()=>{if(Object.keys(S.positions).length&&view()==='maps')render()},6
 document.addEventListener('dragover',e=>{if(view()==='maps'&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('dropshot')}});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dropshot')});
 document.addEventListener('drop',async e=>{document.body.classList.remove('dropshot');if(view()!=='maps'||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();
-  const fs=[...e.dataTransfer.files];const f=fs.filter(x=>SHOT.test(x.name)).reduce((a,b)=>!a||b.lastModified>a.lastModified?b:a,null)||fs[0];await shareNamed(f.name,f.lastModified)});
+  const fs=[...e.dataTransfer.files];const f=fs.filter(x=>SHOT.test(x.name)).reduce((a,b)=>!a||b.lastModified>a.lastModified?b:a,null)||fs[0];await shareNamed(f.name,f.lastModified);readExtractsFrom(await f.arrayBuffer())});
 
 
 
@@ -951,24 +964,31 @@ function calSection(map,s,fit){
   return `<section class="step" style="margin-bottom:14px"><h3>Line up ${esc(map)} <span class="muted" style="font-size:16px">(${state})</span></h3>
    <p class="muted" style="margin:0 0 8px">Tap extracts on the picture. Three far apart line the map up; four or five make it more exact. Tap the extract's actual spot, not its label.</p>
    ${(()=>{const st=staleMarks(s);return st.length?`<div class="note" style="margin:6px 0">${st.length} mark${st.length===1?' was':'s were'} placed on the old ${esc(map)} picture, so ${st.length===1?'it is':'they are'} left out of the alignment and may sit in the wrong place. <button class="btn sm" data-act="clearstale">Remove ${st.length===1?'it':'them'}</button></div>`:''})()}
-   <h4 class="calh">From extracts</h4>
+   <h4 class="calh">From extracts ${open.length?`<button class="btn sm pri" data-act="calquick" style="margin-left:8px">Quick mark extracts (${open.length})</button>`:''}</h4>
    ${ex.length?`<ul class="lst">${show.map(e=>`<li><span class="exdot static"></span><span style="flex:1">${esc(e.label)} <span class="muted">· ${esc(e.faction||'extract')}</span></span><button class="btn sm" data-act="calex" data-id="${esc(e.id)}">Tap it on the map</button></li>`).join('')||'<li class="muted">Every extract is placed.</li>'}</ul>
      ${open.length>show.length||S.calAll?`<button class="btn sm" data-act="calall" style="margin-top:6px">${S.calAll?'Show fewer':`Show all ${open.length} extracts`}</button>`:''}`
      :`<p class="sum">${S.extErr?esc(S.extErr):D.app?'Loading extract positions from Tarkov.dev…':'Extract positions need the desktop app.'}</p>`}
    ${pts.length?`<h4 class="calh">Points on this map (${pts.length})</h4><ul class="lst">${pts.map(m=>`<li><span class="calpt static"></span><span style="flex:1">${esc(m.label||calLabel(s,m))}</span><button class="btn sm" data-act="calclear" data-id="${esc(m.id)}">Remove</button></li>`).join('')}</ul>`:''}
   </section>`}
-function exMarks(s,fit){if(!fit.f)return '';let h='';
-  (S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;const f=/scav/i.test(e.faction)?'scav':/pmc/i.test(e.faction)?'pmc':'shared';
-    h+=`<span class="exm ${f}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(e.label)} · ${f==='shared'?'PMC and Scav':f.toUpperCase()} extract"><i></i><b>${esc(e.label)}</b></span>`});
+function exMarks(s,fit){if(!fit.f)return '';let h='';const grp=exGroup(s);
+  (S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;let f=/scav/i.test(e.faction)?'scav':/pmc/i.test(e.faction)?'pmc':'shared',tip=`${e.label} · ${f==='shared'?'PMC and Scav':f.toUpperCase()} extract`,lab=e.label;
+    if(grp){const who=grp.members.filter(m=>m.ids.has(e.id));if(!who.length)return;const all=who.length===grp.members.length;f=all?'pmc':'scav';
+      tip=grp.members.length===1?`${e.label} · on your extract list`:all?`${e.label} · everyone in the raid has it`:`${e.label} · only ${who.map(m=>m.name).join(', ')}`;if(!all)lab+=` (${who.map(m=>m.name).join(', ')})`}
+    h+=`<span class="exm ${f}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)}"><i></i><b>${esc(lab)}</b></span>`});
   return h}
 function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ex-')){const e=(S.ext[s]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
 function calMarks(map,s,fit){let h='';
   calPoints(s).forEach(m=>{h+=`<span class="calpt" style="left:${(+m.x*100).toFixed(2)}%;top:${(+m.y*100).toFixed(2)}%" title="${esc(calLabel(s,m))}"></span>`});
   if(fit.f)(S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="exdot" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(e.label)} (where the alignment puts it)"></span>`});
   return h}
+function armCalQ(){const Q=S.calQ;if(!Q)return;const s=slug(Q.map),ex=S.ext[s]||[];
+  while(Q.i<Q.queue.length&&!ex.find(e=>e.id===Q.queue[Q.i]))Q.i++;
+  if(Q.i>=Q.queue.length){S.calQ=null;S.marking=null;S.note='Extract quick mark done.';render();return}
+  const e=ex.find(x=>x.id===Q.queue[Q.i]);S.quick=null;S.marking={map:Q.map,cal:{id:'ex-'+e.id,gx:e.x,gz:e.z},d:`Tap the ${e.label} extract (Skip if it isn't on this picture)`};render()}
 async function saveCal(map,cal,x,y){const s=slug(map),k=calKey(s,cal.id);
   const doc={map:s,obj:'cal-'+cal.id,task:'calibration',x,y,gx:+cal.gx,gz:+cal.gz,by:S.meId||'',at:Date.now()};
   S.markBy[k]=doc;S.marks=S.marks.filter(m=>m.id!==k).concat([{id:k,...doc}]);S.note='';render();
+  if(S.calQ&&S.calQ.map===map){S.calQ.i++;armCalQ()}
   try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That point could not be saved ('+(err&&err.code||'error')+').';render()}}
 function armCalShot(name,map){const p=parseShot(name);
   if(!p){S.note='That screenshot has no position in its name. Use one taken in raid with Print Screen, not renamed.';render();return}
@@ -977,6 +997,10 @@ if(window.squadNative&&window.squadNative.extracts)window.squadNative.extracts()
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,map=S.mapv.map,s=slug(map);
   if(a==='calex'){const ex=(S.ext[s]||[]).find(x=>x.id===id);if(!ex)return;S.quick=null;S.marking={map,cal:{id:'ex-'+ex.id,gx:ex.x,gz:ex.z},d:`Tap the ${ex.label} extract`};render();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(a==='calall'){S.calAll=!S.calAll;render()}
+  else if(a==='calquick'){const pts=calPoints(s),tapped=new Set(pts.map(m=>String(m.obj).slice(4)));const open=(S.ext[s]||[]).filter(x=>!tapped.has('ex-'+x.id));
+    S.calQ={map,queue:spread(open,pts.map(m=>({x:+m.gx,z:+m.gz})),open.length).map(x=>x.id),i:0};armCalQ();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
+  else if(a==='calqskip'){if(S.calQ){S.calQ.i++;armCalQ()}}
+  else if(a==='unarm'){S.calQ=null}
   else if(a==='clearstale'){const st=staleMarks(s);if(!st.length)return;S.marks=S.marks.filter(m=>!st.includes(m));st.forEach(m=>delete S.markBy[m.id]);S.note='';render();let bad=0;for(const m of st){try{await S.db.doc('marks/'+m.id).delete()}catch(err){bad++}}if(bad){S.note=`${bad} old mark${bad===1?'':'s'} could not be removed.`;render()}}
   else if(a==='calclear'){S.marks=S.marks.filter(m=>m.id!==id);delete S.markBy[id];render();try{await S.db.doc('marks/'+id).delete()}catch(err){S.note='That point could not be removed ('+(err&&err.code||'error')+').';render()}}
   else if(a==='calshot'){const nb=D.shotDir?await newestShot().catch(()=>null):null;if(!nb){S.note='No in-raid screenshots found yet. Press Print Screen during a raid first.';render();return}
@@ -996,11 +1020,117 @@ document.addEventListener('click',e=>{const lb=e.target.closest('label');if(!lb)
   c.click()},true);
 
 
+
+/* ---------- available extracts, read from the in-raid extract list (double-press O, then Print Screen) ---------- */
+const EXL={mine:LS.get('tsb-myex')||null,squad:{}};
+const EX_TTL=60*60000;
+async function readExtractsFrom(src,map){
+  if(!N2||!N2.shotExtracts)return;
+  try{const r=await N2.shotExtracts(src);if(!r||(!r.exits.length&&!r.transits.length))return;
+    map=map||D.raidMap||S.mapv.map;
+    const doc={map,raid:D.raidId||'',exits:r.exits.slice(0,20),transits:r.transits.slice(0,10),at:Date.now(),name:S.me.name.slice(0,40)};
+    EXL.mine=doc;LS.set('tsb-myex',doc);S.note=`Read your extract list for ${map}: ${r.exits.length} extract${r.exits.length===1?'':'s'}${r.transits.length?` and ${r.transits.length} transit${r.transits.length===1?'':'s'}`:''}.`;render();
+    if(S.db&&S.meId){try{await S.db.doc('exlists/'+S.meId).set(doc)}catch(e){}}}
+  catch(e){}}
+const exFresh=(d,map)=>d&&d.map===map&&Date.now()-(+d.at||0)<EX_TTL&&Array.isArray(d.exits);
+function exMatch(s,names){const list=S.ext[s]||[],out=new Set(),clean=x=>StashMatch.norm(String(x).replace(/\(co-?op\)/i,''));
+  for(const nm of names||[]){const a=clean(nm);if(a.length<3)continue;let best=null,bs=0;
+    for(const e of list){const b=clean(e.label);const sc=a===b?1:(b.includes(a)||a.includes(b))&&Math.min(a.length,b.length)>=5?.9:StashMatch.sim(a,b);if(sc>bs){bs=sc;best=e}}
+    if(best&&bs>=.72)out.add(best.id)}
+  return out}
+/* you plus squadmates whose list is for the same raid (same raid code from the log, or read within 15 minutes of yours) */
+function exGroup(s){const map=allMaps().find(m=>slug(m)===s)||'';const me=EXL.mine;if(!exFresh(me,map)||!window.StashMatch)return null;
+  const mem=[{id:S.meId||'me',name:'You',ids:exMatch(s,me.exits)}];
+  Object.entries(EXL.squad).forEach(([id,d])=>{if(id===S.meId||!exFresh(d,map))return;const same=me.raid&&d.raid?me.raid===d.raid:Math.abs((+d.at||0)-(+me.at||0))<15*60000;
+    if(same)mem.push({id,name:d.name||S.names[id]||'Squadmate',ids:exMatch(s,d.exits)})});
+  return {members:mem,me}}
+function exBar(map){const s=slug(map),g=exGroup(s);if(!g)return '';const mins=Math.round((Date.now()-g.me.at)/60000);
+  const others=g.members.slice(1).map(m=>m.name);
+  return `<div class="bar nofs posbar"><span class="chk"><b>Your extracts</b>&nbsp;(read ${mins<1?'just now':mins+' min ago'}): ${esc(g.me.exits.join(', '))}${g.me.transits.length?` · Transits: ${esc(g.me.transits.map(t=>t.replace(/^transit to /i,'')).join(', '))}`:''}</span>
+   ${others.length?`<span class="muted">In this raid with ${esc(others.join(', '))}: green = everyone has it, yellow = only some.</span>`:'<span class="muted">Only your extracts are shown.</span>'}
+   <button class="btn sm" data-act="exclear">Show all extracts</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="exclear"]');if(!b)return;EXL.mine=null;LS.set('tsb-myex',null);render();if(S.db&&S.meId)S.db.doc('exlists/'+S.meId).set({map:'',exits:[],transits:[],at:0}).catch(()=>{})});
+
+
+/* ---------- trader standings, read from a screenshot of the Traders screen ---------- */
+const tradersSaved=()=>LS.get('tsb-traders')||{};
+function standingOf(name,reads){const dec=name==='Fence'?3:2,votes={};
+  reads.forEach(r=>{let t=String(r).replace(/^-?\.+/,'').replace(/\.+$/,'');if(!t)return;let v;
+    if(t.includes('.'))v=parseFloat(t);else if(/^-?\d+$/.test(t))v=parseInt(t,10)/Math.pow(10,Math.min(dec,t.replace('-','').length-1));
+    if(isFinite(v)&&v>-10&&v<100){const k=v.toFixed(dec);votes[k]=(votes[k]||0)+1}});
+  const best=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];return best?+best[0]:null}
+function loyaltyOf(name,standing){const t=ST.data&&ST.data.traders&&ST.data.traders.find(x=>x.name===name);if(!t||standing==null)return null;
+  let l=1;t.levels.forEach(L=>{if(L.l>l&&(+S.me.lvl||1)>=L.lvl&&standing>=L.rep)l=L.l});return {l,max:Math.max(...t.levels.map(L=>L.l))}}
+async function readMenuShot(path){if(!N2||!N2.shotMenu)return;
+  try{const r=await N2.shotMenu(path);if(!r||r.kind!=='traders')return;const saved=tradersSaved(),got=[];
+    r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null){saved[t.name]={rep:v,at:Date.now()};got.push(`${t.name} ${v}`)}});
+    if(got.length){LS.set('tsb-traders',saved);S.note=`Read trader standings: ${got.join(', ')}.`;render()}}catch(e){}}
+async function tickMenuShots(){if(!D.shotDir)return;
+  const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)&&!SHOT.test(e.name)).map(e=>e.name).sort().slice(-4);
+  let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}
+  if(!best)return;if(D.lastMenuShot===undefined){D.lastMenuShot=best.n;return}
+  if(best.n===D.lastMenuShot)return;D.lastMenuShot=best.n;if(Date.now()-best.t>3*60000)return;readMenuShot(D.shotDir+'/'+best.n)}
+setInterval(()=>{if(D.on&&D.sync.pos)tickMenuShots().catch(()=>{})},5000);
+function vTraders(){const saved=tradersSaved(),list=(ST.data&&ST.data.traders||[]).filter(t=>t.levels.length>1&&(saved[t.name]||['Prapor','Therapist','Fence','Skier','Peacekeeper','Mechanic','Ragman','Jaeger','Ref'].includes(t.name)));
+  return `<section class="step"><h3>Traders</h3><p class="sum">Take a screenshot of the in-game <b>Traders</b> screen and your standings fill in here. Loyalty levels are worked out from your standing and player level (money spent with a trader isn't on screen, so it's assumed to be met).</p>
+   <ul class="lst">${list.map(t=>{const sv=saved[t.name];const ll=sv?loyaltyOf(t.name,sv.rep):null;return `<li>${t.img?`<img class="trimg" src="${esc(t.img)}" alt="">`:''}<span style="flex:1">${esc(t.name)}</span><input type="number" step="0.01" data-trep="${esc(t.name)}" value="${sv?esc(sv.rep):''}" placeholder="standing" style="width:90px" aria-label="${esc(t.name)} standing"><span class="tag">${ll?`LL ${ll.l}${ll.l===ll.max?' (max)':''}`:'not read yet'}</span></li>`}).join('')||'<li class="muted">Loading traders…</li>'}</ul></section>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.trep){const saved=tradersSaved(),v=parseFloat(t.value);if(isFinite(v))saved[t.dataset.trep]={rep:v,at:Date.now()};else delete saved[t.dataset.trep];LS.set('tsb-traders',saved);render()}});
+
+
+/* ---------- screenshot clean-up (desktop app, off until the person picks an age) ---------- */
+async function shotInfo(){if(!N2||!N2.shotsInfo||!D.shotDir)return;try{D.shotInfo=await N2.shotsInfo(D.shotDir)}catch(e){D.shotInfo=null}}
+async function cleanShots(manual){const days=+(LS.get('tsb-shotclean')||0);if(!days||!N2||!N2.shotsClean||!D.shotDir)return;
+  try{const r=await N2.shotsClean(D.shotDir,days*864e5);if(manual||r.n)D.status=`Deleted ${r.n} screenshot${r.n===1?'':'s'} older than ${days} day${days===1?'':'s'} (${(r.bytes/1048576).toFixed(0)} MB).`}catch(e){D.status='Screenshots could not be cleaned up ('+String(e&&e.message||e).slice(0,80)+').'}
+  await shotInfo();render()}
+setTimeout(()=>{shotInfo().then(()=>cleanShots(false))},8000);setInterval(()=>cleanShots(false),3600e3);
+document.addEventListener('change',e=>{if(e.target.id==='shotClean'){LS.set('tsb-shotclean',+e.target.value);cleanShots(true)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="shotcleannow"]'))cleanShots(true)});
+/* ---------- Stash tab: colour every item on a stash screenshot (keep / flea / which trader) ---------- */
+const SB={res:null,busy:false,err:'',filter:'all',pick:null,from:''};
+async function newestAnyShot(){if(!D.shotDir)return null;const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)).map(e=>e.name).sort().slice(-6);
+  let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
+async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;render();
+  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';SB.items=planStash(StashMatch.scanAll(r.passes,r.cell,ST.idx))}
+  catch(e){SB.err='That screenshot could not be read ('+String(e&&e.message||e).slice(0,120)+').'}
+  SB.busy=false;render()}
+/* keep only as many of each item as quests and the hideout still need; the rest get a sell verdict */
+function planStash(found){const used={};return found.map(f=>{let j=judgeItem(f.item);const n=j.needN||0;
+  if(j.verdict==='KEEP'){used[f.item.id]=(used[f.item.id]||0)+1;if(used[f.item.id]>n)j={...judgeItem(f.item,{noNeeds:true}),extra:true}}
+  return {...f,j}})}
+const SBCOL={KEEP:'#7fa63b',FLEA:'#5f93cf',TRADER:'#d6a21e','NO BUYER':'#8a8a7a'};
+function vStash(){
+  if(!N2||!N2.stashScanShot)return '<section class="step"><h3>Stash</h3><p>The stash organiser is part of the desktop app.</p></section>';
+  const it=SB.items||[],sum={KEEP:0,FLEA:0,TRADER:0,'NO BUYER':0},money={FLEA:0},byTr={};
+  it.forEach(x=>{sum[x.j.verdict]++;if(x.j.verdict==='FLEA')money.FLEA+=x.j.fleaNet;if(x.j.verdict==='TRADER'&&x.j.trader){const t=x.j.trader[0];byTr[t]=byTr[t]||{n:0,rub:0,img:x.j.trader[2]};byTr[t].n++;byTr[t].rub+=x.j.trader[1]}});
+  const keepNames={};it.filter(x=>x.j.verdict==='KEEP').forEach(x=>{keepNames[x.item.n]=(keepNames[x.item.n]||0)+1});
+  const r=SB.res;
+  const boxes=r?it.map((x,i)=>{const v=x.j.verdict,show=SB.filter==='all'||SB.filter===v;const tr=v==='TRADER'&&x.j.trader&&x.j.trader[2];
+    return `<button class="sbx${show?'':' dim'}${SB.pick===i?' on':''}" data-act="sbpick" data-v="${i}" style="left:${(x.x0/r.W*100).toFixed(3)}%;top:${(x.y0/r.H*100).toFixed(3)}%;width:${((x.x1-x.x0)/r.W*100).toFixed(3)}%;height:${((x.y1-x.y0)/r.H*100).toFixed(3)}%;--c:${SBCOL[v]}" title="${esc(x.item.n)}: ${esc(v==='TRADER'&&x.j.trader?'sell to '+x.j.trader[0]:v==='FLEA'?'sell on the flea':v==='KEEP'?'keep':'no buyer')}">${tr&&/^https:\/\/assets\.tarkov\.dev\//.test(tr)?`<img src="${esc(tr)}" alt="">`:''}</button>`}).join(''):'';
+  const f=(k,l)=>`<button data-act="sbfilter" data-v="${k}" aria-pressed="${SB.filter===k}">${l}</button>`;
+  return `<section class="step"><h3>Stash</h3>
+   <p class="sum">Open your stash or a container in game, press <b>Print Screen</b>, then read it here. Every item the app recognises gets outlined: <span style="color:${SBCOL.KEEP}">green keep</span>, <span style="color:${SBCOL.FLEA}">blue flea</span>, <span style="color:${SBCOL.TRADER}">yellow trader</span> (with the trader's picture). If quests need 2 and you have 10, only 2 are kept.</p>
+   <div class="bar"><button class="btn pri" data-act="sblatest"${SB.busy?' disabled':''}>${SB.busy?'Reading…':'Read my latest screenshot'}</button><label class="btn">Pick a screenshot<input type="file" id="sbIn" accept="image/png,image/jpeg,image/bmp" hidden></label>
+   ${r?`<div class="seg" role="group" aria-label="Show">${f('all','All')}${f('KEEP','Keep')}${f('FLEA','Flea')}${f('TRADER','Trader')}</div>`:''}${SB.from?`<span class="muted">${esc(SB.from)}</span>`:''}</div>
+   ${SB.err?`<div class="note">${esc(SB.err)}</div>`:''}
+   ${SB.busy?'<p class="muted">Reading every label on the screenshot. This takes a few seconds.</p>':''}
+   ${r?`<p class="sum"><b>${it.length}</b> items recognised · Keep <b>${sum.KEEP}</b> · Flea <b>${sum.FLEA}</b> (${rub(money.FLEA)} after fees) · Trader <b>${sum.TRADER}</b>${Object.entries(byTr).sort((a,b)=>b[1].rub-a[1].rub).map(([t,v])=>` · ${esc(t)} ${v.n} (${rub(v.rub)})`).join('')}${sum['NO BUYER']?` · No buyer ${sum['NO BUYER']}`:''}. Items with no outline weren't read; hover them in game and use Alt+Shift+I.</p>
+     <div class="sbview"><img src="${r.image}" alt="Your stash screenshot">${boxes}</div>
+     ${SB.pick!=null&&it[SB.pick]?cardHTML({...it[SB.pick].j,note:`Read "${it[SB.pick].text}"${it[SB.pick].j.extra?' · you have more than quests and the hideout need':''}${it[SB.pick].alts.length?' · could also be: '+it[SB.pick].alts.map(a=>a.n).join(', '):''}`}):''}
+     ${Object.keys(keepNames).length?`<p class="sum"><b>Keep:</b> ${Object.entries(keepNames).map(([n,c])=>`${esc(n)}${c>1?' ×'+c:''}`).join(', ')}</p>`:''}`:''}
+  </section>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='sblatest'){const nb=await newestAnyShot().catch(()=>null);if(!nb){SB.err='No screenshots found. Check the Screenshots folder in Settings → Desktop app.';render();return}
+    const mins=Math.round((Date.now()-nb.t)/60000);scanStash(D.shotDir+'/'+nb.n,`${nb.n} · ${mins<1?'just now':mins+' min ago'}`)}
+  else if(a==='sbfilter'){SB.filter=b.dataset.v;render()}
+  else if(a==='sbpick'){const i=+b.dataset.v;SB.pick=SB.pick===i?null:i;render()}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='sbIn'&&t.files&&t.files[0]){const f=t.files[0];scanStash(await f.arrayBuffer(),f.name)}});
+
 /* ---------- Stash helper (desktop app): keep / flea / trader for the item under the cursor ---------- */
 const ST={data:null,idx:null,mode:'',loading:null,err:'',hotkey:'',test:null,testImg:null,testRes:null};
 const N2=window.squadNative||null;
 const rub=n=>'₽'+Math.round(+n||0).toLocaleString('en-US');
 const stashMode=()=>S.mode==='pve'?'pve':'regular';
+function setMode(v,why){const m=v==='pve'?'pve':'pvp';if(m===S.mode)return;S.mode=m;LS.set('tsb-mode',S.mode);if(why)S.note=why;ST.data=null;ST.idx=null;render();if(!S.info)loadBuiltin();loadStash(true)}
 function hideoutLevels(){return LS.get('tsb-hideout')||{}}
 async function loadStash(force){
   if(!N2||!N2.stashData)return null;const mode=stashMode();
@@ -1010,8 +1140,8 @@ async function loadStash(force){
   return ST.loading}
 function fleaFee(base,price,f){if(!base||!price)return 0;const VO=base,VR=price;let PO=Math.log10(VO/VR),PR=Math.log10(VR/VO);if(VR<VO)PO=Math.pow(PO,1.08);if(VR>=VO)PR=Math.pow(PR,1.08);return Math.round(VO*(f.ro||.05)*Math.pow(4,PO)+VR*(f.rr||.05)*Math.pow(4,PR))}
 /* what one item is worth and who still needs it */
-function judgeItem(it){
-  const d=ST.data,needs=[];
+function judgeItem(it,opt){
+  opt=opt||{};const d=ST.data,needs=[];
   for(const q of d.taskItems){if(q.items.length>6||!q.items.includes(it.id)||meSets.done.has(q.t)||meSets.obj.has(q.o))continue;
     needs.push({k:'Quest',v:`${q.n}× ${(S.byId.get(q.t)||{}).n||q.tn||'a quest'}${q.fir?' (found in raid)':''}${q.items.length>1?' · one of '+q.items.length+' options':''}`})}
   const hl=hideoutLevels();
@@ -1020,17 +1150,18 @@ function judgeItem(it){
   const tr=it.sell&&it.sell[0];const price=it.low||it.avg;const fee=fleaFee(it.base,price,d.flea);const net=price?price-fee:0;
   const fleaOk=!it.noFlea&&price>0&&lvl>=minLvl;
   const lines=[];
+  const needN=needs.reduce((a,x)=>a+(parseInt(x.v,10)||1),0);if(opt.noNeeds)needs.length=0;
   if(needs.length)lines.push(...needs);
   if(it.noFlea)lines.push({k:'Flea',v:"Can't be sold on the flea"});
   else if(price)lines.push({k:'Flea',v:`${rub(net)} after ${rub(fee)} fee · ${rub(net/slots)}/slot${lvl<minLvl?` · needs level ${minLvl}`:''}`});
   else lines.push({k:'Flea',v:'No recent flea price'});
-  lines.push(tr?{k:'Trader',v:`${tr[0]} ${rub(tr[1])} · ${rub(tr[1]/slots)}/slot`}:{k:'Trader',v:'No trader buys it'});
+  lines.push(tr?{k:'Trader',v:`${tr[0]} ${rub(tr[1])} · ${rub(tr[1]/slots)}/slot`,img:tr[2]||''}:{k:'Trader',v:'No trader buys it'});
   let verdict,color;
   if(needs.length){verdict='KEEP';color='#7fa63b'}
   else if(fleaOk&&net>(tr?tr[1]:0)*1.05){verdict='FLEA';color='#5f93cf'}
   else if(tr){verdict='TRADER';color='#d6a21e'}
   else{verdict='NO BUYER';color='#6b6f5d'}
-  return {title:it.n,verdict,color,lines}}
+  return {title:it.n,verdict,color,lines,needN,trader:tr||null,fleaNet:fleaOk?net:0,slots}}
 function cardFor(p,r){
   if(!ST.data)return {state:'none',title:'Prices still loading',note:ST.err||'Tarkov.dev data is on its way. Try again in a moment.'};
   if(!p){const near=[].concat(...(r&&r.passes||[])).filter(w=>Math.hypot(w.x0-r.cursor.x,w.y0-r.cursor.y)<r.cell*2.5).map(w=>w.text).slice(0,6).join(' ');
@@ -1039,15 +1170,15 @@ function cardFor(p,r){
   c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
   c.state='result';return c}
 if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r))});
-if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;const a=document.getElementById('navHideout');if(a)a.hidden=false;render()}).catch(()=>{})},1500)}
-function cardHTML(c){return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b><span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}</div>`}
+if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
+function cardHTML(c){return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}</div>`}
 function vStashSettings(){
   if(!N2||!N2.stashData)return '';
   const d=ST.data;
   return `<section class="step"><h3>Stash helper</h3>
    <p>In your stash, hover an item until its name pops up, then press <b>${esc(ST.hotkey||'Alt+Shift+I')}</b>. A card shows whether to <b>keep</b> it (quests or hideout still need it), sell it on the <b>flea</b>, or sell it to a <b>trader</b>.</p>
    <p class="sum">${d?`${d.items.length.toLocaleString()} items · ${d.mode==='pve'?'PvE':'PvP'} prices from Tarkov.dev, updated ${esc(new Date(d.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}${d.stale?' (offline copy)':''}.`:esc(ST.err||'Loading prices from Tarkov.dev…')} Hideout needs use your levels on the <a href="#hideout">Hideout</a> page. ${ST.hotkey?'':'<b>The hotkey could not be registered</b>: another app may be using Alt+Shift+I.'}</p>
-   <div class="bar"><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
+   <div class="bar"><div class="seg" role="group" aria-label="Game mode"><button data-act="mode" data-v="pvp" aria-pressed="${S.mode==='pvp'}">PvP</button><button data-act="mode" data-v="pve" aria-pressed="${S.mode==='pve'}">PvE</button></div><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
    ${ST.testImg?`<p class="sum">Click the item in the picture, where your cursor would be.</p><div class="sttest"><img id="stashTestImg" src="${ST.testImg}" alt="Stash screenshot to test">${ST.test?`<span class="stdot" style="left:${ST.test.px}%;top:${ST.test.py}%"></span>`:''}</div>${ST.testRes?cardHTML(ST.testRes):''}`:''}
   </section>`}
 function vHideout(){
@@ -1103,6 +1234,7 @@ render();loadBuiltin();bootDesktop();
   db.collection('overrides').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data()||{});S.over=o;render()},()=>{});
   db.collection('skips').onSnapshot(snap=>{const k={};snap.docs.forEach(d=>{const x=d.data()||{};k[d.id]=new Set(Array.isArray(x.objs)?x.objs.map(String):[])});S.skips=k;render()},()=>{});
   db.collection('plans').onSnapshot(snap=>{const p={};snap.docs.forEach(d=>p[d.id]=d.data()||{});S.plans=p;render()},()=>{});
+  db.collection('exlists').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.map)o[d.id]=x});EXL.squad=o;render()},()=>{});
   db.collection('positions').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.map)o[d.id]=x});S.positions=o;render()},()=>{});
   db.collection('tt').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const x=d.data();if(x)o[d.id]={...x,done:Array.isArray(x.done)?x.done.map(String):[],obj:Array.isArray(x.obj)?x.obj.map(String):[]}});S.tt=o;mergeTT();render()},()=>{});
   db.collection('mapimg').onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]=d.data()||{});S.imgs=m;render()},()=>{});

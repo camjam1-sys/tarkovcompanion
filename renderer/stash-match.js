@@ -88,5 +88,40 @@
     return best;
   }
 
-  root.StashMatch = { norm, lev, sim, buildIndex, lookup, candidates, pick };
+  /* Every item label on a whole screenshot. Each found item gets its box from its size in cells:
+     the label's right edge is the item's right edge and its top sits just under the item's top. */
+  function scanAll(passes, cell, idx, k) {
+    k = k || cell / 63;
+    const found = [];
+    for (const ws of passes) for (const c of candidates(ws, cell)) {
+      const t = norm(c.text); if (t.length < 2) continue;
+      const exact = idx.short.get(t);
+      const f = exact ? { items: exact, sim: 1 } : t.length >= 5 ? lookup(idx, c.text, 'short') : null;
+      if (!f || f.sim < 0.84) continue;
+      const it = f.items[0], right = c.x1 + 1 * k, top = c.y0 - 4 * k;
+      found.push({ item: it, alts: f.items.slice(1, 3), text: c.text, sim: f.sim, whole: c.whole, x0: right - it.w * cell, y0: top, x1: right, y1: top + it.h * cell });
+    }
+    // one item per label spot: keep the best reading where boxes start at the same place
+    found.sort((a, b) => b.sim - a.sim || (b.whole ? 1 : 0) - (a.whole ? 1 : 0) || norm(b.text).length - norm(a.text).length);
+    const kept = [];
+    for (const f of found) if (!kept.some((g) => Math.abs(g.x1 - f.x1) < cell * 0.35 && Math.abs(g.y0 - f.y0) < cell * 0.35)) kept.push(f);
+    // snap each box to its own grid: the typical offset of its neighbours' edges, so one misread label can't skew it
+    const mod = (v) => ((v % cell) + cell) % cell, med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+    const circ = (vals, ref) => vals.map((v) => (v - ref > cell / 2 ? v - cell : ref - v > cell / 2 ? v + cell : v));
+    kept.forEach((f) => {
+      const near = kept.filter((g) => Math.abs(g.x1 - f.x1) < cell * 6 && Math.abs(g.y0 - f.y0) < cell * 6);
+      if (near.length < 3) return;
+      const px = med(circ(near.map((g) => mod(g.x1)), mod(f.x1))), py = med(circ(near.map((g) => mod(g.y0)), mod(f.y0)));
+      const right = Math.round((f.x1 - px) / cell) * cell + px, top = Math.round((f.y0 - py) / cell) * cell + py;
+      if (Math.abs(right - f.x1) < cell * 0.45 && Math.abs(top - f.y0) < cell * 0.45) { f.x0 += right - f.x1; f.x1 = right; f.y1 += top - f.y0; f.y0 = top; }
+    });
+    // two boxes over the same cells: keep the better reading
+    const area = (a) => (a.x1 - a.x0) * (a.y1 - a.y0);
+    const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    const out = [];
+    for (const f of kept) if (!out.some((g) => overlap(f, g) > 0.5 * Math.min(area(f), area(g)))) out.push(f);
+    return out.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+  }
+
+  root.StashMatch = { norm, lev, sim, buildIndex, lookup, candidates, pick, scanAll };
 })(typeof window !== 'undefined' ? window : module.exports);
