@@ -950,6 +950,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='calShotIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';armCalShot(f.name,S.mapv.map)}});
 
+
+/* File pickers: the board re-renders every few seconds, which used to replace the <input> while the
+   Windows file dialog was open, so the picked file went nowhere. The dialog now opens on a copy kept
+   outside the re-rendered page, and the pick is handed back to the board when it comes in. */
+document.addEventListener('click',e=>{const lb=e.target.closest('label');if(!lb)return;const inp=lb.querySelector('input[type=file]');if(!inp)return;
+  e.preventDefault();e.stopPropagation();
+  const c=inp.cloneNode(false);c.hidden=true;c.removeAttribute('id');c.dataset.pickFor=inp.id;document.body.appendChild(c);
+  c.addEventListener('change',()=>{c.id=c.dataset.pickFor;const host=document.getElementById('main')||document.body;host.appendChild(c);c.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>c.remove(),0)},{once:true});
+  c.addEventListener('cancel',()=>c.remove(),{once:true});
+  c.click()},true);
+
 /* ---------- boot ---------- */
 async function loadBuiltin(){
   try{const r=await fetch(`data/quests-${S.mode}.json`);if(!r.ok)throw 0;const j=await r.json();
