@@ -1,0 +1,30 @@
+{
+  "name": "tarkov-squad-board",
+  "productName": "Tarkov Squad Board",
+  "version": "1.0.0",
+  "description": "Escape from Tarkov quests, map and positions, shared with your squad.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/copy-vendor.js",
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.46.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.squadboard.tarkov",
+    "productName": "Tarkov Squad Board",
+    "files": ["main.js", "preload.js", "renderer/**/*", "package.json"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "TarkovSquadBoard-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "Tarkov Squad Board" },
+    "publish": [{ "provider": "github", "releaseType": "release" }]
+  }
+}

@@ -1,0 +1,163 @@
+// Tarkov Squad Board desktop app: main process.
+// Serves the board from app://board/, gives it read-only access to the game's
+// Logs and Screenshots folders, and owns the window (normal or floating map),
+// the global hotkey, notifications, the tray icon and auto-updates.
+const { app, BrowserWindow, protocol, net, ipcMain, globalShortcut, Notification, Tray, Menu, nativeImage, shell, screen } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { pathToFileURL } = require('url');
+const { execFile } = require('child_process');
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+const RENDERER = path.join(__dirname, 'renderer');
+const CFG_FILE = () => path.join(app.getPath('userData'), 'window.json');
+let cfg = { overlay: false, bounds: {} };
+let win = null, tray = null, icon = null, hotkey = '', quitting = false;
+
+function loadCfg() { try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CFG_FILE(), 'utf8')) }; } catch { /* first run */ } }
+function saveCfg() { try { fs.writeFileSync(CFG_FILE(), JSON.stringify(cfg)); } catch { /* not fatal */ } }
+const mode = () => (cfg.overlay ? 'overlay' : 'normal');
+
+function rememberBounds() { if (win && !win.isDestroyed() && !win.isMinimized()) { cfg.bounds[mode()] = win.getBounds(); saveCfg(); } }
+
+function createWindow() {
+  const ov = !!cfg.overlay;
+  const b = cfg.bounds[mode()] || {};
+  const w = new BrowserWindow({
+    width: b.width || (ov ? 560 : 1280), height: b.height || (ov ? 620 : 860),
+    ...(b.x != null ? { x: b.x, y: b.y } : {}),
+    minWidth: ov ? 300 : 640, minHeight: ov ? 240 : 480,
+    frame: !ov, alwaysOnTop: ov, skipTaskbar: false,
+    backgroundColor: '#15170f', title: 'Tarkov Squad Board', autoHideMenuBar: true,
+    ...(icon ? { icon } : {}),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
+  });
+  if (ov) w.setAlwaysOnTop(true, 'screen-saver');
+  w.setMenuBarVisibility(false);
+  w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://board/')) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
+  w.on('close', () => { if (w === win) rememberBounds(); });
+  w.on('closed', () => { if (w === win) { win = null; if (!quitting) app.quit(); } });
+  w.loadURL('app://board/index.html');
+  return w;
+}
+
+// Swap between the normal window and the frameless always-on-top map.
+function setOverlay(on) {
+  on = !!on;
+  if (on === !!cfg.overlay && win) return false;
+  rememberBounds();
+  cfg.overlay = on; saveCfg();
+  const old = win;
+  win = createWindow();
+  if (old && !old.isDestroyed()) { old.removeAllListeners('closed'); old.destroy(); }
+  return true;
+}
+
+function toggleShown() {
+  if (!win) return;
+  if (win.isVisible() && !win.isMinimized()) win.hide();
+  else if (cfg.overlay) { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); } // keep the game focused
+  else { win.show(); win.focus(); }
+}
+
+function buildTray() {
+  if (!icon) return;
+  const img = icon.resize({ width: 16, height: 16 });
+  if (!tray) { tray = new Tray(img); tray.setToolTip('Tarkov Squad Board'); tray.on('click', () => { if (win) { win.show(); win.focus(); } }); }
+  else tray.setImage(img);
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Show board', click: () => { if (win) { win.show(); win.focus(); } } },
+    { label: cfg.overlay ? 'Full window' : 'Float the map over the game', click: () => setOverlay(!cfg.overlay) },
+    { type: 'separator' },
+    { label: 'Quit', click: () => { quitting = true; app.quit(); } },
+  ]));
+}
+
+// ---------- read-only file access for the game's folders ----------
+const expand = (p) => {
+  p = String(p || '');
+  if (p.startsWith('~/') || p === '~') p = path.join(os.homedir(), p.slice(2));
+  else if (!path.isAbsolute(p)) p = path.join(os.homedir(), p);
+  return path.normalize(p);
+};
+const MAX_READ = 40 * 1024 * 1024;
+ipcMain.handle('fs:readdir', async (_e, p) => (await fs.promises.readdir(expand(p), { withFileTypes: true }))
+  .map((d) => ({ name: d.name, isFile: d.isFile(), isDirectory: d.isDirectory(), isSymbolicLink: d.isSymbolicLink() })));
+ipcMain.handle('fs:stat', async (_e, p) => { const s = await fs.promises.stat(expand(p)); return { size: s.size, mtimeMs: s.mtimeMs, ctimeMs: s.ctimeMs, birthtimeMs: s.birthtimeMs, isFile: s.isFile(), isDirectory: s.isDirectory(), isSymbolicLink: false }; });
+ipcMain.handle('fs:exists', async (_e, p) => { try { await fs.promises.access(expand(p)); return true; } catch { return false; } });
+ipcMain.handle('fs:readText', async (_e, p) => {
+  const f = expand(p); const s = await fs.promises.stat(f);
+  if (s.size > MAX_READ) throw new Error('EFBIG: file too large');
+  return fs.promises.readFile(f, 'utf8');
+});
+ipcMain.handle('eft:installReg', () => new Promise((resolve) => {
+  if (process.platform !== 'win32') return resolve('');
+  execFile('reg', ['query', 'HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EscapeFromTarkov', '/v', 'InstallLocation'], { timeout: 6000, windowsHide: true },
+    (err, stdout) => resolve(err ? '' : String(stdout || '')));
+}));
+
+// ---------- TarkovTracker: called from here so the token never leaves this computer ----------
+ipcMain.handle('tt:fetch', async (_e, url, token) => {
+  url = String(url || '');
+  if (!/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(url)) throw new Error('bad TarkovTracker address');
+  if (!/^[\w.-]{8,200}$/.test(String(token || ''))) throw new Error('bad token');
+  const r = await net.fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
+  return r.text();
+});
+
+// ---------- window, hotkey, notifications, icon ----------
+ipcMain.handle('win:isOverlay', () => !!cfg.overlay);
+ipcMain.handle('win:setOverlay', (_e, on) => setOverlay(on));
+ipcMain.handle('win:show', () => { if (win) { if (cfg.overlay) win.showInactive(); else win.show(); } });
+ipcMain.handle('win:hide', () => { if (win) win.hide(); });
+ipcMain.handle('win:place', (_e, p) => {
+  if (!win) return null;
+  const wa = screen.getDisplayMatching(win.getBounds()).workArea;
+  const [cw, ch] = win.getSize();
+  const width = Math.min(+p?.width || cw, wa.width), height = Math.min(+p?.height || ch, wa.height), m = +p?.margin || 0;
+  const a = p?.anchor || 'top_right';
+  const x = a.endsWith('left') ? wa.x + m : a === 'center' ? wa.x + (wa.width - width) / 2 : wa.x + wa.width - width - m;
+  const y = a.startsWith('bottom') ? wa.y + wa.height - height - m : a === 'center' ? wa.y + (wa.height - height) / 2 : wa.y + m;
+  win.setBounds({ x: Math.round(x), y: Math.round(y), width, height });
+  return { width, height };
+});
+ipcMain.handle('hotkey:register', (_e, accel) => {
+  accel = String(accel || 'Alt+Shift+M');
+  if (hotkey === accel) return true;
+  if (hotkey) globalShortcut.unregister(hotkey);
+  hotkey = globalShortcut.register(accel, toggleShown) ? accel : '';
+  return !!hotkey;
+});
+ipcMain.handle('notify', (_e, body) => { if (Notification.isSupported()) new Notification({ title: 'Squad Board', body: String(body || '').slice(0, 300), ...(icon ? { icon } : {}) }).show(); });
+ipcMain.handle('icon:set', (_e, dataUrl) => {
+  if (!/^data:image\/png;base64,/.test(String(dataUrl)) || dataUrl.length > 400000) return false;
+  icon = nativeImage.createFromDataURL(dataUrl);
+  if (win) win.setIcon(icon);
+  buildTray();
+  return true;
+});
+
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+app.on('before-quit', () => { quitting = true; rememberBounds(); });
+app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('window-all-closed', () => app.quit());
+
+app.whenReady().then(() => {
+  loadCfg();
+  protocol.handle('app', (req) => {
+    const u = new URL(req.url);
+    if (u.host !== 'board') return new Response('Not found', { status: 404 });
+    const file = path.normalize(path.join(RENDERER, decodeURIComponent(u.pathname)));
+    if (!file.startsWith(RENDERER + path.sep)) return new Response('Forbidden', { status: 403 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+  win = createWindow();
+  if (app.isPackaged) {
+    try { require('electron-updater').autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch { /* updater missing */ }
+  }
+});
