@@ -1,6 +1,6 @@
 /* Squad Board desktop: connects the board page to the squad's cloud database
    (the Lovable project's backend) and to this computer through window.squadNative.
-   The board asks for its services with claude.use(name); this file answers. */
+   The board asks for its services with squad.use(name); this file answers. */
 (() => {
   'use strict';
   const SUPABASE_URL = 'https://c--6dfbd7f0-e5b9-4cd7-b216-8c42f5ba015a-prod.lovable.cloud';
@@ -281,5 +281,5 @@
 
   const assets = { async upload(blob) { const id = 'pending-' + Date.now().toString(36); pending.set(id, blob); return { id }; } };
   const services = { db: () => ready.then(() => db), user: () => ready.then(() => user), desktop: () => desktop, assets: () => ready.then(() => (isAdmin ? assets : null)) };
-  window.claude = { use: (name) => Promise.resolve(services[name] ? services[name]() : null) };
+  window.squad = { use: (name) => Promise.resolve(services[name] ? services[name]() : null) };
 })();

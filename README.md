@@ -26,7 +26,7 @@ GitHub builds the installer for free. You only do this once; after that, every c
 1. Run the Setup file. Windows may say **"Windows protected your PC"** because the app isn't code-signed. Choose **More info → Run anyway**.
 2. **Create an account.** The first account ever made becomes the squad admin (the only one who can edit Map Setup), so the board owner should sign up first.
 3. Open **Settings → Desktop app** and check that the Logs and Screenshots folders were found. If not, paste their paths and press Save.
-4. Moving over from the Claude board? On the Claude board's Settings, press "Copy my progress as JSON", then paste it under Backup in the app.
+4. Have progress saved elsewhere as JSON? Paste it under Backup in Settings to add it.
 
 ## Updating
 

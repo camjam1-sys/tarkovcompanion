@@ -187,7 +187,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const use=n=>{try{return window.squad&&window.squad.use?window.squad.use(n).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 const COLORS=['#e1602f','#5f93cf','#c9a227','#8aa452','#a86bc0','#3fa597','#d0577f','#8c7a5b'];
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'map';
 const ago=ms=>{if(!ms)return 'never';const m=Math.round((Date.now()-ms)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
@@ -519,7 +519,7 @@ function vSetup(){
    <p class="sum">If the link shows an error, paste the copied query into the playground at api.tarkov.dev, run it, and copy the result.</p></section>
   ${vDesk()}
   <section class="step"><h3>Backup</h3><div class="bar"><button class="btn" data-act="copyme">Copy my progress as JSON</button><span id="cpMsg" class="muted"></span></div>
-   <p class="sum">Moving from the Claude board? There, press "Copy my progress as JSON" on Settings, then paste it here.</p>
+   <p class="sum">Have progress saved somewhere else? Paste its progress JSON here to add it.</p>
    <textarea id="impMe" placeholder='Paste progress JSON here' aria-label="Progress to import"></textarea><div class="bar"><button class="btn" data-act="importme">Add this progress</button></div></section></div>`;
 }
 
@@ -824,8 +824,8 @@ function vDesk(){
   const link=`<div class="bar"><input id="ttName" placeholder="Your TarkovTracker name" value="${esc(S.me.tt||'')}" maxlength="60" aria-label="Your TarkovTracker display name"><button class="btn" data-act="savett">Link</button>
     <span class="muted">${S.me.tt?(linked?`Linked: last pulled ${esc(ago(linked.at))}.`:'Not seen yet. It appears after the next bridge sync.'):'Optional.'}</span></div>`;
   if(!D.app)return `<section class="step"><h3>Desktop app</h3>
-   <p>Installed from the Claude desktop app, the board gets its own window, can float over the game as a small map, shows or hides with <b>Alt+Shift+M</b>, and notifies you when a quest ticks.</p>
-   <div class="bar">${D.install==='available'?'<button class="btn pri" data-act="install">Install as app</button>':D.install==='installed'?(D.api&&D.api.install.open?'<button class="btn pri" data-act="openapp">Open the app</button>':'<span class="muted">Installed. Open it from your apps.</span>'):'<span class="muted">Open this board in the Claude desktop app (Windows or Mac) to install it.</span>'}</div>
+   <p>As an installed app, the board gets its own window, can float over the game as a small map, shows or hides with <b>Alt+Shift+M</b>, and notifies you when a quest ticks.</p>
+   <div class="bar">${D.install==='available'?'<button class="btn pri" data-act="install">Install as app</button>':D.install==='installed'?(D.api&&D.api.install.open?'<button class="btn pri" data-act="openapp">Open the app</button>':'<span class="muted">Installed. Open it from your apps.</span>'):'<span class="muted">Install the desktop app to use these.</span>'}</div>
    <h3 style="margin-top:14px;font-size:18px">Without the app</h3>
    <p class="sum">Share a position from the Maps tab by picking a screenshot, or tick quests from your logs here: pick your EFT <b>Logs</b> folder (usually C:\\Battlestate Games\\EFT\\Logs).</p>
    <div class="bar"><label class="btn">Read quests from my Logs folder<input type="file" id="logIn" webkitdirectory multiple hidden></label><span class="muted">${esc(D.status)}</span></div></section>
@@ -865,7 +865,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     if(tok){if(!/^[\w.-]{8,200}$/.test(tok)){D.ttStatus='That doesn\'t look like a TarkovTracker token.';render();return}LS.set('tsb-tttoken',tok)}D.ttStatus='Saved.';render();ttSync()}
   else if(a==='ttforget'){try{localStorage.removeItem('tsb-tttoken')}catch(err){}D.ttStatus='Token removed from this computer.';render()}
   else if(a==='ttsync')ttSync();
-  else if(a==='importme'){let j;try{j=JSON.parse($('#impMe').value)}catch(err){S.note='That isn\'t progress JSON. Copy it again from the Claude board.';render();return}
+  else if(a==='importme'){let j;try{j=JSON.parse($('#impMe').value)}catch(err){S.note='That isn\'t progress JSON. Copy it again and paste the whole thing.';render();return}
     let n=0;(Array.isArray(j.done)?j.done:[]).forEach(id=>{id=String(id);if(S.byId.has(id)&&!meSets.done.has(id)){meSets.done.add(id);n++}});(Array.isArray(j.obj)?j.obj:[]).forEach(id=>{id=String(id);if(!meSets.obj.has(id)){meSets.obj.add(id);n++}});
     if(+j.lvl>S.me.lvl)S.me.lvl=Math.min(79,+j.lvl);if(!S.me.name&&j.name)S.me.name=String(j.name).slice(0,40);S.note=n?`Added ${n} completed quests and objectives.`:'Nothing new in that progress.';changed()}
   else if(a==='savett'){S.me.tt=$('#ttName').value.trim().slice(0,60);changed();mergeTT()}
