@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           V=$(node -p "const p=require('./package.json');p.version.split('.').slice(0,2).join('.')+'.'+Math.max(0,${{ github.run_number }}-(p.buildBase||0))")
-          npm version "$V" --no-git-tag-version
+          npm version "$V" --no-git-tag-version --allow-same-version
           echo "Version $V"
       - name: Check for syntax errors
         run: node scripts/check.js
