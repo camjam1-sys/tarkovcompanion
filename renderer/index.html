@@ -149,6 +149,17 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 @media (prefers-reduced-motion:reduce){.pin.new{animation:none}}
 .empty{border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--mut);margin-bottom:14px}
 .steps{display:grid;gap:14px;margin-bottom:28px}
+.hhead .hsum{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.hhead .hsum>div:first-child{flex:1 1 380px}
+.hprog{min-width:220px;text-align:right}.hprog b{font-size:30px;display:block;line-height:1}.hprog span{color:var(--mut);font-size:13px}.bar0{height:8px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.bar0>div{height:100%;background:var(--acc)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;border-top:3px solid var(--line)}.hcard.ready{border-top-color:#3f9d4a}.hcard.max{opacity:.8}
+.hcard .hh{display:flex;gap:10px;align-items:center}.hcard .hh img,.hcard .himg{width:46px;height:46px;border-radius:8px;background:#151712;object-fit:contain;flex:none}
+.hcard .hn{flex:1;min-width:0}.hcard h4{font-size:16px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcard select{max-width:118px}
+.pips{display:flex;gap:4px}.pips i{width:16px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--acc)}
+.hnext{margin:10px 0 6px;font-size:13px;color:var(--mut)}.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-right:6px;background:var(--line);color:var(--ink)}.tag.ready{background:#3f9d4a;color:#fff}.tag.max{background:var(--acc);color:#fff}
+.hreq{list-style:none;margin:0;padding:0;font-size:13.5px}.hreq li{display:flex;gap:6px;padding:2px 0}.hreq .hk{width:14px;flex:none;text-align:center;color:var(--mut)}.hreq li.ok .hk{color:#3f9d4a}.hreq li.no .hk{color:var(--acc)}.hreq li.no{color:var(--acc)}
+.fir{font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 3px;color:var(--mut)}
+.hshop{columns:3 220px;list-style:none;padding:0;margin:8px 0 0;font-size:14px}.hshop li{padding:2px 0;break-inside:avoid}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;align-items:start;margin-bottom:28px}
 .setgrid .step{margin:0}.setgrid .step.wide{grid-column:1/-1}.setgrid .step h3{font-size:19px;margin-bottom:10px}
 .setgrid .field{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;align-items:center;margin-bottom:10px}.setgrid .field>span{color:var(--mut);font-size:14px}
@@ -287,8 +298,16 @@ function players(){
 }
 const pname=p=>p.isMe?(p.name||S.names[p.id]||'You'):(p.name||S.names[p.id]||'Squadmate');
 function unlockedBy(rid,P){const t=S.byId.get(rid);return !t||t.rq.every(([id,st])=>!st.includes('complete')||P.done.has(id))}
+/* extra unlock rules the quest data doesn't carry: Fence's "Compensation for Damage" needs Fence standing of -1 or lower;
+   some quests open only through story progress. Only checked for you (squadmates' standing and story aren't known). */
+const STORY_GATE={'A Wedge Between Us':'Boreas'};
+const storyDone=()=>LS.get('tsb-story')||{};
+function gate(t,P){if(!P||!P.isMe)return null;const qs=D.app&&typeof qState==='function'?qState(t):null;if(qs)return null;
+  if(t.t==='Fence'&&/^Compensation for Damage/i.test(t.n)){const f=(LS.get('tsb-traders')||{}).Fence,rep=f&&f.rep!=null?+f.rep:null;if(rep==null||rep>-1)return {kind:'rep',rep}}
+  const ch=STORY_GATE[t.n];if(ch&&!storyDone()[ch])return {kind:'story',ch};return null}
 function status(t,P){
   if(P.done.has(t.id))return 'done';
+  if(gate(t,P))return 'gated';
   for(const [rid,st] of t.rq){if(!S.byId.has(rid))continue;const ok=st.includes('complete')?P.done.has(rid):(P.done.has(rid)||unlockedBy(rid,P));if(!ok)return 'locked'}
   return P.lvl<t.l?'level':'avail';
 }
@@ -343,7 +362,7 @@ function vQuests(){
   const nAvail=[...st.values()].filter(s=>s==='avail').length,nDone=[...st.values()].filter(s=>s==='done').length;
   const act=t=>{const q=qState(t);return !!(q&&q.active)};const nStarted=list.filter(act).length;
   if(f.status==='started')list=list.filter(act);
-  else if(f.status!=='all')list=list.filter(t=>f.status==='locked'?['locked','level'].includes(st.get(t.id)):st.get(t.id)===f.status);
+  else if(f.status!=='all')list=list.filter(t=>f.status==='locked'?['locked','level','gated'].includes(st.get(t.id)):st.get(t.id)===f.status);
   list.sort((a,b)=>(act(b)?1:0)-(act(a)?1:0)||a.l-b.l||a.t.localeCompare(b.t)||a.n.localeCompare(b.n));
   const shown=list.slice(0,f.limit);
   const seg=[...(D.app?[['started','Started']]:[]),['avail','Available'],['locked','Locked'],['done','Done'],['all','All']].map(([k,l])=>`<button data-act="status" data-v="${k}" aria-pressed="${f.status===k}">${l}</button>`).join('');
@@ -361,12 +380,16 @@ function card(t,st,me,ps){
     return `<li class="${got?'got':''}"><input type="checkbox" data-act="obj" data-id="${esc(o.id)}" aria-label="Objective done"${got?' checked':''}${st==='done'?' disabled':''}><span>${esc(o.d)}${okey(o)}${o.f?' <em class="fir">FIR</em>':''}${o.mp.length?` <span class="muted">· ${esc(o.mp.join(', '))}</span>`:''}</span></li>`}).join('');
   const miss=st==='locked'?missing(t,me):[];
   const qs=D.app?qState(t):null;
-  return `<article class="card${st==='done'?' done':''}${qs&&qs.active?' started':''}"><div><h3>${head}${reqs(t)}</h3>${reqEdit(t)}<div class="meta"><span>${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span><span>Lv ${t.l}</span>${logTags(t,st)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}</div></div>
+  return `<article class="card${st==='done'?' done':''}${qs&&qs.active?' started':''}"><div><h3>${head}${reqs(t)}</h3>${reqEdit(t)}<div class="meta"><span>${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span><span>Lv ${t.l}</span>${logTags(t,st)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}${gateTag(t,st,me)}</div></div>
   <div class="side">${dotsFor(t,ps)}${st==='done'?`<button class="btn sm" data-act="undo" data-id="${esc(t.id)}">Undo</button>`:`<button class="btn sm pri" data-act="done" data-id="${esc(t.id)}">Complete</button>`}</div>
   ${miss.length?`<div class="need">Needs ${miss.map(m=>esc(m.n)).join(', ')} · <button class="btn sm" data-act="chain" data-id="${esc(t.id)}">I've done those</button></div>`:''}
   <ul class="objs">${objs}</ul></article>`;
 }
 const when=ts=>{const d=new Date(ts);return d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+function gateTag(t,st,me){if(st!=='gated')return '';const g=gate(t,me);if(!g)return '';
+  if(g.kind==='rep')return `<span class="tag">Needs Fence standing −1 or lower${g.rep!=null?` (yours: ${g.rep})`:' (screenshot the Traders screen)'}</span>`;
+  return `<span class="tag">Needs story: ${esc(g.ch)}</span><button class="btn sm" data-act="storyok" data-v="${esc(g.ch)}">I've reached it</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="storyok"]');if(!b)return;const d=storyDone();d[b.dataset.v]=true;LS.set('tsb-story',d);render()});
 function logTags(t,st){if(!D.app)return '';const q=qState(t);
   if(!q)return st==='avail'&&Object.keys(qlog()).length?'<span class="tag qnot" title="No start found in your game logs">Not started</span>':'';
   if(q.active)return `<span class="tag qon" title="From your game log">Started ${esc(when(q.e.started))}</span>`;
@@ -757,7 +780,7 @@ const qlog=()=>LS.get('tsb-qlog')||{};
 function qState(t){const e=qlog()[t.id];if(!e)return null;const done=meSets.done.has(t.id);
   return {e,active:!done&&!!e.started&&!(e.failed&&e.failed>=e.started),failed:!done&&!!e.failed&&(!e.started||e.failed>=e.started),done}}
 function applyQuests(list){const added=[],ql=qlog();let ch=false;
-  list.forEach(([id,kind,ts])=>{if(!S.byId.has(id))return;const e=ql[id]||(ql[id]={}),t=ts||Date.now(),k=kind==='startedMessageText'?'started':kind==='failMessageText'?'failed':kind==='successMessageText'?'done':'';
+  list.forEach(([id,kind,ts])=>{if(!S.byId.has(id))return;const e=ql[id]||(ql[id]={}),t=ts||Date.now(),k=kind==='startedMessageText'||kind==='description'?'started':kind==='failMessageText'?'failed':kind==='successMessageText'?'done':'';
     if(k&&(!e[k]||t>e[k])){e[k]=t;ch=true}});
   if(ch){LS.set('tsb-qlog',ql);render()}
   list.forEach(([id,kind])=>{if(kind!=='successMessageText'||!S.byId.has(id)||meSets.done.has(id))return;meSets.done.add(id);added.push(S.byId.get(id).n)});
@@ -844,7 +867,8 @@ async function findLogDir(){const c=[LS.get('tsb-logdir')];
   c.push('C:/Battlestate Games/EFT/Logs','C:/Battlestate Games/Escape from Tarkov/Logs','C:/Program Files (x86)/Steam/steamapps/common/Escape from Tarkov/build/Logs','C:/Program Files (x86)/Steam/steamapps/common/Escape from Tarkov/Logs');
   return firstThat(c)}
 async function findShotDir(){return firstThat([LS.get('tsb-shotdir'),'~/Documents/Escape from Tarkov/Screenshots','~/OneDrive/Documents/Escape from Tarkov/Screenshots','~/OneDrive/Dokumente/Escape from Tarkov/Screenshots'])}
-async function logFolders(){return (await D.api.fs.readdir(D.logDir)).filter(e=>e.isDirectory&&/^log_/i.test(e.name)).map(e=>e.name).sort()}
+const logKey=n=>{const m=/log_(\d{4})\.(\d{2})\.(\d{2})_(\d{1,2})-(\d{2})-(\d{2})/.exec(n);return m?m.slice(1).map(x=>x.padStart(2,'0')).join(''):n};
+async function logFolders(){return (await D.api.fs.readdir(D.logDir)).filter(e=>e.isDirectory&&/^log_/i.test(e.name)).map(e=>e.name).sort((a,b)=>logKey(a)<logKey(b)?-1:logKey(a)>logKey(b)?1:0)}
 async function tickLogs(){
   if(!D.logDir||!D.sync.logs)return;const fl=await logFolders();const cur=fl[fl.length-1];if(!cur)return;const dir=D.logDir+'/'+cur;
   for(const f of await D.api.fs.readdir(dir)){if(!f.isFile)continue;const isN=/notifications/i.test(f.name),isA=/application/i.test(f.name);if(!isN&&!isA)continue;
@@ -861,7 +885,7 @@ async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b
   if(first||Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;const map=D.raidMap||S.mapv.map;if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(D.shotDir+'/'+b.n,map)}
 async function scanOldLogs(){if(!D.logDir){D.status='Set the Logs folder first.';render();return}
   D.status='Reading past game logs…';render();let found=[],n=0;
-  try{for(const folder of (await logFolders()).slice(-80)){const dir=D.logDir+'/'+folder;
+  try{for(const folder of await logFolders()){const dir=D.logDir+'/'+folder;
       for(const f of await D.api.fs.readdir(dir)){if(!f.isFile||!/notifications/i.test(f.name))continue;try{found=found.concat(questsFromLog(await D.api.fs.readFile(dir+'/'+f.name,'utf8')));n++}catch(e){}}}
     const added=applyQuests(found);D.status=`Read ${n} log file${n===1?'':'s'}: ${added.length?`ticked ${added.length} quest${added.length===1?'':'s'}: ${added.slice(0,6).join(', ')}${added.length>6?'…':''}`:'nothing new to tick'}.`}
   catch(e){D.status='Could not read the Logs folder ('+(e&&e.message||e)+').'}render()}
@@ -935,11 +959,11 @@ function vDesk(){
      <div class="bar"><label class="chk"><input type="checkbox" id="ttAuto"${D.tt.auto?' checked':''}> Sync every 5 minutes</label>${LS.get('tsb-tttoken')?'<button class="btn sm" data-act="ttforget">Forget token</button>':''}<span class="muted">${esc(D.ttStatus)}</span></div>
      <p class="sum">Make the token on TarkovTracker with <b>team</b> read access, after your squad joins one TarkovTracker team. The token stays on this computer and is never saved to the board.</p>`
     :'<p class="sum">Pages here can\'t reach TarkovTracker, so this sync comes with the Lovable version of the board. Link your TarkovTracker name now and it will pick you up there.</p>';
-  return `<section class="step"><h3>Desktop app</h3>${D.status?`<p class="note" style="margin:6px 0">${esc(D.status)}</p>`:''}
+  return `<section class="step"><h3>Desktop app</h3>
    <ul class="lst chips">${permRow('overlay','Floating window','map over the game')}${permRow('shortcuts','Hotkey','Alt+Shift+M shows or hides')}${permRow('notifications','Notifications','quest completed')}</ul>
    <div class="bar" style="margin-top:10px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?'<span class="muted">Alt+Shift+M shows or hides the board.</span>':''}</div>
    <p class="sum">The game must run in <b>Borderless windowed</b> mode for the floating map to show over it.</p></section>
-   <section class="step wide"><h3>Game folders</h3>${files}</section>
+   <section class="step wide"><h3>Game folders</h3>${D.status?`<p class="note" style="margin:6px 0 10px">${esc(D.status)}</p>`:''}${files}</section>
    ${vStashSettings()}
    <section class="step"><h3>TarkovTracker</h3>${tt}${link}</section>`}
 
@@ -1242,9 +1266,39 @@ function vStashSettings(){
 function vHideout(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Hideout</h3><p>The hideout levels are used by the desktop app\'s stash helper.</p></section>';
   if(!ST.data){loadStash();return `<section class="step"><h3>Hideout</h3><p>${esc(ST.err||'Loading hideout data from Tarkov.dev…')}</p></section>`}
-  const hl=hideoutLevels();
-  return `<section class="step"><h3>Hideout</h3><p class="sum">In the game's Hideout screen, take a screenshot (Print Screen): the levels fill in from the station bar along the bottom. Scroll the bar and take another for the rest. You can also set them here. The stash helper only says "keep" for upgrades you still need.</p>${D.shotDir?'<div class="bar"><button class="btn sm" data-act="hlatest">Read my latest screenshot</button></div>':''}
-   <ul class="lst">${ST.data.hideout.map(st=>{const max=Math.max(0,...st.levels.map(L=>L.l));const cur=Math.min(max,+hl[st.id]||0);return `<li><span style="flex:1">${esc(st.name)}</span><select data-hl="${esc(st.id)}" aria-label="${esc(st.name)} level">${Array.from({length:max+1},(_,i)=>`<option value="${i}"${i===cur?' selected':''}>${i===0?'Not built':'Level '+i}${i===max&&i?' (max)':''}</option>`).join('')}</select></li>`}).join('')}</ul></section>`}
+  const hl=hideoutLevels(),tr=tradersSaved(),byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),stName=new Map(ST.data.hideout.map(x=>[x.id,x.name]));
+  const hrs=t=>t>=86400?`${Math.round(t/3600)} h`:t>=3600?`${(t/3600).toFixed(t<36000?1:0)} h`:t>0?`${Math.max(1,Math.round(t/60))} min`:'instant';
+  let built=0,total=0;const shop=new Map();
+  const cards=ST.data.hideout.map(st=>{const max=Math.max(0,...st.levels.map(L=>L.l)),cur=Math.min(max,+hl[st.id]||0);built+=cur;total+=max;
+    const next=st.levels.find(L=>L.l===cur+1);
+    const stOk=next?(next.st||[]).every(([id,l])=>(+hl[id]||0)>=l):true,trOk=next?(next.tr||[]).every(([n,v])=>{const t=tr[n];return !t||t.ll==null||+t.ll>=v}):true;
+    const state=!next?'max':stOk&&trOk?'ready':'locked';
+    if(next)(next.req||[]).forEach(([id,n,fir])=>{const k=id+(fir?'*':'');shop.set(k,{id,fir,n:(shop.get(k)||{n:0}).n+n})});
+    return {st,max,cur,next,state,stOk,trOk}});
+  const order={ready:0,locked:1,max:2},f=S.hlf||'all';
+  const shown=cards.filter(c=>f==='all'||c.state===f).sort((a,b)=>order[a.state]-order[b.state]||a.st.name.localeCompare(b.st.name));
+  const cnt=k=>cards.filter(c=>c.state===k).length,pct=total?Math.round(built/total*100):0;
+  const reqRow=(ok,txt)=>`<li class="${ok==null?'':ok?'ok':'no'}"><span class="hk">${ok==null?'•':ok?'✓':'✗'}</span>${txt}</li>`;
+  const card=c=>{const {st,max,cur,next,state}=c;
+    const pips=Array.from({length:max},(_,i)=>`<i class="${i<cur?'on':''}"></i>`).join('');
+    const sel=`<select data-hl="${esc(st.id)}" aria-label="${esc(st.name)} level">${Array.from({length:max+1},(_,i)=>`<option value="${i}"${i===cur?' selected':''}>${i===0?'Not built':'Level '+i}</option>`).join('')}</select>`;
+    const reqs=next?[...(next.st||[]).map(([id,l])=>reqRow((+hl[id]||0)>=l,`${esc(stName.get(id)||'Station')} level ${l}`)),
+      ...(next.tr||[]).map(([n,v])=>{const t=tr[n];return reqRow(t&&t.ll!=null?+t.ll>=v:null,`${esc(n||'Trader')} LL${v}`)}),
+      ...(next.sk||[]).map(([n,l])=>reqRow(null,`${esc(n)} skill ${l}`)),
+      ...(next.req||[]).map(([id,n,fir])=>{const it=byId.get(id);return reqRow(null,`${esc(it?it.n:'Item')} <b>×${n>=1000?n.toLocaleString():n}</b>${fir?' <span class="fir">FIR</span>':''}`)})].join(''):'';
+    return `<article class="hcard ${state}">
+      <div class="hh">${st.img?`<img src="${esc(st.img)}" alt="" loading="lazy">`:'<span class="himg"></span>'}<div class="hn"><h4>${esc(st.name)}</h4><div class="pips" aria-label="Level ${cur} of ${max}">${pips}</div></div>${sel}</div>
+      ${next?`<div class="hnext"><span class="tag ${state}">${state==='ready'?'Ready to build':'Needs more first'}</span> Level ${next.l} · ${hrs(next.time)}</div><ul class="hreq">${reqs||'<li>No requirements</li>'}</ul>`:`<div class="hnext"><span class="tag max">Max level</span></div>`}
+    </article>`};
+  const shopList=[...shop.values()].sort((a,b)=>b.n-a.n).slice(0,40).map(x=>{const it=byId.get(x.id);return `<li>${esc(it?it.n:'Item')} <b>×${x.n>=1000?x.n.toLocaleString():x.n}</b>${x.fir?' <span class="fir">FIR</span>':''}</li>`}).join('');
+  return `<section class="hhead step">
+    <div class="hsum"><div><h3>Hideout</h3><p class="sum">Levels fill in when you take a screenshot (Print Screen) on the game's Hideout screen: from the station bar along the bottom and from the station icons on the view. You can also set them here.</p></div>
+      <div class="hprog"><b>${pct}%</b><span>${built} of ${total} levels built</span><div class="bar0"><div style="width:${pct}%"></div></div></div></div>
+    <div class="bar"><div class="seg" role="group" aria-label="Show">${[['all','All',cards.length],['ready','Ready to build',cnt('ready')],['locked','Needs more first',cnt('locked')],['max','Max level',cnt('max')]].map(([k,l,n])=>`<button data-act="hlf" data-v="${k}" aria-pressed="${f===k}">${l} <span class="muted">${n}</span></button>`).join('')}</div>
+      ${D.shotDir?'<button class="btn sm" data-act="hlatest">Read my latest screenshot</button>':''}</div></section>
+   <div class="hgrid">${shown.map(card).join('')||'<p class="muted">Nothing here.</p>'}</div>
+   ${shopList?`<section class="step"><details><summary><b>Items for all your next upgrades</b> <span class="muted">(${shop.size})</span></summary><ul class="hshop">${shopList}</ul></details></section>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hlf"]');if(!b)return;S.hlf=b.dataset.v;render()});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset&&t.dataset.hl){const hl=hideoutLevels();hl[t.dataset.hl]=+t.value;LS.set('tsb-hideout',hl);return}
   if(t.id==='stashTestIn'&&t.files&&t.files[0]){const f=t.files[0];ST.testFile=await f.arrayBuffer();ST.testImg=URL.createObjectURL(f);ST.test=null;ST.testRes=null;render()}});

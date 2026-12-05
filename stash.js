@@ -32,7 +32,7 @@ function prep(crop, f, treat) {
   const z = big.getSize(), bmp = Buffer.from(big.toBitmap());
   for (let i = 0; i < bmp.length; i += 4) {
     const g = 0.114 * bmp[i] + 0.587 * bmp[i + 1] + 0.299 * bmp[i + 2];
-    const v = treat === 'a' ? 255 - g : g > 120 ? 0 : 255;
+    const v = treat === 'a' ? 255 - g : g > (treat === 'c' ? 150 : 120) ? 0 : 255;
     bmp[i] = bmp[i + 1] = bmp[i + 2] = v; bmp[i + 3] = 255;
   }
   return nativeImage.createFromBitmap(bmp, { width: z.width, height: z.height }).toPNG();
@@ -139,31 +139,70 @@ async function readExtracts(img) {
   return { exits: pick(exits), transits: pick(transits) };
 }
 
-/* ---------- menu screenshots: the Hideout screen (station bar along the bottom) ---------- */
+/* Station icons: a 24x24 normalised picture of each icon's white glyph. Built-in ones ship with the app;
+   any station read from the bar adds or refreshes its icon on this computer. */
+const ICON_R = 22, ICON_N = 24;
+let iconLib = null;
+const iconFile = () => path.join(app.getPath('userData'), 'hideout-icons.json');
+function icons() {
+  if (iconLib) return iconLib;
+  iconLib = {};
+  try { Object.assign(iconLib, JSON.parse(fs.readFileSync(path.join(__dirname, 'renderer', 'data', 'hideout-icons.json'), 'utf8')).icons); } catch { /* none */ }
+  try { Object.assign(iconLib, JSON.parse(fs.readFileSync(iconFile(), 'utf8'))); } catch { /* none yet */ }
+  return iconLib;
+}
+// centre of the glyph's bright pixels near a guess (ignores the level number at lower right and the power bolt at upper left)
+function glyphCentre(g, cx, cy, s, xmax) {
+  let sx = 0, sy = 0, n = 0;
+  for (let y = Math.floor(cy - 30 * s); y < cy + 30 * s; y++) for (let x = Math.floor(cx - 30 * s); x < cx + 30 * s; x++) {
+    if (x > xmax || (x > cx + 6 * s && y > cy + 10 * s) || (x < cx - 14 * s && y < cy - 14 * s)) continue;
+    const v = g(x, y); if (v != null && v > 150) { sx += x; sy += y; n++; }
+  }
+  return n > 20 ? [sx / n, sy / n] : [cx, cy];
+}
+function iconSig(g, cx, cy, s, xmax = Infinity) {
+  [cx, cy] = glyphCentre(g, cx, cy, s, xmax);
+  const r = ICON_R * s, x0 = cx - r, y0 = cy - r, step = (2 * r) / ICON_N, d = Math.max(1, step / 3), v = [];
+  for (let j = 0; j < ICON_N; j++) for (let i = 0; i < ICON_N; i++) {
+    if (Math.hypot(i - 11.5, j - 11.5) > 11.5) { v.push(null); continue; }
+    let t = 0, n = 0;
+    for (let yy = y0 + j * step; yy < y0 + (j + 1) * step; yy += d) for (let xx = x0 + i * step; xx < x0 + (i + 1) * step; xx += d) { const q = g(Math.floor(xx), Math.floor(yy)); if (q != null) { t += q; n++; } }
+    v.push(n ? t / n : 0);
+  }
+  const vals = v.filter((a) => a != null), m = vals.reduce((a, b) => a + b, 0) / vals.length, sd = Math.sqrt(vals.reduce((a, b) => a + (b - m) ** 2, 0) / vals.length) || 1;
+  return v.map((a) => (a == null ? 0 : Math.round(((a - m) / sd) * 100)));
+}
+const iconCorr = (a, b) => { let t = 0; for (let i = 0; i < a.length; i++) t += a[i] * b[i]; return t / 10000 / a.length; };
+
+/* ---------- menu screenshots: the Hideout screen ---------- */
 const STATIONS = ['Air Filtering Unit', 'Bitcoin Farm', 'Booze Generator', 'Cultist Circle', 'Gear Rack', 'Generator', 'Gym', 'Hall of Fame', 'Heating', 'Illumination', 'Intelligence Center', 'Lavatory', 'Library', 'Medstation', 'Nutrition Unit', 'Rest Space', 'Scav Case', 'Security', 'Shooting Range', 'Solar Power', 'Stash', 'Vents', 'Water Collector', 'Weapon Rack', 'Workbench'];
 async function readHideout(img) {
   const { width: W, height: H } = img.getSize();
   if (!W || !H) return null;
   const k = H / 1080, y0 = Math.round(0.885 * H), f = (2.5 * 1080) / H;
+  // 1) the station bar along the bottom: names, with the level number by each icon
   const strip = img.crop({ x: 0, y: y0, width: W, height: Math.round(0.08 * H) });
   const { data } = await (await reader()).recognize(prep(strip, f, 'a'), {}, { text: true, blocks: true });
-  const ws = wordsOf(data).filter((w) => w && w.text && String(w.text).trim()).map((w) => ({ t: String(w.text).trim(), x0: w.bbox.x0 / f, x1: w.bbox.x1 / f, y0: y0 + w.bbox.y0 / f, y1: y0 + w.bbox.y1 / f })).sort((a, b) => a.x0 - b.x0);
+  const ws = wordsOf(data).filter((w) => w && w.text && String(w.text).trim()).map((w) => ({ t: String(w.text).trim(), x0: w.bbox.x0 / f, x1: w.bbox.x1 / f, y0: y0 + w.bbox.y0 / f, y1: y0 + w.bbox.y1 / f }));
+  const names = ws.filter((w) => { const yc = (w.y0 + w.y1) / 2; return yc > 0.912 * H && yc < 0.942 * H; }).sort((a, b) => a.x0 - b.x0);
   const found = [];
-  for (let i = 0; i < ws.length; i++) {
+  for (let i = 0; i < names.length; i++) {
+    if (nrm(names[i].t).length < 2) continue;
     let best = null, txt = '';
-    for (let j = i; j < Math.min(ws.length, i + 3); j++) {
-      if (j > i && (ws[j].x0 - ws[j - 1].x1 > 25 * k || Math.abs(ws[j].y0 - ws[i].y0) > 10 * k)) break;
-      txt += nrm(ws[j].t);
+    for (let j = i; j < Math.min(names.length, i + 3); j++) {
+      if (j > i && names[j].x0 - names[j - 1].x1 > 25 * k) break;
+      txt += nrm(names[j].t);
       const hit = STATIONS.find((n) => nrm(n) === txt);
       if (hit) best = { name: hit, j };
     }
-    if (best && !found.some((x) => x.name === best.name)) { found.push({ name: best.name, x0: ws[i].x0, yc: (ws[i].y0 + ws[i].y1) / 2 }); i = best.j; }
+    if (best && !found.some((x) => x.name === best.name)) { found.push({ name: best.name, x0: names[i].x0, yc: (names[i].y0 + names[i].y1) / 2 }); i = best.j; }
   }
-  if (found.length < 3) return null;
+  if (found.length < 3) return null; // not the Hideout screen
   const bmp = img.toBitmap(), dw = await digitReader(), out = [];
+  const g = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return 0.114 * bmp[i] + 0.587 * bmp[i + 1] + 0.299 * bmp[i + 2]; };
+  const lib = icons(), learned = {};
   for (const st of found) {
-    if (st.x0 < 40 * k) continue; // its icon and level are cut off at the screen edge
-    // level: a two-digit number at the icon's lower right, just left of the name
+    if (st.x0 < 60 * k) continue; // its icon and level are cut off at the screen edge
     let level = null;
     for (const th of [110, 0]) {
       const box = { x: Math.round(st.x0 - 36 * k), y: Math.round(st.yc + 16 * k), width: Math.round(31 * k), height: Math.round(22 * k) };
@@ -176,8 +215,30 @@ async function readHideout(img) {
       const i = (Math.round(y) * W + Math.round(x)) * 4, B = bmp[i], G = bmp[i + 1], R = bmp[i + 2]; tot++;
       if (R > 70 && R - B > 50 && G > 0.3 * R && G < 0.75 * R) org++;
     }
+    const orange = tot > 0 && org / tot > 0.2;
     const locked = ws.some((w) => nrm(w.t) === 'locked' && Math.abs(w.x0 - st.x0) < 25 * k && w.y0 > st.yc);
-    out.push({ name: st.name, level, orange: tot > 0 && org / tot > 0.2, locked });
+    out.push({ name: st.name, level, orange, locked, from: 'bar' });
+    if (!orange && !locked) learned[st.name] = iconSig(g, st.x0 - 46 * k, st.yc, k, st.x0 - 6 * k);
+  }
+  if (Object.keys(learned).length) { Object.assign(lib, learned); try { const mine = JSON.parse(await fs.promises.readFile(iconFile(), 'utf8').catch(() => '{}')); await fs.promises.writeFile(iconFile(), JSON.stringify(Object.assign(mine, learned))); } catch { /* keep in memory */ } }
+  // 2) the icons on the hideout view itself: each built station shows its level (03) at its icon's lower right
+  const top = Math.round(0.06 * H), area = { x: 0, y: top, width: W, height: y0 - top }, f3 = (3 * 1080) / H, nums = [];
+  for (const treat of ['a', 'c']) {
+    const r = await (await reader()).recognize(prep(img.crop(area), f3, treat), {}, { text: true, blocks: true });
+    for (const w of wordsOf(r.data)) {
+      const t = String((w && w.text) || '').trim().replace(/[@OØ]/g, '0');
+      if (!/^0?[1-6]$/.test(t)) continue;
+      const x0 = w.bbox.x0 / f3, yy = top + w.bbox.y0 / f3;
+      if (!nums.some((n) => Math.abs(n.x0 - x0) < 8 * k && Math.abs(n.y0 - yy) < 8 * k)) nums.push({ x0, y0: yy, level: +t.slice(-1) });
+    }
+  }
+  const names2 = Object.keys(lib);
+  for (const n of nums) {
+    const v = iconSig(g, n.x0 - 14 * k, n.y0 - 21 * k, k);
+    const sc = names2.map((nm) => [iconCorr(v, lib[nm]), nm]).sort((a, b) => b[0] - a[0]);
+    if (!sc.length || sc[0][0] < 0.45 || sc[0][0] - (sc[1] ? sc[1][0] : 0) < 0.15) continue;
+    if (out.some((o) => o.name === sc[0][1])) continue; // the bar already gave it
+    out.push({ name: sc[0][1], level: n.level, orange: false, locked: false, from: 'icon' });
   }
   return out.length ? { kind: 'hideout', stations: out } : null;
 }
@@ -374,12 +435,12 @@ async function stashData(mode) {
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
   if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 2 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
     const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 2, at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -398,7 +459,13 @@ async function stashData(mode) {
     }
     for (const st of Object.values(hideout || {})) {
       if (!st || !Array.isArray(st.levels)) continue;
-      out.hideout.push({ id: st.id, name: hideoutEn[st.name] || prettify(st.normalizedName), levels: st.levels.map((L) => ({ l: +L.level, req: (L.itemRequirements || []).map((r) => [r.item && r.item.id ? r.item.id : r.item, +r.count || 1, !!(r.attributes && (r.attributes.foundInRaid === true || r.attributes.foundInRaid === 'true'))]) })) });
+      const idOf = (x) => (x && x.id ? x.id : x);
+      out.hideout.push({ id: st.id, name: hideoutEn[st.name] || prettify(st.normalizedName), img: /^https:\/\/assets\.tarkov\.dev\//.test(st.imageLink || '') ? st.imageLink : '',
+        levels: st.levels.map((L) => ({ l: +L.level, time: +L.constructionTime || 0,
+          req: (L.itemRequirements || []).map((r) => [idOf(r.item), +r.count || 1, !!(r.attributes && (r.attributes.foundInRaid === true || r.attributes.foundInRaid === 'true'))]),
+          st: (L.stationLevelRequirements || []).map((r) => [idOf(r.station), +r.level || 1]),
+          tr: (L.traderRequirements || []).map((r) => [TR(idOf(r.trader)) || '', +r.value || 0, r.requirementType || 'loyaltyLevel']),
+          sk: (L.skillRequirements || []).map((r) => [String(r.skill || r.name || '').replace(/([a-z])([A-Z])/g, '$1 $2'), +r.level || 1]) })) });
     }
     out.hideout.sort((a, b) => a.name.localeCompare(b.name));
     for (const t of Object.values(tasks.tasks || tasks || {})) {

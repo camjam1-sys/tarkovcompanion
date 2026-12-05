@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-05e",
+    "title": "New Hideout page and smarter quest locks",
+    "items": [
+      "Game log fixes: quests you start are now recognised in the current game version's log format, and Read past logs goes through all your log folders (it stopped at the newest 80), so older completions like Acquaintance get ticked.",
+      "The Hideout page is redone: a card per station with its picture, level, what the next level needs (stations, trader levels, skills, items, build time), Ready to build / Needs more first / Max level filters, your overall progress, and one list of items for all your next upgrades.",
+      "Hideout screenshots now also read the station icons on the hideout view itself, not just the bar along the bottom.",
+      "Fence's Compensation for Damage quests stay locked until your Fence standing is −1 or lower (from your Traders screenshot).",
+      "Quests that open through the story, like A Wedge Between Us, stay locked until you mark the chapter reached or the game log shows you started them.",
+      "Log reading messages now show in the Game folders card."
+    ]
+  },
+  {
     "id": "2026-12-05d",
     "title": "Updates you can see",
     "items": [
