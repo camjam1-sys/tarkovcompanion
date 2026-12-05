@@ -1,6 +1,7 @@
 // Stash helper, main-process side: a hotkey reads the screen around the cursor, a small card
 // pops up beside the item, and Tarkov.dev data (prices, hideout, quest hand-ins) is fetched and cached.
 // The screen is only looked at: nothing touches the game's files or memory.
+const { StashMatch } = require('./renderer/stash-match.js');
 const { app, BrowserWindow, ipcMain, globalShortcut, desktopCapturer, screen, nativeImage, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -57,7 +58,39 @@ async function scanAt(img, cx, cy) {
       }));
     }
   }
+  // The hover tooltip itself: find its black box near the cursor (the game draws it above or below)
+  // and read it as one clean line. This is the most reliable reading, so it goes in as its own pass.
+  try {
+    const tb = findTooltip(gray, W, H, cx, cy, cell);
+    if (tb) {
+      const lw = await lineReader(), tf = (4 * 1080) / H;
+      const { data } = await lw.recognize(prep(img.crop(clip([tb[0] + 2, tb[1] + 2, tb[2] - 1, tb[3] - 1])), tf, 'a'));
+      const text = String((data && data.text) || '').replace(/\s+/g, ' ').trim();
+      if (text) passes.unshift([{ text, x0: tb[0], y0: tb[1], x1: tb[2], y1: tb[3], dark: true, tip: true }]);
+    }
+  } catch { /* fall back to the other readings */ }
   return { passes, cell, cursor: { x: cx, y: cy } };
+}
+
+// A near-black rectangle about one text line tall, starting within reach of the cursor.
+function findTooltip(gray, W, H, cx, cy, c) {
+  const D = (x, y) => { const g = gray(x, y); return g != null && g < 14; };
+  const x0 = Math.max(0, Math.round(cx - 0.6 * c)), x1 = Math.min(W, Math.round(cx + 2.2 * c));
+  const y0 = Math.max(0, Math.round(cy - 1.6 * c)), y1 = Math.min(H, Math.round(cy + 1.4 * c));
+  const need = Math.round(1.2 * c);
+  for (let y = y0; y < y1; y++) {
+    let run = 0, start = -1;
+    for (let x = x0; x < x1 && run < need; x++) { if (D(x, y)) { if (!run) start = x; run++; } else run = 0; }
+    if (run < need) continue;
+    let L = start; while (L > 0 && D(L - 1, y)) L--;
+    let R = start; while (R < W - 1 && (D(R + 1, y) || D(Math.min(W - 1, R + 3), y))) R++;
+    const darkRow = (yy) => { let n = 0, k = 0; for (let x = L; x < R; x += 3) { k++; if (D(x, yy)) n++; } return n > 0.85 * k; };
+    let T = y; while (T > 0 && darkRow(T - 1)) T--;
+    let B = y; while (B < H - 1 && (darkRow(B + 1) || (B - y < 0.6 * c && D(L + 1, B + 1) && D(R - 1, B + 1)))) B++;
+    const h = B - T, w = R - L;
+    if (h >= 0.25 * c && h <= 1.0 * c && w >= 1.2 * c && w <= 8 * c) return [L, T, R, B];
+  }
+  return null;
 }
 
 /* ---------- the in-raid extract list (double-press O), read from a screenshot ---------- */
@@ -104,6 +137,49 @@ async function readExtracts(img) {
   }
   const pick = (bag) => [...bag.values()].map((v) => v.sort((a, b) => v.filter((x) => x === b).length - v.filter((x) => x === a).length)[0]);
   return { exits: pick(exits), transits: pick(transits) };
+}
+
+/* ---------- menu screenshots: the Hideout screen (station bar along the bottom) ---------- */
+const STATIONS = ['Air Filtering Unit', 'Bitcoin Farm', 'Booze Generator', 'Cultist Circle', 'Gear Rack', 'Generator', 'Gym', 'Hall of Fame', 'Heating', 'Illumination', 'Intelligence Center', 'Lavatory', 'Library', 'Medstation', 'Nutrition Unit', 'Rest Space', 'Scav Case', 'Security', 'Shooting Range', 'Solar Power', 'Stash', 'Vents', 'Water Collector', 'Weapon Rack', 'Workbench'];
+async function readHideout(img) {
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) return null;
+  const k = H / 1080, y0 = Math.round(0.885 * H), f = (2.5 * 1080) / H;
+  const strip = img.crop({ x: 0, y: y0, width: W, height: Math.round(0.08 * H) });
+  const { data } = await (await reader()).recognize(prep(strip, f, 'a'), {}, { text: true, blocks: true });
+  const ws = wordsOf(data).filter((w) => w && w.text && String(w.text).trim()).map((w) => ({ t: String(w.text).trim(), x0: w.bbox.x0 / f, x1: w.bbox.x1 / f, y0: y0 + w.bbox.y0 / f, y1: y0 + w.bbox.y1 / f })).sort((a, b) => a.x0 - b.x0);
+  const found = [];
+  for (let i = 0; i < ws.length; i++) {
+    let best = null, txt = '';
+    for (let j = i; j < Math.min(ws.length, i + 3); j++) {
+      if (j > i && (ws[j].x0 - ws[j - 1].x1 > 25 * k || Math.abs(ws[j].y0 - ws[i].y0) > 10 * k)) break;
+      txt += nrm(ws[j].t);
+      const hit = STATIONS.find((n) => nrm(n) === txt);
+      if (hit) best = { name: hit, j };
+    }
+    if (best && !found.some((x) => x.name === best.name)) { found.push({ name: best.name, x0: ws[i].x0, yc: (ws[i].y0 + ws[i].y1) / 2 }); i = best.j; }
+  }
+  if (found.length < 3) return null;
+  const bmp = img.toBitmap(), dw = await digitReader(), out = [];
+  for (const st of found) {
+    if (st.x0 < 40 * k) continue; // its icon and level are cut off at the screen edge
+    // level: a two-digit number at the icon's lower right, just left of the name
+    let level = null;
+    for (const th of [110, 0]) {
+      const box = { x: Math.round(st.x0 - 36 * k), y: Math.round(st.yc + 16 * k), width: Math.round(31 * k), height: Math.round(22 * k) };
+      const t = ((await dw.recognize(grayPng(img.crop(box), (5 * 1080) / H, th), {}, { text: true })).data.text || '').replace(/[^0-9]/g, '');
+      if (t) { level = +t.slice(-1); break; }
+    }
+    // no number: an orange icon is a station not built yet; "Locked" under the name too
+    let tot = 0, org = 0;
+    for (let x = Math.max(0, st.x0 - 80 * k); x < st.x0 - 10 * k; x += 2 * k) for (let y = st.yc - 30 * k; y < st.yc + 35 * k; y += 2 * k) {
+      const i = (Math.round(y) * W + Math.round(x)) * 4, B = bmp[i], G = bmp[i + 1], R = bmp[i + 2]; tot++;
+      if (R > 70 && R - B > 50 && G > 0.3 * R && G < 0.75 * R) org++;
+    }
+    const locked = ws.some((w) => nrm(w.t) === 'locked' && Math.abs(w.x0 - st.x0) < 25 * k && w.y0 > st.yc);
+    out.push({ name: st.name, level, orange: tot > 0 && org / tot > 0.2, locked });
+  }
+  return out.length ? { kind: 'hideout', stations: out } : null;
 }
 
 /* ---------- menu screenshots: the Traders screen (standing under each trader) ---------- */
@@ -163,22 +239,30 @@ async function readTraders(img) {
 
 /* ---------- Stash tab: read every item label on a whole screenshot ---------- */
 // Container windows opened over the gear screen have a 1px gold frame: long gold lines at the top and bottom.
-function goldWindows(img, cell) {
+// Item windows opened on top of the stash (a container, a wallet, a case): a 1px grey or gold frame
+// next to black, a matching top and bottom edge, and the red close button in the title bar's right end.
+function popWindows(img, cell) {
   const { width: W, height: H } = img.getSize(), b = img.toBitmap(), runs = [], out = [];
-  const gold = (i) => { const B = b[i], G = b[i + 1], R = b[i + 2]; return R > 180 && G > 150 && B > 60 && B < 140 && R - B > 90; };
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      if (!gold((y * W + x) * 4)) continue;
-      const s0 = x; while (x < W && gold((y * W + x) * 4)) x++;
-      if (x - s0 >= 3 * cell) runs.push([y, s0, x]);
-    }
+  const at = (x, y) => (y * W + x) * 4;
+  const line = (i) => { const B = b[i], G = b[i + 1], R = b[i + 2]; return (R > 180 && G > 150 && B > 60 && B < 140 && R - B > 90) || (R >= 75 && R <= 105 && G >= 80 && G <= 108 && B >= 84 && B <= 112 && Math.abs(B - R) < 14); };
+  const blk = (x, y) => { if (y < 0 || y >= H) return true; const i = at(x, y); return b[i] + b[i + 1] + b[i + 2] < 30; };
+  const edge = (x, y) => line(at(x, y)) && (blk(x, y - 1) || blk(x, y + 1));
+  for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) {
+    if (!edge(x, y)) continue;
+    const s0 = x; while (x < W && edge(x, y)) x++;
+    if (x - s0 >= 3 * cell) runs.push([y, s0, x]);
   }
   for (const [y, a, c] of runs) {
     if (out.some((r) => Math.abs(r.y - y) < 4 && Math.abs(r.x - a) < 6)) continue;
-    const bot = runs.find(([y2, a2, c2]) => y2 - y >= 2 * cell && Math.abs(a2 - a) <= 6 && Math.abs(c2 - c) <= 6);
-    if (bot) out.push({ x: a, y, width: c - a, height: bot[0] - y, kind: 'window' });
+    const bot = runs.filter(([y2, a2, c2]) => y2 - y >= 2 * cell && Math.abs(a2 - a) <= 6 && Math.abs(c2 - c) <= 6);
+    if (!bot.length) continue;
+    let red = 0;
+    for (let xx = Math.max(0, c - 30); xx < c - 2; xx++) for (let yy = y + 2; yy < Math.min(H, y + 0.45 * cell); yy++) { const i = at(xx, Math.round(yy)), B = b[i], G = b[i + 1], R = b[i + 2]; if (R > 40 && R > 2.5 * G && R > 2.5 * B) red++; }
+    if (red < 6) continue;
+    const yb = Math.max(...bot.filter((r) => r[0] - bot[0][0] <= 12).map((r) => r[0]));
+    out.push({ x: a, y, width: c - a, height: yb - y, kind: 'window' });
   }
-  return out;
+  return out.filter((o) => !out.some((p) => p !== o && p.x <= o.x + 2 && p.y <= o.y + 2 && p.x + p.width >= o.x + o.width - 2 && p.y + p.height >= o.y + o.height - 2));
 }
 
 // 1) a coarse read in overlapping strips finds some labels; 2) labels that are real short names show where
@@ -192,14 +276,18 @@ async function readStashShot(img, shorts) {
     return wordsOf(data).filter((x) => x && x.text && String(x.text).trim() && (x.confidence == null || x.confidence > 30))
       .map((x) => ({ text: String(x.text).trim(), x0: box.x + x.bbox.x0 / f, y0: box.y + x.bbox.y0 / f, x1: box.x + x.bbox.x1 / f, y1: box.y + x.bbox.y1 / f }));
   };
-  // Only the stash panel (right side) and container windows opened on top (they have a thin gold frame) are read:
-  // the gear, pockets, rig and backpack on the left are skipped.
-  const regions = [{ x: Math.max(0, Math.round(W - 0.645 * H)), y: 0, width: W - Math.max(0, Math.round(W - 0.645 * H)), height: H, kind: 'stash' }, ...goldWindows(img, cell)];
-  const coarse = [];
+  // Pop-up windows open on top of the stash: read only those. Otherwise read the whole screen
+  // except the game's own menus, tabs and bars, the equipment slots, pouch, special slots and quick-use bar.
+  const wins = popWindows(img, cell);
+  const regions = wins.length ? wins : [{ x: 0, y: Math.round(0.07 * H), width: W, height: Math.round(0.89 * H), kind: 'screen' }];
+  let coarse = [];
   for (const R of regions) for (let y = R.y; y < R.y + R.height; y += 3 * cell) {
     const h = Math.round(Math.min(4 * cell, R.y + R.height - y)); if (h < 8) break;
     coarse.push(...(await read({ x: R.x, y: Math.round(y), width: R.width, height: h }, 2.5 / k, 'a')));
   }
+  const skip = wins.length ? [] : StashMatch.chromeSkips(coarse, cell);
+  const skipped = (x) => { const cx = (x.x0 + x.x1) / 2, cy = (x.y0 + x.y1) / 2; return skip.some((r) => cx >= r.x && cx <= r.x + r.width && cy >= r.y && cy <= r.y + r.height); };
+  coarse = coarse.filter((x) => !skipped(x));
   const inR = (x, y) => regions.findIndex((R) => x >= R.x && x <= R.x + R.width && y >= R.y && y <= R.y + R.height);
   const groups = [];
   for (const x of coarse) {
@@ -222,7 +310,7 @@ async function readStashShot(img, shorts) {
       bandsA.push(...(await read(box, 3 / k, 'a'))); bandsB.push(...(await read(box, 3 / k, 'b')));
     }
   }
-  return { W, H, cell, regions, passes: [coarse, bandsA, bandsB], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
+  return { W, H, cell, regions, skip, passes: [coarse, bandsA.filter((x) => !skipped(x)), bandsB.filter((x) => !skipped(x))], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
 }
 
 /* ---------- the pop-up card ---------- */
@@ -344,7 +432,7 @@ function setup(boardGetter) {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return null;
-    return readTraders(img);
+    return (await readTraders(img)) || readHideout(img);
   });
   ipcMain.handle('stash:scanShot', async (_e, src, shorts) => {
     let img = null;

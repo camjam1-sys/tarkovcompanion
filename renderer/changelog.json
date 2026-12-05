@@ -1,0 +1,43 @@
+[
+  {
+    "id": "2026-12-05c",
+    "title": "Cleaner settings, game edition, better stash reading",
+    "items": [
+      "Hideout levels from screenshots: take a screenshot on the Hideout screen and station levels fill in from the bar along the bottom. Scroll the bar and take another for the rest.",
+      "Settings is laid out in cards side by side, with rarely used parts folded away.",
+      "Choose your game edition in Settings. It sets your starting stash level on the Hideout page.",
+      "Stash tab: when item windows are open on top of your stash, only those windows are read. Otherwise everything is read except the game's menus and tabs, your equipped slots, pouch, special slots and the quick-use bar.",
+      "Extract list: read from your in-raid screenshots even with position sharing off, and a Read extracts button on the map if it was missed."
+    ]
+  },
+  {
+    "id": "2026-12-05b",
+    "title": "Quests from your game log",
+    "items": [
+      "Quests you've started in game show a green Started tag with the date, and come first in the list.",
+      "New Started filter on the Quests tab. Failed quests are marked too.",
+      "Press Read past logs (Settings → Desktop app) once to pick up quests you started before installing.",
+      "This What's new pop-up appears after each update.",
+      "Alt+Shift+I reads the game's hover tooltip much more reliably, including when it pops up above the cursor (gear slots, ammo).",
+      "Messages at the top of the page (like trader standings) now go away on their own, when you change tabs, or with the × button."
+    ]
+  },
+  {
+    "id": "2026-12-05a",
+    "title": "Stash and traders",
+    "items": [
+      "Trader loyalty levels are read from the crown or I / II / III badge.",
+      "Trader standings read more accurately."
+    ]
+  },
+  {
+    "id": "2026-12-04",
+    "title": "Stash helper and extracts",
+    "items": [
+      "Alt+Shift+I on a hovered item: keep, flea or trader, with PvE prices.",
+      "Stash tab outlines every item on a stash screenshot.",
+      "Screenshot your extract list (double-press O) and the map shows only your extracts, green and yellow with squadmates.",
+      "Quick mark extracts in Map Setup, and optional screenshot clean-up."
+    ]
+  }
+]

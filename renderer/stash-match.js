@@ -58,7 +58,7 @@
       segs.forEach((sg) => {
         for (let i = 0; i < sg.length; i++) for (let j = i; j < Math.min(sg.length, i + 5); j++) {
           const part = sg.slice(i, j + 1);
-          out.push({ text: part.map((w) => w.text).join(' '), dark: part.every((w) => w.dark), x0: part[0].x0, x1: part[part.length - 1].x1, y0: Math.min(...part.map((w) => w.y0)), y1: Math.max(...part.map((w) => w.y1)), whole: i === 0 && j === sg.length - 1 });
+          out.push({ text: part.map((w) => w.text).join(' '), dark: part.every((w) => w.dark), tip: part.every((w) => w.tip), x0: part[0].x0, x1: part[part.length - 1].x1, y0: Math.min(...part.map((w) => w.y0)), y1: Math.max(...part.map((w) => w.y1)), whole: i === 0 && j === sg.length - 1 });
         }
       });
     });
@@ -72,14 +72,14 @@
     const consider = (r) => { if (!best || r.score > best.score) best = r; };
     for (const c of cands) {
       // 1) the hover tooltip: a full item name on the game's near-black tooltip box, just beside the cursor
-      if (c.dark && c.x0 > cursor.x - cell * 0.3 && c.x0 < cursor.x + cell * 1.6 && c.y0 > cursor.y - cell * 0.2 && c.y0 < cursor.y + cell * 1.2 && norm(c.text).length >= 5) {
+      if (c.dark && c.x0 > cursor.x - cell * 0.5 && c.x0 < cursor.x + cell * 1.6 && c.y0 > cursor.y - cell * 1.7 && c.y0 < cursor.y + cell * 1.2 && norm(c.text).length >= 5) {
         const f = lookup(idx, c.text, 'full');
         // a tooltip shows a full name: long, or several words (short names like "Helix" are not enough)
-        if (f && f.items.some((it) => /\s/.test(String(it.n).trim()) || norm(it.n).length >= 9)) consider({ how: 'tooltip', items: f.items, text: c.text, sim: f.sim, score: 2 + f.sim - Math.hypot(c.x0 - cursor.x, c.y0 - cursor.y) / (cell * 20) });
+        if (f && f.items.some((it) => /\s/.test(String(it.n).trim()) || norm(it.n).length >= 9)) consider({ how: 'tooltip', items: f.items, text: c.text, sim: f.sim, score: 2 + f.sim + (c.tip ? 0.5 : 0) - Math.hypot(c.x0 - cursor.x, c.y0 - cursor.y) / (cell * 20) });
       }
       // 2) the item's own short name: above the cursor, its right edge at or right of it
       const dy = cursor.y - c.y0, dx = c.x1 - cursor.x;
-      if (dy > -cell * 0.3 && dy < cell * 6 && dx > -cell * 0.3 && dx < cell * 6 && c.y1 < cursor.y + cell * 0.35) {
+      if (!c.dark && dy > -cell * 0.3 && dy < cell * 6 && dx > -cell * 0.3 && dx < cell * 6 && c.y1 < cursor.y + cell * 0.35) {
         const f = lookup(idx, c.text, 'short') || (norm(c.text).length >= 6 ? lookup(idx, c.text, 'full') : null);
         const score = f ? f.sim - (Math.max(0, dy) + 0.35 * Math.max(0, dx)) / (cell * 8) + (c.whole ? 0.02 : 0) : 0;
         if (f && score >= 0.55) consider({ how: 'label', items: f.items, text: c.text, sim: f.sim, score });
@@ -123,5 +123,34 @@
     return out.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
   }
 
-  root.StashMatch = { norm, lev, sim, buildIndex, lookup, candidates, pick, scanAll };
+
+  /* Parts of the game's own screen that are never stash items: the equipment slots on the character
+     (found by their headings), the secure pouch and special slots, and the quick-use bar.
+     Returns rectangles [{x,y,width,height}] to skip. Sizes are in stash cells from each heading's top-left. */
+  const CHROME = [
+    [['EARPIECE', 'HEADWEAR', 'FACECOVER', 'EYEWEAR'], 2.2, 2.4], [['ARMBAND', 'DOGTAG'], 2.2, 1.25],
+    [['BODYARMOR'], 2.3, 2.45], [['HOLSTER', 'SHEATH', 'SCABBARD'], 2.2, 2.5], [['ONSLING', 'ONBACK'], 5.1, 2.5],
+    [['TACTICALRIG', 'BACKPACK'], 2.2, 2.45], [['SPECIALSLOTS'], 2.9, 2.7], [['POUCH'], 7.4, 2.5], [['QUICKUSE'], 13.6, 1.8, 0.4],
+  ];
+  function chromeSkips(words, cell) {
+    const ws = words.filter((w) => w && w.text).map((w) => ({ ...w, yc: (w.y0 + w.y1) / 2 })).sort((a, b) => a.yc - b.yc || a.x0 - b.x0);
+    const lines = [];
+    ws.forEach((w) => { const l = lines.find((L) => Math.abs(L.yc - w.yc) < cell * 0.2); if (l) l.ws.push(w); else lines.push({ yc: w.yc, ws: [w] }); });
+    const out = [];
+    for (const L of lines) {
+      L.ws.sort((a, b) => a.x0 - b.x0);
+      for (let i = 0; i < L.ws.length; i++) {
+        let txt = '';
+        for (let j = i; j < Math.min(L.ws.length, i + 3); j++) {
+          if (j > i && L.ws[j].x0 - L.ws[j - 1].x1 > cell * 0.4) break;
+          txt += String(L.ws[j].text).toUpperCase().replace(/[^A-Z]/g, '');
+          const hit = CHROME.find(([keys]) => keys.includes(txt));
+          if (hit) { const [, w, h, back = 0.15] = hit, x0 = L.ws[i].x0 - back * cell, y0 = L.ws[i].y0 - 0.15 * cell; out.push({ x: x0, y: y0, width: w * cell + back * cell, height: h * cell }); }
+        }
+      }
+    }
+    return out;
+  }
+
+  root.StashMatch = { norm, lev, sim, buildIndex, lookup, candidates, pick, scanAll, chromeSkips };
 })(typeof window !== 'undefined' ? window : module.exports);

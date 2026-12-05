@@ -28,7 +28,8 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - PvE or PvP prices from Tarkov.dev, refreshed every hour.
 
 ### Hideout and traders
-- Set your hideout station levels so "keep" only counts upgrades you still need.
+- Hideout station levels fill in from screenshots of the Hideout screen (or set them by hand), so "keep" only counts upgrades you still need.
+- Pick your game edition in Settings for your starting stash level.
 - Screenshot the Traders screen and your standing and loyalty level fill in for each trader.
 
 ### Housekeeping
@@ -51,6 +52,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 | **Print Screen** in raid | Shares your position with the squad |
 | Double-press **O**, then **Print Screen** | Reads your available extracts |
 | **Print Screen** on the Traders screen | Updates trader standings and loyalty levels |
+| **Print Screen** on the Hideout screen | Updates station levels from the bar along the bottom (scroll it and repeat for the rest) |
 | **Print Screen** on your stash | Ready for the **Stash** tab |
 
 ### Full-screen map
