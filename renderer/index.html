@@ -884,7 +884,10 @@ async function tickLogs(){
 async function newestShot(){const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&SHOT.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b||b.n===D.lastShot)return;const first=D.lastShot===undefined;D.lastShot=b.n;
-  if(first||Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;const map=D.raidMap||S.mapv.map;if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(D.shotDir+'/'+b.n,map)}
+  if(first||Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;
+  // screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
+  if(await readMenuShot(D.shotDir+'/'+b.n))return;
+  const map=D.raidMap||S.mapv.map;if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(D.shotDir+'/'+b.n,map)}
 async function scanOldLogs(){if(!D.logDir){D.status='Set the Logs folder first.';render();return}
   D.status='Reading past game logs…';render();let found=[],n=0;
   try{for(const folder of await logFolders()){const dir=D.logDir+'/'+folder;
@@ -1142,11 +1145,11 @@ function applyQuestShot(q){const n=x=>StashMatch.norm(String(x));const a=n(q.tit
   if(q.state==='completed'&&!meSets.done.has(best.id)){applyQuests([[best.id,'successMessageText',Date.now()]]);S.note=`From your screenshot: ${best.n} is completed.`;render()}
   else if(q.state==='started'){applyQuests([[best.id,'startedMessageText',Date.now()]])}}
 async function readMenuShot(path){if(!N2||!N2.shotMenu)return;
-  try{const r=await N2.shotMenu(path);if(r&&r.kind==='hideout')return applyHideoutShot(r);if(!r||r.kind!=='traders')return;if(r.quest)applyQuestShot(r.quest);const saved=tradersSaved(),got=[];
+  try{const r=await N2.shotMenu(path);if(r&&r.kind==='hideout')return (await applyHideoutShot(r))||1;if(!r||r.kind!=='traders')return;if(r.quest)applyQuestShot(r.quest);const saved=tradersSaved(),got=[];
     r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null||t.ll){saved[t.name]={rep:v!=null?v:(saved[t.name]||{}).rep,ll:t.ll||null,at:Date.now()};got.push(`${t.name} ${v!=null?v:'?'}${t.ll?' (LL'+t.ll+')':''}`)}});
-    if(got.length){LS.set('tsb-traders',saved);S.note=`Read trader standings: ${got.join(', ')}.`;render()}return got.length}catch(e){return 0}}
+    if(got.length){LS.set('tsb-traders',saved);S.note=`Read trader standings: ${got.join(', ')}.`;render()}return got.length||1}catch(e){return 0}}
 async function tickMenuShots(){if(!D.shotDir)return;
-  const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)).map(e=>e.name).sort().slice(-4);
+  const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)&&!SHOT.test(e.name)).map(e=>e.name).sort().slice(-4);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}
   if(!best)return;if(D.lastMenuShot===undefined){D.lastMenuShot=best.n;return}
   if(best.n===D.lastMenuShot)return;D.lastMenuShot=best.n;if(Date.now()-best.t>3*60000)return;readMenuShot(D.shotDir+'/'+best.n)}

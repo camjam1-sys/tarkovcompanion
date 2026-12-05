@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05g",
+    "title": "Fixes",
+    "items": [
+      "Screenshots taken in the hideout or on menus are no longer shared as your position (the game puts a position in their names too).",
+      "Stash tab: a word inside a longer label (like \"battery\" in \"Car battery\") is no longer read as a separate item that could hide the real one."
+    ]
+  },
+  {
     "id": "2026-12-05f",
     "title": "Catching quests the game log missed",
     "items": [
