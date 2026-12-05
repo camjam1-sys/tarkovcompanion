@@ -1063,8 +1063,8 @@ function loyaltyOf(name,standing){const t=ST.data&&ST.data.traders&&ST.data.trad
   let l=1;t.levels.forEach(L=>{if(L.l>l&&(+S.me.lvl||1)>=L.lvl&&standing>=L.rep)l=L.l});return {l,max:Math.max(...t.levels.map(L=>L.l))}}
 async function readMenuShot(path){if(!N2||!N2.shotMenu)return;
   try{const r=await N2.shotMenu(path);if(!r||r.kind!=='traders')return;const saved=tradersSaved(),got=[];
-    r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null){saved[t.name]={rep:v,at:Date.now()};got.push(`${t.name} ${v}`)}});
-    if(got.length){LS.set('tsb-traders',saved);S.note=`Read trader standings: ${got.join(', ')}.`;render()}}catch(e){}}
+    r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null||t.ll){saved[t.name]={rep:v!=null?v:(saved[t.name]||{}).rep,ll:t.ll||null,at:Date.now()};got.push(`${t.name} ${v!=null?v:'?'}${t.ll?' (LL'+t.ll+')':''}`)}});
+    if(got.length){LS.set('tsb-traders',saved);S.note=`Read trader standings: ${got.join(', ')}.`;render()}return got.length}catch(e){return 0}}
 async function tickMenuShots(){if(!D.shotDir)return;
   const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)&&!SHOT.test(e.name)).map(e=>e.name).sort().slice(-4);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}
@@ -1072,8 +1072,9 @@ async function tickMenuShots(){if(!D.shotDir)return;
   if(best.n===D.lastMenuShot)return;D.lastMenuShot=best.n;if(Date.now()-best.t>3*60000)return;readMenuShot(D.shotDir+'/'+best.n)}
 setInterval(()=>{if(D.on&&D.sync.pos)tickMenuShots().catch(()=>{})},5000);
 function vTraders(){const saved=tradersSaved(),list=(ST.data&&ST.data.traders||[]).filter(t=>t.levels.length>1&&(saved[t.name]||['Prapor','Therapist','Fence','Skier','Peacekeeper','Mechanic','Ragman','Jaeger','Ref'].includes(t.name)));
-  return `<section class="step"><h3>Traders</h3><p class="sum">Take a screenshot of the in-game <b>Traders</b> screen and your standings fill in here. Loyalty levels are worked out from your standing and player level (money spent with a trader isn't on screen, so it's assumed to be met).</p>
-   <ul class="lst">${list.map(t=>{const sv=saved[t.name];const ll=sv?loyaltyOf(t.name,sv.rep):null;return `<li>${t.img?`<img class="trimg" src="${esc(t.img)}" alt="">`:''}<span style="flex:1">${esc(t.name)}</span><input type="number" step="0.01" data-trep="${esc(t.name)}" value="${sv?esc(sv.rep):''}" placeholder="standing" style="width:90px" aria-label="${esc(t.name)} standing"><span class="tag">${ll?`LL ${ll.l}${ll.l===ll.max?' (max)':''}`:'not read yet'}</span></li>`}).join('')||'<li class="muted">Loading traders…</li>'}</ul></section>`}
+  return `<section class="step"><h3>Traders</h3><p class="sum">Take a screenshot of the in-game <b>Traders</b> screen: the app picks it up within a few seconds and fills in each standing and loyalty level (from the crown or I / II / III badge). A level marked "est." is worked out from standing and player level instead. Fix any number by typing it in.</p><div class="bar"><button class="btn sm" data-act="trlatest">Read my latest screenshot</button></div>
+   <ul class="lst">${list.map(t=>{const sv=saved[t.name];const est=sv&&sv.rep!=null?loyaltyOf(t.name,sv.rep):null;const ll=sv&&sv.ll?{l:sv.ll,max:est?est.max:4,read:true}:est;return `<li>${t.img?`<img class="trimg" src="${esc(t.img)}" alt="">`:''}<span style="flex:1">${esc(t.name)}</span><input type="number" step="0.01" data-trep="${esc(t.name)}" value="${sv?esc(sv.rep):''}" placeholder="standing" style="width:90px" aria-label="${esc(t.name)} standing"><span class="tag" title="${ll&&ll.read?'Read from the badge':'Worked out from standing and level'}">${ll?`LL ${ll.l}${ll.l===ll.max?' (max)':''}${ll.read?'':' (est.)'}`:'not read yet'}</span></li>`}).join('')||'<li class="muted">Loading traders…</li>'}</ul></section>`}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="trlatest"]'))return;const nb=await newestAnyShot().catch(()=>null);if(!nb){S.note='No screenshots found.';render();return}const n=await readMenuShot(D.shotDir+'/'+nb.n);if(!n){S.note="That screenshot doesn't look like the Traders screen.";render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.trep){const saved=tradersSaved(),v=parseFloat(t.value);if(isFinite(v))saved[t.dataset.trep]={rep:v,at:Date.now()};else delete saved[t.dataset.trep];LS.set('tsb-traders',saved);render()}});
 
 
@@ -1090,7 +1091,7 @@ const SB={res:null,busy:false,err:'',filter:'all',pick:null,from:''};
 async function newestAnyShot(){if(!D.shotDir)return null;const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;render();
-  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';SB.items=planStash(StashMatch.scanAll(r.passes,r.cell,ST.idx))}
+  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});SB.items=planStash(StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside))}
   catch(e){SB.err='That screenshot could not be read ('+String(e&&e.message||e).slice(0,120)+').'}
   SB.busy=false;render()}
 /* keep only as many of each item as quests and the hideout still need; the rest get a sell verdict */

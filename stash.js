@@ -131,21 +131,56 @@ async function readTraders(img) {
   }
   if (seen.size < 4) return null;
   const k = H / 1080, dw = await digitReader(), out = [];
-  for (const [name, b] of seen) {
-    const cx = (b.x0 + b.x1) / 2;
-    const box = { x: Math.max(0, Math.round(cx - 22 * k)), y: Math.round(b.y1 + 18 * k), width: Math.round(84 * k), height: Math.round(24 * k) };
+  const bmp = img.toBitmap(), gray = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return 255; const i = (y * W + x) * 4; return 0.114 * bmp[i] + 0.587 * bmp[i + 1] + 0.299 * bmp[i + 2]; };
+  // loyalty badge (top-left of the portrait): a crown is LL4; otherwise I, II or III upright bars
+  const badge = (cx, y1) => {
+    const xs = [], rows = [];
+    for (let x = cx - 51 * k; x <= cx - 36 * k; x += k) xs.push(x);
+    for (let y = y1 - 101 * k; y <= y1 - 86 * k; y += k) rows.push(xs.map((x) => gray(x, y) < 110));
+    const used = rows.filter((r) => r.filter(Boolean).length >= 2); // stray edge pixels don't count
+    if (used.length < 5) return null;
+    const runs = (r) => { const out = []; let n = 0; r.forEach((d) => { if (d) n++; else if (n) { out.push(n); n = 0; } }); if (n) out.push(n); return out; };
+    const top = Math.max(...runs(used[0])), bot = Math.max(...runs(used[used.length - 1]));
+    if (bot >= 7 && top <= 3) return 4;
+    const mid = runs(used[Math.floor(used.length / 2)]).length;
+    return mid >= 1 && mid <= 3 ? mid : null;
+  };
+  const ys = [...seen.values()].map((b) => b.y1).sort((a, b) => a - b), rowY = ys[Math.floor(ys.length / 2)]; // all names sit on one row
+  for (const [name, b0] of seen) {
+    const b = { ...b0, y1: Math.abs(b0.y1 - rowY) < 8 * k ? rowY : b0.y1 }, cx = (b.x0 + b.x1) / 2;
+    // the standing sits just under the name; stop before the restock timer below it
+    const box = { x: Math.max(0, Math.round(cx - 16 * k)), y: Math.round(b.y1 + 10 * k), width: Math.round(78 * k), height: Math.round(21 * k) };
     if (box.y + box.height > H || box.x + box.width > W) continue;
     const crop = img.crop(box), reads = [];
-    for (const [ff, treat] of [[4, 'a'], [4, 'b'], [5, 'a']]) {
+    for (const [ff, treat] of [[4, 'a'], [4, 'b'], [5, 'a'], [6, 'a']]) {
       const t = ((await dw.recognize(prep(crop, ff * 1080 / H, treat), {}, { text: true })).data.text || '').replace(/[^0-9.-]/g, '');
       if (t) reads.push(t);
     }
-    if (reads.length) out.push({ name, reads });
+    if (reads.length) out.push({ name, reads, ll: badge(cx, b.y1) });
   }
   return out.length ? { kind: 'traders', traders: out } : null;
 }
 
 /* ---------- Stash tab: read every item label on a whole screenshot ---------- */
+// Container windows opened over the gear screen have a 1px gold frame: long gold lines at the top and bottom.
+function goldWindows(img, cell) {
+  const { width: W, height: H } = img.getSize(), b = img.toBitmap(), runs = [], out = [];
+  const gold = (i) => { const B = b[i], G = b[i + 1], R = b[i + 2]; return R > 180 && G > 150 && B > 60 && B < 140 && R - B > 90; };
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!gold((y * W + x) * 4)) continue;
+      const s0 = x; while (x < W && gold((y * W + x) * 4)) x++;
+      if (x - s0 >= 3 * cell) runs.push([y, s0, x]);
+    }
+  }
+  for (const [y, a, c] of runs) {
+    if (out.some((r) => Math.abs(r.y - y) < 4 && Math.abs(r.x - a) < 6)) continue;
+    const bot = runs.find(([y2, a2, c2]) => y2 - y >= 2 * cell && Math.abs(a2 - a) <= 6 && Math.abs(c2 - c) <= 6);
+    if (bot) out.push({ x: a, y, width: c - a, height: bot[0] - y, kind: 'window' });
+  }
+  return out;
+}
+
 // 1) a coarse read in overlapping strips finds some labels; 2) labels that are real short names show where
 // each item grid's rows are; 3) each row's thin label band is read on its own (much more reliable).
 async function readStashShot(img, shorts) {
@@ -157,28 +192,37 @@ async function readStashShot(img, shorts) {
     return wordsOf(data).filter((x) => x && x.text && String(x.text).trim() && (x.confidence == null || x.confidence > 30))
       .map((x) => ({ text: String(x.text).trim(), x0: box.x + x.bbox.x0 / f, y0: box.y + x.bbox.y0 / f, x1: box.x + x.bbox.x1 / f, y1: box.y + x.bbox.y1 / f }));
   };
+  // Only the stash panel (right side) and container windows opened on top (they have a thin gold frame) are read:
+  // the gear, pockets, rig and backpack on the left are skipped.
+  const regions = [{ x: Math.max(0, Math.round(W - 0.645 * H)), y: 0, width: W - Math.max(0, Math.round(W - 0.645 * H)), height: H, kind: 'stash' }, ...goldWindows(img, cell)];
   const coarse = [];
-  for (let y = 0; y < H; y += 3 * cell) { const h = Math.round(Math.min(4 * cell, H - y)); if (h < 8) break; coarse.push(...(await read({ x: 0, y: Math.round(y), width: W, height: h }, 2.5 / k, 'a'))); }
+  for (const R of regions) for (let y = R.y; y < R.y + R.height; y += 3 * cell) {
+    const h = Math.round(Math.min(4 * cell, R.y + R.height - y)); if (h < 8) break;
+    coarse.push(...(await read({ x: R.x, y: Math.round(y), width: R.width, height: h }, 2.5 / k, 'a')));
+  }
+  const inR = (x, y) => regions.findIndex((R) => x >= R.x && x <= R.x + R.width && y >= R.y && y <= R.y + R.height);
   const groups = [];
   for (const x of coarse) {
     const t = x.text.toLowerCase().replace(/[^a-z0-9]+/g, '');
     if (t.length < 3 || !known.has(t)) continue;
     const top = x.y0 - 4 * k, ph = ((top % cell) + cell) % cell;
-    let g = groups.find((G) => Math.min(Math.abs(G.ph - ph), cell - Math.abs(G.ph - ph)) < 5 * k);
-    if (!g) groups.push((g = { ph, xs: [], ys: [] }));
+    const ri = inR(x.x1 - 2, x.y0 + 2);
+    let g = groups.find((G) => G.ri === ri && Math.min(Math.abs(G.ph - ph), cell - Math.abs(G.ph - ph)) < 5 * k);
+    if (!g) groups.push((g = { ph, ri, xs: [], ys: [] }));
     g.xs.push(x.x1); g.ys.push(top);
   }
   const bandsA = [], bandsB = [];
   for (const g of groups) {
     if (g.xs.length < 2) continue;
-    const x0 = Math.max(0, Math.min(...g.xs) - 4 * cell), x1 = Math.min(W, Math.max(...g.xs) + cell);
+    const R = regions[g.ri] || { x: 0, y: 0, width: W, height: H };
+    const x0 = Math.max(R.x, Math.min(...g.xs) - 4 * cell), x1 = Math.min(R.x + R.width, Math.max(...g.xs) + cell);
     for (let t = Math.min(...g.ys) - 2 * cell; t <= Math.max(...g.ys) + 3 * cell; t += cell) {
-      if (t < 0 || t + 17 * k >= H) continue;
+      if (t < R.y || t + 17 * k >= Math.min(H, R.y + R.height)) continue;
       const box = { x: Math.round(x0), y: Math.round(t + k), width: Math.round(x1 - x0), height: Math.round(16 * k) };
       bandsA.push(...(await read(box, 3 / k, 'a'))); bandsB.push(...(await read(box, 3 / k, 'b')));
     }
   }
-  return { W, H, cell, passes: [coarse, bandsA, bandsB], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
+  return { W, H, cell, regions, passes: [coarse, bandsA, bandsB], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
 }
 
 /* ---------- the pop-up card ---------- */
