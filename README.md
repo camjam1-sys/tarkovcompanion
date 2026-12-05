@@ -7,7 +7,8 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 ### Quests
 - Every quest with its trader, level, keys, markers and cameras, plus Kappa and Lightkeeper tags.
 - Squad progress side by side: see who can do what, and what you can queue together.
-- Finished quests tick themselves from the game logs.
+- Quests you start and finish tick themselves from the game logs, with a **Started** tag and filter.
+- Fence's Compensation for Damage quests and story-gated quests stay locked until you qualify.
 - PvP and PvE quest data.
 
 ### Maps
@@ -34,7 +35,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 
 ### Housekeeping
 - Optional clean-up deletes Tarkov screenshots older than 1, 3 or 7 days.
-- Updates install themselves the next time the app restarts.
+- Updates download by themselves; an **Update** button by the version number restarts into the new one.
 - The app only reads the game's screen, screenshots and logs. It never touches the game's files or memory.
 
 ## Keybinds
@@ -52,6 +53,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 | **Print Screen** in raid | Shares your position with the squad |
 | Double-press **O**, then **Print Screen** | Reads your available extracts |
 | **Print Screen** on the Traders screen | Updates trader standings and loyalty levels |
+| **Print Screen** on a quest's page (Traders → Tasks) | Ticks the quest if it says completed |
 | **Print Screen** on the Hideout screen | Updates station levels from the bar along the bottom (scroll it and repeat for the rest) |
 | **Print Screen** on your stash | Ready for the **Stash** tab |
 
@@ -61,5 +63,18 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 | **+** / **−** | Zoom in / out |
 | **Q** | Show or hide the quest list |
 | **Esc** | Cancel marking, or leave full screen |
+
+## Quests not syncing?
+
+The game doesn't write every quest completion to its log, so some finished quests can stay unticked.
+
+1. **Read your whole history:** Settings → Game folders → **Read past logs**. This goes through every log folder the game has kept.
+2. **Screenshot the quest:** in game, open Traders → **Tasks**, select the quest, and press **Print Screen**. If the page says **completed**, the app ticks it within a few seconds.
+3. **Tick it by hand:** press **Complete** on the quest's card in the Quests tab.
+
+Checks if nothing ticks at all:
+- Settings → Game folders: **Tick quests from game logs** is on, and the Logs folder points to the game's **Logs** folder (for example `C:\Battlestate Games\EFT\Logs`).
+- The Screenshots folder points to `Documents\Escape from Tarkov\Screenshots` (the one the game saves Print Screen pictures to).
+- Quests that need something the logs can't show (Fence standing, a story chapter) say so on their card.
 
 Tip: run the game in **Borderless windowed** mode so the floating map and stash card can show on top of it.

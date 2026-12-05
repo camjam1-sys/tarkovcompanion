@@ -784,6 +784,8 @@ function applyQuests(list){const added=[],ql=qlog();let ch=false;
     if(k&&(!e[k]||t>e[k])){e[k]=t;ch=true}});
   if(ch){LS.set('tsb-qlog',ql);render()}
   list.forEach(([id,kind])=>{if(kind!=='successMessageText'||!S.byId.has(id)||meSets.done.has(id))return;meSets.done.add(id);added.push(S.byId.get(id).n)});
+  // a quest you started or finished means the quests it needed finished are done too (the game doesn't log every completion)
+  list.forEach(([id])=>{if(!S.byId.has(id))return;withPrereqs(id).forEach(pid=>{if(pid===id||meSets.done.has(pid)||!S.byId.has(pid))return;meSets.done.add(pid);added.push(S.byId.get(pid).n)})});
   if(added.length){changed();notify(added.length===1?`Quest complete: ${added[0]}`:`${added.length} quests completed: ${added.slice(0,4).join(', ')}${added.length>4?'…':''}`)}
   return added}
 async function notify(body){try{if(D.app&&D.perm.notifications==='granted')await D.api.notification.show({body:String(body).slice(0,300)})}catch(e){}}
@@ -1133,8 +1135,14 @@ async function applyHideoutShot(r){if(!ST.data)await loadStash();if(!ST.data)ret
   for(const s of r.stations||[]){const st=ST.data.hideout.find(x=>n(x.name)===n(s.name));if(!st)continue;const max=Math.max(0,...st.levels.map(L=>L.l));
     let lv=s.level!=null?s.level:(s.orange||s.locked)?0:max===1?1:null;if(lv==null)continue;lv=Math.max(0,Math.min(max,lv));hl[st.id]=lv;got.push(`${st.name} ${lv}`)}
   if(got.length){LS.set('tsb-hideout',hl);S.note=`Read hideout levels: ${got.join(', ')}. Scroll the station bar and take another screenshot for the rest.`;render()}return got.length}
+/* a screenshot of a quest's page on a trader's Tasks tab: "completed" there ticks it */
+function applyQuestShot(q){const n=x=>StashMatch.norm(String(x));const a=n(q.title);let best=null,bs=0;
+  for(const t of S.tasks){const b=n(t.n);const sc=a===b?1:StashMatch.sim(a,b);if(sc>bs){bs=sc;best=t}}
+  if(!best||bs<.82)return;
+  if(q.state==='completed'&&!meSets.done.has(best.id)){applyQuests([[best.id,'successMessageText',Date.now()]]);S.note=`From your screenshot: ${best.n} is completed.`;render()}
+  else if(q.state==='started'){applyQuests([[best.id,'startedMessageText',Date.now()]])}}
 async function readMenuShot(path){if(!N2||!N2.shotMenu)return;
-  try{const r=await N2.shotMenu(path);if(r&&r.kind==='hideout')return applyHideoutShot(r);if(!r||r.kind!=='traders')return;const saved=tradersSaved(),got=[];
+  try{const r=await N2.shotMenu(path);if(r&&r.kind==='hideout')return applyHideoutShot(r);if(!r||r.kind!=='traders')return;if(r.quest)applyQuestShot(r.quest);const saved=tradersSaved(),got=[];
     r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null||t.ll){saved[t.name]={rep:v!=null?v:(saved[t.name]||{}).rep,ll:t.ll||null,at:Date.now()};got.push(`${t.name} ${v!=null?v:'?'}${t.ll?' (LL'+t.ll+')':''}`)}});
     if(got.length){LS.set('tsb-traders',saved);S.note=`Read trader standings: ${got.join(', ')}.`;render()}return got.length}catch(e){return 0}}
 async function tickMenuShots(){if(!D.shotDir)return;

@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05f",
+    "title": "Catching quests the game log missed",
+    "items": [
+      "The game doesn't write every quest completion to its log. Take a screenshot of a quest's page on a trader's Tasks tab: if it says completed, the quest is ticked.",
+      "A quest you've started or finished in the log now also ticks the quests it needed first."
+    ]
+  },
+  {
     "id": "2026-12-05e",
     "title": "New Hideout page and smarter quest locks",
     "items": [

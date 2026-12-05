@@ -243,6 +243,20 @@ async function readHideout(img) {
   return out.length ? { kind: 'hideout', stations: out } : null;
 }
 
+/* ---------- menu screenshots: a quest's page on a trader's Tasks tab (name and its state: completed, etc.) ---------- */
+async function readQuestPage(img) {
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) return null;
+  const lw = await lineReader();
+  const y = Math.round(0.215 * H), h = Math.round(0.055 * H);
+  const st = ((await lw.recognize(grayPng(img.crop({ x: Math.round(0.86 * W), y, width: Math.round(0.11 * W), height: h }), (4 * 1080) / H, 70), {}, { text: true })).data.text || '').toLowerCase();
+  const state = /complet/.test(st) ? 'completed' : /fail/.test(st) ? 'failed' : /progress|started|active/.test(st) ? 'started' : '';
+  if (!state) return null;
+  const tt = ((await lw.recognize(grayPng(img.crop({ x: Math.round(0.3 * W), y, width: Math.round(0.5 * W), height: h }), (2 * 1080) / H), {}, { text: true })).data.text || '');
+  const title = tt.replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+/, '').replace(/\s+(Any location|Customs|Woods|Factory|Interchange|Shoreline|Reserve|Lighthouse|Streets of Tarkov|Ground Zero|The Lab|Labyrinth|Icebreaker)\b.*$/i, '').trim();
+  return title.length >= 3 ? { title, state } : null;
+}
+
 /* ---------- menu screenshots: the Traders screen (standing under each trader) ---------- */
 let digitWorker = null;
 async function digitReader() {
@@ -499,7 +513,9 @@ function setup(boardGetter) {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return null;
-    return (await readTraders(img)) || readHideout(img);
+    const tr = await readTraders(img);
+    if (tr) { const q = await readQuestPage(img).catch(() => null); if (q) tr.quest = q; return tr; }
+    return readHideout(img);
   });
   ipcMain.handle('stash:scanShot', async (_e, src, shorts) => {
     let img = null;
