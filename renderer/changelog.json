@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-05zh",
+    "title": "Containers, money, better stash reading, and map updates",
+    "items": [
+      "Stash reading finds far more items: every grid cell's label is now read on its own (no more pictures bleeding into the text), labels cut short or slightly misread are matched (\"Flash driv\", \"WD-48\"), and unlabelled repeats are found by their picture. On a test screenshot of two full containers it went from about 80 to over 160 items found.",
+      "Containers: tag a container in game TB1, TB2… and screenshot it open. The Stash tab's new Containers page keeps what's inside, counts it toward quest and hideout needs, and lets you add or remove items and containers. When a quest that used stored items is done, one tap takes them out.",
+      "Money: roubles, euros and dollars are read from any character or trader screenshot and shown on Containers, with how they compare to what your quests and next hideout levels need.",
+      "The Item tab now lives in the Stash tab: search any item by name, or use the item hotkey in game.",
+      "Every screenshot read shows how long it took.",
+      "Trader Tasks screenshots read the list's colours: yellow rows are started, blue are completed (operational tasks with stripes are skipped). Settings has Read past screenshots to go back through the last 7 days, and a burst of screenshots is no longer cut down to the newest one.",
+      "Map: boss spawn chances show when you click a boss. Kill areas are red with stripes and say who to kill. Extracts a shown quest asks you to leave through are ringed and numbered. Transits now show with extracts, under one toggle.",
+      "Planning a raid lists what to bring: items to plant or stash, markers and keys.",
+      "In raid, a plain position screenshot takes you back to the map if you were on the Stash tab.",
+      "Ammo: one armor class picker, used for helmet and body armor in shots to kill.",
+      "Settings is now a gear icon at the far right of the top bar."
+    ]
+  },
+  {
     "id": "2026-12-05zg",
     "title": "Map Setup shows buildings where you placed them",
     "items": [

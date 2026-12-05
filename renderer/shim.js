@@ -79,7 +79,7 @@
     if (document.getElementById('tsbOut')) return;
     const b = document.createElement('button'); b.id = 'tsbOut'; b.className = 'btn sm'; b.textContent = 'Sign out'; b.style.marginLeft = '10px';
     b.onclick = async () => { await sb.auth.signOut(); localStorage.removeItem('tsb-me'); location.reload(); };
-    const slot = document.querySelector('.me'); if (slot) { slot.appendChild(b); ['tsbVer', 'tsbExit'].forEach((id) => { const el = document.getElementById(id); if (el) slot.appendChild(el); }); } // version and Exit stay at the far right
+    const slot = document.querySelector('.me'); if (slot) { slot.appendChild(b); ['navSet', 'tsbVer', 'tsbExit'].forEach((id) => { const el = document.getElementById(id); if (el) slot.appendChild(el); }); } // version and Exit stay at the far right
   }
   /* updates: when a new version has downloaded, offer a restart next to the version */
   if (N && N.onUpdate) {

@@ -22,7 +22,9 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Floors for Factory, Labs, Interchange, Reserve, Shoreline and Icebreaker: the map follows the floor you're on.
 - Click a quest marker for a pop-up with the objective, any key you need and a wiki link.
 - When a raid starts loading, the app opens that map full screen; when it ends, the Stash tab opens.
-- Map layers you can toggle: extracts, transits, boss spawns, power switches, hazards and the most valuable keys on the map.
+- Map layers you can toggle: extracts and transits (together), boss spawns (click a boss for its spawn chance), power switches, hazards and the most valuable keys on the map.
+- Areas where a quest wants kills are outlined in red with stripes and say who to kill (PMC, Scav, Rogue…). Extracts a quest asks you to leave through are ringed and numbered.
+- Planning a raid lists what to bring: items to plant or stash, markers and keys.
 - Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
@@ -34,22 +36,26 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Screenshots with your inventory open go to the Stash tab automatically.
 - **Whole stash:** the **Stash** tab reads a screenshot of your stash or an open container and outlines every item: green keep, blue flea, yellow trader. Only as many as you still need are marked keep.
 - PvE or PvP prices from Tarkov.dev, refreshed every hour.
-- **Item tab:** the last item you checked in full (flea prices and fees, every trader's offer, what still needs it) and your recent checks.
+- **Item lookup:** search any item on the Stash tab, or press Alt+Shift+I in game, for flea prices and fees, every trader's offer, what still needs it, and your recent checks.
+- **Containers:** tag a container in game TB1, TB2… and screenshot it open. Its contents are saved and count toward what quests and the hideout still need; when a quest is completed you're offered to take its items out.
+- **Money:** your roubles, euros and dollars, read from any screenshot of your character or a trader.
+- Labels are read cell by cell, and items whose label can't be read are found by matching their picture against items already found. The time each read takes is shown.
 
 ![Stash tab outlining items to keep, flea or sell to traders](docs/screenshots/stash.jpg)
 
-![Item tab with the last checked item](docs/screenshots/item.jpg)
+![Item lookup on the Stash tab](docs/screenshots/item.jpg)
 
 ### Ammo
 - Pick a caliber to see each round's tier against armor classes 1–6, its stats and price.
-- Damage-per-hit chart against each armor class, and shots to kill on the head, chest, stomach, legs and arms, with or without armor (an estimate from the community's armor formulas).
+- Damage-per-hit chart against each armor class, and shots to kill on the head, chest, stomach, legs and arms against the armor class you picked (an estimate from the community's armor formulas).
 
 ![Ammo tab with tiers, damage chart and shots to kill](docs/screenshots/ammo.jpg)
 
 ### Hideout and traders
 - Hideout station levels fill in from screenshots of the Hideout screen (or set them by hand), so "keep" only counts upgrades you still need.
 - Pick your game edition in Settings for your starting stash level.
-- Screenshot the Traders screen and your standing and loyalty level fill in for each trader.
+- Screenshot the Traders screen and your standing and loyalty level fill in for each trader. On a trader's Tasks tab the list's colours mark quests started (yellow) or completed (blue).
+- **Read past screenshots** in Settings goes back through the last 7 days of screenshots for quests, traders, hideout and money.
 
 ![Hideout tab with station cards and requirements](docs/screenshots/hideout.jpg)
 

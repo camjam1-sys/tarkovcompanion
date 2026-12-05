@@ -128,6 +128,58 @@ async function lineReader() {
   await lineWorker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
   return lineWorker;
 }
+/* A trader's Tasks tab: the list on the left tints each quest by state. Yellow-brown = started, blue = completed,
+   plain grey = not started, grey with diagonal stripes = an operational (temporary) task, which isn't a quest.
+   Returns [{ title, state: 'started' | 'completed' | 'notstarted' }]. */
+async function readTraderTasks(img) {
+  const { width: W, height: H } = img.getSize(), k = H / 1080, b = img.toBitmap();
+  const x0 = Math.round(420 * k), x1 = Math.round(550 * k), ytop = Math.round(355 * k), ybot = Math.round(1030 * k);
+  const kind = (y) => {
+    let r = 0, g = 0, bl = 0, s2 = 0, n = 0;
+    for (let x = x0; x < x1; x += 2) { const i = (y * W + x) * 4, R = b[i + 2], G = b[i + 1], B = b[i]; r += R; g += G; bl += B; s2 += (R + G + B) ** 2; n++; }
+    r /= n; g /= n; bl /= n; const m = r + g + bl, sd = Math.sqrt(Math.max(0, s2 / n - m * m)) / 3;
+    if (sd > 12 && m / 3 > 25) return 'operational';
+    if (r - bl > 12 && r >= g && g > bl) return 'started';
+    if (bl - r > 10 && g - r > 6) return 'completed';
+    if (Math.abs(r - g) < 7 && Math.abs(g - bl) < 7 && m / 3 > 14 && m / 3 < 70) return 'notstarted';
+    return '';
+  };
+  const rows = []; let cur = null;
+  for (let y = ytop; y < ybot; y++) {
+    const c = kind(y);
+    if (cur && c === cur.c) { cur.y1 = y; continue; }
+    if (cur && cur.y1 - cur.y0 >= 40 * k) rows.push(cur);
+    cur = c ? { c, y0: y, y1: y } : null;
+  }
+  if (cur && cur.y1 - cur.y0 >= 40 * k) rows.push(cur);
+  if (rows.filter((r) => r.c !== 'operational').length < 2) return null;
+  const w = await lineReader(), out = [];
+  for (const r of rows) {
+    if (r.c === 'operational') continue;
+    const box = { x: Math.round(55 * k), y: Math.round(r.y0 + 6 * k), width: Math.round(495 * k), height: Math.max(10, Math.round(r.y1 - r.y0 - 12 * k)) };
+    const { data } = await w.recognize(prep(img.crop(box), 2.5 / k, 'a'));
+    const title = String(data.text || '').replace(/[\r\n]+/g, ' ').replace(/^[^A-Za-z0-9"']+/, '').replace(/\s+/g, ' ').trim();
+    if (title.length >= 3) out.push({ title, state: r.c });
+  }
+  return out;
+}
+/* Money totals: the top right of the character screen and the trader screen show roubles, euros and dollars,
+   left to right ("₽ 7 046 996  € 7 055  $ 9 084"). Returns { rub, eur, usd } or null. */
+function parseMoney(t) {
+  const m = /(\d[\d ,.]{0,14}?)\s*[€E]\s*(\d[\d ,.]{0,12}?)\s*[$S]\s*(\d[\d ,.]{0,12})/.exec(String(t || ''));
+  if (!m) return null;
+  const n = (x) => +String(x).replace(/[^\d]/g, '');
+  const rub = n(m[1]), eur = n(m[2]), usd = n(m[3]);
+  return rub < 1e11 && eur < 1e9 && usd < 1e9 ? { rub, eur, usd } : null;
+}
+async function readMoney(img) {
+  const { width: W, height: H } = img.getSize(), w = await lineReader();
+  for (const [a, b, c, d] of [[0.82, 0.04, 1, 0.075], [0.68, 0.085, 0.86, 0.12]]) {
+    const box = { x: Math.round(a * W), y: Math.round(b * H), width: Math.round((c - a) * W), height: Math.round((d - b) * H) };
+    try { const { data } = await w.recognize(prep(img.crop(box), 3 * 1080 / H, 'a')); const m = parseMoney(data.text); if (m) return m; } catch { /* next */ }
+  }
+  return null;
+}
 function grayPng(crop, f, th) { // th: keep pixels brighter than th as black text; no th: inverted grey
   const s = crop.getSize();
   const big = crop.resize({ width: Math.round(s.width * f), height: Math.round(s.height * f), quality: 'best' });
@@ -425,6 +477,30 @@ function popWindows(img, cell) {
   return out.filter((o) => !out.some((p) => p !== o && p.x <= o.x + 2 && p.y <= o.y + 2 && p.x + p.width >= o.x + o.width - 2 && p.y + p.height >= o.y + o.height - 2));
 }
 
+/* One read for many label strips: each strip (the top of one grid cell) is enlarged 3x, turned to dark text on white
+   with its own contrast stretch, and stacked under the others with a blank gap. Words map back to their cell. */
+async function readSheet(img, list, cell, k, P) {
+  const f = 3, sw = Math.round((cell - 1 * k) * f), sh = Math.round(14 * k * f), gap = Math.round(12 * f), W = sw + 2 * gap, H = gap + list.length * (sh + gap);
+  const out = Buffer.alloc(W * H * 4, 255);
+  list.forEach((c, n) => {
+    const crop = img.crop({ x: Math.round(c.x + 2 * k), y: Math.round(c.y + 2 * k), width: Math.round(cell - 1 * k), height: Math.round(14 * k) }).resize({ width: sw, height: sh, quality: 'best' });
+    const bm = crop.toBitmap(), g = new Float32Array(sw * sh);
+    for (let i = 0; i < g.length; i++) g[i] = 0.114 * bm[i * 4] + 0.587 * bm[i * 4 + 1] + 0.299 * bm[i * 4 + 2];
+    const srt = Float32Array.from(g).sort(), lo = srt[Math.floor(g.length * 0.05)], hi = srt[Math.min(g.length - 1, Math.floor(g.length * 0.995))], span = Math.max(1, hi - lo);
+    const top = gap + n * (sh + gap);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      const v = 255 - Math.max(0, Math.min(255, ((g[y * sw + x] - lo) / span) * 255)), o = ((top + y) * W + gap + x) * 4;
+      out[o] = out[o + 1] = out[o + 2] = v;
+    }
+  });
+  const { data } = await P.pick().recognize(nativeImage.createFromBitmap(out, { width: W, height: H }).toPNG(), {}, { text: true, blocks: true });
+  return wordsOf(data).filter((x) => x && x.text && String(x.text).trim() && (x.confidence == null || x.confidence > 20)).map((x) => {
+    const n = Math.floor(((x.bbox.y0 + x.bbox.y1) / 2 - gap / 2) / (sh + gap)), c = list[n];
+    if (!c) return null;
+    return { text: String(x.text).trim(), x0: c.x + 2 * k + (x.bbox.x0 - gap) / f, x1: c.x + 2 * k + (x.bbox.x1 - gap) / f, y0: c.y + 2 * k, y1: c.y + 14 * k, cell: true };
+  }).filter(Boolean);
+}
+
 // 1) a coarse read in overlapping strips finds some labels; 2) labels that are real short names show where
 // each item grid's rows are; 3) each row's thin label band is read on its own (much more reliable).
 async function readStashShot(img, shorts) {
@@ -443,6 +519,21 @@ async function readStashShotNow(img, shorts) {
   // Pop-up windows open on top of the stash: read only those. Otherwise read the whole screen
   // except the game's own menus, tabs and bars, the equipment slots, pouch, special slots and quick-use bar.
   const wins = popWindows(img, cell);
+  await Promise.all(wins.map(async (w) => {
+    // the title bar: item name on the left, your tag on the right, then the window's own buttons (read without the
+    // usual confidence cut: a short tag like "TB1" often comes back with low confidence)
+    const box = { x: w.x, y: w.y + 1, width: w.width, height: Math.round(23 * k) };
+    let ws = [];
+    try { const { data } = await P.pick().recognize(prep(img.crop(box), 3 / k, 'a')); ws = wordsOf(data).filter((x) => x && x.text && String(x.text).trim()).map((x) => ({ text: String(x.text).trim(), x0: box.x + x.bbox.x0 / (3 / k), x1: box.x + x.bbox.x1 / (3 / k) })); } catch { /* no title */ }
+    const keep = ws.filter((x) => x.x1 < w.x + w.width - 0.5 * cell && /[a-z0-9]/i.test(x.text) && !/^(TL|TI|T1|X+|\*X)$/i.test(x.text)).sort((a, b) => a.x0 - b.x0);
+    const ti = keep.findIndex((x) => /^TB\d/i.test(x.text.replace(/[^a-z0-9]/gi, '')));
+    const left = keep.filter((x) => x.x0 < w.x + w.width / 2 && x.text.replace(/[^a-z0-9]/gi, '').length > 1);
+    w.title = left.filter((x) => /[a-z]{3}/i.test(x.text)).map((x) => x.text).join(' ').trim();
+    if (ti >= 0) {
+      const m = /^TB\s*([0-9]+)[a-z|]?\W*(.*)$/i.exec(keep.slice(ti).map((x) => x.text).join(' ').replace(/\s+/g, ' ').trim());
+      if (m) { w.tag = 'TB' + m[1]; w.tagName = m[2].replace(/^[^A-Za-z0-9]+/, '').trim(); }
+    }
+  }));
   const regions = wins.length ? wins : [{ x: 0, y: Math.round(0.07 * H), width: W, height: Math.round(0.89 * H), kind: 'screen' }];
   const strips = [];
   for (const R of regions) for (let y = R.y; y < R.y + R.height; y += 3 * cell) {
@@ -474,8 +565,25 @@ async function readStashShotNow(img, shorts) {
       bands.push({ x: Math.round(x0), y: Math.round(t + k), width: Math.round(x1 - x0), height: Math.round(16 * k) });
     }
   }
+  // 4) every grid cell's label strip on its own: cut out, contrast-stretched, and stacked into a few tall sheets, so an
+  // item's picture can't spill into its label the way it can in a whole-row read (this finds most of what rows miss)
+  const cells = [];
+  for (const g of groups) {
+    if (g.xs.length < 2) continue;
+    const R = regions[g.ri] || { x: 0, y: 0, width: W, height: H };
+    const sorted = g.xs.map((x) => (((x + 2 * k) % cell) + cell) % cell).sort((a, b) => a - b), px = sorted[Math.floor(sorted.length / 2)]; // text ends ~2px before the cell's edge
+    const x0 = Math.max(R.x, Math.min(...g.xs) - 4 * cell), x1 = Math.min(R.x + R.width, Math.max(...g.xs) + cell);
+    for (let t = Math.min(...g.ys) - 2 * cell; t <= Math.max(...g.ys) + 3 * cell; t += cell) {
+      if (t < R.y || t + 17 * k >= Math.min(H, R.y + R.height)) continue;
+      for (let xr = px + Math.floor((x1 - px) / cell) * cell; xr - cell >= x0 - 2; xr -= cell)
+        if (!cells.some((c) => Math.abs(c.x - (xr - cell)) < 4 && Math.abs(c.y - t) < 4)) cells.push({ x: Math.round(xr - cell), y: Math.round(t) });
+    }
+  }
+  const sheets = [];
+  for (let i = 0; i < cells.length; i += 50) sheets.push(cells.slice(i, i + 50));
+  const cellWords = (await Promise.all(sheets.map((list) => readSheet(img, list, cell, k, P)))).flat().filter((x) => !skipped(x));
   const [bandsA, bandsB] = await Promise.all(['a', 'b'].map(async (tr) => (await Promise.all(bands.map((b) => read(b, 3 / k, tr)))).flat()));
-  return { W, H, cell, regions, skip, passes: [coarse, bandsA.filter((x) => !skipped(x)), bandsB.filter((x) => !skipped(x))], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
+  return { W, H, cell, regions, skip, passes: [coarse, bandsA.filter((x) => !skipped(x)), bandsB.filter((x) => !skipped(x)), cellWords], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
 }
 
 /* ---------- the pop-up card ---------- */
@@ -539,12 +647,12 @@ async function stashData(mode) {
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
   if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 3 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 4 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
     const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 3, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 4, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -578,7 +686,7 @@ async function stashData(mode) {
       if (!t || !Array.isArray(t.objectives)) continue;
       const tn = tasksEn[t.id + ' name'] || tasksEn[t.name] || t.name || '';
       for (const o of t.objectives) if ((o.type === 'giveItem' || o.type === 'plantItem') && Array.isArray(o.items) && o.items.length && !o.optional)
-        out.taskItems.push({ t: t.id, tn, o: o.id, n: +o.count || 1, fir: !!o.foundInRaid, items: o.items.map((x) => (x && x.id) || x) });
+        out.taskItems.push({ t: t.id, tn, o: o.id, ty: o.type, n: +o.count || 1, fir: !!o.foundInRaid, items: o.items.map((x) => (x && x.id) || x) });
     }
     mem[mode] = out;
     try { await fs.promises.writeFile(file, JSON.stringify(out)); } catch { /* not fatal */ }
@@ -628,16 +736,24 @@ function setup(boardGetter) {
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return null;
     if (opts && opts.raid) return (await readTaskList(img)) || readInventoryOpen(img); // in raid only the inventory (or its Tasks tab) can be open
+    const t0 = Date.now(), money = readMoney(img).catch(() => null);
     const tr = await readTraders(img);
-    if (tr) { const q = await readQuestPage(img).catch(() => null); if (q) tr.quest = q; return tr; }
-    return (await readHideout(img)) || (await readTaskList(img)) || readInventoryOpen(img);
+    let res;
+    if (tr) { const [q, list] = await Promise.all([readQuestPage(img).catch(() => null), readTraderTasks(img).catch(() => null)]); if (q) tr.quest = q; if (list && list.length) tr.taskList = list; res = tr; }
+    else res = (await readHideout(img)) || (await readTaskList(img)) || (await readInventoryOpen(img));
+    const m = await money;
+    if (m) res = res ? Object.assign(res, { money: m }) : { kind: 'money', money: m };
+    if (res) res.ms = Date.now() - t0;
+    return res;
   });
   ipcMain.handle('stash:scanShot', async (_e, src, shorts) => {
     let img = null;
     if (typeof src === 'string') { if (!/\.(png|jpe?g|bmp)$/i.test(src)) throw new Error('not a picture'); img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home'))); }
     else if (src) img = nativeImage.createFromBuffer(Buffer.from(src));
     if (!img || img.isEmpty()) throw new Error('that picture could not be opened');
-    return readStashShot(img, Array.isArray(shorts) ? shorts.slice(0, 20000) : []);
+    const t0 = Date.now(), [r, money] = await Promise.all([readStashShot(img, Array.isArray(shorts) ? shorts.slice(0, 20000) : []), readMoney(img).catch(() => null)]);
+    r.money = money; r.ms = Date.now() - t0;
+    return r;
   });
   ipcMain.handle('stash:hotkey', () => (hotkey && globalShortcut.isRegistered(hotkey) ? hotkey : ''));
   ipcMain.handle('stash:setHotkey', (_e, accel) => {

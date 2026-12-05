@@ -117,6 +117,8 @@ body.fsmap .fslegend{display:block;position:absolute;right:10px;top:46px;z-index
 .mk{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:var(--c);color:#fff;border:2px solid #fff;font:700 12px var(--sans);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px #000a}
 .mk.on{z-index:2;width:34px;height:34px;font-size:14px;box-shadow:0 0 0 4px #fffa,0 2px 6px #000}
 .mk.sm{width:20px;height:20px;font-size:11px;border-width:1.5px}
+.area.kill{--c:#e0533d !important;border:2px solid #e0533d;background:repeating-linear-gradient(45deg,#e0533d55 0 3px,transparent 3px 9px)}
+.kbadge{position:absolute;transform:translate(-50%,-50%);z-index:4;pointer-events:none;font:700 10px var(--sans);letter-spacing:.02em;color:#fff;background:#e0533d;padding:1px 6px;border-radius:9px;box-shadow:0 0 0 2px #000a;white-space:nowrap}
 .area{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:2px dashed var(--c,#fff);background:color-mix(in srgb,var(--c,#fff) 16%,transparent);pointer-events:none}
 .area.est{opacity:.6;background:transparent}.area.on{border-width:3px;background:color-mix(in srgb,var(--c,#fff) 30%,transparent)}
 .area.draft{border:3px solid #fff;background:#fff;--c:#fff}
@@ -181,9 +183,10 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .stk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.stk li{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:4px;padding:8px 10px}.stk b{font-size:18px}
 .layerbar{margin:0 0 8px;flex-wrap:wrap}
 .lym{position:absolute;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:3px;pointer-events:auto}.lym i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 2px #000a}
-.lym b{font:600 11px var(--sans);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
+.lym.bo{cursor:pointer}.lym b{font:600 11px var(--sans);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 .lym.tr i{background:#2c7fbf;color:#fff}.lym.bo i{background:#a3202a;color:#fff}.lym.sw i{background:#e7c35a;color:#111}.lym.hz i{background:#e1602f;color:#fff}.lym.ky i{background:#e7c35a;font-size:11px}
-.exm{cursor:pointer}.exm.route b{text-decoration:underline}.exm .exreq{font-style:normal;background:#e1602f;color:#fff;border-radius:50%;padding:0 4px;margin-left:3px;font-size:10px}
+.exm{cursor:pointer}.exm.route b{text-decoration:underline}.exm.tr{cursor:default}.exm.tr i{background:#2f6fb5;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:11px;box-shadow:0 0 0 2px #000a}.exm.tr b{color:#9cc8ff}
+.exm.qx i{outline:3px solid var(--qc,#ffd23f);outline-offset:3px;border-radius:3px;box-shadow:0 0 0 7px color-mix(in srgb,var(--qc,#ffd23f) 35%,transparent)}.exm.qx b{font-size:12px}.qxn{display:inline-block;min-width:15px;padding:0 4px;margin-right:4px;border-radius:8px;background:var(--c);color:#000;font-weight:800;text-shadow:none;text-align:center}.exm .exreq{font-style:normal;background:#e1602f;color:#fff;border-radius:50%;padding:0 4px;margin-left:3px;font-size:10px}
 .routeln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}.routeln line{stroke:#ffe14a;stroke-width:.45;stroke-dasharray:1.2 .9;vector-effect:non-scaling-stroke;stroke-width:3;filter:drop-shadow(0 0 2px #000)}
 .nic{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:12px;margin-left:4px}.nic.now{background:#7fa63b;color:#fff}.nic.later{background:#5f93cf;color:#fff}
 .tpips{display:flex;gap:3px;margin-top:8px}.tpips span{width:26px;height:24px;border-radius:5px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;position:relative}.tpips small{position:absolute;top:0;left:2px;font-size:8px;font-weight:600;opacity:.8}
@@ -224,7 +227,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .lg-box h1{margin:0;font:700 30px var(--disp)}
 .lg-box label{display:grid;gap:4px;font-weight:600}.lg-box input{width:100%}
 .lg-row{display:flex;gap:8px;flex-wrap:wrap}.lg-sub{color:var(--mut);margin:0;font-size:14px}.lg-msg{min-height:1.3em;margin:0}
-#nav a[hidden]{display:none}#nav .navadm{display:inline-flex;align-items:center;gap:5px}#nav .admico{width:15px;height:15px;color:var(--acc)}
+#nav a[hidden]{display:none}.gear{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:10px;border-radius:8px;color:var(--bandink);opacity:.8}.gear:hover,.gear.on{opacity:1;background:#ffffff14}.gear.on{box-shadow:inset 0 -2px 0 var(--acc)}.gear svg{width:21px;height:21px}#nav .navadm{display:inline-flex;align-items:center;gap:5px}#nav .admico{width:15px;height:15px;color:var(--acc)}
 .subtabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line)}.subtabs a{padding:7px 12px;color:var(--mut,#9a9a8c);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:600}.subtabs a:hover{color:var(--ink)}.subtabs a[aria-current]{color:var(--ink);border-bottom-color:var(--acc)}
 .mapin.arm>*:not(img){pointer-events:none} /* while marking, taps always reach the map */
 .card.started{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.tag.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.tag.qfail{background:#b3402a;color:#fff}.tag.qnot{opacity:.65}
@@ -250,6 +253,10 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .appexit:hover{background:#a8382a;border-color:#a8382a;color:#fff}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
+.bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
+.stashtabs{align-items:center;gap:10px;flex-wrap:wrap}.isearch{flex:1 1 240px;max-width:420px}.isearch input{width:100%}.itemcard{margin:8px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#ffffff05}
+.moneyrow{display:flex;gap:18px;flex-wrap:wrap}.mcell{display:flex;flex-direction:column;gap:2px;min-width:160px}.mcell b{font-size:22px;font-variant-numeric:tabular-nums}.msym{font-weight:700;color:var(--acc)}
+.cbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.cbox>summary{cursor:pointer;font-size:15px}.cbox[open]>summary{margin-bottom:6px}.chead{display:flex;gap:8px;align-items:center}.clist{list-style:none;margin:6px 0 0;padding:0}.clist li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff08}.cnm{flex:1;min-width:0}.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}.tag.ok{background:#7fa63b33;color:#a9d36a}.caddin{flex:1;max-width:320px}
 .bdgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}@media(max-width:900px){.bdgrid{grid-template-columns:1fr}}
 .bdgrid .mapscroll{max-height:calc(100vh - var(--navh,0px) - 150px)}
 .bdov{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none}
@@ -276,8 +283,8 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 <header>
   <div class="top">
     <h1>Tarkov Buddi</h1>
-    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#item" id="navItem" hidden>Item</a><a href="#setup">Settings</a><a href="#admin" id="navAdmin" class="navadm" hidden title="Admin"><svg class="admico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</a></nav>
-    <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><b id="lvNum">Lv 1</b></div></div>
+    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#admin" id="navAdmin" class="navadm" hidden title="Admin"><svg class="admico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</a></nav>
+    <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><b id="lvNum">Lv 1</b></div><a href="#setup" id="navSet" class="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
   </div>
 </header>
 <main id="main"><p class="muted">Loading…</p></main>
@@ -468,6 +475,10 @@ const LOCATE=/^locate\b/i;
 const EXITRX=/\b(extract\w*|exfil\w*|exits?|transit\w*)\b/i;
 const zoneMark=m=>!!m&&m.r!=null;
 const HUNT=/^locate and (neutralize|eliminate|kill)\b/i;
+/* who a kill objective is about, for the badge on its area: "PMC", "Scav", "Rogue"… (empty if it isn't a kill) */
+function killWho(d){d=String(d||'');if(!KILL.test(d)&&!HUNT.test(d))return '';
+  const w=[[/\brogues?\b/i,'Rogue'],[/\braiders?\b/i,'Raider'],[/\b(cultists?|sektant)/i,'Cultist'],[/\bsnipers?\b.*\bscav|scav snipers?/i,'Sniper Scav'],[/\bguards?\b|\bbosse?s?\b/i,'Boss/guards'],[/\busec\b/i,'USEC'],[/\bbear\b/i,'BEAR'],[/\bpmcs?\b|operatives/i,'PMC'],[/\bscavs?\b/i,'Scav'],[/\b(any|targets?|enemies|hostiles?)\b/i,'Anyone']];
+  for(const [re,l] of w)if(re.test(d))return l;return 'Kill'}
 const isArea=(o,map)=>HUNT.test(o.d)||KILL.test(o.d)&&(hasZ(o,map)||!GENERIC.test(o.d));
 const HANDOVER=/^hand over\b/i;
 const SURVIVE=/^survive and extract\b/i;
@@ -670,10 +681,10 @@ function vMaps(setup=false){
   if(src){shown.forEach((r,i)=>{const col=QCOL[i%QCOL.length];r.objs.forEach(o=>{if(o.opt||SURVIVE.test(o.d))return;if(sameAs(o,map)&&r.objs.some(x=>x.id===sameAs(o,map)))return;const m=markOf(s,o,map);const tip=`${i+1}. ${r.t.n}: ${o.d}`;
       const on=S.focus===r.t.id?' on':'';
       if(!m&&anyOf(o,map))return;
-      if(isArea(o,map)||zoneMark(m)){
-        if(m)areasOf(m).forEach(a=>{marks+=`<span class="area${on}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${(Math.max(.006,+a.r||.05)*200).toFixed(2)}%;--c:${col}"></span><button class="mk sm${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}</button>`});
+      if(isArea(o,map)||zoneMark(m)){const kt=killWho(o.d),kc=kt?' kill':'',kb=(x,y)=>kt?`<span class="kbadge" style="left:${x}%;top:calc(${y}% - 20px)">${esc(kt)}</span>`:'';
+        if(m)areasOf(m).forEach(a=>{const w=Math.max(.006,+a.r||.05)*200;marks+=`<span class="area${kc}${on}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${w.toFixed(2)}%;--c:${col}"></span>${kb((a.x*100).toFixed(2),(a.y*100).toFixed(2),0)}<button class="mk sm${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}</button>`});
         else if(fit.f&&hasZ(o,map))o.z[map].forEach(([X,Z])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
-          marks+=`<span class="area est${on}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span><button class="mk sm est${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}</button>`});
+          marks+=`<span class="area est${kc}${on}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span>${kb((u*100).toFixed(2),(v*100).toFixed(2),0)}<button class="mk sm est${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}</button>`});
         return}
       const ex=EXITRX.test(o.d),xc=ex?' exit':'',lbl=ex?`${ICON.exfil}<b>${i+1}</b>`:`${i+1}`;
       if(m)areasOf(m).forEach(p=>{marks+=`<button class="mk${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}</button>`});
@@ -683,7 +694,7 @@ function vMaps(setup=false){
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
     marks+=posMarks(map,fit,ps,setup);
-    if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit);else{if(S.showEx)marks+=exMarks(s,fit);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
+    if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit);else{const qx=questExtracts(s,shown);if(S.showEx||qx.size)marks+=exMarks(s,fit,qx,!!S.showEx);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
   const arm=S.marking&&S.marking.map===map?S.marking:null;
@@ -738,10 +749,22 @@ function vMaps(setup=false){
   <div class="bar">${who}</div>
   <div class="bar"><div class="seg" role="group" aria-label="Which quests"><button data-act="mall" data-v="0" aria-pressed="${!S.mapv.all}">Open for squad</button><button data-act="mall" data-v="1" aria-pressed="${S.mapv.all}">All quests here</button></div>
    ${canW?`<button class="btn" data-act="planall">Put all listed on map</button>${plan.size?'<button class="btn" data-act="planclear">Clear map selection</button>':''}`:''}</div>
-  <p class="sum">${plan.size?'The map shows the quests ticked "On map". Ticks are shared with the squad.':'Nothing ticked, so the map shows every quest listed. Tick "On map" to narrow it for the squad.'}${nEst?` ${nEst} spots estimated.`:''}${nOff?` ${nOff} estimate${nOff===1?' is':'s are'} hidden: Tarkov.dev puts ${nOff===1?'it':'them'} off the playable map.`:''}</p>
+  <p class="sum">${plan.size?'The map shows the quests ticked "On map". Ticks are shared with the squad.':'Nothing ticked, so the map shows every quest listed. Tick "On map" to narrow it for the squad.'}${nEst?` ${nEst} spots estimated.`:''}${nOff?` ${nOff} estimate${nOff===1?' is':'s are'} hidden: Tarkov.dev puts ${nOff===1?'it':'them'} off the playable map.`:''}</p>${plan.size?bringList(map,shown):''}
 `}
   ${list?list+skipped:(setup?`<div class="empty">Every markable objective on ${esc(map)} has a marker${S.setupHideEst?' or an estimate':''}.</div>${skipped}`:'<div class="empty">Nobody selected has open objectives here. Switch to "All quests here" to see everything.</div>')}</div></div>`;
 }
+/* what to bring into a raid for the quests on the map: items to plant or stash, markers, and keys */
+function bringList(map,rows){const me=players()[0],out=new Map(),add=(k,label,why,n)=>{const x=out.get(k)||{label,why:new Set(),n:0};x.why.add(why);x.n+=n||1;out.set(k,x)};
+  const byId=ST.byId||(ST.data&&(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))));
+  for(const r of rows){const t=r.t;if(meSets.done.has(t.id))continue;
+    for(const o of t.o){if(meSets.obj.has(o.id)||o.opt)continue;if(!(o.mp||[]).length?false:!(o.mp||[]).includes(map))continue;
+      const ti=ST.data&&ST.data.taskItems.find(q=>q.o===o.id&&q.ty==='plantItem');
+      if(ti){const it=byId&&byId.get(ti.items[0]);add('i:'+ti.items[0]+(ti.fir?':f':''),(it?it.n:'item')+(ti.items.length>1?` (or one of ${ti.items.length})`:'')+(ti.fir?' · found in raid':''),t.n,ti.n)}
+      else{const m=/\bwith an? (MS2000 Marker|[A-Z][\w .-]{2,40}? (?:marker|beacon))/i.exec(o.d);if(m)add('m:'+m[1].toLowerCase(),m[1],t.n,1);
+        else if(/^(stash|plant|place|hide)\b/i.test(o.d)&&!/camera|quest item/i.test(o.d)){const m2=/^(?:stash|plant|place|hide)\s+(?:an?\s+|the\s+|\d+\s+)?(.+?)\s+(?:in|on|at|inside|under|near)\b/i.exec(o.d);if(m2)add('t:'+m2[1].toLowerCase(),m2[1],t.n,+o.c||1)}}
+      (o.k||[]).forEach(k=>add('k:'+k,k,t.n,0))}}
+  if(!out.size)return `<div class="bring"><h4>Bring into the raid</h4><p class="muted">Nothing to bring for these quests.</p></div>`;
+  return `<div class="bring"><h4>Bring into the raid</h4><ul>${[...out.values()].map(x=>`<li><b>${x.n>1?x.n+'× ':''}${esc(x.label)}</b><span class="muted">${esc([...x.why].join(', '))}</span></li>`).join('')}</ul><p class="muted" style="font-size:12px;margin:4px 0 0">Keys are listed when an objective needs one. Items given to you by a trader for the quest aren't listed.</p></div>`}
 function vSquad(){
   const ps=players(),tot=S.tasks.length||1,kap=S.tasks.filter(t=>t.k);
   const cards=ps.map(p=>{const done=S.tasks.filter(t=>p.done.has(t.id)).length,kd=kap.filter(t=>p.done.has(t.id)).length,av=S.tasks.filter(t=>status(t,p)==='avail').length;
@@ -793,7 +816,7 @@ function vQuestData(){
    <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
    <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),item:()=>vItem()};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
 const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
@@ -831,14 +854,14 @@ function uiPut(ui){for(const [k,v] of ui.vals){const el=uiFind(k);if(el&&el.valu
 function render(){if(S.geoDrag||S.bdDrag){S.geoDragPending=true;return}if(selOpen()){SEL.pending=true;return}
   const v=view(),ae=document.activeElement,keep=ae&&ae.id,pos=ae&&ae.selectionStart;
   document.querySelectorAll('#nav a').forEach(a=>{const h=a.getAttribute('href');(h==='#'+v||(h==='#admin'&&isAdmView(v)))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  $('#lvNum').textContent='Lv '+S.me.lvl;$('#meName').textContent=S.me.name||S.names[S.meId]||'You';appSlot();
+  $('#lvNum').textContent='Lv '+S.me.lvl;{const g=$('#navSet');if(g)g.classList.toggle('on',v==='setup')}$('#meName').textContent=S.me.name||S.names[S.meId]||'You';appSlot();
   const keepV=['reqMk','reqCam','pinNote'].map(i=>{const el=document.getElementById(i);return el?[i,el.value]:null}).filter(Boolean);
   // the page is rebuilt from scratch, so carry over what you're typing and which sections you opened
   const ui=v===UI.v?uiGrab():null;UI.v=v;
   const ms=$('.mapscroll'),sl=ms?[ms.scrollLeft,ms.scrollTop]:null,lc=$('#listcol'),lt=lc?lc.scrollTop:null;
   $('#main').classList.toggle('wide',v==='maps'||v==='mapsetup'||v==='buildings');
   if(S.note){if(!NOTE.t||NOTE.t!==S.note){NOTE.t=S.note;NOTE.v=v;clearTimeout(NOTE.h);NOTE.h=setTimeout(()=>{if(S.note===NOTE.t){S.note='';NOTE.t='';render()}},12000)}else if(NOTE.v!==v){S.note='';NOTE.t=''}}else NOTE.t='';
-  $('#main').innerHTML=(S.note?`<div class="note"><span>${esc(S.note)}</span><button class="notex" data-notex aria-label="Dismiss">×</button></div>`:'')+VIEWS[v]();
+  $('#main').innerHTML=(S.note?`<div class="note"><span>${esc(S.note)}</span><button class="notex" data-notex aria-label="Dismiss">×</button></div>`:'')+(typeof contPromptHTML==='function'?contPromptHTML():'')+VIEWS[v]();
   if(S.fs&&v!=='maps'&&v!=='mapsetup'){S.fs=false;document.body.classList.remove('fsmap')}
   keepV.forEach(([i,v])=>{const el=document.getElementById(i);if(el)el.value=v});
   if(ui)uiPut(ui);
@@ -1179,7 +1202,7 @@ async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b
   if(first||Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;
   const path=D.shotDir+'/'+b.n,map=D.raidMap||S.mapv.map;
   // in raid: show and share your position straight away, then check for an open inventory (the only menu you can have there)
-  if(D.inRaid){if(map&&D.sync.pos)sharePos(map,p);readMenuShot(path,true);readExtractsFrom(path,map);return}
+  if(D.inRaid){if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';readMenuShot(path,true).then(()=>{if(D.lastMenuKind!=='inventory'&&D.lastMenuKind!=='tasks'&&view()==='stash'){if(map)S.mapv.map=map;location.hash='#maps'}});readExtractsFrom(path,map);return}
   // out of raid, screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
   if(await readMenuShot(path))return;
   if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(path,map)}
@@ -1249,7 +1272,7 @@ function vDesk(){
   const fa=D.perm['full-access'];
   const files=fa==='granted'?`<div class="bar"><label class="chk"><input type="checkbox" id="syncLogs"${D.sync.logs?' checked':''}> Tick quests from game logs</label><label class="chk"><input type="checkbox" id="syncPos"${D.sync.pos?' checked':''}> Share my position from screenshots</label><label class="chk"><input type="checkbox" id="autoRaid"${LS.get('tsb-autoraid')!==false?' checked':''}> Open the raid's map full screen when a raid loads</label><label class="chk"><input type="checkbox" id="autoStash"${LS.get('tsb-autostash')!==false?' checked':''}> Open the Stash tab when a raid ends</label><label class="chk"><input type="checkbox" id="autoInv"${LS.get('tsb-autoinv')!==false?' checked':''}> Screenshots with your inventory open go to the Stash tab</label></div>
      <div class="bar"><input id="logDir" value="${esc(D.logDir)}" placeholder="EFT Logs folder" style="flex:1 1 320px" aria-label="EFT Logs folder"><button class="btn sm" data-act="savelogdir">Save</button><button class="btn sm" data-act="scanlogs">Read past logs</button></div>
-     <div class="bar"><input id="shotDir" value="${esc(D.shotDir)}" placeholder="EFT Screenshots folder" style="flex:1 1 320px" aria-label="EFT Screenshots folder"><button class="btn sm" data-act="saveshotdir">Save</button></div>
+     <div class="bar"><input id="shotDir" value="${esc(D.shotDir)}" placeholder="EFT Screenshots folder" style="flex:1 1 320px" aria-label="EFT Screenshots folder"><button class="btn sm" data-act="saveshotdir">Save</button>${D.shotDir?`<button class="btn sm" data-act="readpast"${D.pastShots?' disabled':''} title="Reads every Tasks, trader, Hideout and character screenshot from the last 7 days, oldest first">${D.pastShots?`Reading ${D.pastShots.i}/${D.pastShots.n}…`:'Read past screenshots'}</button>`:''}</div>${D.lastRead?`<p class="muted" style="margin:2px 0 6px;font-size:12px">Last screenshot read took ${secs(D.lastRead.ms)}.</p>`:''}
      ${D.shotDir&&N2&&N2.shotsClean?`<div class="bar"><span>Screenshot clean-up:</span><select id="shotClean" aria-label="Delete old screenshots">${[['0','Off'],['1','Delete screenshots older than 1 day'],['3','older than 3 days'],['7','older than 7 days']].map(([v,l])=>`<option value="${v}"${String(LS.get('tsb-shotclean')||0)===v?' selected':''}>${l}</option>`).join('')}</select>
        <button class="btn sm" data-act="shotcleannow"${LS.get('tsb-shotclean')?'':' disabled'}>Delete now</button><span class="muted">${D.shotInfo?`${D.shotInfo.n} screenshots, ${(D.shotInfo.bytes/1048576).toFixed(0)} MB`:''} · deleted for good (not to the Recycle Bin)</span></div>`:''}
      <p class="sum">${D.logDir?'Watching the newest log.':'<b>Logs folder not found.</b> Paste its path above.'} ${D.raidMap?`Last raid map: <b>${esc(D.raidMap)}</b>.`:''} ${D.shotDir?'Take a screenshot in raid and your dot appears on the map for the squad.':'<b>Screenshots folder not found.</b> Paste its path above.'}</p>`
@@ -1282,6 +1305,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(a==='savelogdir'){const p=$('#logDir').value.trim().replace(/\\/g,'/').replace(/\/$/,'');if(p&&await D.api.fs.exists(p).catch(()=>false)){D.logDir=p;LS.set('tsb-logdir',p);D.status=''}else D.status='That Logs folder wasn\'t found.';render()}
   else if(a==='saveshotdir'){const p=$('#shotDir').value.trim().replace(/\\/g,'/').replace(/\/$/,'');if(p&&await D.api.fs.exists(p).catch(()=>false)){D.shotDir=p;LS.set('tsb-shotdir',p);D.status='';const nb=await newestShot().catch(()=>null);D.lastShot=nb?nb.n:''}else D.status='That Screenshots folder wasn\'t found.';render()}
   else if(a==='scanlogs')scanOldLogs();
+  else if(a==='readpast'){if(!D.pastShots)readPastShots(7)}
   else if(a==='ttsave'){const base=$('#ttBase').value.trim(),tok=$('#ttTok').value.trim();D.tt.base=base;LS.set('tsb-tt',D.tt);
     if(tok){if(!/^[\w.-]{8,200}$/.test(tok)){D.ttStatus='That doesn\'t look like a TarkovTracker token.';render();return}LS.set('tsb-tttoken',tok)}D.ttStatus='Saved.';render();ttSync()}
   else if(a==='ttforget'){try{localStorage.removeItem('tsb-tttoken')}catch(err){}D.ttStatus='Token removed from this computer.';render()}
@@ -1344,13 +1368,14 @@ function calSection(map,s,fit){
    ${pts.length?`<h4 class="calh">Points on this map (${pts.length})${fit.off&&Object.keys(fit.off).length?' <span class="muted" style="font-weight:400">· sorted by how far off each one is</span>':''}</h4><ul class="lst">${calSorted(pts,fit).map(m=>{const o=fit.off&&fit.off[m.id],bad=fit.worst===m.id,top=bad;return `<li${bad?' class="caloff"':''}><span class="calpt static"></span><span style="flex:1">${esc(m.label||calLabel(s,m))}${o!=null?` <span class="offtag${bad?' bad':''}">${top?'Most likely wrong · ':''}off by ${Math.round(o*100)}%</span>`:''}</span><button class="btn sm${top?' pri':''}" data-act="calclear" data-id="${esc(m.id)}">Remove</button></li>`}).join('')}</ul>`:''}
   </section>`}
 /* ---------- extra map layers from Tarkov.dev: transits, bosses, keys, power switches, hazards ---------- */
-S.layers={};const LAYERS=[['transits','Transits'],['bosses','Bosses'],['keys','Best keys'],['switches','Switches'],['hazards','Hazards']];
+S.layers={};const LAYERS=[['bosses','Bosses'],['keys','Best keys'],['switches','Switches'],['hazards','Hazards']];
 S.lay=Object.assign({transits:true,bosses:true,keys:false,switches:true,hazards:false},LS.get('tsb-layers')||{});
 if(window.squadNative&&window.squadNative.mapData)window.squadNative.mapData().then(x=>{S.layers=x||{};render()},()=>{});
 function layerBar(s){const L=S.layers[s]||{};const have=LAYERS.filter(([k])=>k==='keys'?(L.locks||[]).length:(L[k]||[]).length);
-  const ex=(S.ext[s]||[]).length?`<button data-act="layer" data-v="ex" aria-pressed="${!!S.showEx}">Extracts</button>`:'';
+  const ex=(S.ext[s]||[]).length||(L.transits||[]).length?`<button data-act="layer" data-v="ex" aria-pressed="${!!S.showEx}">Extracts &amp; transits</button>`:'';
   if(!have.length&&!ex)return '';
   return `<div class="bar layerbar"><div class="seg" role="group" aria-label="Show on the map">${ex}${have.map(([k,n])=>`<button data-act="layer" data-v="${k}" aria-pressed="${!!S.lay[k]}">${n}</button>`).join('')}</div>${S.route?`<span class="muted">${esc(S.routeMsg||'')}</span><button class="btn sm" data-act="routex">Clear line</button>`:''}</div>`}
+document.addEventListener('click',e=>{const bi=e.target.closest('[data-act="bossinfo"]');if(bi){S.bossOpen=S.bossOpen||new Set();const k=bi.dataset.v;S.bossOpen.has(k)?S.bossOpen.delete(k):S.bossOpen.add(k);render();return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="layer"]');if(b){const k=b.dataset.v;if(k==='ex'){S.showEx=!S.showEx;LS.set('tsb-showex',S.showEx)}else{S.lay[k]=!S.lay[k];LS.set('tsb-layers',S.lay)}render();return}
   if(e.target.closest('[data-act="routex"]')){S.route=null;render();return}
   const x=e.target.closest('[data-act="exroute"]');if(x){S.route=S.route&&S.route.id===x.dataset.id?null:{id:x.dataset.id};render()}});
@@ -1359,9 +1384,8 @@ function bestKeys(s){const L=S.layers[s]||{};if(!ST.data)return [];const by=ST.b
   const seen=new Set(),out=[];for(const l of L.locks||[]){const it=by.get(l.key);if(!it)continue;const v=it.avg||it.low||it.base||0;out.push({...l,it,v})}
   return out.sort((a,b)=>b.v-a.v).filter(x=>{if(seen.has(x.it.id))return false;seen.add(x.it.id);return true}).slice(0,10)}
 function layerMarks(s,fit){if(!fit.f)return '';const L=S.layers[s]||{};let h='';
-  const put=(o,cls,ico,lab,tip)=>{if(!inPlay(s,o.x,o.z))return;const [u,v]=fit.f(o.x,o.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="lym ${cls}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)}"><i>${ico}</i>${lab?`<b>${esc(lab)}</b>`:''}</span>`};
-  if(S.lay.transits)(L.transits||[]).forEach(t=>put(t,'tr','⇄',t.label.replace(/^Transit to /i,'→ '),`${t.label}${t.cond?' · '+t.cond:''}`));
-  if(S.lay.bosses){const seen=new Set();(L.bosses||[]).forEach(b=>{const k=b.label+Math.round(b.x)+Math.round(b.z);if(seen.has(k))return;seen.add(k);put(b,'bo','☠',`${b.label} ${b.chance}%`,`${b.label} · ${b.chance}% chance${b.where?' · '+b.where:''}`)})}
+  const put=(o,cls,ico,lab,tip,act)=>{if(!inPlay(s,o.x,o.z))return;const [u,v]=fit.f(o.x,o.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="lym ${cls}"${act?` data-act="${act[0]}" data-v="${esc(act[1])}" role="button"`:''} style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)}"><i>${ico}</i>${lab?`<b>${esc(lab)}</b>`:''}</span>`};
+  if(S.lay.bosses){const seen=new Set();(L.bosses||[]).forEach(b=>{const k=b.label+Math.round(b.x)+Math.round(b.z);if(seen.has(k))return;seen.add(k);put(b,'bo','☠',S.bossOpen&&S.bossOpen.has(k)?`${b.label} ${b.chance}%`:b.label,`${b.label}${b.where?' · '+b.where:''} · click for the spawn chance`,['bossinfo',k])})}
   if(S.lay.switches)(L.switches||[]).forEach(w=>put(w,'sw','⚡','',`${w.label}${w.type?' · '+w.type:''}`));
   if(S.lay.hazards)(L.hazards||[]).forEach(z=>put(z,'hz','⚠','',z.label));
   if(S.lay.keys)bestKeys(s).forEach((k,i)=>put(k,'ky','🔑',`${k.it.s||k.it.n}`,`${k.it.n} · ${rub(k.v)}${k.power?' · needs power':''} · #${i+1} most valuable key on this map`));
@@ -1375,12 +1399,20 @@ function routeLine(map,s,fit){if(!S.route||!fit.f)return '';const e=(S.ext[s]||[
   const me=S.positions&&S.positions[S.meId];if(!me||me.map!==map||Date.now()-(+me.at||0)>45*60000){S.routeMsg=`${e.label}: take a screenshot in raid so the app knows where you are.`;return ''}
   const a=fit.f(+me.x,+me.z),b=fit.f(e.x,e.z),d=Math.round(Math.hypot(e.x-me.x,e.z-me.z));S.routeMsg=`${e.label}: about ${d} m in a straight line`+(exReqs(s,e).length?' · '+exReqs(s,e).join(' · '):'');
   return `<svg class="routeln" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${(a[0]*100).toFixed(2)}" y1="${(a[1]*100).toFixed(2)}" x2="${(b[0]*100).toFixed(2)}" y2="${(b[1]*100).toFixed(2)}"/></svg>`}
-function exMarks(s,fit){if(!fit.f)return '';let h='';const grp=exGroup(s);
-  (S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;let f=/scav/i.test(e.faction)?'scav':/pmc/i.test(e.faction)?'pmc':'shared',tip=`${e.label} · ${f==='shared'?'PMC and Scav':f.toUpperCase()} extract`,lab=e.label;
+/* extracts a shown quest asks you to leave through ("Survive and extract from Customs through Crossroads") */
+function questExtracts(s,rows){const out=new Map(),ex=S.ext[s]||[],n=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  rows.forEach((r,i)=>r.t.o.forEach(o=>{if(!SURVIVE.test(o.d)&&!/\bextract\b/i.test(o.d))return;const m=/\b(?:through|via|using|at)\s+(?:the\s+)?(.+?)(?:\s+(?:extraction|extract|exit))?(?:\s+on\s+.+)?$/i.exec(o.d);if(!m)return;const want=n(m[1]);if(want.length<3)return;
+    ex.forEach(e=>{const l=n(e.label);if(l===want||(want.length>=5&&l.includes(want))||(l.length>=5&&want.includes(l))){if(!out.has(e.id))out.set(e.id,[]);out.get(e.id).push({n:i+1,t:r.t.n,col:QCOL[i%QCOL.length]})}})}));
+  return out}
+function exMarks(s,fit,qx,all){if(!fit.f)return '';let h='';const grp=exGroup(s);qx=qx||new Map();
+  if(all){const L=S.layers[s]||{};(L.transits||[]).forEach(t=>{if(!inPlay(s,t.x,t.z))return;const [u,v]=fit.f(t.x,t.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;
+    h+=`<span class="exm tr" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(t.label)}${t.cond?' · '+esc(t.cond):''} · transit to another map"><i>⇄</i><b>${esc(t.label.replace(/^Transit to /i,'→ '))}</b></span>`})}
+  (S.ext[s]||[]).forEach(e=>{const q=qx.get(e.id);if(!all&&!q)return;const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;let f=/scav/i.test(e.faction)?'scav':/pmc/i.test(e.faction)?'pmc':'shared',tip=`${e.label} · ${f==='shared'?'PMC and Scav':f.toUpperCase()} extract`,lab=e.label;
     if(grp){const who=grp.members.filter(m=>m.ids.has(e.id));if(!who.length)return;const all=who.length===grp.members.length;f=all?'pmc':'scav';
       tip=grp.members.length===1?`${e.label} · on your extract list`:all?`${e.label} · everyone in the raid has it`:`${e.label} · only ${who.map(m=>m.name).join(', ')}`;if(!all)lab+=` (${who.map(m=>m.name).join(', ')})`}
     const rq=exReqs(s,e);if(rq.length)tip+=' · '+rq.join(' · ');
-    h+=`<span class="exm ${f}${S.route&&S.route.id===e.id?' route':''}" data-act="exroute" data-id="${esc(e.id)}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)} · click for a line from you"><i></i><b>${esc(lab)}${rq.length?' <em class="exreq">!</em>':''}</b></span>`});
+    if(q)tip+=' · needed for '+q.map(x=>x.n+'. '+x.t).join(', ');
+    h+=`<span class="exm ${f}${q?' qx':''}${S.route&&S.route.id===e.id?' route':''}" data-act="exroute" data-id="${esc(e.id)}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;${q?'--qc:'+q[0].col:''}" title="${esc(tip)} · click for a line from you"><i></i><b>${q?q.map(x=>`<span class="qxn" style="--c:${x.col}">${x.n}</span>`).join(''):''}${esc(lab)}${rq.length?' <em class="exreq">!</em>':''}</b></span>`});
   return h}
 function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ed-'))return 'Map edge corner';if(id.startsWith('bc-')){const g=GEO[s.replace(/-fl-.*$/,'')],nm=g&&Object.keys(g.corners||{}).find(n=>id.startsWith('bc-'+cslug(n)+'-'));return (nm||'Building')+' corner'}if(id.startsWith('ex-')){const e=(S.ext[s.replace(/-fl-.*$/,'')]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
 /* ---------- Tarkov.dev outlines: each map's edge and its buildings' wall corners, in game coordinates ---------- */
@@ -1601,11 +1633,19 @@ async function applyHideoutShot(r){if(!ST.data)await loadStash();if(!ST.data)ret
   if(got.length){LS.set('tsb-hideout',hl);S.note=`Read hideout levels: ${got.join(', ')}. Scroll the station bar and take another screenshot for the rest.`;render()}return got.length}
 /* a screenshot of a quest's page on a trader's Tasks tab: "completed" there ticks it */
 function questByTitle(title){const n=x=>StashMatch.norm(String(x));const a=n(title);let best=null,bs=0;
-  for(const t of S.tasks){const b=n(t.n);const sc=a===b?1:StashMatch.sim(a,b);if(sc>bs){bs=sc;best=t}}
+  // a list row can lose its first word to the quest icon, or its end to the column edge ("[PVE ZONE]" cut short):
+  // also score the read against the matching stretch of each name (its end, and its start)
+  const pn=(/\bpart\s*(\d+)/i.exec(String(title))||[])[1];
+  for(const t of S.tasks){if(pn&&(/\bpart\s*(\d+)/i.exec(t.n)||[])[1]!==pn)continue;const b=n(t.n);let sc=a===b?1:StashMatch.sim(a,b);
+    if(sc<.82&&a.length>=10){const cut=b.indexOf(a.slice(-Math.min(a.length,14)));
+      if(a.length<b.length){const tail=b.slice(-a.length),head=b.slice(0,a.length);sc=Math.max(sc,StashMatch.sim(a,tail)-.04,StashMatch.sim(a,head)-.04)}
+      for(let d=1;d<=5&&sc<.82;d++){const u=a.slice(d);if(u.length<8)break;for(const w of [b.slice(-u.length),b.slice(b.length-u.length-6)])sc=Math.max(sc,StashMatch.sim(u,w)-.03*d)}
+      for(let i=0;i+a.length-4<=b.length&&sc<.82;i++)sc=Math.max(sc,StashMatch.sim(a.slice(3),b.slice(i,i+a.length-3))-.08)}
+    if(sc>bs){bs=sc;best=t}}
   return best&&bs>=.82?best:null}
 /* a screenshot of Character > Tasks: every row's status, and how far along it is */
 const qprog=()=>LS.get('tsb-qprog')||{};
-function applyTaskList(rows){const now=Date.now(),list=[],prog=qprog(),seen=[],miss=[];
+function applyTaskList(rows,from){const now=Date.now(),list=[],prog=qprog(),seen=[],miss=[];
   rows.forEach(r=>{const t=questByTitle(r.title);if(!t){miss.push(r.title);return}seen.push(t.n);
     if(r.state==='started'&&!meSets.done.has(t.id))list.push([t.id,'startedMessageText',now]);
     else if(r.state==='completed')list.push([t.id,'successMessageText',now]);
@@ -1614,23 +1654,36 @@ function applyTaskList(rows){const now=Date.now(),list=[],prog=qprog(),seen=[],m
   LS.set('tsb-qprog',prog);const before=new Set(Object.keys(qlog()).filter(id=>qState(S.byId.get(id)||{id})?.active));
   if(list.length)applyQuests(list);
   const fresh=list.filter(([id,k])=>k==='startedMessageText'&&!before.has(id)).length;
-  S.note=`From your Tasks screen: read ${seen.length} quest${seen.length===1?'':'s'}${fresh?`, ${fresh} newly marked started`:''}${miss.length?`; couldn't match ${miss.slice(0,3).map(x=>'"'+x+'"').join(', ')}${miss.length>3?'…':''}`:''}.`;render()}
+  S.note=`From your ${from||'Tasks screen'}: read ${seen.length} quest${seen.length===1?'':'s'}${fresh?`, ${fresh} newly marked started`:''}${miss.length?`; couldn't match ${miss.slice(0,3).map(x=>'"'+x+'"').join(', ')}${miss.length>3?'…':''}`:''}.`;render()}
 function applyQuestShot(q){const best=questByTitle(q.title);if(!best)return;
   if(q.state==='completed'&&!meSets.done.has(best.id)){applyQuests([[best.id,'successMessageText',Date.now()]]);S.note=`From your screenshot: ${best.n} is completed.`;render()}
   else if(q.state==='started'){applyQuests([[best.id,'startedMessageText',Date.now()]])}}
-async function readMenuShot(path,raid){if(!N2||!N2.shotMenu)return;
-  try{const r=await N2.shotMenu(path,raid?{raid:true}:undefined);if(r&&r.kind==='hideout')return (await applyHideoutShot(r))||1;
+/* money totals read off the character or trader screen */
+const money=()=>LS.get('tsb-money')||null;
+function saveMoney(m,src){if(!m)return;const old=money();LS.set('tsb-money',{...m,at:Date.now(),src:src||''});if(!old||old.rub!==m.rub||old.eur!==m.eur||old.usd!==m.usd)render()}
+const secs=ms=>ms==null?'':(ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s');
+async function readMenuShot(path,raid,quiet){if(!N2||!N2.shotMenu)return;
+  try{const r=await N2.shotMenu(path,raid?{raid:true}:undefined);D.lastMenuKind=r&&r.kind||'';if(r&&r.ms!=null)D.lastRead={ms:r.ms,kind:r.kind,at:Date.now()};if(r&&r.money)saveMoney(r.money,'screenshot');if(r&&r.kind==='money')return 1;
+    if(r&&r.kind==='hideout')return (await applyHideoutShot(r))||1;
     // Character > Tasks: update quest status and progress; not a position, not a stash
     if(r&&r.kind==='tasks'){applyTaskList(r.tasks||[]);return 1}
     // inventory open: this screenshot is for sorting loot, not your position
-    if(r&&r.kind==='inventory'){if(LS.get('tsb-autoinv')!==false){if(D.inRaid){SB.mode='raid'}setFs(false);if(view()!=='stash')location.hash='#stash';const n=path.split('/').pop();setTimeout(()=>scanStash(path,`${n} · just now`),300)}return 1}if(!r||r.kind!=='traders')return;if(r.quest)applyQuestShot(r.quest);const saved=tradersSaved(),got=[];
+    if(r&&r.kind==='inventory'){if(LS.get('tsb-autoinv')!==false){if(D.inRaid){SB.mode='raid'}setFs(false);if(view()!=='stash')location.hash='#stash';const n=path.split('/').pop();setTimeout(()=>scanStash(path,`${n} · just now`),300)}return 1}if(!r||r.kind!=='traders')return;if(r.quest)applyQuestShot(r.quest);if(r.taskList){const rows=r.taskList.filter(x=>x.state==='started'||x.state==='completed');if(rows.length)applyTaskList(rows,'trader list')}const saved=tradersSaved(),got=[];
     r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null||t.ll){saved[t.name]={rep:v!=null?v:(saved[t.name]||{}).rep,ll:t.ll||null,at:Date.now()};got.push(`${t.name} ${v!=null?v:'?'}${t.ll?' (LL'+t.ll+')':''}`)}});
     if(got.length){LS.set('tsb-traders',saved);S.note=`Read trader standings: ${got.join(', ')}.`;render()}return got.length||1}catch(e){return 0}}
-async function tickMenuShots(){if(!D.shotDir)return;
-  const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)&&!SHOT.test(e.name)).map(e=>e.name).sort().slice(-4);
-  let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}
-  if(!best)return;if(D.lastMenuShot===undefined){D.lastMenuShot=best.n;return}
-  if(best.n===D.lastMenuShot)return;D.lastMenuShot=best.n;if(Date.now()-best.t>3*60000)return;readMenuShot(D.shotDir+'/'+best.n)}
+async function menuShotsNewest(n){const out=[];for(const e of (await D.api.fs.readdir(D.shotDir))){if(!e.isFile||!/\.(png|jpe?g|bmp)$/i.test(e.name)||SHOT.test(e.name))continue;try{const st=await D.api.fs.stat(D.shotDir+'/'+e.name);out.push({n:e.name,t:st.mtimeMs})}catch(x){}}
+  return out.sort((a,b)=>a.t-b.t).slice(-n)}
+async function tickMenuShots(){if(!D.shotDir||D.menuBusy)return;D.menuBusy=true;
+  try{const list=await menuShotsNewest(30);if(!list.length)return;
+    if(D.lastMenuAt===undefined){D.lastMenuAt=list[list.length-1].t;return}
+    const fresh=list.filter(x=>x.t>D.lastMenuAt&&Date.now()-x.t<3*60000);if(list.length)D.lastMenuAt=Math.max(D.lastMenuAt,list[list.length-1].t);
+    for(const x of fresh)await readMenuShot(D.shotDir+'/'+x.n)}catch(e){}finally{D.menuBusy=false}}
+/* Settings: read every menu screenshot from the last few days, oldest first, for quests, traders, hideout and money */
+async function readPastShots(days){if(!D.shotDir||!N2||!N2.shotMenu){S.note='Set your Screenshots folder first.';render();return}
+  const since=Date.now()-days*864e5,list=(await menuShotsNewest(2000)).filter(x=>x.t>=since);if(!list.length){S.note='No screenshots from the last '+days+' days.';render();return}
+  D.pastShots={i:0,n:list.length,hit:0,t0:Date.now()};render();
+  for(const x of list){D.pastShots.i++;const got=await readMenuShot(D.shotDir+'/'+x.n,false,true).catch(()=>0);if(got)D.pastShots.hit++;if(D.pastShots.i%5===0)render()}
+  const p=D.pastShots;D.pastShots=null;S.note=`Read ${p.n} screenshot${p.n===1?'':'s'} in ${secs(Date.now()-p.t0)}: ${p.hit} had quest, trader, hideout or money info.`;render()}
 setInterval(()=>{if(D.on)tickMenuShots().catch(()=>{})},5000);
 function vTraders(){const saved=tradersSaved(),list=(ST.data&&ST.data.traders||[]).filter(t=>t.levels.length>1&&(saved[t.name]||['Prapor','Therapist','Fence','Skier','Peacekeeper','Mechanic','Ragman','Jaeger','Ref'].includes(t.name)));
   return `<section class="step"><h3>Traders</h3><p class="sum">Take a screenshot of the in-game <b>Traders</b> screen: the app picks it up within a few seconds and fills in each standing and loyalty level (from the crown or I / II / III badge). A level marked "est." is worked out from standing and player level instead. Fix any number by typing it in.</p><div class="bar"><button class="btn sm" data-act="trlatest">Read my latest screenshot</button></div>
@@ -1660,8 +1713,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="shotcleann
 const SB={res:null,busy:false,err:'',filter:'all',pick:null,from:''};
 async function newestAnyShot(){if(!D.shotDir)return null;const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
-async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;render();
-  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height})&&!(r.skip||[]).some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});SB.items=planStash(await iconCheck(StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside),r))}
+async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;SB.t0=Date.now();render();
+  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';if(r.money)saveMoney(r.money,'stash screenshot');const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height})&&!(r.skip||[]).some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});const fs0=await iconCheck(StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside),r);
+    // containers you tagged TB1, TB2…: remember what's in them
+    const tagged=(r.regions||[]).filter(R=>R.tag&&/^TB\d+/i.test(R.tag)),inTag=x=>tagged.find(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});
+    fs0.forEach(x=>{const R=inTag(x);if(R)x.stored=R.tag});
+    if(tagged.length){const C=containers();tagged.forEach(R=>{const items={};fs0.filter(x=>x.stored===R.tag).forEach(x=>{items[x.item.id]=(items[x.item.id]||0)+1});const i=C.findIndex(c=>c.tag===R.tag);const rec={tag:R.tag,title:R.tagName||R.title||'',at:Date.now(),items};if(i>=0)C[i]=rec;else C.push(rec)});saveContainers(C)}
+    SB.items=planStash(fs0,new Set(tagged.map(R=>R.tag)));SB.ms=Date.now()-SB.t0;SB.readMs=r.ms}
   catch(e){SB.err='That screenshot could not be read ('+String(e&&e.message||e).slice(0,120)+').'}
   SB.busy=false;render()}
 /* ---------- icon check: compare each found item's patch of the screenshot with Tarkov.dev's picture of every item
@@ -1696,13 +1754,91 @@ async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)
       if(!f.sizeGuess&&(best.it!==f.item||!!best.rot!==!!f.rotated)&&(!cur||best.sc>cur.sc+.05)){
         Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y0:ay,y1:ay+best.hc*cell,iconFix:true})}
       out.push(f)}
-    return out}catch(e){return found}}
+    return recoverByPicture(out.filter(f=>!(f.loose&&f.iconScore!=null&&f.iconScore<.45)),r,shot)}catch(e){return found}}
+/* Items whose label couldn't be read: an unclaimed spot on the grid that looks just like an item already found in the
+   same screenshot (same picture, same size) is another one of it. Stashes are full of repeats, so this finds most misses. */
+function recoverByPicture(found,r,shot){const cell=r.cell,regs=(r.regions&&r.regions.length?r.regions:[{x:0,y:0,width:shot.naturalWidth,height:shot.naturalHeight}]);
+  const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]},mod=v=>((v%cell)+cell)%cell,out=found.slice();
+  for(const R of regs){const inR=f=>{const cx=(f.x0+f.x1)/2,cy=(f.y0+f.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height};
+    const fs=out.filter(inR);if(fs.length<2)continue;
+    const px=med(fs.map(f=>mod(f.x1))),py=med(fs.map(f=>mod(f.y0)));
+    const c0=Math.ceil((R.x-px)/cell),c1=Math.floor((R.x+R.width-px)/cell),r0=Math.ceil((R.y-py)/cell),r1=Math.floor((R.y+R.height-py)/cell);
+    const key=(c,rw)=>c+','+rw,used=new Set();
+    fs.forEach(f=>{for(let x=f.x0+cell/2;x<f.x1;x+=cell)for(let y=f.y0+cell/2;y<f.y1;y+=cell)used.add(key(Math.floor((x-px)/cell),Math.floor((y-py)/cell)))});
+    // how busy each free cell is: an empty grid square is nearly flat
+    const busy=(c,rw)=>{const g=document.createElement('canvas');g.width=g.height=12;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(shot,px+c*cell+3,py+rw*cell+3,cell-6,cell-6,0,0,12,12);
+      const d=x.getImageData(0,0,12,12).data;let s=0,s2=0;for(let i=0;i<d.length;i+=4){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];s+=v;s2+=v*v}const m=s/144;return Math.sqrt(Math.max(0,s2/144-m*m))};
+    const free=[];for(let rw=r0;rw<r1;rw++)for(let c=c0;c<c1;c++)if(!used.has(key(c,rw))&&busy(c,rw)>14)free.push([c,rw]);
+    if(!free.length)continue;const freeSet=new Set(free.map(([c,rw])=>key(c,rw)));
+    // one picture per kind of item found here (its best-matching copy), compared with every free spot it would fit
+    const tpl=new Map();fs.forEach(f=>{const wc=Math.round((f.x1-f.x0)/cell),hc=Math.round((f.y1-f.y0)/cell);if(wc*hc>4||f.sizeGuess)return;const k=f.item.id+'|'+wc+'x'+hc;const t=tpl.get(k);if(!t||(f.iconScore||0)>(t.f.iconScore||0))tpl.set(k,{f,wc,hc})});
+    const hits=[];
+    tpl.forEach(({f,wc,hc})=>{const sig=patchSig(shot,f.x0,f.y0,wc*cell,hc*cell,wc,hc,false);
+      for(const [c,rw] of free){let ok=true;for(let i=0;i<wc&&ok;i++)for(let j=0;j<hc&&ok;j++)if(!freeSet.has(key(c+i,rw+j)))ok=false;if(!ok)continue;
+        const x0=px+c*cell,y0=py+rw*cell,ps=patchSig(shot,x0,y0,wc*cell,hc*cell,wc,hc,false),sc=sigScore(ps,sig),cd=Math.hypot(ps.c[0]-sig.c[0],ps.c[1]-sig.c[1],ps.c[2]-sig.c[2]);
+        if(sc>=.9&&cd<28)hits.push({sc,f,wc,hc,c,rw,x0,y0})}});
+    hits.sort((a,b)=>b.sc-a.sc);
+    for(const h of hits){const cs=[];for(let i=0;i<h.wc;i++)for(let j=0;j<h.hc;j++)cs.push(key(h.c+i,h.rw+j));if(cs.some(k=>!freeSet.has(k)))continue;cs.forEach(k=>freeSet.delete(k));
+      out.push({...h.f,text:h.f.text,sim:h.f.sim,byPicture:+h.sc.toFixed(2),iconFix:false,x0:h.x0,y0:h.y0,x1:h.x0+h.wc*cell,y1:h.y0+h.hc*cell})}}
+  return out}
 /* keep only as many of each item as quests and the hideout still need; the rest get a sell verdict */
-function planStash(found){const used={};return found.map(f=>{let j=judgeItem(f.item);const n=j.needN||0;
-  if(j.verdict==='KEEP'){used[f.item.id]=(used[f.item.id]||0)+1;if(used[f.item.id]>n)j={...judgeItem(f.item,{noNeeds:true}),extra:true}}
-  return {...f,j}})}
+function planStash(found,inView){const used=storedCounts(inView),out=new Array(found.length);
+  // items already set aside in a TB container count first, then the rest in the order they were found
+  const order=found.map((f,i)=>i).sort((a,b)=>(found[b].stored?1:0)-(found[a].stored?1:0));
+  for(const i of order){const f=found[i];let j=judgeItem(f.item);const n=j.needN||0;
+    if(f.stored){used[f.item.id]=(used[f.item.id]||0)+1;j={...j,stored:f.stored}}
+    else if(j.verdict==='KEEP'){used[f.item.id]=(used[f.item.id]||0)+1;if(used[f.item.id]>n)j={...judgeItem(f.item,{noNeeds:true}),extra:true}}
+    out[i]={...f,j}}
+  return out}
+/* ---------- containers: storage you tagged TB1, TB2… in game, read from screenshots of them open ---------- */
+const MONEY={rub:'5449016a4bdc2d6f028b456f',eur:'569668774bdc2da2298b4568',usd:'5696686a4bdc2da3298b456a'};
+/* roubles/euros/dollars your open quests and next hideout levels ask for */
+function moneyNeeds(){const out={rub:0,eur:0,usd:0};if(!ST.data)return out;const ids=Object.entries(MONEY),me=players()[0];
+  for(const q of ST.data.taskItems){if(meSets.done.has(q.t)||meSets.obj.has(q.o)||q.items.length!==1)continue;const hit=ids.find(([,id])=>q.items[0]===id);if(hit)out[hit[0]]+=+q.n||0}
+  const hl=hideoutLevels();for(const st of ST.data.hideout){const L=st.levels.find(L=>L.l===(+hl[st.id]||0)+1);if(!L)continue;for(const [id,n] of L.req){const hit=ids.find(([,m])=>m===id);if(hit)out[hit[0]]+=+n||0}}
+  return out}
+function vContainers(){const C=containers(),m=money(),byId=ST.byId||(ST.data&&(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))),need=moneyNeeds();
+  const cur=(k,sym)=>`<div class="mcell"><span class="msym">${sym}</span><b>${m?Number(m[k]).toLocaleString('en-US').replace(/,/g,' '):'—'}</b>${need[k]?`<span class="muted">${m&&m[k]>=need[k]?'covers':'short of'} the ${Number(need[k]).toLocaleString('en-US').replace(/,/g,' ')} your quests and next hideout levels need</span>`:''}</div>`;
+  const rows=c=>Object.entries(c.items||{}).map(([id,n])=>{const it=byId&&byId.get(id);if(!it)return '';const j=judgeItem(it),nd=j.needN||0;
+    return `<li><span class="cnm">${esc(it.n)}</span><b>×${n}</b>${nd?`<span class="tag ok" title="${esc(j.lines.filter(l=>l.k==='Quest'||l.k==='Hideout').map(l=>l.v).join('; '))}">needed: ${nd}</span>`:'<span class="tag">not needed</span>'}<button class="btn sm" data-act="cminus" data-tag="${esc(c.tag)}" data-id="${esc(id)}" title="Remove one">−</button><button class="btn sm" data-act="cplus" data-tag="${esc(c.tag)}" data-id="${esc(id)}" title="Add one">+</button></li>`}).join('');
+  return `<section class="step"><h3>Money</h3><div class="moneyrow">${cur('rub','₽')}${cur('eur','€')}${cur('usd','$')}</div>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">${m?`From a ${esc(m.src||'screenshot')}, ${ago(m.at)}. `:''}Read from any screenshot of your character screen or a trader (the totals at the top right).</p></section>
+   <section class="step"><h3>Containers</h3>
+    <p class="sum">Tag a container in game with a name starting <b>TB</b> and a number (TB1, TB2…), open it and take a screenshot, then read it on Sort stash. What's inside is saved here and counts toward what quests and the hideout still need, so the Stash page won't tell you to keep more. When a quest that used stored items is completed, you'll be asked to take them out.</p>
+    ${C.length?C.map(c=>{const ids=Object.keys(c.items||{}),tot=ids.reduce((a,id)=>a+(+c.items[id]||0),0),nNeed=ids.filter(id=>{const it=byId&&byId.get(id);return it&&(judgeItem(it).needN||0)>0}).length;
+      return `<details class="cbox"><summary><b>${esc(c.tag)}</b>${c.title?` ${esc(c.title)}`:''}</summary>
+      <div class="chead"><span class="muted">${tot} item${tot===1?'':'s'}${nNeed?` · ${nNeed} kind${nNeed===1?'':'s'} still needed`:''}${c.at?' · read '+ago(c.at):''}</span><button class="btn sm" data-act="cdel" data-tag="${esc(c.tag)}" style="margin-left:auto">Remove container</button></div>
+      <ul class="clist">${rows(c)||'<li class="muted">Empty.</li>'}</ul>
+      <div class="bar" style="margin-top:6px"><input id="cadd-${esc(c.tag)}" class="caddin" placeholder="Add an item by name" aria-label="Add an item to ${esc(c.tag)}" autocomplete="off"><button class="btn sm" data-act="cadditem" data-tag="${esc(c.tag)}">Add</button></div></details>`}).join(''):'<p class="muted">No containers yet.</p>'}
+    <div class="bar" style="margin-top:10px"><input id="cnewtag" placeholder="TB3" style="max-width:120px" aria-label="New container tag"><input id="cnewname" placeholder="What it's for (optional)" aria-label="New container name"><button class="btn sm" data-act="cnew">Add container</button></div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!/^c(minus|plus|del|additem|new)$/.test(b.dataset.act))return;const a=b.dataset.act,C=containers(),c=C.find(x=>x.tag===b.dataset.tag);
+  if(a==='cminus'&&c){const id=b.dataset.id;c.items[id]=(c.items[id]||0)-1;if(c.items[id]<=0)delete c.items[id]}
+  else if(a==='cplus'&&c){const id=b.dataset.id;c.items[id]=(c.items[id]||0)+1}
+  else if(a==='cdel'&&c){C.splice(C.indexOf(c),1);S.note=`Removed ${c.tag}.`}
+  else if(a==='cadditem'&&c&&ST.data){const el=document.getElementById('cadd-'+c.tag),q=StashMatch.norm(el&&el.value||'');if(q.length<2)return;
+    const it=ST.data.items.find(i=>StashMatch.norm(i.s)===q)||ST.data.items.find(i=>StashMatch.norm(i.n)===q)||ST.data.items.find(i=>StashMatch.norm(i.n).includes(q)||StashMatch.norm(i.s).includes(q));
+    if(!it){S.note='No item matches "'+el.value+'".';render();return}c.items=c.items||{};c.items[it.id]=(c.items[it.id]||0)+1;S.note=`Added ${it.n} to ${c.tag}.`}
+  else if(a==='cnew'){const t=String(($('#cnewtag')||{}).value||'').trim(),nm=String(($('#cnewname')||{}).value||'').trim();if(!t)return;if(C.some(x=>x.tag.toLowerCase()===t.toLowerCase())){S.note=t+' is already there.';render();return}C.push({tag:t,title:nm,at:0,items:{}})}
+  saveContainers(C);render()});
+document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;render()}});
+/* a quest just completed that took items you stored: offer to take them out (one tap) */
+let doneSeen=null;
+setInterval(()=>{if(!ST.data||!S.tasks.length)return;const now=new Set(meSets.done);if(!doneSeen){doneSeen=now;return}
+  const fresh=[...now].filter(id=>!doneSeen.has(id));doneSeen=now;if(!fresh.length)return;
+  const C=containers(),rows=[];
+  for(const t of fresh)for(const q of ST.data.taskItems.filter(q=>q.t===t)){let left=+q.n||1;for(const c of C)for(const id of q.items){const have=(c.items||{})[id]||0;if(!have||left<=0)continue;const take=Math.min(have,left);left-=take;rows.push({tag:c.tag,id,n:take,quest:(S.byId.get(t)||{}).n||'a quest'})}}
+  if(rows.length){S.contPrompt=(S.contPrompt||[]).concat(rows);render()}},2000);
+function contPromptHTML(){const P=S.contPrompt;if(!P||!P.length)return '';const byId=ST.byId||new Map();
+  return `<div class="note cprompt"><span>${esc(P[0].quest)} is done. Take ${P.map(r=>`${r.n}× ${esc((byId.get(r.id)||{}).n||'item')} out of ${esc(r.tag)}`).join(', ')}?</span> <button class="btn sm pri" data-act="cpyes">Take them out</button> <button class="btn sm" data-act="cpno">Keep them</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="cpyes"],[data-act="cpno"]');if(!b)return;
+  if(b.dataset.act==='cpyes'){const C=containers();(S.contPrompt||[]).forEach(r=>{const c=C.find(x=>x.tag===r.tag);if(c&&c.items[r.id]){c.items[r.id]-=r.n;if(c.items[r.id]<=0)delete c.items[r.id]}});saveContainers(C);S.note='Taken out of your containers.'}
+  S.contPrompt=null;render()});
+const containers=()=>{const c=LS.get('tsb-containers');return Array.isArray(c)?c:[]};
+function saveContainers(c){LS.set('tsb-containers',c)}
+function storedCounts(skipTags){const out={};containers().forEach(c=>{if(skipTags&&skipTags.has(c.tag))return;Object.entries(c.items||{}).forEach(([id,n])=>{out[id]=(out[id]||0)+(+n||0)})});return out}
+function storedWhere(id){return containers().filter(c=>c.items&&c.items[id]).map(c=>`${c.items[id]} in ${c.tag}`)}
 /* ---------- Stash tab, in-raid mode: what to drop from your bags and what to take from a body or container ---------- */
-SB.mode=LS.get('tsb-sbmode')||'stash';SB.min=+(LS.get('tsb-sbmin')||12000);
+SB.mode=LS.get('tsb-sbmode')||'stash';SB.sub=LS.get('tsb-sbsub')||'sort';SB.min=+(LS.get('tsb-sbmin')||12000);
 const RAIDCOL={KEEP:'#7fa63b',WORTH:'#5f93cf',DROP:'#c0392b',TAKE:'#31c48d',LEAVE:'#6b6f5d'};
 function sbModeSeg(){return `<div class="bar"><div class="seg" role="group" aria-label="Where you are"><button data-act="sbmode" data-v="stash" aria-pressed="${SB.mode!=='raid'}">In stash</button><button data-act="sbmode" data-v="raid" aria-pressed="${SB.mode==='raid'}">In raid</button></div>${SB.mode==='raid'?`<label class="chk">Worth carrying from <input type="range" id="sbMin" min="2000" max="60000" step="1000" value="${SB.min}"> <b>${rub(SB.min)}</b>/slot</label>`:''}</div>`}
 function sbLoot(x,r){if((r.regions||[]).some(g=>g.kind==='window'))return true;const cx=(x.x0+x.x1)/2;return cx>=r.W-0.645*r.H}
@@ -1724,6 +1860,16 @@ document.addEventListener('input',e=>{if(e.target.id==='sbMin'){SB.min=+e.target
 const SBCOL={KEEP:'#7fa63b',FLEA:'#5f93cf',TRADER:'#d6a21e','NO BUYER':'#8a8a7a'};
 function vStash(){
   if(!N2||!N2.stashScanShot)return '<section class="step"><h3>Stash</h3><p>The stash organiser is part of the desktop app.</p></section>';
+  const sub=SB.sub==='containers'?'containers':'sort',nC=containers().length;
+  const head=`<div class="bar stashtabs"><div class="seg" role="group" aria-label="Stash pages"><button data-act="sbsub" data-v="sort" aria-pressed="${sub==='sort'}">Sort stash</button><button data-act="sbsub" data-v="containers" aria-pressed="${sub==='containers'}">Containers${nC?' ('+nC+')':''}</button></div>
+    <div class="isearch"><input id="itemQ" type="search" placeholder="Look up an item…" value="${esc(IT.q||'')}" aria-label="Look up an item" autocomplete="off"></div></div>`;
+  return head+itemLookup()+(sub==='containers'?vContainers():vStashSort())}
+/* the item lookup that used to be its own tab: search by name, or press the item hotkey in game */
+function itemLookup(){if(!ST.data)return '';const q=StashMatch.norm(IT.q||'');let res='';
+  if(q.length>=2){const it=ST.data.items.filter(i=>StashMatch.norm(i.n).includes(q)||StashMatch.norm(i.s).includes(q)).sort((a,b)=>(StashMatch.norm(a.s)===q?-1:0)-(StashMatch.norm(b.s)===q?-1:0)||a.n.length-b.n.length).slice(0,10);
+    res=`<div class="ihist">${it.map(i=>`<button class="btn sm${IT.sel===i.id&&IT.open?' pri':''}" data-act="itemsel" data-id="${esc(i.id)}">${esc(i.n)}</button>`).join('')||'<span class="muted">No item by that name.</span>'}</div>`}
+  return res+(IT.open&&IT.sel?`<div class="itemcard">${vItem(true)}<p style="margin-top:6px"><button class="btn sm" data-act="itemclose">Close item</button></p></div>`:'')}
+function vStashSort(){
   const it=SB.items||[],sum={KEEP:0,FLEA:0,TRADER:0,'NO BUYER':0},money={FLEA:0},byTr={};
   it.forEach(x=>{sum[x.j.verdict]++;if(x.j.verdict==='FLEA')money.FLEA+=x.j.fleaNet;if(x.j.verdict==='TRADER'&&x.j.trader){const t=x.j.trader[0];byTr[t]=byTr[t]||{n:0,rub:0,img:x.j.trader[2]};byTr[t].n++;byTr[t].rub+=x.j.trader[1]}});
   const keepNames={};it.filter(x=>x.j.verdict==='KEEP').forEach(x=>{keepNames[x.item.n]=(keepNames[x.item.n]||0)+1});
@@ -1735,9 +1881,9 @@ function vStash(){
   return `<section class="step"><h3>Stash</h3>${sbModeSeg()}
    <p class="sum">Open your stash or a container in game, press <b>Print Screen</b>, then read it here. Every item the app recognises gets outlined: <span style="color:${SBCOL.KEEP}">green keep</span>, <span style="color:${SBCOL.FLEA}">blue flea</span>, <span style="color:${SBCOL.TRADER}">yellow trader</span> (with the trader's picture). If quests need 2 and you have 10, only 2 are kept.</p>
    <div class="bar"><button class="btn pri" data-act="sblatest"${SB.busy?' disabled':''}>${SB.busy?'Reading…':'Read my latest screenshot'}</button><label class="btn">Pick a screenshot<input type="file" id="sbIn" accept="image/png,image/jpeg,image/bmp" hidden></label>
-   ${r?`<div class="seg" role="group" aria-label="Show">${f('all','All')}${f('KEEP','Keep')}${f('FLEA','Flea')}${f('TRADER','Trader')}</div>`:''}${SB.from?`<span class="muted">${esc(SB.from)}</span>`:''}</div>
+   ${r?`<div class="seg" role="group" aria-label="Show">${f('all','All')}${f('KEEP','Keep')}${f('FLEA','Flea')}${f('TRADER','Trader')}</div>`:''}${SB.from?`<span class="muted">${esc(SB.from)}${SB.ms?` · read in ${secs(SB.ms)}`:''}</span>`:''}</div>
    ${SB.err?`<div class="note">${esc(SB.err)}</div>`:''}
-   ${SB.busy?'<p class="muted">Reading every label on the screenshot. This takes a few seconds.</p>':''}
+   ${SB.busy?'<p class="muted">Reading every label on the screenshot. This takes a few seconds.</p>':''}${r&&(r.regions||[]).some(R=>R.tag)?`<p class="sum">Saved to Containers: ${(r.regions||[]).filter(R=>R.tag).map(R=>`<b>${esc(R.tag)}</b>${R.tagName?' '+esc(R.tagName):''}`).join(', ')}.</p>`:''}
    ${r?`<p class="sum"><b>${it.length}</b> items recognised · Keep <b>${sum.KEEP}</b> · Flea <b>${sum.FLEA}</b> (${rub(money.FLEA)} after fees) · Trader <b>${sum.TRADER}</b>${Object.entries(byTr).sort((a,b)=>b[1].rub-a[1].rub).map(([t,v])=>` · ${esc(t)} ${v.n} (${rub(v.rub)})`).join('')}${sum['NO BUYER']?` · No buyer ${sum['NO BUYER']}`:''}. Items with no outline weren't read; hover them in game and use Alt+Shift+I.</p>
      <div class="sbview"><img src="${r.image}" alt="Your stash screenshot">${boxes}</div>
      ${SB.pick!=null&&it[SB.pick]?cardHTML({...it[SB.pick].j,note:`Read "${it[SB.pick].text}"${it[SB.pick].j.extra?' · you have more than quests and the hideout need':''}${it[SB.pick].alts.length?' · could also be: '+it[SB.pick].alts.map(a=>a.n).join(', '):''}`}):''}
@@ -1777,8 +1923,10 @@ function judgeItem(it,opt){
   const tr=it.sell&&it.sell[0];const price=it.low||it.avg;const fee=fleaFee(it.base,price,d.flea);const net=price?price-fee:0;
   const fleaOk=!it.noFlea&&price>0&&lvl>=minLvl;
   const lines=[];
+  const sw=ST.data?storedWhere(it.id):[];
   const needN=needs.reduce((a,x)=>a+(parseInt(x.v,10)||1),0);if(opt.noNeeds)needs.length=0;
   if(needs.length)lines.push(...needs);
+  if(sw.length&&needs.length)lines.push({k:'Stored',v:sw.join(', ')});
   const am=(d.ammo||[]).find(a=>a.id===it.id);if(am&&window.Ballistics&&!opt.noAmmo){const t=tiersOf(am);let good=0;t.forEach((v,i)=>{if(v>=4)good=i+1});
     lines.push({k:'Ammo',v:`${am.dmg}${am.pc>1?'×'+am.pc:''} dmg · ${am.pen} pen · ${good?`good up to class ${good}`:'weak against all armor'}`})}
   if(it.noFlea)lines.push({k:'Flea',v:"Can't be sold on the flea"});
@@ -1804,8 +1952,8 @@ function cardFor(p,r){
   c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
   c.state='result';return c}
 if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r));
-  if(p&&p.items[0]){const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));IT.sel=p.items[0].id;if(view()==='item')render()}});
-if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo','navItem'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
+  if(p&&p.items[0]){const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));IT.sel=p.items[0].id;IT.open=true;if(view()==='stash'||view()==='item')render()}});
+if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
 function vStashSettings(){
   if(!N2||!N2.stashData)return '';
@@ -1849,7 +1997,7 @@ document.addEventListener('keydown',async e=>{if(!KB.listen)return;e.preventDefa
   const acc=accelOf(e);if(!acc)return;const id=KB.listen;KB.listen='';await applyKey(id,acc);render()},true);
 /* ---------- Item: the item you last checked with Alt+Shift+I, in full, plus your recent checks ---------- */
 const IT={sel:''};
-function vItem(){
+function vItem(embedded){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Item</h3><p>Item checks come with the desktop app.</p></section>';
   if(!ST.data){loadStash();return `<section class="step"><h3>Item</h3><p>${esc(ST.err||'Loading item data from Tarkov.dev…')}</p></section>`}
   const byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),hist=(LS.get('tsb-itemhist')||[]).filter(x=>byId.has(x.id));
@@ -1860,7 +2008,7 @@ function vItem(){
   const traders=(it.sell||[]).map(([n,p,img],i)=>`<li${i===0?' class="best"':''}>${img&&/^https:\/\/assets\.tarkov\.dev\//.test(img)?`<img class="trimg" src="${esc(img)}" alt="">`:'<span class="trimg"></span>'}<span>${esc(n)}</span><b>${rub(p)}</b><span class="muted">${rub(p/slots)}/slot</span></li>`).join('')||'<li class="muted">No trader buys it</li>';
   const ammo=(d.ammo||[]).find(a=>a.id===it.id);
   const needs=c.lines.filter(l=>l.k==='Quest'||l.k==='Hideout');
-  return `<section class="step"><h3>Item</h3><p class="sum">The item you last checked with ${esc(ST.hotkey||'Alt+Shift+I')}. Recent checks:</p>${histHTML}</section>
+  return `${embedded?(hist.length?`<p class="sum" style="margin:4px 0">Recent checks (${esc(ST.hotkey||'Alt+Shift+I')} in game):</p>${histHTML}`:''):`<section class="step"><h3>Item</h3><p class="sum">The item you last checked with ${esc(ST.hotkey||'Alt+Shift+I')}. Recent checks:</p>${histHTML}</section>`}
   <div class="agrid"><section class="step">${cardHTML(c)}
     <ul class="ifacts"><li><span>Size</span><b>${it.w}×${it.h} (${slots} slot${slots>1?'s':''})</b></li><li><span>Short name</span><b>${esc(it.s||'')}</b></li>${ammo?`<li><span>Ammo</span><b>${ammo.dmg} dmg · ${ammo.pen} pen</b> <button class="btn sm" data-act="itemammo" data-cal="${esc(ammo.cal)}" data-id="${esc(ammo.id)}">Open in Ammo</button></li>`:''}</ul></section>
    <section class="step"><h3>Flea market</h3>${it.noFlea?'<p>Can\'t be sold on the flea market.</p>':`<ul class="ifacts">
@@ -1869,7 +2017,9 @@ function vItem(){
      <li><span>Can list it from</span><b>level ${minLvl}</b>${lvl<minLvl?' <span class="muted">(you\'re '+lvl+')</span>':''}</li></ul>`}
      <h3 style="margin-top:12px">Traders</h3><ul class="itrade">${traders}</ul></section>
    <section class="step"><h3>Still needed for</h3>${needs.length?`<ul class="ifacts">${needs.map(l=>`<li><span>${esc(l.k)}</span><b>${esc(l.v)}</b></li>`).join('')}</ul>`:'<p class="muted">No quest or hideout upgrade you still have needs it.</p>'}</section></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="itemsel"]');if(b){IT.sel=b.dataset.id;render();return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="itemsel"]');if(b){IT.sel=b.dataset.id;IT.open=true;const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==IT.sel);h.unshift({id:IT.sel,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));render();return}
+  if(e.target.closest('[data-act="itemclose"]')){IT.open=false;render();return}
+  const sb=e.target.closest('[data-act="sbsub"]');if(sb){SB.sub=sb.dataset.v;LS.set('tsb-sbsub',SB.sub);render();return}
   const a=e.target.closest('[data-act="itemammo"]');if(a){AM.cal=a.dataset.cal;AM.sel=a.dataset.id;location.hash='#ammo'}});
 /* ---------- Ammo: tiers against each armor class, damage per hit and shots to kill ---------- */
 const AM={cal:LS.get('tsb-ammo-cal')||'',cls:+(LS.get('tsb-ammo-cls')||4),dur:100,sel:'',helm:+(LS.get('tsb-ammo-helm')||0)};
@@ -1893,17 +2043,16 @@ function vAmmo(){
   const sel=g.list.find(a=>a.id===AM.sel)||g.list[0];AM.sel=sel.id;
   const rows=g.list.map(a=>{const t=tiersOf(a);return `<tr class="${a.id===sel.id?'on':''}" data-act="ammosel" data-id="${esc(a.id)}"><td class="an">${esc(a.s||a.n)}${a.tracer?' <span class="muted">T</span>':''}</td><td>${a.dmg}${a.pc>1?'×'+a.pc:''}</td><td>${a.pen}</td><td>${a.ad}%</td><td>${Math.round(a.frag*100)}%</td><td>${a.speed||''}</td>
     ${t.map((v,i)=>`<td class="tc" style="background:${TIERCOL[v]}" title="Class ${i+1}: ${Math.round(Ballistics.penChance(a.pen,i+1,100)*100)}% to go through fresh armor on the first hit">${v}</td>`).join('')}<td class="muted">${a.price?'₽'+a.price.toLocaleString():a.noFlea?'no flea':''}</td></tr>`}).join('');
-  const parts=[['Head, no helmet','head',0],[`Head, class ${AM.helm||AM.cls} helmet`,'head',AM.helm||AM.cls],['Chest, no armor','thorax',0],[`Chest, class ${AM.cls} armor`,'thorax',AM.cls],['Stomach, no armor','stomach',0],[`Stomach, class ${AM.cls} armor`,'stomach',AM.cls],['Legs','lleg',0],['Arms','larm',0]];
+  const parts=[[`Head (class ${AM.cls} helmet)`,'head',AM.cls],[`Chest (class ${AM.cls} armor)`,'thorax',AM.cls],[`Stomach (class ${AM.cls} armor)`,'stomach',AM.cls],['Legs (no armor)','lleg',0],['Arms (no armor)','larm',0]];
   const stk=parts.map(([l,p,c])=>{const n=Ballistics.shotsToKill(sel,p,c,c?AM.dur:100);return `<li><span>${esc(l)}</span><b>${n>60?'60+':n}</b></li>`}).join('');
   return `<section class="step"><h3>Ammo</h3>
     <div class="bar"><select id="ammoCal" aria-label="Caliber">${G.map(x=>`<option value="${esc(x.k)}"${x.k===g.k?' selected':''}>${esc(x.label)} (${x.list.length})</option>`).join('')}</select>
-      <label class="chk">Armor class <select id="ammoCls">${[1,2,3,4,5,6].map(c=>`<option${c===AM.cls?' selected':''}>${c}</option>`).join('')}</select></label>
-      <label class="chk">Helmet class <select id="ammoHelm"><option value="0"${!AM.helm?' selected':''}>same</option>${[1,2,3,4,5,6].map(c=>`<option${c===AM.helm?' selected':''}>${c}</option>`).join('')}</select></label>
+      <label class="chk">Armor class <select id="ammoCls" title="Used for helmet and body armor in Shots to kill">${[1,2,3,4,5,6].map(c=>`<option${c===AM.cls?' selected':''}>${c}</option>`).join('')}</select></label>
       <label class="chk">Armor condition <input type="range" id="ammoDur" min="10" max="100" step="5" value="${AM.dur}"> <b>${AM.dur}%</b></label></div>
     <p class="sum">Tiers 0–6 against each armor class: 6 goes through on the first hit, 0 barely ever does. ${ST.data.mode==='pve'?'PvE':'PvP'} prices. Click a row for its damage chart and shots to kill.</p>
     <div class="atable"><table><thead><tr><th>Ammo</th><th>Dmg</th><th>Pen</th><th>Armor dmg</th><th>Frag</th><th>Speed</th>${[1,2,3,4,5,6].map(c=>`<th class="tc">${c}</th>`).join('')}<th>Price</th></tr></thead><tbody>${rows}</tbody></table></div></section>
   <div class="agrid"><section class="step"><h3>${esc(sel.n)}</h3><p class="sum">Damage per hit (${sel.pc>1?'all pellets, ':''}average) against each armor class at ${AM.dur}% condition. Other rounds of this caliber in grey.</p>${ammoChart(g.list,sel.id)}</section>
-   <section class="step"><h3>Shots to kill</h3><p class="sum">Every hit on the same spot${sel.pc>1?', every pellet landing':''}. Armor wears down hit by hit; the number is the typical case.</p><ul class="stk">${stk}</ul>
+   <section class="step"><h3>Shots to kill · class ${AM.cls} armor</h3><p class="sum">Against the armor class picked at the top, helmet and body armor alike. Every hit on the same spot${sel.pc>1?', every pellet landing':''}. Armor wears down hit by hit; the number is the typical case.</p><ul class="stk">${stk}</ul>
    <p class="sum">An estimate from the community's armor formulas: blunt damage, damage left after penetrating, ricochets and range are simplified.</p></section></div>`}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='ammoCal'){AM.cal=t.value;AM.sel='';LS.set('tsb-ammo-cal',AM.cal);render()}else if(t.id==='ammoCls'){AM.cls=+t.value;LS.set('tsb-ammo-cls',AM.cls);render()}else if(t.id==='ammoHelm'){AM.helm=+t.value;LS.set('tsb-ammo-helm',AM.helm);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ammoDur'){AM.dur=+e.target.value;clearTimeout(AM.t);AM.t=setTimeout(render,120)}});

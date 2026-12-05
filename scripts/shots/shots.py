@@ -60,7 +60,8 @@ with sync_playwright() as p:
     save(pg, 'ammo', True); pg.close()
     # Item
     pg = page(extra="localStorage.setItem('tsb-itemhist',JSON.stringify([{id:'i0',at:%d},{id:'a2',at:%d},{id:'i3',at:%d}]));" % (now, now - 600000, now - 900000))
-    pg.goto(URL + '#item'); pg.wait_for_timeout(3500); save(pg, 'item'); pg.close()
+    pg.goto(URL + '#stash'); pg.wait_for_timeout(3500)
+    pg.fill('#itemQ', 'chain'); pg.wait_for_timeout(400); pg.locator('[data-act=itemsel]').first.click(); pg.wait_for_timeout(500); save(pg, 'item'); pg.close()
     # Hideout
     pg = page(extra="localStorage.setItem('tsb-hideout',JSON.stringify({gen:1,sec:2}));localStorage.setItem('tsb-edition',JSON.stringify('eod'));")
     pg.goto(URL + '#hideout'); pg.wait_for_timeout(3500); save(pg, 'hideout'); pg.close()

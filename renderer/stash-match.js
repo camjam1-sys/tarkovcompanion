@@ -24,6 +24,39 @@
     if (!m || Math.abs(a.length - b.length) > Math.max(2, m * 0.34)) return 0;
     return 1 - lev(a, b) / m;
   }
+  /* characters the text reader mixes up (0/8/O, 1/l/I, 5/S, ...): swapping one for another costs a quarter */
+  const CONF = ['08oqd', '1lit7', '5s', '2z', '6gb', '4a', 'rn', 'ce'];
+  const conf = (x, y) => CONF.some((g) => g.includes(x) && g.includes(y));
+  function lev2(a, b) {
+    const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j), cur = new Array(n + 1);
+    for (let i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : conf(a[i - 1], b[j - 1]) ? 0.25 : 1));
+      [prev, cur] = [cur, prev];
+    }
+    return prev[n];
+  }
+  /* An item label as printed: cut short when it doesn't fit ("Flash driv"), and in a crowded cell the reader can pick
+     up a few stray marks from the picture before it ("eaaRipstop"). Scores 0..1 for how well text fits a short name. */
+  function labelSim(t, k) {
+    if (t === k) return 1;
+    let best = k.length >= 3 && t.length >= 3 ? 1 - lev2(t, k) / Math.max(t.length, k.length) : 0;
+    if (k.length >= 5 && t.length >= 4 && k.startsWith(t) && t.length >= k.length - 4) best = Math.max(best, 0.9 - 0.02 * (k.length - t.length));
+    if (k.length >= 4 && t.endsWith(k) && t.length - k.length <= 4) best = Math.max(best, 0.9 - 0.02 * (t.length - k.length));
+    if (k.length >= 6 && t.length >= 5 && k.endsWith(t)) best = Math.max(best, 0.86);
+    // cut short and one letter misread ("Rlash driv" for Flash drive)
+    if (k.length >= 6 && t.length >= 5 && t.length < k.length && lev2(t, k.slice(0, t.length)) <= 1) best = Math.max(best, 0.86 - 0.02 * (k.length - t.length));
+    for (let d = 1; d <= 4 && t.length - d >= 4; d++) { const u = t.slice(d); if (k.startsWith(u) && u.length >= k.length - 3 && k.length >= 5) best = Math.max(best, 0.86 - 0.02 * d); }
+    return best;
+  }
+  function lookupLabel(idx, text) {
+    const t = norm(text); if (t.length < 3) return null;
+    if (idx.short.has(t)) return { items: idx.short.get(t), sim: 1, key: t };
+    let best = null;
+    if (t.length === 3) { for (const k of idx.shortKeys) if (k.length === 3 && lev2(t, k) <= 0.25) return { items: idx.short.get(k), sim: 0.9, key: k }; return null; }
+    for (const k of idx.shortKeys) { if (Math.abs(k.length - t.length) > 6) continue; const s = labelSim(t, k); if (s > (best ? best.sim : 0) || (best && s === best.sim && k.length > best.key.length)) best = { key: k, sim: s }; }
+    return best && best.sim >= 0.8 ? { items: idx.short.get(best.key), sim: best.sim, key: best.key } : null;
+  }
 
   /* items: [{ id, n: full name, s: short name, ... }] */
   function buildIndex(items) {
@@ -99,10 +132,13 @@
       // very short names ("SS" is the Aimpoint Standard Spacer) turn up inside other text all the time: a 1-2 letter
       // name only counts as a label standing on its own, a 3 letter one only as a single word read on its own
       if (exact && (t.length <= 2 ? !c.whole : t.length === 3 ? !c.one : false)) continue;
-      const f = exact ? { items: exact, sim: 1 } : t.length >= 5 ? lookup(idx, c.text, 'short') : null;
-      if (!f || f.sim < 0.84) continue;
+      const f = exact ? { items: exact, sim: 1 } : t.length >= 4 || (t.length === 3 && c.one) ? lookupLabel(idx, c.text) : null;
+      if (!f || f.sim < 0.8) continue;
+      // labels are right-aligned in their cell, so stray marks only ever come before a label, never after it:
+      // a reading whose last word isn't the end of the name ("Paracord a") would put the box a cell too far right
+      if (f.sim < 1) { const last = norm(c.text.split(/\s+/).pop()), key = norm(f.items[0].s); const e = last.slice(-1); if (last.length && !key.slice(-3).split('').some((ch) => ch === e || conf(ch, e))) continue; }
       const it = f.items[0], right = c.x1 + 1 * k, top = c.y0 - 4 * k;
-      found.push({ item: it, alts: f.items.slice(1, 3), text: c.text, sim: f.sim, whole: c.whole, tx0: c.x0, tx1: c.x1, ty: c.y0, x0: right - it.w * cell, y0: top, x1: right, y1: top + it.h * cell });
+      found.push({ item: it, alts: f.items.slice(1, 3), text: c.text, sim: f.sim, loose: f.sim < 0.84, whole: c.whole, tx0: c.x0, tx1: c.x1, ty: c.y0, x0: right - it.w * cell, y0: top, x1: right, y1: top + it.h * cell });
     }
     // a word inside a longer label that matched ("battery" in "Car battery") is not an item of its own
     const inner = (f) => found.some((g) => g !== f && g.sim >= 0.9 && Math.abs(g.ty - f.ty) < cell * 0.3 && g.tx0 <= f.tx0 + 2 && g.tx1 >= f.tx1 - 2 && norm(g.text).length > norm(f.text).length);
@@ -173,5 +209,5 @@
     return out;
   }
 
-  root.StashMatch = { norm, lev, sim, buildIndex, lookup, candidates, pick, scanAll, chromeSkips };
+  root.StashMatch = { norm, lev, sim, labelSim, lookupLabel, buildIndex, lookup, candidates, pick, scanAll, chromeSkips };
 })(typeof window !== 'undefined' ? window : module.exports);
