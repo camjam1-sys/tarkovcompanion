@@ -88,6 +88,7 @@
   const fail = (r) => { if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code || 'error' }); return r.data || []; };
   const ts = (v) => (v ? Date.parse(v) || 0 : 0);
   const local = {}; // collections kept on this computer only (TarkovTracker pulls)
+  const signed = {}, pending = new Map(); // map image links; picked files waiting to upload
   const TABLES = {
     players: { every: 10000, async load() {
       const [p, g] = await Promise.all([sb.from('profiles').select('id,display_name,level'), sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at')]);
@@ -125,7 +126,19 @@
       return r.data.map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at) } }));
     } },
     tt: { every: 0, async load() { return Object.entries(local.tt || {}).map(([id, data]) => ({ id, data })); } },
-    mapimg: { every: 0, async load() { return []; } },
+    mapimg: { every: 60000, async load() { // newest image in maps/<slug>/ for each map
+      const out = [];
+      await Promise.all(MAPS.map(async (name) => {
+        const s = slug(name);
+        const r = await sb.storage.from('maps').list(s, { limit: 1, sortBy: { column: 'name', order: 'desc' } });
+        const f = r.data && r.data.find((x) => x && x.name && !x.name.startsWith('.'));
+        if (!f) return;
+        const path = s + '/' + f.name;
+        if (!signed[path]) { const u = await sb.storage.from('maps').createSignedUrl(path, 7 * 86400); if (u.error || !u.data) return; signed[path] = u.data.signedUrl; }
+        out.push({ id: s, data: { id: path, url: signed[path], map: name, at: ts(f.created_at) } });
+      }));
+      return out;
+    } },
   };
 
   async function write(c, id, d, op) {
@@ -191,6 +204,15 @@
         break;
       }
       case 'tt': local.tt = { ...(local.tt || {}), [id]: d }; break;
+      case 'mapimg': {
+        const blob = pending.get(d && d.id); if (!blob) throw Object.assign(new Error('no file'), { code: 'pick the file again' });
+        if (!/^image\//.test(blob.type)) throw Object.assign(new Error('not an image'), { code: 'that file is not an image' });
+        if (blob.size > 20 * 1024 * 1024) throw Object.assign(new Error('too big'), { code: 'images must be under 20 MB' });
+        const ext = ({ 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' })[blob.type] || 'jpg';
+        fail(await sb.storage.from('maps').upload(`${id}/${Date.now()}.${ext}`, blob, { contentType: blob.type, upsert: false }));
+        pending.delete(d.id);
+        break;
+      }
       default: throw Object.assign(new Error('Not available in the desktop app'), { code: 'not available here' });
     }
     refresh(c);
@@ -257,6 +279,7 @@
     app: { dock: { setIcon: async (d) => ({ written: !!(await N.setIcon(d)) }) } },
   };
 
-  const services = { db: () => ready.then(() => db), user: () => ready.then(() => user), desktop: () => desktop, assets: () => null };
+  const assets = { async upload(blob) { const id = 'pending-' + Date.now().toString(36); pending.set(id, blob); return { id }; } };
+  const services = { db: () => ready.then(() => db), user: () => ready.then(() => user), desktop: () => desktop, assets: () => ready.then(() => (isAdmin ? assets : null)) };
   window.claude = { use: (name) => Promise.resolve(services[name] ? services[name]() : null) };
 })();

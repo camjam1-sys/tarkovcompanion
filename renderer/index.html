@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tarkov Squad Board</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.lovable.cloud wss://*.lovable.cloud https://*.supabase.co wss://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.lovable.cloud https://*.supabase.co; connect-src 'self' https://*.lovable.cloud wss://*.lovable.cloud https://*.supabase.co wss://*.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
 <style>
@@ -346,7 +346,7 @@ const isSkipped=(o,map)=>!!(S.skips[slug(map)]&&S.skips[slug(map)].has(o.id));
 const noMark=(o,map)=>isSkipped(o,map)||!!o.opt||HANDOVER.test(o.d)||SURVIVE.test(o.d)||KILL.test(o.d)&&!hasZ(o,map)&&GENERIC.test(o.d);
 const areasOf=m=>Array.isArray(m.pts)&&m.pts.length?m.pts:[{x:+m.x,y:+m.y,...(m.r!=null?{r:+m.r}:{})}];
 const markOf=(s,o,map)=>S.markBy[s+'--'+o.id]||(sameAs(o,map)?S.markBy[s+'--'+sameAs(o,map)]:null);
-function mapSrc(map){const s=slug(map),u=S.imgs[s];if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:''}
+function mapSrc(map){const s=slug(map),u=S.imgs[s];if(u&&u.url&&/^https:\/\//.test(u.url))return u.url;if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:''}
 function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
   if(Math.abs(M[p][c])<1e-9)return null;[M[c],M[p]]=[M[p],M[c]];for(let r=0;r<3;r++)if(r!==c){const k=M[r][c]/M[c][c];for(let j=c;j<4;j++)M[r][j]-=k*M[c][j]}}return M.map((r,i)=>r[3]/r[i])}
 /* Fit game (x,z) -> image (u,v) from squad marks on objectives that have one known position. */
