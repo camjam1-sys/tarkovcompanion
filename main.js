@@ -22,7 +22,7 @@ function loadCfg() { try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CFG_FIL
 function saveCfg() { try { fs.writeFileSync(CFG_FILE(), JSON.stringify(cfg)); } catch { /* not fatal */ } }
 const mode = () => (cfg.overlay ? 'overlay' : 'normal');
 
-function rememberBounds() { if (win && !win.isDestroyed() && !win.isMinimized()) { cfg.bounds[mode()] = win.getBounds(); saveCfg(); } }
+function rememberBounds() { if (win && !win.isDestroyed() && !win.isMinimized() && !win.isFullScreen()) { cfg.bounds[mode()] = win.getBounds(); saveCfg(); } }
 
 function createWindow() {
   const ov = !!cfg.overlay;
@@ -31,16 +31,21 @@ function createWindow() {
     width: b.width || (ov ? 560 : 1280), height: b.height || (ov ? 620 : 860),
     ...(b.x != null ? { x: b.x, y: b.y } : {}),
     minWidth: ov ? 300 : 640, minHeight: ov ? 240 : 480,
-    frame: !ov, alwaysOnTop: ov, skipTaskbar: false,
+    frame: !ov, alwaysOnTop: ov, skipTaskbar: false, fullscreen: !ov, // the full board opens borderless full screen
     backgroundColor: '#15170f', title: 'Tarkov Squad Board', autoHideMenuBar: true,
     ...(icon ? { icon } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   if (ov) w.setAlwaysOnTop(true, 'screen-saver');
+  // F11 toggles full screen (Esc stays free for the board's own cancel)
+  w.webContents.on('before-input-event', (e, input) => {
+    if (input.type !== 'keyDown' || cfg.overlay) return;
+    if (input.key === 'F11') { w.setFullScreen(!w.isFullScreen()); e.preventDefault(); }
+  });
   w.setMenuBarVisibility(false);
   w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://board/')) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
-  w.on('close', () => { if (w === win) rememberBounds(); });
+  w.on('close', () => { if (w === win && !w.isFullScreen()) rememberBounds(); });
   w.on('closed', () => { if (w === win) { win = null; if (!quitting) app.quit(); } });
   w.loadURL('app://board/index.html');
   return w;
