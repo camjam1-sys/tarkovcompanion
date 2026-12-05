@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zf",
+    "title": "Reserve's map edge includes the south hills",
+    "items": [
+      "Fixed: Reserve's map edge followed the base's outer fence, so it cut straight across the south hills, the dome and the extracts down there. It now follows the edge of the land itself.",
+      "Positions in the south hills no longer count as off the map."
+    ]
+  },
+  {
     "id": "2026-12-05ze",
     "title": "Every map edge corner can be placed",
     "items": [
