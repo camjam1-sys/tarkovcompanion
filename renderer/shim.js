@@ -1,4 +1,4 @@
-/* Squad Board desktop: connects the board page to the squad's cloud database
+/* Tarkov Buddi desktop: connects the board page to the squad's cloud database
    (the Lovable project's backend) and to this computer through window.squadNative.
    The board asks for its services with squad.use(name); this file answers. */
 (() => {
@@ -29,7 +29,7 @@
     let el = document.getElementById('tsbLogin');
     if (!el) {
       el = document.createElement('div'); el.id = 'tsbLogin';
-      el.innerHTML = `<form class="lg-box" autocomplete="on"><h1>Squad <span>Board</span></h1>
+      el.innerHTML = `<form class="lg-box" autocomplete="on"><h1>Tarkov <span>Buddi</span></h1>
         <p class="lg-sub">Sign in to see your squad's quests, map and positions.</p>
         <label>Email<input id="lgEmail" type="email" autocomplete="email" required></label>
         <label>Password<input id="lgPass" type="password" autocomplete="current-password" minlength="8" required></label>

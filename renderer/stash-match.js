@@ -121,6 +121,21 @@
     // two boxes over the same cells: keep the better reading
     const area = (a) => (a.x1 - a.x0) * (a.y1 - a.y0);
     const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    // Items can be rotated, and built weapons are bigger or smaller than their base size. Every item's label sits at its
+    // top-right corner, so a box that swallows another item's label is the wrong shape: try it turned, else shrink it
+    // to the cells up to the nearest other label.
+    const anchors = kept.map((g) => ({ g, x: g.x1 - cell * 0.15, y: g.y0 + cell * 0.15 }));
+    const swallows = (f, b) => anchors.some((a) => a.g !== f && a.x > b.x0 + 2 && a.x < b.x1 - 2 && a.y > b.y0 + 2 && a.y < b.y1 - 2);
+    for (const f of kept) {
+      const w = Math.round((f.x1 - f.x0) / cell), h = Math.round((f.y1 - f.y0) / cell);
+      if (!swallows(f, f)) continue;
+      const rot = { x0: f.x1 - h * cell, y0: f.y0, x1: f.x1, y1: f.y0 + w * cell };
+      if (w !== h && !swallows(f, rot)) { Object.assign(f, rot); f.rotated = true; continue; }
+      let cw = 1, ch = 1;
+      while (cw < Math.max(w, h) && !swallows(f, { x0: f.x1 - (cw + 1) * cell, y0: f.y0, x1: f.x1, y1: f.y0 + cell })) cw++;
+      while (ch < Math.max(w, h) && !swallows(f, { x0: f.x1 - cw * cell, y0: f.y0, x1: f.x1, y1: f.y0 + (ch + 1) * cell })) ch++;
+      Object.assign(f, { x0: f.x1 - cw * cell, y1: f.y0 + ch * cell }); f.sizeGuess = true;
+    }
     const out = [];
     for (const f of kept) if (!out.some((g) => overlap(f, g) > 0.5 * Math.min(area(f), area(g)))) out.push(f);
     return out.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);

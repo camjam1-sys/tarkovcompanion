@@ -1,4 +1,4 @@
-// Tarkov Squad Board desktop app: main process.
+// Tarkov Buddi App desktop app: main process.
 // Serves the board from app://board/, gives it read-only access to the game's
 // Logs and Screenshots folders, and owns the window (normal or floating map),
 // the global hotkey, notifications, the tray icon and auto-updates.
@@ -12,6 +12,8 @@ const stash = require('./stash');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
+// The app was called Tarkov Squad Board before: keep using that settings folder so nothing (sign-in, settings, caches) is lost.
+app.setPath('userData', path.join(app.getPath('appData'), 'Tarkov Squad Board'));
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const RENDERER = path.join(__dirname, 'renderer');
@@ -33,7 +35,7 @@ function createWindow() {
     ...(b.x != null ? { x: b.x, y: b.y } : {}),
     minWidth: ov ? 300 : 640, minHeight: ov ? 240 : 480,
     frame: !ov, alwaysOnTop: ov, skipTaskbar: false, fullscreen: !ov, // the full board opens borderless full screen
-    backgroundColor: '#15170f', title: 'Tarkov Squad Board', autoHideMenuBar: true,
+    backgroundColor: '#15170f', title: 'Tarkov Buddi App', autoHideMenuBar: true,
     ...(icon ? { icon } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
@@ -74,7 +76,7 @@ function toggleShown() {
 function buildTray() {
   if (!icon) return;
   const img = icon.resize({ width: 16, height: 16 });
-  if (!tray) { tray = new Tray(img); tray.setToolTip('Tarkov Squad Board'); tray.on('click', () => { if (win) { win.show(); win.focus(); } }); }
+  if (!tray) { tray = new Tray(img); tray.setToolTip('Tarkov Buddi App'); tray.on('click', () => { if (win) { win.show(); win.focus(); } }); }
   else tray.setImage(img);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show board', click: () => { if (win) { win.show(); win.focus(); } } },
@@ -136,31 +138,63 @@ ipcMain.handle('tt:fetch', async (_e, url, token) => {
 
 // ---------- extract positions from Tarkov.dev (for lining up maps), cached for a week ----------
 const prettyExtract = (n) => String(n || '').replace(/^ex_[a-z]+_/i, '').replace(/^(pmc|scav|shared|coop)_/i, '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-ipcMain.handle('tarkovdev:extracts', async () => {
-  const file = path.join(app.getPath('userData'), 'extracts.json');
-  try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (Date.now() - c.at < 7 * 864e5 && c.maps) return c.maps; } catch { /* none cached */ }
-  const get = async (u) => { const r = await net.fetch(u); if (!r.ok) throw new Error('Tarkov.dev answered ' + r.status); return r.json(); };
-  const [mj, lj] = await Promise.all([get('https://json.tarkov.dev/regular/maps'), get('https://json.tarkov.dev/regular/maps_en').catch(() => ({}))]);
-  const L = (lj && (lj.data || lj)) || {};
-  const raw = (mj && mj.data && mj.data.maps) || {};
-  const out = {};
-  for (const m of Object.values(raw)) {
-    let slug = String(m.normalizedName || '');
-    if (slug === 'ground-zero-21' || slug === 'ground-zero-tutorial') slug = 'ground-zero';
-    if (slug === 'night-factory') slug = 'factory';
-    if (!slug || (out[slug] && out[slug].length)) continue;
-    const seen = new Set(), list = [];
-    for (const e of Array.isArray(m.extracts) ? m.extracts : []) {
-      const p = e && e.position; if (!p || !isFinite(p.x) || !isFinite(p.z)) continue;
-      const label = String(L[e.name] || L[e.name + ' Name'] || prettyExtract(e.name)).slice(0, 60);
-      const key = label.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
-      list.push({ id: String(e.id || e.name).replace(/[^\w-]/g, '').slice(0, 48), label, x: +p.x, z: +p.z, faction: String(e.faction || '') });
+// Tarkov.dev map data: extracts (for lining up maps) plus the extra layers the map can show
+// (transits, power switches, locked doors and their keys, boss spawns, hazards). Cached for 7 days.
+let mapDataP = null;
+function tarkovMaps() {
+  if (mapDataP) return mapDataP;
+  mapDataP = (async () => {
+    const file = path.join(app.getPath('userData'), 'mapdata.json');
+    try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (c.v === 2 && Date.now() - c.at < 7 * 864e5 && c.ext) return c; } catch { /* none cached */ }
+    const get = async (u) => { const r = await net.fetch(u); if (!r.ok) throw new Error('Tarkov.dev answered ' + r.status); return r.json(); };
+    const [mj, lj] = await Promise.all([get('https://json.tarkov.dev/regular/maps'), get('https://json.tarkov.dev/regular/maps_en').catch(() => ({}))]);
+    const L = (lj && (lj.data || lj)) || {};
+    const T = (k, fb) => String((k != null && (L[k] || L[k + ' Name'] || L[k + ' Description'])) || fb || '').slice(0, 80);
+    const raw = (mj && mj.data && mj.data.maps) || {};
+    const pos = (o) => { const p = o && o.position; return p && isFinite(p.x) && isFinite(p.z) ? { x: +p.x, y: +p.y || 0, z: +p.z } : null; };
+    const idOf = (x) => (x && typeof x === 'object' ? x.id || x.name || '' : x || '');
+    const ext = {}, layers = {};
+    for (const m of Object.values(raw)) {
+      let slug = String(m.normalizedName || '');
+      if (slug === 'ground-zero-21' || slug === 'ground-zero-tutorial') slug = 'ground-zero';
+      if (slug === 'night-factory') slug = 'factory';
+      if (!slug || (ext[slug] && ext[slug].length)) continue;
+      const seen = new Set(), list = [];
+      for (const e of Array.isArray(m.extracts) ? m.extracts : []) {
+        const p = pos(e); if (!p) continue;
+        const label = T(e.name, prettyExtract(e.name)).slice(0, 60);
+        const key = label.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
+        list.push({ id: String(e.id || e.name).replace(/[^\w-]/g, '').slice(0, 48), label, x: p.x, z: p.z, faction: String(e.faction || '') });
+      }
+      ext[slug] = list;
+      const ly = { transits: [], switches: [], locks: [], bosses: [], hazards: [] };
+      for (const t of Array.isArray(m.transits) ? m.transits : []) { const p = pos(t); if (p) ly.transits.push({ ...p, label: T(t.description, 'Transit'), cond: T(t.conditions, '') }); }
+      for (const w of Array.isArray(m.switches) ? m.switches : []) {
+        const p = pos(w); if (!p) continue;
+        const acts = (Array.isArray(w.activates) ? w.activates : []).map((a) => String(idOf(a && (a.target || a))).replace(/[^\w-]/g, '').slice(0, 48)).filter(Boolean);
+        ly.switches.push({ ...p, label: T(w.name, 'Switch'), type: String(w.switchType || ''), acts });
+      }
+      for (const k of Array.isArray(m.locks) ? m.locks : []) { const p = pos(k); if (p) ly.locks.push({ ...p, key: String(idOf(k.key)).slice(0, 40), type: String(k.lockType || ''), power: !!k.needsPower }); }
+      const spawnAt = {};
+      for (const sp of Array.isArray(m.spawns) ? m.spawns : []) { const p = pos(sp); if (p && sp.zoneName) (spawnAt[sp.zoneName] = spawnAt[sp.zoneName] || []).push({ p, boss: (sp.categories || []).includes('boss') }); }
+      for (const bo of Array.isArray(m.bosses) ? m.bosses : []) {
+        const name = T(idOf(bo.boss) || bo.name, String(bo.name || 'Boss')), chance = +bo.spawnChance || 0;
+        for (const loc of Array.isArray(bo.spawnLocations) ? bo.spawnLocations : []) {
+          const spots = (spawnAt[loc.spawnKey] || spawnAt[loc.name] || []).filter((x) => x.boss).slice(0, 3);
+          for (const sp of spots) ly.bosses.push({ ...sp.p, label: name, chance: Math.round(chance * 100), where: T(loc.name, loc.name || '') });
+        }
+      }
+      for (const hz of Array.isArray(m.hazards) ? m.hazards : []) { const p = pos(hz); if (p) ly.hazards.push({ ...p, label: T(hz.name, hz.hazardType || 'Hazard'), type: String(hz.hazardType || '') }); }
+      layers[slug] = ly;
     }
-    out[slug] = list;
-  }
-  try { await fs.promises.writeFile(file, JSON.stringify({ at: Date.now(), maps: out })); } catch { /* not fatal */ }
-  return out;
-});
+    const out = { v: 2, at: Date.now(), ext, layers };
+    try { await fs.promises.writeFile(file, JSON.stringify(out)); } catch { /* not fatal */ }
+    return out;
+  })().catch((e) => { mapDataP = null; throw e; });
+  return mapDataP;
+}
+ipcMain.handle('tarkovdev:extracts', async () => (await tarkovMaps()).ext);
+ipcMain.handle('tarkovdev:mapdata', async () => (await tarkovMaps()).layers);
 
 // ---------- window, hotkey, notifications, icon ----------
 let updReady = null;
@@ -189,7 +223,7 @@ ipcMain.handle('hotkey:register', (_e, accel) => {
   if (hotkey && hotkey !== accel) { try { globalShortcut.unregister(hotkey); } catch { /* gone */ } }
   hotkey = accel; return true;
 });
-ipcMain.handle('notify', (_e, body) => { if (Notification.isSupported()) new Notification({ title: 'Squad Board', body: String(body || '').slice(0, 300), ...(icon ? { icon } : {}) }).show(); });
+ipcMain.handle('notify', (_e, body) => { if (Notification.isSupported()) new Notification({ title: 'Tarkov Buddi', body: String(body || '').slice(0, 300), ...(icon ? { icon } : {}) }).show(); });
 ipcMain.handle('icon:set', (_e, dataUrl) => {
   if (!/^data:image\/png;base64,/.test(String(dataUrl)) || dataUrl.length > 400000) return false;
   icon = nativeImage.createFromDataURL(dataUrl);

@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-05o",
+    "title": "Tarkov Buddi App",
+    "items": [
+      "New name: Tarkov Buddi App. Your sign-in and settings carry over.",
+      "Map layers from Tarkov.dev, each with its own toggle above the map: transits, boss spawns (with chance), power switches, hazards and the most valuable keys for locked doors on the map.",
+      "Click an extract for a dotted line from your last position, the distance, and what the extract needs (power, a key, paying, a flare…). Extracts that need something show a \"!\".",
+      "Item card in raid: just the best price (flea or trader) and price per slot, with a star if a quest or hideout upgrade needs it now and an hourglass if one needs it later. Ammo shows its tier for each armor class as coloured squares.",
+      "Stash tab: a new In raid mode marks what to take from a body or container and what to drop from your bags, with a ₽/slot slider.",
+      "Screenshots with your inventory open go straight to the Stash tab instead of sharing your position.",
+      "When a raid ends, the app opens the Stash tab. It also notes whether you're in as your PMC or a Scav, and picks PvE or PvP from the game's server.",
+      "The stash reader now handles rotated items and gives built weapons a best-guess size.",
+      "Your level moved from the header to Settings."
+    ]
+  },
+  {
     "id": "2026-12-05n",
     "title": "Keybinds and ammo cards",
     "items": [

@@ -258,6 +258,17 @@ async function readQuestPage(img) {
   return title.length >= 3 ? { title, state } : null;
 }
 
+/* ---------- is this a screenshot with the inventory open? (the character tabs along the top) ---------- */
+async function readInventoryOpen(img) {
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) return null;
+  const f = (2 * 1080) / H, strip = img.crop({ x: 0, y: 0, width: Math.round(W * 0.75), height: Math.round(0.05 * H) });
+  const { data } = await (await reader()).recognize(prep(strip, f, 'a'), {}, { text: true });
+  const t = String((data && data.text) || '').toUpperCase();
+  const hits = ['OVERALL', 'GEAR', 'HEALTH', 'SKILLS', 'TASKS', 'CUSTOMIZATION', 'ACHIEVEMENTS'].filter((w) => t.includes(w)).length;
+  return hits >= 3 ? { kind: 'inventory' } : null;
+}
+
 /* ---------- menu screenshots: the Traders screen (standing under each trader) ---------- */
 let digitWorker = null;
 async function digitReader() {
@@ -518,7 +529,7 @@ function setup(boardGetter) {
     if (!img || img.isEmpty()) return null;
     const tr = await readTraders(img);
     if (tr) { const q = await readQuestPage(img).catch(() => null); if (q) tr.quest = q; return tr; }
-    return readHideout(img);
+    return (await readHideout(img)) || readInventoryOpen(img);
   });
   ipcMain.handle('stash:scanShot', async (_e, src, shorts) => {
     let img = null;

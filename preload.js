@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   setIcon: call('icon:set'),
   extracts: call('tarkovdev:extracts'),
   // stash helper
+  mapData: call('tarkovdev:mapdata'),
   stashData: call('stash:data'),
   stashShow: call('stash:show'),
   stashTest: call('stash:test'),

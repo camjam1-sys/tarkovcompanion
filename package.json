@@ -1,6 +1,6 @@
 {
   "name": "tarkov-squad-board",
-  "productName": "Tarkov Squad Board",
+  "productName": "Tarkov Buddi App",
   "version": "1.0.0",
   "description": "Escape from Tarkov quests, map and positions, shared with your squad.",
   "main": "main.js",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.squadboard.tarkov",
-    "productName": "Tarkov Squad Board",
+    "productName": "Tarkov Buddi App",
     "files": [
       "main.js",
       "preload.js",
@@ -36,13 +36,13 @@
     "win": {
       "target": "nsis",
       "icon": "build/icon.png",
-      "artifactName": "TarkovSquadBoard-Setup-${version}.${ext}"
+      "artifactName": "TarkovBuddiApp-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "Tarkov Squad Board"
+      "shortcutName": "Tarkov Buddi App"
     },
     "publish": [
       {

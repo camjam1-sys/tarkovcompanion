@@ -1,4 +1,4 @@
-# Tarkov Squad Board
+# Tarkov Buddi App
 
 A desktop companion for Escape from Tarkov squads. Sign in once, and your squad shares quest progress, map marks and live positions. The app reads the game's own screenshots and logs, so most things fill in by themselves.
 
@@ -21,12 +21,17 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Full-screen map that always fits the screen, plus a floating map that stays on top of the game.
 - Floors for Factory, Labs, Interchange, Reserve, Shoreline and Icebreaker: the map follows the floor you're on.
 - Click a quest marker for a pop-up with the objective, any key you need and a wiki link.
-- When a raid starts loading, the app opens that map full screen.
+- When a raid starts loading, the app opens that map full screen; when it ends, the Stash tab opens.
+- Map layers you can toggle: extracts, transits, boss spawns, power switches, hazards and the most valuable keys on the map.
+- Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
 
 ### Stash helper
 - **Single item:** hover an item and press **Alt+Shift+I**. A card says **KEEP** (a quest or hideout upgrade still needs it), **FLEA** or **TRADER**, with prices after fees, price per slot, and which trader pays most.
+- **In raid:** the card shows just the best price and price per slot, with a star when something needs the item now and an hourglass when something will later. Ammo shows its tier per armor class.
+- **In-raid mode:** the Stash tab marks what to take from a body or container and what to drop from your bags.
+- Screenshots with your inventory open go to the Stash tab automatically.
 - **Whole stash:** the **Stash** tab reads a screenshot of your stash or an open container and outlines every item: green keep, blue flea, yellow trader. Only as many as you still need are marked keep.
 - PvE or PvP prices from Tarkov.dev, refreshed every hour.
 - **Item tab:** the last item you checked in full (flea prices and fees, every trader's offer, what still needs it) and your recent checks.
