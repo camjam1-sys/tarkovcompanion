@@ -393,7 +393,7 @@ function vQuests(){
   list.sort((a,b)=>(act(b)?1:0)-(act(a)?1:0)||a.l-b.l||a.t.localeCompare(b.t)||a.n.localeCompare(b.n));
   const shown=list.slice(0,f.limit);
   const seg=[...(D.app?[['started','Started']]:[]),['avail','Available'],['locked','Locked'],['done','Done'],['all','All']].map(([k,l])=>`<button data-act="status" data-v="${k}" aria-pressed="${f.status===k}">${l}</button>`).join('');
-  const sideNote=D.inRaid&&D.side==='scav'?'<p class="note">You\'re in a Scav raid: objectives that need your PMC won\'t count this raid.</p>':'';
+  const sideNote='';
   return sideNote+`<div class="bar"><input type="search" id="q" placeholder="Search quests or objectives" value="${esc(f.q)}" aria-label="Search">
   <select id="ftrader" aria-label="Trader"><option value="">All traders</option>${traders.map(t=>`<option${t===f.trader?' selected':''}>${esc(t)}</option>`).join('')}</select>
   <select id="fmap" aria-label="Map"><option value="">Any map</option>${maps.map(m=>`<option${m===f.map?' selected':''}>${esc(m)}</option>`).join('')}</select>
@@ -988,7 +988,11 @@ async function tickLogs(){
     if(isN)applyQuests(questsFromLog(text));
     else if(isB){D.beAt=Date.now();// which server the game talks to: gw-pve… is PvE (the 1.3 logs no longer say RaidMode)
       const hs=[...text.matchAll(/https?:\/\/([a-z0-9-]+)\.escapefromtarkov\.com/gi)],h=hs.length?hs[hs.length-1][1].toLowerCase():'';
-      if(h){const want=/pve/.test(h)?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}}
+      if(h){const want=/pve/.test(h)?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}
+      // PMC or Scav: the logs look the same while loading, but after a Scav raid the game asks for a new Scav profile
+      const ends=[...text.matchAll(/---> Request[^\n]*client\/match\/local\/end/g)],le=ends.length?ends[ends.length-1].index:-1;
+      if(le>=0){const sc=text.indexOf('client/game/profile/savage/regenerate',le)>=0,k=cur+':'+le;D.lastSide=sc?'scav':'pmc';
+        if(sc&&D.sideKey!==k){if(D.sideKey!=null&&D.logPrimed)S.note='That was a Scav raid: transfer what you want to keep, then screenshot your stash to sort it.';D.sideKey=k;render()}else if(D.sideKey==null)D.sideKey=sc?k:'';}}
     else{D.appAt=Date.now();const map=raidMapFrom(text);
       const raid=raidIdFrom(text);
       const rm=[...text.matchAll(/RaidMode: ([A-Za-z]+)/g)];const rmode=rm.length?rm[rm.length-1][1].toLowerCase():'';if(rmode==='local'||rmode==='online'){const want=rmode==='local'?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}const lk=loadKeyFrom(text),newRaid=lk>=0&&lk!==D.loadKey;if(lk>=0)D.loadKey=lk;if(raid&&raid!==D.raidId){D.raidId=raid;render()}
@@ -1001,9 +1005,8 @@ async function tickLogs(){
    The profile picked before loading is your PMC (the one the game opens with) or your Scav (any other). */
 function raidState(text){let load=-1,on=-1,off=-1;for(const m of text.matchAll(/scene preset path:maps\/|Location: [A-Za-z0-9_]+/g))load=Math.max(load,m.index);
   for(const m of text.matchAll(/GC mode switched to (Disabled|Enabled)/g)){if(m.index<load)continue;if(m[1]==='Disabled')on=m.index;else off=m.index}
-  const ids=[...text.matchAll(/ProfileId:([0-9a-f]{24})/g)];const pmc=ids.length?ids[0][1]:'';const before=ids.filter(m=>m.index<load).pop();
-  const wasIn=D.inRaid;D.inRaid=load>=0&&off<0;D.side=D.inRaid&&before&&pmc&&before[1]!==pmc?'scav':D.inRaid?'pmc':'';
-  if(D.inRaid&&!wasIn&&D.logPrimed&&D.raidMap)S.note=`In raid: ${D.raidMap}, as ${D.side==='scav'?'a Scav':'your PMC'}.`;
+  const wasIn=D.inRaid;D.inRaid=load>=0&&off<0;
+  if(D.inRaid&&!wasIn&&D.logPrimed&&D.raidMap)S.note=`In raid: ${D.raidMap}.`;
   // the raid just ended: go to the Stash tab to sort what you brought back
   if(wasIn&&!D.inRaid&&off>=0&&off!==D.endKey&&D.logPrimed&&LS.get('tsb-autostash')!==false&&N2&&N2.stashData){D.endKey=off;setFs(false);location.hash='#stash';S.note='Raid over: take a screenshot of your stash to sort it.'}
   if(off>=0)D.endKey=D.endKey||off;render()}

@@ -9,7 +9,7 @@
       "Item card in raid: just the best price (flea or trader) and price per slot, with a star if a quest or hideout upgrade needs it now and an hourglass if one needs it later. Ammo shows its tier for each armor class as coloured squares.",
       "Stash tab: a new In raid mode marks what to take from a body or container and what to drop from your bags, with a ₽/slot slider.",
       "Screenshots with your inventory open go straight to the Stash tab instead of sharing your position.",
-      "When a raid ends, the app opens the Stash tab. It also notes whether you're in as your PMC or a Scav, and picks PvE or PvP from the game's server.",
+      "When a raid ends, the app opens the Stash tab. After a Scav raid it reminds you to transfer your loot, and it picks PvE or PvP from the game's server.",
       "The stash reader now handles rotated items and gives built weapons a best-guess size.",
       "Your level moved from the header to Settings."
     ]

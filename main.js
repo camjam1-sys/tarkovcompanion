@@ -145,7 +145,7 @@ function tarkovMaps() {
   if (mapDataP) return mapDataP;
   mapDataP = (async () => {
     const file = path.join(app.getPath('userData'), 'mapdata.json');
-    try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (c.v === 2 && Date.now() - c.at < 7 * 864e5 && c.ext) return c; } catch { /* none cached */ }
+    try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (c.v === 3 && Date.now() - c.at < 7 * 864e5 && c.ext) return c; } catch { /* none cached */ }
     const get = async (u) => { const r = await net.fetch(u); if (!r.ok) throw new Error('Tarkov.dev answered ' + r.status); return r.json(); };
     const [mj, lj] = await Promise.all([get('https://json.tarkov.dev/regular/maps'), get('https://json.tarkov.dev/regular/maps_en').catch(() => ({}))]);
     const L = (lj && (lj.data || lj)) || {};
@@ -172,22 +172,23 @@ function tarkovMaps() {
       for (const w of Array.isArray(m.switches) ? m.switches : []) {
         const p = pos(w); if (!p) continue;
         const acts = (Array.isArray(w.activates) ? w.activates : []).map((a) => String(idOf(a && (a.target || a))).replace(/[^\w-]/g, '').slice(0, 48)).filter(Boolean);
-        ly.switches.push({ ...p, label: T(w.name, 'Switch'), type: String(w.switchType || ''), acts });
+        ly.switches.push({ ...p, label: T(w.name, '') || T('switch_' + w.id, '') || 'Switch', type: String(w.switchType || ''), acts });
       }
       for (const k of Array.isArray(m.locks) ? m.locks : []) { const p = pos(k); if (p) ly.locks.push({ ...p, key: String(idOf(k.key)).slice(0, 40), type: String(k.lockType || ''), power: !!k.needsPower }); }
       const spawnAt = {};
       for (const sp of Array.isArray(m.spawns) ? m.spawns : []) { const p = pos(sp); if (p && sp.zoneName) (spawnAt[sp.zoneName] = spawnAt[sp.zoneName] || []).push({ p, boss: (sp.categories || []).includes('boss') }); }
       for (const bo of Array.isArray(m.bosses) ? m.bosses : []) {
-        const name = T(idOf(bo.boss) || bo.name, String(bo.name || 'Boss')), chance = +bo.spawnChance || 0;
+        const mob = String(idOf(bo.mob || bo.boss) || bo.name || ''), name = T(mob, mob.replace(/^boss/, '') || 'Boss'), chance = +bo.spawnChance || 0;
         for (const loc of Array.isArray(bo.spawnLocations) ? bo.spawnLocations : []) {
-          const spots = (spawnAt[loc.spawnKey] || spawnAt[loc.name] || []).filter((x) => x.boss).slice(0, 3);
+          const own = (Array.isArray(loc.positions) ? loc.positions : []).map((q) => pos({ position: q })).filter(Boolean).map((p) => ({ p }));
+          const spots = (own.length ? own : (spawnAt[loc.spawnKey] || spawnAt[loc.name] || []).filter((x) => x.boss)).slice(0, 3);
           for (const sp of spots) ly.bosses.push({ ...sp.p, label: name, chance: Math.round(chance * 100), where: T(loc.name, loc.name || '') });
         }
       }
       for (const hz of Array.isArray(m.hazards) ? m.hazards : []) { const p = pos(hz); if (p) ly.hazards.push({ ...p, label: T(hz.name, hz.hazardType || 'Hazard'), type: String(hz.hazardType || '') }); }
       layers[slug] = ly;
     }
-    const out = { v: 2, at: Date.now(), ext, layers };
+    const out = { v: 3, at: Date.now(), ext, layers };
     try { await fs.promises.writeFile(file, JSON.stringify(out)); } catch { /* not fatal */ }
     return out;
   })().catch((e) => { mapDataP = null; throw e; });
