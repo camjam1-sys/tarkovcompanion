@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05zl",
+    "title": "Empty a container",
+    "items": [
+      "Containers have an Empty button: it takes every item out but keeps the container, its name and what it holds, ready to be filled again from a screenshot."
+    ]
+  },
+  {
     "id": "2026-12-05zk",
     "title": "Right sizes and fewer false matches",
     "items": [
