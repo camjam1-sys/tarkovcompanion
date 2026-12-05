@@ -1,10 +1,12 @@
 [
   {
     "id": "2026-12-05zi",
-    "title": "Container windows at the top of the screen",
+    "title": "Faster stash reading, container windows at the top of the screen, extras in containers",
     "items": [
+      "Stash reading is faster: it uses Tesseract's \"fast\" English model (2-3x quicker on item labels), runs up to 8 readers at once (one fewer than your CPU's cores), starts them side by side, and reads row labels and cell labels at the same time instead of one after the other. Hover \"read in\" to see how long each step took.",
       "Fixed: container windows pushed against the top of the screen weren't recognised, so the whole screen was read: items outside the containers (the quick-use bar, the stash behind) got outlined, and the TB tags weren't picked up. They're now found from the window's bottom edge and its close button.",
-      "Fewer double outlines: a short name inside a longer label (\"Blue\" in \"Blue Folders\") and boxes half on top of another are dropped."
+      "Fewer double outlines: a short name inside a longer label (\"Blue\" in \"Blue Folders\") and boxes half on top of another are dropped.",
+      "Containers: items you have more of than your quests and hideout still need are flagged in orange, with how many can come out. The Sort page lists them right after you read a TB container, and outlines them for selling."
     ]
   },
   {

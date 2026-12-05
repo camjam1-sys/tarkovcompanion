@@ -23,21 +23,29 @@ async function reader() {
 /* The stash read runs many passes; out of raid several readers do them side by side (more memory, much quicker).
    In raid the app keeps to the one shared reader, and the extra ones are closed to give memory back to the game. */
 let stashPool = null, lowUse = false, scansRunning = 0, shrinkLater = false;
-const poolWant = () => (lowUse ? 1 : Math.max(2, Math.min(6, (require('os').cpus() || []).length - 1)));
+const poolWant = () => (lowUse ? 1 : Math.max(2, Math.min(8, (require('os').cpus() || []).length - 1)));
 async function readerPool() {
   const { createWorker, PSM } = require('tesseract.js');
-  if (!stashPool) { const ws = [await reader()]; let next = 0; stashPool = { all: ws, pick: () => ws[next++ % ws.length] }; }
-  while (stashPool.all.length < poolWant()) {
-    const w = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') });
-    await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
-    if (stashPool.all.length < poolWant()) stashPool.all.push(w); else w.terminate().catch(() => {});
+  if (!stashPool) { const ws = []; let next = 0; stashPool = { all: ws, pick: () => ws[next++ % ws.length] }; }
+  const want = poolWant() - stashPool.all.length;
+  if (want > 0) {
+    // started side by side, with Tesseract's "fast" English model (2-3x quicker on stash labels than the default
+    // "best" one, kept in its own cache folder); if it can't be downloaded, the default model is used
+    const make = async () => {
+      let w;
+      try { w = await createWorker('eng', 1, { langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast', cachePath: path.join(app.getPath('userData'), 'ocr-fast') }); }
+      catch { w = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') }); }
+      await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT }); return w;
+    };
+    const made = await Promise.all(Array.from({ length: want }, make));
+    for (const w of made) { if (stashPool.all.length < poolWant()) stashPool.all.push(w); else w.terminate().catch(() => {}); }
   }
   return stashPool;
 }
 function shrinkPool() {
-  if (!stashPool || stashPool.all.length <= 1) return;
+  if (!stashPool || !stashPool.all.length) return;
   if (scansRunning) { shrinkLater = true; return; } // a scan is using them: close them when it's done
-  shrinkLater = false; stashPool.all.splice(1).forEach((w) => w.terminate().catch(() => {}));
+  shrinkLater = false; stashPool.all.splice(lowUse ? 1 : poolWant()).forEach((w) => w.terminate().catch(() => {}));
 }
 /* on (a raid started): stay light; off (out of raid): get the readers ready so the next stash scan starts at once */
 function setLowUse(on) {
@@ -524,7 +532,9 @@ async function readStashShot(img, shorts) {
 async function readStashShotNow(img, shorts) {
   const { width: W, height: H } = img.getSize();
   if (!W || !H) throw new Error('that picture could not be opened');
+  const t0 = Date.now(), T = {}, mark = (n) => { T[n] = Date.now() - t0; };
   const k = H / 1080, cell = 63 * k, P = await readerPool(), known = new Set(shorts || []);
+  mark('readers'); T.n = P.all.length;
   const read = async (box, f, treat) => {
     const { data } = await P.pick().recognize(prep(img.crop(box), f, treat), {}, { text: true, blocks: true });
     return wordsOf(data).filter((x) => x && x.text && String(x.text).trim() && (x.confidence == null || x.confidence > 30))
@@ -533,7 +543,7 @@ async function readStashShotNow(img, shorts) {
   // Pop-up windows open on top of the stash: read only those. Otherwise read the whole screen
   // except the game's own menus, tabs and bars, the equipment slots, pouch, special slots and quick-use bar.
   const wins = popWindows(img, cell);
-  await Promise.all(wins.map(async (w) => {
+  const titles = Promise.all(wins.map(async (w) => {
     // the title bar: item name on the left, your tag on the right, then the window's own buttons (read without the
     // usual confidence cut: a short tag like "TB1" often comes back with low confidence)
     const box = { x: w.x, y: w.y + 1, width: w.width, height: Math.round(23 * k) };
@@ -555,6 +565,7 @@ async function readStashShotNow(img, shorts) {
     strips.push({ x: R.x, y: Math.round(y), width: R.width, height: h });
   }
   let coarse = (await Promise.all(strips.map((b) => read(b, 2.5 / k, 'a')))).flat();
+  mark('coarse');
   const skip = wins.length ? [] : StashMatch.chromeSkips(coarse, cell);
   const skipped = (x) => { const cx = (x.x0 + x.x1) / 2, cy = (x.y0 + x.y1) / 2; return skip.some((r) => cx >= r.x && cx <= r.x + r.width && cy >= r.y && cy <= r.y + r.height); };
   coarse = coarse.filter((x) => !skipped(x));
@@ -595,9 +606,11 @@ async function readStashShotNow(img, shorts) {
   }
   const sheets = [];
   for (let i = 0; i < cells.length; i += 50) sheets.push(cells.slice(i, i + 50));
-  const cellWords = (await Promise.all(sheets.map((list) => readSheet(img, list, cell, k, P)))).flat().filter((x) => !skipped(x));
-  const [bandsA, bandsB] = await Promise.all(['a', 'b'].map(async (tr) => (await Promise.all(bands.map((b) => read(b, 3 / k, tr)))).flat()));
-  return { W, H, cell, regions, skip, passes: [coarse, bandsA.filter((x) => !skipped(x)), bandsB.filter((x) => !skipped(x)), cellWords], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
+  const [cellWords, bandsA, bandsB] = await Promise.all([
+    Promise.all(sheets.map((list) => readSheet(img, list, cell, k, P))).then((x) => x.flat().filter((w) => !skipped(w))),
+    ...['a', 'b'].map(async (tr) => (await Promise.all(bands.map((b) => read(b, 3 / k, tr)))).flat())]);
+  await titles; mark('labels'); T.strips = strips.length; T.bands = bands.length * 2; T.sheets = sheets.length;
+  return { W, H, cell, regions, skip, timing: T, passes: [coarse, bandsA.filter((x) => !skipped(x)), bandsB.filter((x) => !skipped(x)), cellWords], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
 }
 
 /* ---------- the pop-up card ---------- */
