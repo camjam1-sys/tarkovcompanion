@@ -20,6 +20,7 @@ jobs:
           node-version: 20
       - name: Set the version from the build number
         # major.minor come from package.json; the patch counts builds since "buildBase" (so a minor bump starts at .0)
+        shell: bash
         run: |
           V=$(node -p "const p=require('./package.json');p.version.split('.').slice(0,2).join('.')+'.'+Math.max(0,${{ github.run_number }}-(p.buildBase||0))")
           npm version "$V" --no-git-tag-version
