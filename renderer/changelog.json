@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-05v",
+    "title": "A cleaner look",
+    "items": [
+      "New dark look, closer to the game's own screens: gunmetal background, bone text and one brass accent. Keep, flea and trader colours are unchanged.",
+      "The header is one slim bar with the tabs and your level, so lists start higher on the screen.",
+      "Headings and tabs use Bahnschrift, a font that comes with Windows, so the app no longer downloads fonts when it starts."
+    ]
+  },
+  {
     "id": "2026-12-05u",
     "title": "New server",
     "items": [

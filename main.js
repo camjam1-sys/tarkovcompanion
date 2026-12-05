@@ -64,7 +64,7 @@ function createWindow() {
     ...(b.x != null ? { x: b.x, y: b.y } : {}),
     minWidth: ov ? 300 : 640, minHeight: ov ? 240 : 480,
     show: !startHidden, frame: !ov, alwaysOnTop: ov, skipTaskbar: false, fullscreen: !ov, // the full board opens borderless full screen
-    backgroundColor: '#15170f', title: 'Tarkov Buddi App', autoHideMenuBar: true,
+    backgroundColor: '#16181a', title: 'Tarkov Buddi App', autoHideMenuBar: true,
     ...(icon ? { icon } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
