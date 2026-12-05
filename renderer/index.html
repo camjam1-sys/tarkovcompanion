@@ -543,12 +543,19 @@ function affine(pts){if(pts.length<3)return null;const [p,q,r]=pts;if(pts.length
   pts.forEach(([X,Z,u,v])=>{const w=[X,Z,1];for(let i=0;i<3;i++){for(let j=0;j<3;j++)A[i][j]+=w[i]*w[j];bu[i]+=w[i]*u;bv[i]+=w[i]*v}});
   const cu=solve3(A,bu),cv=solve3(A,bv);if(!cu||!cv)return null;
   return (X,Z)=>[cu[0]*X+cu[1]*Z+cu[2],cv[0]*X+cv[1]*Z+cv[2]]}
+/* weights so that sum_j w_j*exp(-k|p_i-p_j|^2) equals the leftover at every point (tiny ridge keeps it stable) */
+const FITC=new Map(); // line-up results by the exact set of points, so redraws don't redo the maths
+function rbfSolve(P,k,col){const n=P.length;if(n>150)return null;const A=P.map((p,i)=>P.map((q,j)=>Math.exp(-((p[0]-q[0])**2+(p[1]-q[1])**2)*k)+(i===j?1e-6:0)).concat([p[col]]));
+  for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];const d=A[c][c];if(Math.abs(d)<1e-12)return null;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/d;if(f)for(let j=c;j<=n;j++)A[r][j]-=f*A[c][j]}}
+  return A.map((row,i)=>row[n]/row[i])}
 function fitKey(map,s){
   const pts=[],src={ex:0,shot:0,quest:0},imgAt=imgSince(s),fresh=m=>!imgAt||!(+m.at)||+m.at>=imgAt;
   S.marks.forEach(m=>{if(m.map===s&&fresh(m)&&String(m.obj||'').startsWith('cal-')&&m.gx!=null&&isFinite(+m.gx)){const pt=[+m.gx,+m.gz,+m.x,+m.y];pt.id=m.id;pts.push(pt);src.ex++}});
   /* alignment comes from extract taps and screenshot spots (Fix my spot); quest marks don't count */
   const bf=BASEFIT[map];if(pts.length<3&&bf&&s===slug(map)&&!S.imgs[slug(map)])return {n:pts.length,f:bf.f,err:0,base:true};
   if(pts.length<3)return {n:pts.length};
+  const sig=s+'|'+pts.map(p=>p.id+':'+p.join(',')).join(';');if(FITC.has(sig))return FITC.get(sig);if(FITC.size>60)FITC.clear();
   const f=affine(pts);if(!f)return {n:pts.length,flat:true};
   let err=0;pts.forEach(([X,Z,u,v])=>{const [a,b]=f(X,Z);err=Math.max(err,Math.hypot(a-u,b-v))});
   /* how far each mark sits from where all the other marks say it should be: the biggest one is the likely mistake */
@@ -556,10 +563,12 @@ function fitKey(map,s){
   const worst=Object.entries(off).sort((a,b)=>b[1]-a[1])[0],wid=worst&&worst[1]>.04?worst[0]:null;
   /* Map pictures aren't perfectly to scale, so one straight-line fit is off in places. Near each mark, nudge the fit
      toward where that mark was tapped; the nudge fades out with distance (the mark most likely wrong is left out). */
+  /* exact through every point you placed (Gaussian radial basis on what's left after the straight fit), fading out with distance */
   let g=f;const use=pts.filter(p=>p.id!==wid).map(([X,Z,u,v])=>{const [a,b]=f(X,Z);return [X,Z,u-a,v-b]});
-  if(pts.length>=4&&use.length){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),R=Math.max(15,.08*Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))),k=1/(2*R*R);
-    g=(X,Z)=>{const [a,b]=f(X,Z);let W=.05,du=0,dv=0;for(const [x,z,ru,rv] of use){const w=Math.exp(-((X-x)**2+(Z-z)**2)*k);W+=w;du+=w*ru;dv+=w*rv}return [a+du/W,b+dv/W]}}
-  return {n:pts.length,f:g,straight:f,err,src,off,worst:wid};
+  if(pts.length>=4&&use.length){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),R=Math.max(15,.06*Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))),k=1/(2*R*R);
+    const wu=rbfSolve(use,k,2),wv=rbfSolve(use,k,3);
+    if(wu&&wv)g=(X,Z)=>{const [a,b]=f(X,Z);let du=0,dv=0;use.forEach(([x,z],i)=>{const w=Math.exp(-((X-x)**2+(Z-z)**2)*k);du+=w*wu[i];dv+=w*wv[i]});return [a+du,b+dv]}}
+  const res={n:pts.length,f:g,straight:f,err,src,off,worst:wid};FITC.set(sig,res);return res;
 }
 /* When the current map image went up (0 for the built-in image): marks placed before it were placed on another picture. */
 function imgSince(s){const u=S.imgs[s];return u&&u.url?(+u.at||0):0}
@@ -765,6 +774,15 @@ const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 const NOTE={t:'',v:'',h:0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-notex]')){S.note='';NOTE.t='';render()}});
+/* An open dropdown (<select>) would close if the page were rebuilt under it, so redraws wait until it closes:
+   a click on a select opens or closes it; picking an option, Escape/Enter or leaving it closes it. */
+const SEL={el:null,at:0,pending:false};
+const selOpen=()=>!!SEL.el&&SEL.el.isConnected&&document.activeElement===SEL.el&&Date.now()-SEL.at<20000;
+const selClose=()=>{if(!SEL.el)return;SEL.el=null;if(SEL.pending){SEL.pending=false;setTimeout(render,0)}};
+document.addEventListener('mousedown',e=>{const t=e.target;if(t&&t.tagName==='SELECT'){if(SEL.el===t)selClose();else{SEL.el=t;SEL.at=Date.now()}}else if(SEL.el)selClose()},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT'&&e.target===SEL.el){SEL.el=null;SEL.pending=false}},true);
+document.addEventListener('keydown',e=>{if(SEL.el&&e.target===SEL.el&&(e.key==='Escape'||e.key==='Enter'||e.key==='Tab'))selClose()},true);
+document.addEventListener('focusout',e=>{if(e.target===SEL.el)selClose()},true);
 /* Keeping typed text and open sections when the page is rebuilt. A field counts as "being typed in" from your first
    keystroke until you press Enter or click a button in the same card (that's when the app uses the text). */
 const UI={v:'',dirty:new Set()};
@@ -783,7 +801,7 @@ function uiGrab(){const m=$('#main');if(!m)return null;const vals=[];
 function uiPut(ui){for(const [k,v] of ui.vals){const el=uiFind(k);if(el&&el.value!==v)el.value=v}
   const m=$('#main');if(!m)return;const ds=[...m.querySelectorAll('details')];
   for(const [t,o] of ui.open){const d=ds.find(x=>((x.querySelector('summary')||{}).textContent||'').trim()===t);if(d&&d.open!==o)d.open=o}}
-function render(){if(S.geoDrag){S.geoDragPending=true;return}
+function render(){if(S.geoDrag){S.geoDragPending=true;return}if(selOpen()){SEL.pending=true;return}
   const v=view(),ae=document.activeElement,keep=ae&&ae.id,pos=ae&&ae.selectionStart;
   document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#lvNum').textContent='Lv '+S.me.lvl;$('#meName').textContent=S.me.name||S.names[S.meId]||'You';appSlot();

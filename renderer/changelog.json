@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-05x",
+    "title": "Building outlines stay where you put them",
+    "items": [
+      "Map Setup: a building outline you drag now stays exactly where you drop it (it used to slide part of the way back), and every line-up point is now met exactly.",
+      "Every building outline is now a proper rectangle with 4 corners, fitted to the building's walls (some were triangles before).",
+      "Fixed: dropdowns (like All traders on the Quests tab) no longer close by themselves while open."
+    ]
+  },
+  {
     "id": "2026-12-05w",
     "title": "Tabs stay put, solid markers, safer map line-ups",
     "items": [
