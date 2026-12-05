@@ -81,6 +81,13 @@
     b.onclick = async () => { await sb.auth.signOut(); localStorage.removeItem('tsb-me'); location.reload(); };
     const slot = document.querySelector('.me'); if (slot) slot.appendChild(b);
   }
+  /* app version, top right */
+  if (N && N.version) N.version().then((v) => {
+    const put = () => { const slot = document.querySelector('.me'); if (!slot) return setTimeout(put, 300);
+      let el = document.getElementById('tsbVer'); if (!el) { el = document.createElement('span'); el.id = 'tsbVer'; el.className = 'appver'; slot.appendChild(el); }
+      el.textContent = 'v' + String(v).replace(/[^\w.-]/g, ''); el.title = 'App version'; };
+    put();
+  }).catch(() => {});
   sb.auth.onAuthStateChange((_ev, session) => { onSession(session); });
   sb.auth.getSession().then(({ data }) => onSession(data.session));
 

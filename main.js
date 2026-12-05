@@ -139,6 +139,7 @@ ipcMain.handle('tarkovdev:extracts', async () => {
 });
 
 // ---------- window, hotkey, notifications, icon ----------
+ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('win:isOverlay', () => !!cfg.overlay);
 ipcMain.handle('win:setOverlay', (_e, on) => setOverlay(on));
 ipcMain.handle('win:show', () => { if (win) { if (cfg.overlay) win.showInactive(); else win.show(); } });
