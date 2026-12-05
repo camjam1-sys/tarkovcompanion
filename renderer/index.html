@@ -1404,9 +1404,12 @@ function inPlay(map,X,Z,pad=25){const P=playArea(map);if(!P||!isFinite(X)||!isFi
   return false}
 /* the outline overlay for Map Setup, drawn through the current line-up */
 function geoOverlay(map,fit){const g=geoOf(map);if(!g||!fit.f||LS.get('tsb-geoov')===false)return '';
+  /* building corners placed on the Buildings page are drawn exactly where they were placed (on the main picture) */
+  const s=slug(map),base=imgKey(map)===s,saved=new Map(base?calPoints(s).filter(m=>/^cal-bc-/.test(m.obj)).map(m=>[m.obj,[+m.x,+m.y]]):[]);
+  const ptAt=(q,key)=>{const o=key&&saved.get(key);return o?(o[0]*1000).toFixed(1)+','+(o[1]*1000).toFixed(1):pt(q)};
   const pt=([x,z])=>{const [u,v]=fit.f(x,z);return (u*1000).toFixed(1)+','+(v*1000).toFixed(1)};
   let h='';(g.lines||[]).forEach(L=>{h+=g.closed?`<polygon class="gedge" points="${L.map(pt).join(' ')}"/>`:`<polyline class="gedge" points="${L.map(pt).join(' ')}"/>`});
-  let hs='';Object.entries(g.corners||{}).forEach(([n,c])=>{const sel=S.geoSel===n;h+=`<polygon class="gbld${sel?' sel':''}" data-bld="${esc(n)}" points="${c.map(pt).join(' ')}"><title>${esc(n)}: drag it onto the building, or click it to move single corners</title></polygon>`;
+  let hs='';Object.entries(g.corners||{}).forEach(([n,c])=>{const sel=S.geoSel===n;h+=`<polygon class="gbld${sel?' sel':''}" data-bld="${esc(n)}" points="${c.map((q,i)=>ptAt(q,'cal-bc-'+cslug(n)+'-'+i)).join(' ')}"><title>${esc(n)}: drag it onto the building, or click it to move single corners</title></polygon>`;
     if(sel)c.forEach((p,i)=>{const [u,v]=fit.f(p[0],p[1]);hs+=`<span class="ghandle" data-bld="${esc(n)}" data-ci="${i}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="Drag this corner onto the building's corner"></span>`})});
   return `<svg class="geoov" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${h}</svg>${hs}`}
 /* ---------- Buildings (admins only): move Tarkov.dev's building outlines and map edge onto the map picture. Each

@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05zg",
+    "title": "Map Setup shows buildings where you placed them",
+    "items": [
+      "Fixed: building outlines placed on Admin > Buildings showed up slightly elsewhere on Map Setup, because Map Setup drew them through the map's line-up. Placed corners now show exactly where you put them; buildings you haven't placed are still drawn through the line-up."
+    ]
+  },
+  {
     "id": "2026-12-05zf",
     "title": "Reserve's map edge includes the south hills",
     "items": [
