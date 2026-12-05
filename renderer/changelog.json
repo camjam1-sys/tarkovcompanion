@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05p",
+    "title": "Lining up maps",
+    "items": [
+      "When extract marks disagree, the app now names the one most likely in the wrong spot, rings it in red on the map, and gives you a button to remove it.",
+      "Under Line up, each mark shows how far it is from where the other marks put it, worst first."
+    ]
+  },
+  {
     "id": "2026-12-05o",
     "title": "Tarkov Buddi App",
     "items": [
