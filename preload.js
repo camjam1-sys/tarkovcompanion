@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   stashShow: call('stash:show'),
   stashTest: call('stash:test'),
   stashHotkey: call('stash:hotkey'),
+  stashSetHotkey: call('stash:setHotkey'),
   shotExtracts: call('shot:extracts'),
   shotMenu: call('shot:menu'),
   shotsInfo: call('shots:info'),

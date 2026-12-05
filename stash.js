@@ -7,6 +7,7 @@ const path = require('path');
 const fs = require('fs');
 
 const HOTKEY = 'Alt+Shift+I';
+let hotkey = HOTKEY; // the item hotkey in use (can be changed in Settings)
 let getBoard = () => null; // the board window (it matches the item and builds the card)
 let card = null, cardTimer = null, lastPt = null, busy = false, ocrWorker = null, ocrReady = false;
 
@@ -526,7 +527,15 @@ function setup(boardGetter) {
     if (!img || img.isEmpty()) throw new Error('that picture could not be opened');
     return readStashShot(img, Array.isArray(shorts) ? shorts.slice(0, 20000) : []);
   });
-  ipcMain.handle('stash:hotkey', () => (globalShortcut.isRegistered(HOTKEY) ? HOTKEY : ''));
+  ipcMain.handle('stash:hotkey', () => (hotkey && globalShortcut.isRegistered(hotkey) ? hotkey : ''));
+  ipcMain.handle('stash:setHotkey', (_e, accel) => {
+    accel = String(accel || HOTKEY).slice(0, 60);
+    if (accel === hotkey && globalShortcut.isRegistered(hotkey)) return { ok: true, key: hotkey };
+    let ok = false; try { ok = globalShortcut.register(accel, onHotkey); } catch { ok = false; }
+    if (!ok) return { ok: false, key: hotkey };
+    if (hotkey && hotkey !== accel) { try { globalShortcut.unregister(hotkey); } catch { /* gone */ } }
+    hotkey = accel; return { ok: true, key: hotkey };
+  });
   ipcMain.handle('card:size', (_e, h) => placeCard(h));
   try { globalShortcut.register(HOTKEY, onHotkey); } catch { /* taken by another app */ }
 }

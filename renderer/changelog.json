@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05n",
+    "title": "Keybinds and ammo cards",
+    "items": [
+      "Change the show/hide and stash card keys in Settings → Keybinds. Use Ctrl or Alt plus another key.",
+      "Checking ammo with the stash card shows how it does against armor: damage, penetration, the highest class it's good against, and its tier for each class 1–6."
+    ]
+  },
+  {
     "id": "2026-12-05m",
     "title": "Item tab and a fix",
     "items": [

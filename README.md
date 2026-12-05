@@ -11,38 +11,55 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Fence's Compensation for Damage quests and story-gated quests stay locked until you qualify.
 - PvP and PvE quest data.
 
+![Quests tab with started tags from the game log](docs/screenshots/quests.jpg)
+
 ### Maps
 - A shared map for every location, with quest spots for the quests you pick.
 - Extracts drawn on every lined-up map with an exit-sign icon (toggle with **Extracts**).
 - **Your extracts only:** screenshot the in-raid extract list and the map shows just the ones you have. With squadmates in the same raid, **green** means everyone has it and **yellow** means only some of you do.
 - **Live positions:** press Print Screen in raid and your dot, with the direction you face, appears on the squad's map.
 - Full-screen map that always fits the screen, plus a floating map that stays on top of the game.
+- Floors for Factory, Labs, Interchange, Reserve, Shoreline and Icebreaker: the map follows the floor you're on.
+- Click a quest marker for a pop-up with the objective, any key you need and a wiki link.
+- When a raid starts loading, the app opens that map full screen.
 
-### Map Setup (admins)
-- Line up any map by tapping three or more extracts (or use **Quick mark extracts**).
-- Every quest spot Tarkov.dev knows is then placed automatically; confirm them in one press.
-- Replace a map's picture, mark extra quest spots by hand, or mark an objective as "no marker needed".
+![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
 
 ### Stash helper
 - **Single item:** hover an item and press **Alt+Shift+I**. A card says **KEEP** (a quest or hideout upgrade still needs it), **FLEA** or **TRADER**, with prices after fees, price per slot, and which trader pays most.
 - **Whole stash:** the **Stash** tab reads a screenshot of your stash or an open container and outlines every item: green keep, blue flea, yellow trader. Only as many as you still need are marked keep.
 - PvE or PvP prices from Tarkov.dev, refreshed every hour.
+- **Item tab:** the last item you checked in full (flea prices and fees, every trader's offer, what still needs it) and your recent checks.
+
+![Stash tab outlining items to keep, flea or sell to traders](docs/screenshots/stash.jpg)
+
+![Item tab with the last checked item](docs/screenshots/item.jpg)
 
 ### Ammo
 - Pick a caliber to see each round's tier against armor classes 1–6, its stats and price.
 - Damage-per-hit chart against each armor class, and shots to kill on the head, chest, stomach, legs and arms, with or without armor (an estimate from the community's armor formulas).
+
+![Ammo tab with tiers, damage chart and shots to kill](docs/screenshots/ammo.jpg)
 
 ### Hideout and traders
 - Hideout station levels fill in from screenshots of the Hideout screen (or set them by hand), so "keep" only counts upgrades you still need.
 - Pick your game edition in Settings for your starting stash level.
 - Screenshot the Traders screen and your standing and loyalty level fill in for each trader.
 
+![Hideout tab with station cards and requirements](docs/screenshots/hideout.jpg)
+
 ### Housekeeping
 - Optional clean-up deletes Tarkov screenshots older than 1, 3 or 7 days.
 - Updates download by themselves; an **Update** button by the version number restarts into the new one.
 - The app only reads the game's screen, screenshots and logs. It never touches the game's files or memory.
 
+## Settings
+
+![Settings, including keybinds and game folders](docs/screenshots/settings.jpg)
+
 ## Keybinds
+
+The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt plus another key).
 
 ### Anywhere
 | Keys | What it does |

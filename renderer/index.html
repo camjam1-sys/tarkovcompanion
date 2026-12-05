@@ -1032,7 +1032,7 @@ async function toggleOverlay(){
   D.overlay=!D.overlay;LS.set('tsb-overlay',D.overlay);LS.set('tsb-ovplaced',false);
   try{const r=await D.api.window.setOptions(D.overlay?WIN.overlay:WIN.normal);if(r.applied==='next_open'){D.status='Quit the app fully and open it again to switch.';render()}else if(!r.reloading)location.reload()}
   catch(e){D.overlay=!D.overlay;LS.set('tsb-overlay',D.overlay);D.status='The window could not switch ('+(e&&e.message||e)+').';render()}}
-async function regHotkey(){try{D.hot=await D.api.globalShortcut.register('Alt+Shift+M',async()=>{try{if(D.shown){await D.api.window.hide();D.shown=false}else{await D.api.window.show();D.shown=true}}catch(e){}})}catch(e){D.hot=false}render()}
+async function regHotkey(){try{D.hot=await D.api.globalShortcut.register(boardKey(),async()=>{try{if(D.shown){await D.api.window.hide();D.shown=false}else{await D.api.window.show();D.shown=true}}catch(e){}})}catch(e){D.hot=false}render()}
 document.addEventListener('visibilitychange',()=>{D.shown=document.visibilityState==='visible'});
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   g.fillStyle='#1f2219';g.beginPath();g.roundRect(8,8,240,240,52);g.fill();
@@ -1060,7 +1060,7 @@ function vDesk(){
   const link=`<div class="bar"><input id="ttName" placeholder="Your TarkovTracker name" value="${esc(S.me.tt||'')}" maxlength="60" aria-label="Your TarkovTracker display name"><button class="btn" data-act="savett">Link</button>
     <span class="muted">${S.me.tt?(linked?`Linked: last pulled ${esc(ago(linked.at))}.`:'Not seen yet. It appears after the next bridge sync.'):'Optional.'}</span></div>`;
   if(!D.app)return `<section class="step"><h3>Desktop app</h3>
-   <p>As an installed app, the board gets its own window, can float over the game as a small map, shows or hides with <b>Alt+Shift+M</b>, and notifies you when a quest ticks.</p>
+   <p>As an installed app, the board gets its own window, can float over the game as a small map, shows or hides with <b>${esc(boardKey())}</b>, and notifies you when a quest ticks.</p>
    <div class="bar">${D.install==='available'?'<button class="btn pri" data-act="install">Install as app</button>':D.install==='installed'?(D.api&&D.api.install.open?'<button class="btn pri" data-act="openapp">Open the app</button>':'<span class="muted">Installed. Open it from your apps.</span>'):'<span class="muted">Install the desktop app to use these.</span>'}</div>
    <h3 style="margin-top:14px;font-size:18px">Without the app</h3>
    <p class="sum">Share a position from the Maps tab by picking a screenshot, or tick quests from your logs here: pick your EFT <b>Logs</b> folder (usually C:\\Battlestate Games\\EFT\\Logs).</p>
@@ -1081,9 +1081,10 @@ function vDesk(){
      <p class="sum">Make the token on TarkovTracker with <b>team</b> read access, after your squad joins one TarkovTracker team. The token stays on this computer and is never saved to the board.</p>`
     :'<p class="sum">Pages here can\'t reach TarkovTracker, so this sync comes with the Lovable version of the board. Link your TarkovTracker name now and it will pick you up there.</p>';
   return `<section class="step"><h3>Desktop app</h3>
-   <ul class="lst chips">${permRow('overlay','Floating window','map over the game')}${permRow('shortcuts','Hotkey','Alt+Shift+M shows or hides')}${permRow('notifications','Notifications','quest completed')}</ul>
-   <div class="bar" style="margin-top:10px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?'<span class="muted">Alt+Shift+M shows or hides the board.</span>':''}</div>
+   <ul class="lst chips">${permRow('overlay','Floating window','map over the game')}${permRow('shortcuts','Hotkey',boardKey()+' shows or hides')}${permRow('notifications','Notifications','quest completed')}</ul>
+   <div class="bar" style="margin-top:10px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?`<span class="muted">${esc(boardKey())} shows or hides the board.</span>`:''}</div>
    <p class="sum">The game must run in <b>Borderless windowed</b> mode for the floating map to show over it.</p></section>
+   ${vKeys()}
    <section class="step wide"><h3>Game folders</h3>${D.status?`<p class="note" style="margin:6px 0 10px">${esc(D.status)}</p>`:''}${files}</section>
    ${vStashSettings()}
    <section class="step"><h3>TarkovTracker</h3>${tt}${link}</section>`}
@@ -1361,6 +1362,8 @@ function judgeItem(it,opt){
   const lines=[];
   const needN=needs.reduce((a,x)=>a+(parseInt(x.v,10)||1),0);if(opt.noNeeds)needs.length=0;
   if(needs.length)lines.push(...needs);
+  const am=(d.ammo||[]).find(a=>a.id===it.id);if(am&&window.Ballistics){const t=tiersOf(am);let good=0;t.forEach((v,i)=>{if(v>=4)good=i+1});
+    lines.push({k:'Ammo',v:`${am.dmg}${am.pc>1?'×'+am.pc:''} dmg · ${am.pen} pen · ${good?`good up to class ${good}`:'weak against all armor'} · tiers ${t.join(' ')}`})}
   if(it.noFlea)lines.push({k:'Flea',v:"Can't be sold on the flea"});
   else if(price)lines.push({k:'Flea',v:`${rub(net)} after ${rub(fee)} fee · ${rub(net/slots)}/slot${lvl<minLvl?` · needs level ${minLvl}`:''}`});
   else lines.push({k:'Flea',v:'No recent flea price'});
@@ -1380,7 +1383,7 @@ function cardFor(p,r){
   c.state='result';return c}
 if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r));
   if(p&&p.items[0]){const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));IT.sel=p.items[0].id;if(view()==='item')render()}});
-if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo','navItem'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
+if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo','navItem'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}</div>`}
 function vStashSettings(){
   if(!N2||!N2.stashData)return '';
@@ -1391,6 +1394,28 @@ function vStashSettings(){
    <div class="bar"><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
    ${ST.testImg?`<p class="sum">Click the item in the picture, where your cursor would be.</p><div class="sttest"><img id="stashTestImg" src="${ST.testImg}" alt="Stash screenshot to test">${ST.test?`<span class="stdot" style="left:${ST.test.px}%;top:${ST.test.py}%"></span>`:''}</div>${ST.testRes?cardHTML(ST.testRes):''}`:''}
   </section>`}
+/* ---------- keybinds ---------- */
+const boardKey=()=>LS.get('tsb-key-board')||'Alt+Shift+M';
+const KB={listen:'',msg:''};
+function accelOf(e){const mods=[];if(e.ctrlKey)mods.push('Ctrl');if(e.altKey)mods.push('Alt');if(e.shiftKey)mods.push('Shift');if(e.metaKey)mods.push('Super');
+  const c=e.code||'';let k='';
+  if(/^Key[A-Z]$/.test(c))k=c.slice(3);else if(/^Digit\d$/.test(c))k=c.slice(5);else if(/^F\d{1,2}$/.test(c))k=c;else if(/^Numpad\d$/.test(c))k='num'+c.slice(6);
+  else k={Space:'Space',Tab:'Tab',Backspace:'Backspace',Delete:'Delete',Insert:'Insert',Home:'Home',End:'End',PageUp:'PageUp',PageDown:'PageDown',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backquote:'`',NumpadAdd:'numadd',NumpadSubtract:'numsub',NumpadMultiply:'nummult',NumpadDivide:'numdiv',NumpadDecimal:'numdec'}[c]||'';
+  return k?[...mods,k].join('+'):''}
+function vKeys(){if(!D.app)return '';const item=ST.hotkey||LS.get('tsb-key-item')||'Alt+Shift+I';
+  const row=(id,label,cur)=>`<li><span style="flex:1">${label}</span><button class="btn sm keycap${KB.listen===id?' pri':''}" data-act="keyset" data-v="${id}">${KB.listen===id?'Press the new keys…':esc(cur)}</button>${KB.listen===id?'<button class="btn sm" data-act="keycancel">Cancel</button>':`<button class="btn sm" data-act="keyreset" data-v="${id}">Default</button>`}</li>`;
+  return `<section class="step"><h3>Keybinds</h3><ul class="lst">${row('board','Show or hide the board',boardKey())}${N2&&N2.stashSetHotkey?row('item','Stash card for the item under the cursor',item):''}</ul>
+   <p class="sum">Use <b>Ctrl</b> or <b>Alt</b> plus another key (with Shift if you like). Keys without them, like F8, also work in the game, so they would do both.</p>${KB.msg?`<p class="note" style="margin:8px 0 0">${esc(KB.msg)}</p>`:''}</section>`}
+async function applyKey(id,accel){
+  if(id==='board'){const ok=await D.api.globalShortcut.register(accel).catch(()=>false);if(!ok){KB.msg=`${accel} couldn't be used: another app has it.`;return}
+    LS.set('tsb-key-board',accel==='Alt+Shift+M'?null:accel);D.hot=true}
+  else{const r=await N2.stashSetHotkey(accel).catch(()=>({ok:false}));if(!r||!r.ok){KB.msg=`${accel} couldn't be used: another app has it.`;return}
+    LS.set('tsb-key-item',accel==='Alt+Shift+I'?null:accel);ST.hotkey=r.key}
+  KB.msg=/(^|\+)(Ctrl|Alt)\+/.test(accel)?`Saved: ${accel}.`:`Saved: ${accel}. It has no Ctrl or Alt, so pressing it in game also does whatever the game uses it for.`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="keyset"],[data-act="keycancel"],[data-act="keyreset"]');if(!b)return;
+  const a=b.dataset.act;KB.msg='';if(a==='keyset')KB.listen=b.dataset.v;else if(a==='keycancel')KB.listen='';else{KB.listen='';await applyKey(b.dataset.v,b.dataset.v==='board'?'Alt+Shift+M':'Alt+Shift+I')}render()});
+document.addEventListener('keydown',async e=>{if(!KB.listen)return;e.preventDefault();e.stopPropagation();if(e.key==='Escape'&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){KB.listen='';render();return}
+  const acc=accelOf(e);if(!acc)return;const id=KB.listen;KB.listen='';await applyKey(id,acc);render()},true);
 /* ---------- Item: the item you last checked with Alt+Shift+I, in full, plus your recent checks ---------- */
 const IT={sel:''};
 function vItem(){
@@ -1421,7 +1446,7 @@ const TIERCOL=['#7a2020','#a3402a','#b8742c','#b9a032','#7da23a','#3f9d4a','#2c7
 function ammoGroups(){if(AM.groups&&AM.src===ST.data)return AM.groups;const g={};(ST.data.ammo||[]).forEach(a=>{(g[a.cal]=g[a.cal]||[]).push(a)});
   AM.groups=Object.entries(g).map(([k,list])=>({k,label:Ballistics.caliberLabel(list),list:list.sort((x,y)=>y.pen-x.pen||y.dmg-x.dmg)})).sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));
   AM.src=ST.data;AM.tiers={};return AM.groups}
-function tiersOf(a){return AM.tiers[a.id]||(AM.tiers[a.id]=[1,2,3,4,5,6].map(c=>Ballistics.tier(a,c)))}
+function tiersOf(a){AM.tiers=AM.tiers||{};return AM.tiers[a.id]||(AM.tiers[a.id]=[1,2,3,4,5,6].map(c=>Ballistics.tier(a,c)))}
 function ammoChart(list,sel){const W=560,H=220,L=40,B=28,T=10,R=26,max=Math.max(...list.map(a=>a.dmg*(a.pc||1)))*1.08||1;
   const X=c=>L+(W-L-R)*c/6,Y=v=>T+(H-T-B)*(1-v/max);let g='';
   for(let i=0;i<=4;i++){const v=max*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`}

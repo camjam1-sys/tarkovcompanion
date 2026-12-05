@@ -184,9 +184,10 @@ ipcMain.handle('win:place', (_e, p) => {
 ipcMain.handle('hotkey:register', (_e, accel) => {
   accel = String(accel || 'Alt+Shift+M');
   if (hotkey === accel) return true;
-  if (hotkey) globalShortcut.unregister(hotkey);
-  hotkey = globalShortcut.register(accel, toggleShown) ? accel : '';
-  return !!hotkey;
+  let ok = false; try { ok = globalShortcut.register(accel, toggleShown); } catch { ok = false; }
+  if (!ok) return false; // keep the old key if the new one is taken
+  if (hotkey && hotkey !== accel) { try { globalShortcut.unregister(hotkey); } catch { /* gone */ } }
+  hotkey = accel; return true;
 });
 ipcMain.handle('notify', (_e, body) => { if (Notification.isSupported()) new Notification({ title: 'Squad Board', body: String(body || '').slice(0, 300), ...(icon ? { icon } : {}) }).show(); });
 ipcMain.handle('icon:set', (_e, dataUrl) => {
