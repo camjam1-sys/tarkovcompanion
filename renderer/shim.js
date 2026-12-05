@@ -106,9 +106,9 @@
         return { id: r.id, data: { name: r.display_name === 'Operator' ? '' : r.display_name, lvl: r.level, done: pr.completed_quests || [], obj: pr.completed_objectives || [], at: ts(pr.updated_at), ...(r.id === me ? { tt: LS.get('tsb-ttlink') || '' } : {}) } }; });
     } },
     marks: { every: 30000, async load() {
-      return fail(await sb.from('marks').select('map,objective_id,quest_id,points,confirmed,created_by')).map((r) => {
+      return fail(await sb.from('marks').select('map,objective_id,quest_id,points,confirmed,created_by,updated_at')).map((r) => {
         const pts = (Array.isArray(r.points) ? r.points : []).filter((p) => p && isFinite(p.x) && isFinite(p.y)); const p0 = pts[0] || { x: 0, y: 0 };
-        return { id: slug(r.map) + '--' + r.objective_id, data: { map: slug(r.map), obj: r.objective_id, task: r.quest_id, x: +p0.x, y: +p0.y, ...(p0.r != null ? { r: +p0.r } : {}), ...(pts.length > 1 ? { pts } : {}), ...(p0.gx != null ? { gx: +p0.gx, gz: +p0.gz } : {}), by: r.created_by || '', confirmed: r.confirmed !== false } };
+        return { id: slug(r.map) + '--' + r.objective_id, data: { map: slug(r.map), obj: r.objective_id, task: r.quest_id, x: +p0.x, y: +p0.y, ...(p0.r != null ? { r: +p0.r } : {}), ...(pts.length > 1 ? { pts } : {}), ...(p0.gx != null ? { gx: +p0.gx, gz: +p0.gz } : {}), by: r.created_by || '', confirmed: r.confirmed !== false, at: ts(r.updated_at) } };
       });
     } },
     plans: { every: 15000, async load() {
