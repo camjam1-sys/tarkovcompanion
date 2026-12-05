@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05ze",
+    "title": "Every map edge corner can be placed",
+    "items": [
+      "Admin > Buildings: the map now has a margin around it, so map edge corners that sit just past your picture's edge show up and can be dragged. Corners further out are pinned to the margin with a dashed ring; leave those unplaced if your picture doesn't show them.",
+      "Map edge corners can now be placed slightly outside the picture."
+    ]
+  },
+  {
     "id": "2026-12-05zd",
     "title": "Map edge no longer bends out of shape",
     "items": [

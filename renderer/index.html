@@ -258,7 +258,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .bdov .bdpoly.todo{stroke-dasharray:4 3;stroke:#8fb8d6}.bdov .bdpoly:hover{fill:#3fa9f540}.bdov .bdpoly.sel{fill:#3fa9f540;stroke:#fff;stroke-width:2.5}
 .bdlbl{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font:600 11px system-ui;color:#fff;background:#000a;padding:1px 5px;border-radius:4px;white-space:nowrap}.bdlbl.sel{background:#3fa9f5;color:#000}
 .bdh{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border:2px solid #fff;background:#3fa9f5;border-radius:50%;z-index:7;cursor:grab;box-shadow:0 0 0 2px #0008;touch-action:none}
-.bdh.ed{background:#f5a623;border-radius:3px}.bdh.ed.todo{background:#f5a62366}
+.bdpad{padding:7.5%;overflow:hidden;background:repeating-linear-gradient(45deg,#15181a 0 10px,#1a1d20 10px 20px)}.bdimg{position:relative}.bdh.ed{background:#f5a623;border-radius:3px}.bdh.ed.far{outline:2px dashed #f5a623;outline-offset:3px}.bdh.ed.todo{background:#f5a62366}
 .bdlist{list-style:none;margin:0;padding:0}.bdlist li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:5px;cursor:pointer}.bdlist li:hover{background:#ffffff0d}.bdlist li.sel{background:#3fa9f526}
 .bdlist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bdoff{font-size:12px;font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}
 .bdoff.ok{background:#7fa63b33;color:#a9d36a}.bdoff.meh{background:#d6a21e33;color:#e9c15a}.bdoff.bad{background:#c0392b40;color:#f08a7e}
@@ -1438,7 +1438,8 @@ function vBuildings(){
       svg+=`<polygon class="bdpoly${b.placed?'':' todo'}${sel?' sel':''}" data-bd="${esc(b.n)}" points="${b.P.map(pc).join(' ')}"><title>${esc(b.n)}: drag it onto the building; click it to move its corners</title></polygon>`;
       if(sel||z>=2)hs+=`<span class="bdlbl${sel?' sel':''}" style="left:${(ctr[0]*100).toFixed(2)}%;top:${(ctr[1]*100).toFixed(2)}%">${esc(b.n)}</span>`;
       if(sel)b.P.forEach((p,i)=>{hs+=`<span class="bdh" data-bd="${esc(b.n)}" data-ci="${i}" style="left:${(p[0]*100).toFixed(2)}%;top:${(p[1]*100).toFixed(2)}%" title="Drag this corner onto the building's corner"></span>`})});
-    d.edge.forEach((p,i)=>{hs+=`<span class="bdh ed${d.eown[i]?'':' todo'}" data-ed="${i}" style="left:${(p[0]*100).toFixed(2)}%;top:${(p[1]*100).toFixed(2)}%" title="Map edge corner ${i+1}: drag it onto that corner of the map's outer edge"></span>`})}
+    const M=.09,pin=v=>Math.max(-M,Math.min(1+M,v));
+    d.edge.forEach((p,i)=>{const far=pin(p[0])!==p[0]||pin(p[1])!==p[1];hs+=`<span class="bdh ed${d.eown[i]?'':' todo'}${far?' far':''}" data-ed="${i}" style="left:${(pin(p[0])*100).toFixed(2)}%;top:${(pin(p[1])*100).toFixed(2)}%" title="Map edge corner ${i+1}: drag it onto that corner of the map's outer edge${far?". It's beyond your picture: if your picture doesn't show this corner, leave it unplaced":''}"></span>`})}
   const row=(key,name,o,placed,all)=>`<li class="${S.bd.sel===key?'sel':''}" data-act="bdsel" data-id="${esc(key)}"><span class="nm">${esc(name)}</span><span class="bdoff ${bdCls(o)}">${bdTxt(o,placed,all)}</span></li>`;
   const list=d?[...d.blds].sort((a,b)=>(b.off??-1)-(a.off??-1)||b.placed-a.placed||a.n.localeCompare(b.n)):[];
   const sb=d&&S.bd.sel&&d.blds.find(b=>b.n===S.bd.sel);
@@ -1448,7 +1449,7 @@ function vBuildings(){
   <div class="bar" style="gap:8px;flex-wrap:wrap"><select id="bdMap" aria-label="Map">${opts}</select>
     <div class="seg" role="group" aria-label="Zoom"><button data-act="bdz" data-id="-1" title="Zoom out">−</button><button disabled>${z}×</button><button data-act="bdz" data-id="1" title="Zoom in">+</button></div>
     ${!can?'<span class="muted">Sign in as an admin to save changes.</span>':''}${d&&!d.frame?`<span class="muted">Place 3 or more points (map edge corners first) to start measuring % off.</span>`:''}</div>
-  <div class="bdgrid"><div class="mapscroll bdscroll">${src?`<div class="mapin bdin" style="--z:${z}"><img src="${esc(src)}" alt="${esc(map)} map" draggable="false"><svg class="bdov" viewBox="0 0 1000 1000" preserveAspectRatio="none">${svg}</svg>${hs}</div>`:'<p class="muted" style="padding:20px">No picture for this map yet.</p>'}</div>
+  <div class="bdgrid"><div class="mapscroll bdscroll">${src?`<div class="mapin bdin" style="--z:${z}"><div class="bdpad"><div class="bdimg"><img src="${esc(src)}" alt="${esc(map)} map" draggable="false"><svg class="bdov" viewBox="0 0 1000 1000" preserveAspectRatio="none">${svg}</svg>${hs}</div></div></div>`:'<p class="muted" style="padding:20px">No picture for this map yet.</p>'}</div>
   <div class="listcol"><ul class="bdlist">${d?row('__edge','Map edge',d.eoff,d.eplaced,d.edge.length):''}${list.map(b=>row(b.n,b.n,b.off,b.placed,b.c.length)).join('')}</ul>
    ${sb&&sb.placed&&can?`<p style="margin-top:10px"><button class="btn sm" data-act="bdclr" data-id="${esc(sb.n)}">Clear ${esc(sb.n)}'s placement</button></p>`:''}
    ${S.bd.sel==='__edge'&&d&&d.eplaced&&can?`<p style="margin-top:10px"><button class="btn sm" data-act="bdclr" data-id="__edge">Clear the map edge placement</button></p>`:''}
@@ -1466,10 +1467,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     ks.forEach(k=>delete S.markBy[k]);S.marks=S.marks.filter(m=>!ks.has(m.id));S.note=id==='__edge'?'Cleared the map edge placement.':`Cleared ${id}'s placement.`;render();for(const k of ks){try{await S.db.doc('marks/'+k).delete()}catch(err){}}}});
 main.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.bdpoly,.bdh');if(!t||e.button!==0||view()!=='buildings')return;
   const mi=t.closest('.bdin'),map=S.bd.map,d=bdData(map);if(!mi||!d)return;e.preventDefault();e.stopImmediatePropagation();
-  let o;if(t.dataset.ed!=null){const i=+t.dataset.ed;o={kind:'ed',P0:[d.edge[i]],ids:[{id:'ed-'+i,gx:d.g.edge[i][0],gz:d.g.edge[i][1]}],els:[t],what:`map edge corner ${i+1}`}}
+  let o;if(t.dataset.ed!=null){const i=+t.dataset.ed,M=.09,pin=v=>Math.max(-M,Math.min(1+M,v));o={kind:'ed',P0:[[pin(d.edge[i][0]),pin(d.edge[i][1])]],ids:[{id:'ed-'+i,gx:d.g.edge[i][0],gz:d.g.edge[i][1]}],els:[t],what:`map edge corner ${i+1}`}}
   else{const n=t.dataset.bd,b=d.blds.find(x=>x.n===n);if(!b)return;const ci=t.classList.contains('bdh')?+t.dataset.ci:-1,idx=ci<0?b.c.map((_,i)=>i):[ci];
     o={kind:'bd',name:n,ci,P0:b.P,idx,ids:idx.map(i=>({id:'bc-'+cslug(n)+'-'+i,gx:b.c[i][0],gz:b.c[i][1]})),poly:mi.querySelector(`.bdpoly[data-bd="${CSS.escape(n)}"]`),els:[...mi.querySelectorAll(`.bdh[data-bd="${CSS.escape(n)}"]`)],what:ci<0?`${n}'s outline`:`a corner of ${n}`}}
-  S.bdDrag={...o,map,x:e.clientX,y:e.clientY,r:mi.getBoundingClientRect(),moved:false};try{t.setPointerCapture(e.pointerId)}catch(err){}},true);
+  S.bdDrag={...o,map,x:e.clientX,y:e.clientY,r:(mi.querySelector('.bdimg')||mi).getBoundingClientRect(),moved:false};try{t.setPointerCapture(e.pointerId)}catch(err){}},true);
 window.addEventListener('pointermove',e=>{const d=S.bdDrag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;d.moved=true;
   const du=(e.clientX-d.x)/d.r.width,dv=(e.clientY-d.y)/d.r.height;
   if(d.kind==='ed'){d.P=[[d.P0[0][0]+du,d.P0[0][1]+dv]];d.els[0].style.left=d.P[0][0]*100+'%';d.els[0].style.top=d.P[0][1]*100+'%';return}
@@ -1478,7 +1479,7 @@ window.addEventListener('pointermove',e=>{const d=S.bdDrag;if(!d)return;if(!d.mo
 window.addEventListener('pointerup',()=>{const d=S.bdDrag;if(!d)return;S.bdDrag=null;S.geoDragPending=false;
   if(!d.moved){if(d.kind==='bd'&&d.ci<0)S.bd.sel=S.bd.sel===d.name?null:d.name;else if(d.kind==='ed')S.bd.sel='__edge';render();return}
   if(!(S.db&&S.canWrite)){S.note='Sign in as an admin to save changes.';render();return}
-  const cl=v=>Math.max(-.02,Math.min(1.02,v)),P=d.kind==='ed'?[d.P[0]]:d.idx.map(i=>d.P[i]);
+  const cl=v=>Math.max(-.12,Math.min(1.12,v)),P=d.kind==='ed'?[d.P[0]]:d.idx.map(i=>d.P[i]);
   bdSave(d.map,d.ids.map((c,j)=>({...c,x:cl(P[j][0]),y:cl(P[j][1])})),d.what)});
 /* where the line-up pushes Tarkov.dev's map edge off the picture */
 function edgeOff(map,fit){const g=geoOf(map);if(!g||!fit.f||fit.base)return '';const P=(g.lines||[]).flat();if(P.length<4)return '';
