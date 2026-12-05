@@ -314,7 +314,10 @@ function status(t,P){
 function missing(t,P){return t.rq.filter(([rid,st])=>S.byId.has(rid)&&st.includes('complete')&&!P.done.has(rid)).map(([rid])=>S.byId.get(rid))}
 function withPrereqs(id,acc=new Set()){if(acc.has(id))return acc;acc.add(id);const t=S.byId.get(id);if(t)t.rq.forEach(([rid,st])=>{if(st.includes('complete'))withPrereqs(rid,acc)});return acc}
 const onMap=(t,o,map)=>o.mp.length?o.mp.includes(map):t.m===map;
-function allMaps(){const s=new Set();S.tasks.forEach(t=>{if(t.m)s.add(t.m);t.o.forEach(o=>o.mp.forEach(m=>s.add(m)))});return [...s].sort()}
+function allMaps(){const s=new Set();S.tasks.forEach(t=>{if(t.m)s.add(t.m);t.o.forEach(o=>o.mp.forEach(m=>s.add(m)))});
+  // maps with no quests (Terminal, …) come from Tarkov.dev's map list
+  const have=new Set([...s].map(slug));Object.keys(S.ext||{}).forEach(k=>{if(have.has(k)||!/^[a-z0-9-]+$/.test(k))return;have.add(k);s.add(k.split('-').map((w,i)=>i&&/^(of|the)$/.test(w)?w:w[0].toUpperCase()+w.slice(1)).join(' '))});
+  return [...s].sort()}
 
 /* ---------- saving my progress ---------- */
 let saveT=null,saving=false,again=false;
@@ -529,7 +532,7 @@ function vMaps(setup=false){
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
   const mapPart=src?`${fsbar}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
-    <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
+    <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
     :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*" hidden></label>${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
@@ -737,6 +740,12 @@ main.addEventListener('change',async e=>{const t=e.target;
     try{const r=await S.assets.upload(f);await S.db.doc('mapimg/'+slug(map)).set({id:r.id,map,at:Date.now()});S.upMsg=`New ${map} map uploaded. Line it up again below.`}
     catch(err){S.upMsg='Upload failed: '+String(err&&err.message||err&&err.code||err||'unknown error').slice(0,160)+(err&&err.code&&err.message&&err.code!==err.message?` (${String(err.code).slice(0,40)})`:'')}render()}
 });
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="maprot"]')||!S.assets)return;const map=S.mapv.map,src=mapSrc(map);if(!src)return;
+  S.upMsg=`Turning the ${map} map…`;render();
+  try{const bm=await createImageBitmap(await (await fetch(src)).blob());const c=document.createElement('canvas');c.width=bm.height;c.height=bm.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(bm,0,0);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],slug(map)+'-rotated.png',{type:'image/png'});
+    const r=await S.assets.upload(f);await S.db.doc('mapimg/'+slug(map)).set({id:r.id,map,at:Date.now()});S.upMsg=`The ${map} map is turned. Tap its extracts again below to line it up.`}
+  catch(err){S.upMsg='Could not turn the map: '+String(err&&err.message||err).slice(0,140)}render()});
 main.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('on')}});
 main.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('on')});
 main.addEventListener('drop',async e=>{const d=e.target.closest('#drop');if(!d)return;e.preventDefault();d.classList.remove('on');const fs=[...e.dataTransfer.files];if(fs.length)importText(await Promise.all(fs.map(f=>f.text())))});

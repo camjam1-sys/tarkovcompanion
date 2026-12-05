@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05h",
+    "title": "More maps",
+    "items": [
+      "Maps without quests, like Terminal, now get a map button too (from Tarkov.dev's map list).",
+      "Map Setup has a Rotate 90° button to turn a map picture (admins). Tap the extracts again afterwards to line it up."
+    ]
+  },
+  {
     "id": "2026-12-05g",
     "title": "Fixes",
     "items": [
