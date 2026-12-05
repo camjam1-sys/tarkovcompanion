@@ -160,6 +160,12 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .hreq{list-style:none;margin:0;padding:0;font-size:13.5px}.hreq li{display:flex;gap:6px;padding:2px 0}.hreq .hk{width:14px;flex:none;text-align:center;color:var(--mut)}.hreq li.ok .hk{color:#3f9d4a}.hreq li.no .hk{color:var(--acc)}.hreq li.no{color:var(--acc)}
 .fir{font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 3px;color:var(--mut)}
 .hshop{columns:3 220px;list-style:none;padding:0;margin:8px 0 0;font-size:14px}.hshop li{padding:2px 0;break-inside:avoid}
+.atable{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:8px}.atable table{border-collapse:collapse;width:100%;font-size:14px}.atable th,.atable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.atable th{position:sticky;top:0;background:var(--panel);font-size:12.5px;color:var(--mut)}.atable td.an,.atable th:first-child{text-align:left}.atable tr{cursor:pointer}.atable tr:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}.atable tr.on td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.atable td.tc{color:#fff;font-weight:700;text-align:center;width:30px}.atable th.tc{text-align:center}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;margin:14px 0}.agrid .step{margin:0}
+.achart{width:100%;height:auto}.achart text{font-size:11px;fill:var(--mut)}.achart .gl{stroke:var(--line)}.achart .ln{fill:none;stroke:color-mix(in srgb,var(--mut) 45%,transparent);stroke-width:1.5}.achart .ln.on{stroke:var(--acc);stroke-width:3}.achart .pt{fill:var(--acc)}
+.stk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.stk li{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.stk b{font-size:18px}
 .objpop{position:absolute;z-index:30;transform:translate(14px,-50%);width:min(300px,70vw);background:#141611;color:#eee;border:1px solid #444;border-radius:10px;padding:10px 12px;font-size:13.5px;box-shadow:0 8px 24px #0008;pointer-events:auto}
 .objpop.left{transform:translate(calc(-100% - 14px),-50%)}.objpop.up{transform:translate(14px,-100%)}.objpop.left.up{transform:translate(calc(-100% - 14px),-100%)}
 .objpop .ph{display:flex;gap:8px;align-items:center;padding-right:18px}.objpop .ph b{font-size:14.5px}.objpop .qn{min-width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
@@ -233,12 +239,13 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
     <div><h1>Squad <span>Board</span></h1><div class="sub">Escape from Tarkov quests, tracked together</div></div>
     <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><button id="lvDn" aria-label="Level down">−</button><b id="lvNum">Lv 1</b><button id="lvUp" aria-label="Level up">+</button></div></div>
   </div>
-  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#setup">Settings</a></nav>
+  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#setup">Settings</a></nav>
 </header>
 <main id="main"><p class="muted">Loading…</p></main>
 <script src="vendor/supabase.js"></script>
 <script src="shim.js"></script>
 <script src="stash-match.js"></script>
+<script src="ballistics.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -433,7 +440,7 @@ const markOf=(s,o,map)=>S.markBy[s+'--'+o.id]||(sameAs(o,map)?S.markBy[s+'--'+sa
 const FLOORS={
   'factory':[{k:'tunnels',n:'Tunnels',s:'B',h:[-1e9,-1]},{k:'',n:'Ground floor',s:'1F',h:[-1,3]},{k:'2f',n:'2nd floor',s:'2F',h:[3,6]},{k:'3f',n:'3rd floor',s:'3F',h:[6,1e9]}],
   'the-lab':[{k:'technical',n:'Technical',s:'B',h:[-1e9,-0.9]},{k:'',n:'Main level',s:'1F',h:[-0.9,3]},{k:'2f',n:'2nd level',s:'2F',h:[3,1e9]}],
-  'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'Mall 2nd floor',s:'2F',only:true},{k:'3f',n:'Mall 3rd floor',s:'3F',only:true}],
+  'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'Mall 2nd floor',s:'2F',only:true,box:[[120,218],[-222,-327]]},{k:'3f',n:'Mall 3rd floor',s:'3F',only:true,box:[[120,218],[-222,-327]]}],
   'reserve':[{k:'bunkers',n:'Bunkers',s:'B',h:[-1e9,-7.27]},{k:'',n:'Surface',s:'1F',h:[-7.27,1e9]}],
   'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
 window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
@@ -513,6 +520,17 @@ function calibrationPicks(map,s){
   while(pick.length<3){let best=null,bd=-1;c.forEach(x=>{if(pick.includes(x))return;const d=Math.min(...pick.map(y=>Math.hypot(x.p[0]-y.p[0],x.p[1]-y.p[1])));if(d>bd){bd=d;best=x}});pick.push(best)}
   return pick;
 }
+/* Floors that cover a small part of the map (Interchange's mall floors): zoom in on that part; zoom back out for the rest */
+function zoomFloor(map,k){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('.mapscroll'),fit=fitFor(map),im=$('#mapimg');if(!sc)return;
+  if(im&&!(im.complete&&im.naturalWidth)){im.addEventListener('load',()=>zoomFloor(map,k),{once:true});return}
+  if(!f||!f.box||!fit.f){if(S.mapv.autoZoom){S.mapv.autoZoom=false;S.mapv.zoom=0;render()}return}
+  const b=f.box,c=[[b[0][0],b[0][1]],[b[1][0],b[1][1]],[b[0][0],b[1][1]],[b[1][0],b[0][1]]].map(([x,z])=>fit.f(x,z));
+  const u0=Math.max(0,Math.min(...c.map(p=>p[0]))),u1=Math.min(1,Math.max(...c.map(p=>p[0]))),v0=Math.max(0,Math.min(...c.map(p=>p[1]))),v1=Math.min(1,Math.max(...c.map(p=>p[1])));
+  if(!(u1>u0&&v1>v0))return;
+  const zNow=ZOOMS[S.mapv.zoom]||1,w1=sc.scrollWidth/zNow,h1=sc.scrollHeight/zNow;
+  const need=Math.min(0.9*sc.clientWidth/((u1-u0)*w1),0.9*sc.clientHeight/((v1-v0)*h1));
+  let zi=0;ZOOMS.forEach((z,i)=>{if(z<=need)zi=i});S.mapv.zoom=zi;S.mapv.autoZoom=zi>0;render();
+  const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=(u0+u1)/2*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=(v0+v1)/2*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
 function zoomBy(d){const sc=$('.mapscroll');const c=sc?[(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight]:null;
   const nz=Math.max(0,Math.min(ZOOMS.length-1,S.mapv.zoom+d));if(nz===S.mapv.zoom)return;S.mapv.zoom=nz;render();
   const s2=$('.mapscroll');if(s2&&c){const go=()=>{s2.scrollLeft=c[0]*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=c[1]*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
@@ -664,7 +682,7 @@ const EDITION_STASH={standard:1,leftbehind:2,prepare:3,eod:4,unheard:4};
 document.addEventListener('change',e=>{if(e.target.id==='edition'){LS.set('tsb-edition',e.target.value);S.note=e.target.value?`Game edition saved: ${EDITIONS.find(x=>x[0]===e.target.value)[1]}.`:'';render()}});
 
 /* ---------- render & routing ---------- */
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():'')};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo()};
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 const NOTE={t:'',v:'',h:0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-notex]')){S.note='';NOTE.t='';render()}});
@@ -681,6 +699,7 @@ function render(){
   keepV.forEach(([i,v])=>{const el=document.getElementById(i);if(el)el.value=v});
   sizeFs();
   const ms2=$('.mapscroll');if(ms2&&sl){ms2.scrollLeft=sl[0];ms2.scrollTop=sl[1]}
+  if(S.zoomTo&&(v==='maps'||v==='mapsetup')){const z=S.zoomTo;S.zoomTo=null;if(z.map===S.mapv.map)requestAnimationFrame(()=>zoomFloor(z.map,z.k))}
   const lc2=$('#listcol');if(lc2&&lt!=null)lc2.scrollTop=lt;
   if(keep&&keep!=='paste'){const el=document.getElementById(keep);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
   if(S.others&&S.user)resolveNames();
@@ -788,7 +807,7 @@ main.addEventListener('change',async e=>{const t=e.target;
     try{const k=curFloor(map),key=imgKey(map,k);const r=await S.assets.upload(f);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()});S.upMsg=k?`New picture for ${map} · ${(floorsOf(map).find(x=>x.k===k)||{}).n} uploaded.`:`New ${map} map uploaded. Line it up again below.`}
     catch(err){S.upMsg='Upload failed: '+String(err&&err.message||err&&err.code||err||'unknown error').slice(0,160)+(err&&err.code&&err.message&&err.code!==err.message?` (${String(err.code).slice(0,40)})`:'')}render()}
 });
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="floor"]');if(!b)return;S.floor=S.floor||{};S.floor[slug(S.mapv.map)]=b.dataset.v;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="floor"]');if(!b)return;S.floor=S.floor||{};S.floor[slug(S.mapv.map)]=b.dataset.v;S.zoomTo={map:S.mapv.map,k:b.dataset.v};render()});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="maprot"]')||!S.assets)return;const map=S.mapv.map,src=mapSrc(map);if(!src)return;
   S.upMsg=`Turning the ${map} map…`;render();
   try{const bm=await createImageBitmap(await (await fetch(src)).blob());const c=document.createElement('canvas');c.width=bm.height;c.height=bm.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(bm,0,0);
@@ -850,7 +869,7 @@ async function notify(body){try{if(D.app&&D.perm.notifications==='granted')await
 
 /* ---- squad positions ---- */
 /* your newest position picks the floor shown, until you pick a floor yourself (until your next position) */
-function followFloor(map,y,x,z){const f=floorAt(map,y,x,z);if(!f)return;S.floor=S.floor||{};S.floor[slug(map)]=f.k}
+function followFloor(map,y,x,z){const f=floorAt(map,y,x,z);if(!f)return;S.floor=S.floor||{};if(S.floor[slug(map)]!==f.k)S.zoomTo={map,k:f.k};S.floor[slug(map)]=f.k}
 async function sharePos(map,p){
   if(!S.db||!S.meId){D.status='Sharing a position needs squad sync, which this view doesn\'t have.';render();return false}
   const doc={map,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),fx:+p.fx.toFixed(4),fz:+p.fz.toFixed(4),at:Date.now(),name:S.me.name.slice(0,40)};
@@ -1338,7 +1357,7 @@ function cardFor(p,r){
   c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
   c.state='result';return c}
 if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r))});
-if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
+if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}</div>`}
 function vStashSettings(){
   if(!N2||!N2.stashData)return '';
@@ -1349,6 +1368,43 @@ function vStashSettings(){
    <div class="bar"><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
    ${ST.testImg?`<p class="sum">Click the item in the picture, where your cursor would be.</p><div class="sttest"><img id="stashTestImg" src="${ST.testImg}" alt="Stash screenshot to test">${ST.test?`<span class="stdot" style="left:${ST.test.px}%;top:${ST.test.py}%"></span>`:''}</div>${ST.testRes?cardHTML(ST.testRes):''}`:''}
   </section>`}
+/* ---------- Ammo: tiers against each armor class, damage per hit and shots to kill ---------- */
+const AM={cal:LS.get('tsb-ammo-cal')||'',cls:+(LS.get('tsb-ammo-cls')||4),dur:100,sel:'',helm:+(LS.get('tsb-ammo-helm')||0)};
+const TIERCOL=['#7a2020','#a3402a','#b8742c','#b9a032','#7da23a','#3f9d4a','#2c7fbf'];
+function ammoGroups(){if(AM.groups&&AM.src===ST.data)return AM.groups;const g={};(ST.data.ammo||[]).forEach(a=>{(g[a.cal]=g[a.cal]||[]).push(a)});
+  AM.groups=Object.entries(g).map(([k,list])=>({k,label:Ballistics.caliberLabel(list),list:list.sort((x,y)=>y.pen-x.pen||y.dmg-x.dmg)})).sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));
+  AM.src=ST.data;AM.tiers={};return AM.groups}
+function tiersOf(a){return AM.tiers[a.id]||(AM.tiers[a.id]=[1,2,3,4,5,6].map(c=>Ballistics.tier(a,c)))}
+function ammoChart(list,sel){const W=560,H=220,L=40,B=28,T=10,R=26,max=Math.max(...list.map(a=>a.dmg*(a.pc||1)))*1.08||1;
+  const X=c=>L+(W-L-R)*c/6,Y=v=>T+(H-T-B)*(1-v/max);let g='';
+  for(let i=0;i<=4;i++){const v=max*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`}
+  for(let c=0;c<=6;c++)g+=`<text x="${X(c)}" y="${H-8}" text-anchor="middle">${c?'Class '+c:'No armor'}</text>`;
+  const lines=list.map((a,i)=>{const pts=[0,1,2,3,4,5,6].map(c=>[X(c),Y(Ballistics.hitDamage(a,c,AM.dur)*(a.pc||1))]);const on=a.id===sel;
+    return `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="ln${on?' on':''}" style="--c:hsl(${(i*47)%360} 60% 55%)"><title>${esc(a.n)}</title></polyline>${on?pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" class="pt"/>`).join(''):''}`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="achart" role="img" aria-label="Damage per hit against each armor class">${g}${lines}</svg>`}
+function vAmmo(){
+  if(!N2||!N2.stashData)return '<section class="step"><h3>Ammo</h3><p>The ammo charts come with the desktop app.</p></section>';
+  if(!ST.data){loadStash();return `<section class="step"><h3>Ammo</h3><p>${esc(ST.err||'Loading ammo from Tarkov.dev…')}</p></section>`}
+  if(!(ST.data.ammo||[]).length)return '<section class="step"><h3>Ammo</h3><p>Updating the item data from Tarkov.dev… <button class="btn sm" data-act="stashreload">Refresh now</button></p></section>';
+  const G=ammoGroups();let g=G.find(x=>x.k===AM.cal)||G.find(x=>/5\.45x39/.test(x.label))||G[0];AM.cal=g.k;
+  const sel=g.list.find(a=>a.id===AM.sel)||g.list[0];AM.sel=sel.id;
+  const rows=g.list.map(a=>{const t=tiersOf(a);return `<tr class="${a.id===sel.id?'on':''}" data-act="ammosel" data-id="${esc(a.id)}"><td class="an">${esc(a.s||a.n)}${a.tracer?' <span class="muted">T</span>':''}</td><td>${a.dmg}${a.pc>1?'×'+a.pc:''}</td><td>${a.pen}</td><td>${a.ad}%</td><td>${Math.round(a.frag*100)}%</td><td>${a.speed||''}</td>
+    ${t.map((v,i)=>`<td class="tc" style="background:${TIERCOL[v]}" title="Class ${i+1}: ${Math.round(Ballistics.penChance(a.pen,i+1,100)*100)}% to go through fresh armor on the first hit">${v}</td>`).join('')}<td class="muted">${a.price?'₽'+a.price.toLocaleString():a.noFlea?'no flea':''}</td></tr>`}).join('');
+  const parts=[['Head, no helmet','head',0],[`Head, class ${AM.helm||AM.cls} helmet`,'head',AM.helm||AM.cls],['Chest, no armor','thorax',0],[`Chest, class ${AM.cls} armor`,'thorax',AM.cls],['Stomach, no armor','stomach',0],[`Stomach, class ${AM.cls} armor`,'stomach',AM.cls],['Legs','lleg',0],['Arms','larm',0]];
+  const stk=parts.map(([l,p,c])=>{const n=Ballistics.shotsToKill(sel,p,c,c?AM.dur:100);return `<li><span>${esc(l)}</span><b>${n>60?'60+':n}</b></li>`}).join('');
+  return `<section class="step"><h3>Ammo</h3>
+    <div class="bar"><select id="ammoCal" aria-label="Caliber">${G.map(x=>`<option value="${esc(x.k)}"${x.k===g.k?' selected':''}>${esc(x.label)} (${x.list.length})</option>`).join('')}</select>
+      <label class="chk">Armor class <select id="ammoCls">${[1,2,3,4,5,6].map(c=>`<option${c===AM.cls?' selected':''}>${c}</option>`).join('')}</select></label>
+      <label class="chk">Helmet class <select id="ammoHelm"><option value="0"${!AM.helm?' selected':''}>same</option>${[1,2,3,4,5,6].map(c=>`<option${c===AM.helm?' selected':''}>${c}</option>`).join('')}</select></label>
+      <label class="chk">Armor condition <input type="range" id="ammoDur" min="10" max="100" step="5" value="${AM.dur}"> <b>${AM.dur}%</b></label></div>
+    <p class="sum">Tiers 0–6 against each armor class: 6 goes through on the first hit, 0 barely ever does. ${ST.data.mode==='pve'?'PvE':'PvP'} prices. Click a row for its damage chart and shots to kill.</p>
+    <div class="atable"><table><thead><tr><th>Ammo</th><th>Dmg</th><th>Pen</th><th>Armor dmg</th><th>Frag</th><th>Speed</th>${[1,2,3,4,5,6].map(c=>`<th class="tc">${c}</th>`).join('')}<th>Price</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+  <div class="agrid"><section class="step"><h3>${esc(sel.n)}</h3><p class="sum">Damage per hit (${sel.pc>1?'all pellets, ':''}average) against each armor class at ${AM.dur}% condition. Other rounds of this caliber in grey.</p>${ammoChart(g.list,sel.id)}</section>
+   <section class="step"><h3>Shots to kill</h3><p class="sum">Every hit on the same spot${sel.pc>1?', every pellet landing':''}. Armor wears down hit by hit; the number is the typical case.</p><ul class="stk">${stk}</ul>
+   <p class="sum">An estimate from the community's armor formulas: blunt damage, damage left after penetrating, ricochets and range are simplified.</p></section></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='ammoCal'){AM.cal=t.value;AM.sel='';LS.set('tsb-ammo-cal',AM.cal);render()}else if(t.id==='ammoCls'){AM.cls=+t.value;LS.set('tsb-ammo-cls',AM.cls);render()}else if(t.id==='ammoHelm'){AM.helm=+t.value;LS.set('tsb-ammo-helm',AM.helm);render()}});
+document.addEventListener('input',e=>{if(e.target.id==='ammoDur'){AM.dur=+e.target.value;clearTimeout(AM.t);AM.t=setTimeout(render,120)}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-act="ammosel"]');if(r){AM.sel=r.dataset.id;render()}});
 function vHideout(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Hideout</h3><p>The hideout levels are used by the desktop app\'s stash helper.</p></section>';
   if(!ST.data){loadStash();return `<section class="step"><h3>Hideout</h3><p>${esc(ST.err||'Loading hideout data from Tarkov.dev…')}</p></section>`}

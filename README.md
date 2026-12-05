@@ -28,6 +28,10 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - **Whole stash:** the **Stash** tab reads a screenshot of your stash or an open container and outlines every item: green keep, blue flea, yellow trader. Only as many as you still need are marked keep.
 - PvE or PvP prices from Tarkov.dev, refreshed every hour.
 
+### Ammo
+- Pick a caliber to see each round's tier against armor classes 1–6, its stats and price.
+- Damage-per-hit chart against each armor class, and shots to kill on the head, chest, stomach, legs and arms, with or without armor (an estimate from the community's armor formulas).
+
 ### Hideout and traders
 - Hideout station levels fill in from screenshots of the Hideout screen (or set them by hand), so "keep" only counts upgrades you still need.
 - Pick your game edition in Settings for your starting stash level.

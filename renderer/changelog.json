@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-05k",
+    "title": "Ammo tiers",
+    "items": [
+      "New Ammo tab: pick a caliber to see every round's tier (0–6) against armor classes 1–6, with damage, penetration, armor damage, fragmentation, speed and price.",
+      "Click a round for a chart of its damage per hit against each armor class, and shots to kill on the head (with and without a helmet), chest and stomach (with and without armor), legs and arms.",
+      "Set the armor class, helmet class and armor condition to match what you're facing.",
+      "Interchange: when the map switches to the mall's 2nd or 3rd floor, it zooms in on the mall; back on the ground floor it zooms out again."
+    ]
+  },
+  {
     "id": "2026-12-05j",
     "title": "Map tidy-ups",
     "items": [

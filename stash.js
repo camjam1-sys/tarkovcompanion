@@ -449,12 +449,12 @@ async function stashData(mode) {
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
   if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 2 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 3 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
     const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 2, at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 3, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -470,6 +470,8 @@ async function stashData(mode) {
       if (!n && !s) continue;
       const sell = (it.sellToTrader || []).filter((x) => x && x.trader && +x.priceRUB > 0).map((x) => [TR(x.trader) || 'Trader', Math.round(+x.priceRUB), img[x.trader] || '']).sort((a, b) => b[1] - a[1]);
       out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), minFlea: +it.minLevelForFlea || 0, sell });
+      const pr = it.properties;
+      if (types.includes('ammo') && pr && pr.caliber && +pr.damage > 0 && pr.ammoType !== 'grenade') out.ammo.push({ id: it.id, n, s, cal: String(pr.caliber), dmg: +pr.damage, pen: +pr.penetrationPower || 0, ad: +pr.armorDamage || 0, pc: +pr.projectileCount || 1, frag: +pr.fragmentationChance || 0, speed: +pr.initialSpeed || 0, tracer: !!pr.tracer, price: Math.round(+it.avg24hPrice || +it.lastLowPrice || 0), noFlea: types.includes('noFlea') });
     }
     for (const st of Object.values(hideout || {})) {
       if (!st || !Array.isArray(st.levels)) continue;
