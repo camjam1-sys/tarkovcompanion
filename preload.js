@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   onUpdate: (cb) => ipcRenderer.on('update:state', (_e, d) => cb(d)),
   updateGet: call('update:get'),
   startupGet: call('startup:get'),
+  setRaid: call('app:raid'),
   startupSet: call('startup:set'),
   onGame: (cb) => ipcRenderer.on('game:state', (_e, d) => cb(d)),
   updateInstall: call('update:install'),

@@ -1149,7 +1149,7 @@ async function tickLogs(){
    The profile picked before loading is your PMC (the one the game opens with) or your Scav (any other). */
 function raidState(text){let load=-1,on=-1,off=-1;for(const m of text.matchAll(/scene preset path:maps\/|Location: [A-Za-z0-9_]+/g))load=Math.max(load,m.index);
   for(const m of text.matchAll(/GC mode switched to (Disabled|Enabled)/g)){if(m.index<load)continue;if(m[1]==='Disabled')on=m.index;else off=m.index}
-  const wasIn=D.inRaid;D.inRaid=load>=0&&off<0;
+  const wasIn=D.inRaid;D.inRaid=load>=0&&off<0;if(D.inRaid!==wasIn&&N2&&N2.setRaid)N2.setRaid(D.inRaid).catch(()=>{});
   if(D.inRaid&&!wasIn&&D.logPrimed&&D.raidMap)S.note=`In raid: ${D.raidMap}.`;
   // the raid just ended: go to the Stash tab to sort what you brought back
   if(wasIn&&!D.inRaid&&off>=0&&off!==D.endKey&&D.logPrimed&&LS.get('tsb-autostash')!==false&&N2&&N2.stashData){D.endKey=off;setFs(false);location.hash='#stash';S.note='Raid over: take a screenshot of your stash to sort it.'}

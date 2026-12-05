@@ -47,7 +47,17 @@ function checkGame() {
     } else if (!up && was === true && win && !win.isDestroyed()) win.webContents.send('game:state', { up: false });
   });
 }
-function watchGame() { clearInterval(gameTimer); gameTimer = null; if (process.platform === 'win32' && (cfg.openWithGame || cfg.autoStart)) { checkGame(); gameTimer = setInterval(checkGame, 8000); } }
+function watchGame() { clearInterval(gameTimer); clearTimeout(gameTimer); gameTimer = null; if (process.platform === 'win32' && (cfg.openWithGame || cfg.autoStart)) { checkGame(); gameTimer = setTimeout(function again() { checkGame(); gameTimer = setTimeout(again, gameUp ? 30000 : 8000); }, 8000); } }
+/* In raid the app stays out of the game's way: its processes drop to below-normal priority (Windows gives the game
+   the CPU first) and the stash readers shrink to one. Out of raid everything goes back to normal. */
+let inRaid = null; // unknown until the board has read the logs
+function setRaid(on) {
+  on = !!on; if (on === inRaid) return; inRaid = on;
+  const os = require('os'), pr = on ? os.constants.priority.PRIORITY_BELOW_NORMAL : os.constants.priority.PRIORITY_NORMAL;
+  for (const m of app.getAppMetrics()) { try { os.setPriority(m.pid, pr); } catch { /* not allowed */ } }
+  try { stash.setLowUse(on); } catch { /* not set up */ }
+}
+ipcMain.handle('app:raid', (_e, on) => { setRaid(on); return true; });
 ipcMain.handle('startup:get', () => ({ autoStart: !!cfg.autoStart, openWithGame: !!cfg.openWithGame, packaged: app.isPackaged, gameUp: !!gameUp }));
 ipcMain.handle('startup:set', (_e, o) => {
   if (o && typeof o.autoStart === 'boolean') cfg.autoStart = o.autoStart;

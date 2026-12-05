@@ -20,17 +20,30 @@ async function reader() {
   ocrReady = true;
   return ocrWorker;
 }
-/* the stash read runs many passes; a few readers side by side do them several at a time */
-let stashPool = null;
+/* The stash read runs many passes; out of raid several readers do them side by side (more memory, much quicker).
+   In raid the app keeps to the one shared reader, and the extra ones are closed to give memory back to the game. */
+let stashPool = null, lowUse = false, scansRunning = 0, shrinkLater = false;
+const poolWant = () => (lowUse ? 1 : Math.max(2, Math.min(6, (require('os').cpus() || []).length - 1)));
 async function readerPool() {
-  if (stashPool) return stashPool;
   const { createWorker, PSM } = require('tesseract.js');
-  const n = Math.max(2, Math.min(4, (require('os').cpus() || []).length - 1));
-  const ws = [await reader()];
-  for (let i = 1; i < n; i++) { const w = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') }); await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT }); ws.push(w); }
-  let next = 0;
-  stashPool = { size: ws.length, all: ws, pick: () => ws[next++ % ws.length] };
+  if (!stashPool) { const ws = [await reader()]; let next = 0; stashPool = { all: ws, pick: () => ws[next++ % ws.length] }; }
+  while (stashPool.all.length < poolWant()) {
+    const w = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') });
+    await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
+    if (stashPool.all.length < poolWant()) stashPool.all.push(w); else w.terminate().catch(() => {});
+  }
   return stashPool;
+}
+function shrinkPool() {
+  if (!stashPool || stashPool.all.length <= 1) return;
+  if (scansRunning) { shrinkLater = true; return; } // a scan is using them: close them when it's done
+  shrinkLater = false; stashPool.all.splice(1).forEach((w) => w.terminate().catch(() => {}));
+}
+/* on (a raid started): stay light; off (out of raid): get the readers ready so the next stash scan starts at once */
+function setLowUse(on) {
+  lowUse = !!on;
+  if (lowUse) { shrinkPool(); iconMem.clear(); }
+  else setTimeout(() => { if (!lowUse) readerPool().catch(() => {}); }, 4000);
 }
 function wordsOf(data) {
   if (Array.isArray(data.words) && data.words.length) return data.words;
@@ -415,6 +428,10 @@ function popWindows(img, cell) {
 // 1) a coarse read in overlapping strips finds some labels; 2) labels that are real short names show where
 // each item grid's rows are; 3) each row's thin label band is read on its own (much more reliable).
 async function readStashShot(img, shorts) {
+  scansRunning++;
+  try { return await readStashShotNow(img, shorts); } finally { scansRunning--; if (shrinkLater || lowUse) shrinkPool(); }
+}
+async function readStashShotNow(img, shorts) {
   const { width: W, height: H } = img.getSize();
   if (!W || !H) throw new Error('that picture could not be opened');
   const k = H / 1080, cell = 63 * k, P = await readerPool(), known = new Set(shorts || []);
@@ -636,4 +653,4 @@ function setup(boardGetter) {
 }
 function shutdown() { [...new Set([ocrWorker, lineWorker, digitWorker, ...(stashPool ? stashPool.all : [])])].forEach((w) => w && w.terminate().catch(() => {})); ocrWorker = lineWorker = digitWorker = null; stashPool = null; }
 
-module.exports = { setup, shutdown, HOTKEY };
+module.exports = { setup, shutdown, setLowUse, HOTKEY };

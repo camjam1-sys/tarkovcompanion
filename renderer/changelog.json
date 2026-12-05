@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-05zc",
+    "title": "Lighter in raid, quicker stash scans out of raid",
+    "items": [
+      "When a raid starts, the app drops to below-normal priority so Windows gives the game the CPU first, and it closes its extra screenshot readers to hand memory back. Your map position still updates as usual.",
+      "While the game is running, the app checks for it every 30 seconds instead of every 8.",
+      "Out of raid the app keeps up to 6 screenshot readers ready (depending on your CPU), so a stash scan starts at once and reads faster. They're set up again a few seconds after each raid ends."
+    ]
+  },
+  {
     "id": "2026-12-05zb",
     "title": "One Admin tab",
     "items": [
