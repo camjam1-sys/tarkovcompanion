@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+<title>Stash card</title>
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden}
+  body{font:500 14px "IBM Plex Sans","Segoe UI",sans-serif;color:#ece5cf;padding:4px}
+  .card{background:#15170fee;border:1px solid #3b402e;border-left:5px solid var(--v,#6b6f5d);border-radius:10px;padding:10px 12px;box-shadow:0 6px 18px #000a}
+  .top{display:flex;align-items:center;gap:8px}
+  .name{font:700 16px "Saira Condensed","Segoe UI",sans-serif;flex:1;line-height:1.15}
+  .pill{font:800 12px "Segoe UI",sans-serif;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--v,#6b6f5d);color:#101208;white-space:nowrap}
+  ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+  li{display:flex;gap:8px;line-height:1.3}
+  li b{flex:none;min-width:62px;color:#a9a48f;font-weight:600}
+  .muted{color:#a9a48f;font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="card" id="c"></div>
+<script>
+  // Builds the card from plain text only (no HTML from data).
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function draw(d) {
+    const c = document.getElementById('c');
+    c.textContent = '';
+    c.style.setProperty('--v', d.color || '#6b6f5d');
+    const top = el('div', 'top');
+    top.appendChild(el('div', 'name', d.title || (d.state === 'reading' ? 'Reading the item…' : 'Stash helper')));
+    if (d.verdict) top.appendChild(el('span', 'pill', d.verdict));
+    c.appendChild(top);
+    if (Array.isArray(d.lines) && d.lines.length) {
+      const ul = el('ul');
+      d.lines.forEach((l) => { const li = el('li'); li.appendChild(el('b', '', l.k || '')); li.appendChild(el('span', '', l.v || '')); ul.appendChild(li); });
+      c.appendChild(ul);
+    }
+    if (d.note) c.appendChild(el('div', 'muted', d.note));
+    requestAnimationFrame(() => { if (window.squadNative && window.squadNative.cardSize) window.squadNative.cardSize(Math.ceil(document.body.scrollHeight) + 2); });
+  }
+  if (window.squadNative && window.squadNative.onCard) window.squadNative.onCard((d) => {
+    if (d && d.state === 'reading') draw({ title: 'Reading the item…', note: d.first ? 'Getting the text reader ready (first time only, a few seconds).' : '' });
+    else draw(d || {});
+  });
+</script>
+</body>
+</html>

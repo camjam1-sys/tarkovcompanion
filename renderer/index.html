@@ -179,6 +179,12 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .exm i{flex:none;width:16px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%238fe000'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%238fe000'/%3E%3Cg fill='none' stroke='%238fe000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000a)}
 .exm.scav i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%23f2c230'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%23f2c230'/%3E%3Cg fill='none' stroke='%23f2c230' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E")}
 .exm b{font:600 11px "IBM Plex Sans",sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000,0 0 1px #000;white-space:nowrap}
+.stcard{border:1px solid var(--line);border-left:5px solid var(--v);border-radius:10px;padding:10px 12px;background:var(--panel);margin-top:10px;max-width:420px;display:grid;gap:4px}
+.sttop{display:flex;gap:8px;align-items:center}.sttop b{flex:1;font-size:16px}
+.stpill{font:800 12px sans-serif;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--v);color:#101208}
+.stl{display:flex;gap:8px}.stl b{min-width:62px;color:var(--mut);font-weight:600}
+.sttest{position:relative;display:inline-block;max-width:100%;margin-top:6px;cursor:crosshair}.sttest img{max-width:100%;display:block;border-radius:6px}
+.stdot{position:absolute;width:14px;height:14px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #000a;pointer-events:none}
 .appexit{margin-left:10px}
 .appexit:hover{background:#b33a2a;border-color:#b33a2a;color:#fff}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
@@ -195,11 +201,12 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
     <div><h1>Squad <span>Board</span></h1><div class="sub">Escape from Tarkov quests, tracked together</div></div>
     <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><button id="lvDn" aria-label="Level down">−</button><b id="lvNum">Lv 1</b><button id="lvUp" aria-label="Level up">+</button></div></div>
   </div>
-  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#setup">Settings</a></nav>
+  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#setup">Settings</a></nav>
 </header>
 <main id="main"><p class="muted">Loading…</p></main>
 <script src="vendor/supabase.js"></script>
 <script src="shim.js"></script>
+<script src="stash-match.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -554,7 +561,7 @@ function vSetup(){
 }
 
 /* ---------- render & routing ---------- */
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,hideout:()=>vHideout()};
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 function render(){
   const v=view(),ae=document.activeElement,keep=ae&&ae.id,pos=ae&&ae.selectionStart;
@@ -880,7 +887,7 @@ function vDesk(){
    ${files}
    <div class="bar" style="margin-top:8px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?'<span class="muted">Alt+Shift+M shows or hides the board.</span>':''}</div>
    <p class="sum">The game must run in <b>Borderless windowed</b> mode for the floating map to show over it.</p></section>
-   <section class="step"><h3>TarkovTracker</h3>${tt}${link}</section>`}
+   <section class="step"><h3>TarkovTracker</h3>${tt}${link}</section>`+vStashSettings()}
 
 /* ---- events ---- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
@@ -987,6 +994,77 @@ document.addEventListener('click',e=>{const lb=e.target.closest('label');if(!lb)
   c.addEventListener('change',()=>{c.id=c.dataset.pickFor;const host=document.getElementById('main')||document.body;host.appendChild(c);c.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>c.remove(),0)},{once:true});
   c.addEventListener('cancel',()=>c.remove(),{once:true});
   c.click()},true);
+
+
+/* ---------- Stash helper (desktop app): keep / flea / trader for the item under the cursor ---------- */
+const ST={data:null,idx:null,mode:'',loading:null,err:'',hotkey:'',test:null,testImg:null,testRes:null};
+const N2=window.squadNative||null;
+const rub=n=>'₽'+Math.round(+n||0).toLocaleString('en-US');
+const stashMode=()=>S.mode==='pve'?'pve':'regular';
+function hideoutLevels(){return LS.get('tsb-hideout')||{}}
+async function loadStash(force){
+  if(!N2||!N2.stashData)return null;const mode=stashMode();
+  if(!force&&ST.data&&ST.mode===mode)return ST.data;
+  if(ST.loading&&!force)return ST.loading;
+  ST.loading=N2.stashData(mode).then(d=>{ST.data=d;ST.mode=mode;ST.idx=StashMatch.buildIndex(d.items);ST.err='';return d},e=>{ST.err='Item prices could not be loaded from Tarkov.dev ('+String(e&&e.message||e).slice(0,100)+').';return null}).finally(()=>{ST.loading=null;render()});
+  return ST.loading}
+function fleaFee(base,price,f){if(!base||!price)return 0;const VO=base,VR=price;let PO=Math.log10(VO/VR),PR=Math.log10(VR/VO);if(VR<VO)PO=Math.pow(PO,1.08);if(VR>=VO)PR=Math.pow(PR,1.08);return Math.round(VO*(f.ro||.05)*Math.pow(4,PO)+VR*(f.rr||.05)*Math.pow(4,PR))}
+/* what one item is worth and who still needs it */
+function judgeItem(it){
+  const d=ST.data,needs=[];
+  for(const q of d.taskItems){if(q.items.length>6||!q.items.includes(it.id)||meSets.done.has(q.t)||meSets.obj.has(q.o))continue;
+    needs.push({k:'Quest',v:`${q.n}× ${(S.byId.get(q.t)||{}).n||q.tn||'a quest'}${q.fir?' (found in raid)':''}${q.items.length>1?' · one of '+q.items.length+' options':''}`})}
+  const hl=hideoutLevels();
+  for(const st of d.hideout)for(const L of st.levels){if(L.l<=(+hl[st.id]||0))continue;for(const [id,n,fir] of L.req)if(id===it.id)needs.push({k:'Hideout',v:`${n}× ${st.name} level ${L.l}${fir?' (found in raid)':''}`})}
+  const slots=Math.max(1,it.w*it.h),lvl=+S.me.lvl||1,minLvl=Math.max(d.flea.min||15,it.minFlea||0);
+  const tr=it.sell&&it.sell[0];const price=it.low||it.avg;const fee=fleaFee(it.base,price,d.flea);const net=price?price-fee:0;
+  const fleaOk=!it.noFlea&&price>0&&lvl>=minLvl;
+  const lines=[];
+  if(needs.length)lines.push(...needs);
+  if(it.noFlea)lines.push({k:'Flea',v:"Can't be sold on the flea"});
+  else if(price)lines.push({k:'Flea',v:`${rub(net)} after ${rub(fee)} fee · ${rub(net/slots)}/slot${lvl<minLvl?` · needs level ${minLvl}`:''}`});
+  else lines.push({k:'Flea',v:'No recent flea price'});
+  lines.push(tr?{k:'Trader',v:`${tr[0]} ${rub(tr[1])} · ${rub(tr[1]/slots)}/slot`}:{k:'Trader',v:'No trader buys it'});
+  let verdict,color;
+  if(needs.length){verdict='KEEP';color='#7fa63b'}
+  else if(fleaOk&&net>(tr?tr[1]:0)*1.05){verdict='FLEA';color='#5f93cf'}
+  else if(tr){verdict='TRADER';color='#d6a21e'}
+  else{verdict='NO BUYER';color='#6b6f5d'}
+  return {title:it.n,verdict,color,lines}}
+function cardFor(p,r){
+  if(!ST.data)return {state:'none',title:'Prices still loading',note:ST.err||'Tarkov.dev data is on its way. Try again in a moment.'};
+  if(!p){const near=[].concat(...(r&&r.passes||[])).filter(w=>Math.hypot(w.x0-r.cursor.x,w.y0-r.cursor.y)<r.cell*2.5).map(w=>w.text).slice(0,6).join(' ');
+    return {state:'none',title:"Couldn't tell which item this is",note:'Hover the item until its name pops up, then press '+(ST.hotkey||'Alt+Shift+I')+' again.'+(near?` Read: "${near.slice(0,60)}"`:'')}}
+  const it=p.items[0],c=judgeItem(it);
+  c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
+  c.state='result';return c}
+if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r))});
+if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;const a=document.getElementById('navHideout');if(a)a.hidden=false;render()}).catch(()=>{})},1500)}
+function cardHTML(c){return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b><span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}</div>`}
+function vStashSettings(){
+  if(!N2||!N2.stashData)return '';
+  const d=ST.data;
+  return `<section class="step"><h3>Stash helper</h3>
+   <p>In your stash, hover an item until its name pops up, then press <b>${esc(ST.hotkey||'Alt+Shift+I')}</b>. A card shows whether to <b>keep</b> it (quests or hideout still need it), sell it on the <b>flea</b>, or sell it to a <b>trader</b>.</p>
+   <p class="sum">${d?`${d.items.length.toLocaleString()} items · ${d.mode==='pve'?'PvE':'PvP'} prices from Tarkov.dev, updated ${esc(new Date(d.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}${d.stale?' (offline copy)':''}.`:esc(ST.err||'Loading prices from Tarkov.dev…')} Hideout needs use your levels on the <a href="#hideout">Hideout</a> page. ${ST.hotkey?'':'<b>The hotkey could not be registered</b>: another app may be using Alt+Shift+I.'}</p>
+   <div class="bar"><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
+   ${ST.testImg?`<p class="sum">Click the item in the picture, where your cursor would be.</p><div class="sttest"><img id="stashTestImg" src="${ST.testImg}" alt="Stash screenshot to test">${ST.test?`<span class="stdot" style="left:${ST.test.px}%;top:${ST.test.py}%"></span>`:''}</div>${ST.testRes?cardHTML(ST.testRes):''}`:''}
+  </section>`}
+function vHideout(){
+  if(!N2||!N2.stashData)return '<section class="step"><h3>Hideout</h3><p>The hideout levels are used by the desktop app\'s stash helper.</p></section>';
+  if(!ST.data){loadStash();return `<section class="step"><h3>Hideout</h3><p>${esc(ST.err||'Loading hideout data from Tarkov.dev…')}</p></section>`}
+  const hl=hideoutLevels();
+  return `<section class="step"><h3>Hideout</h3><p class="sum">Set each station to the level you have built. The stash helper only says "keep" for upgrades you still need.</p>
+   <ul class="lst">${ST.data.hideout.map(st=>{const max=Math.max(0,...st.levels.map(L=>L.l));const cur=Math.min(max,+hl[st.id]||0);return `<li><span style="flex:1">${esc(st.name)}</span><select data-hl="${esc(st.id)}" aria-label="${esc(st.name)} level">${Array.from({length:max+1},(_,i)=>`<option value="${i}"${i===cur?' selected':''}>${i===0?'Not built':'Level '+i}${i===max&&i?' (max)':''}</option>`).join('')}</select></li>`}).join('')}</ul></section>`}
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset&&t.dataset.hl){const hl=hideoutLevels();hl[t.dataset.hl]=+t.value;LS.set('tsb-hideout',hl);return}
+  if(t.id==='stashTestIn'&&t.files&&t.files[0]){const f=t.files[0];ST.testFile=await f.arrayBuffer();ST.testImg=URL.createObjectURL(f);ST.test=null;ST.testRes=null;render()}});
+document.addEventListener('click',async e=>{
+  const img=e.target.closest('#stashTestImg');
+  if(img&&ST.testFile){const r=img.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;const x=nx*img.naturalWidth,y=ny*img.naturalHeight;
+    ST.test={px:(nx*100).toFixed(2),py:(ny*100).toFixed(2)};ST.testRes={title:'Reading…',note:'The first read gets the text reader ready, a few seconds.'};render();
+    try{if(!ST.data)await loadStash();const res=await N2.stashTest(ST.testFile,x,y);const p=ST.idx?StashMatch.pick(res.passes,res.cursor,res.cell,ST.idx):null;ST.testRes=cardFor(p,res)}catch(err){ST.testRes={title:'That did not work',note:String(err&&err.message||err).slice(0,160)}}render();return}
+  const b=e.target.closest('[data-act="stashreload"]');if(b){ST.data=null;await loadStash(true)}});
 
 /* ---------- boot ---------- */
 async function loadBuiltin(){

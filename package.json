@@ -11,7 +11,8 @@
     "dist": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
-    "electron-updater": "^6.3.9"
+    "electron-updater": "^6.3.9",
+    "tesseract.js": "^5.1.1"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.46.1",
@@ -21,10 +22,37 @@
   "build": {
     "appId": "com.squadboard.tarkov",
     "productName": "Tarkov Squad Board",
-    "files": ["main.js", "preload.js", "renderer/**/*", "package.json"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "TarkovSquadBoard-Setup-${version}.${ext}" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "Tarkov Squad Board" },
-    "publish": [{ "provider": "github", "releaseType": "release" }]
+    "files": [
+      "main.js",
+      "preload.js",
+      "stash.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "TarkovSquadBoard-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Tarkov Squad Board"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "release"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**"
+    ]
   }
 }

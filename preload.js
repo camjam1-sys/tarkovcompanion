@@ -22,4 +22,13 @@ contextBridge.exposeInMainWorld('squadNative', {
   notify: call('notify'),
   setIcon: call('icon:set'),
   extracts: call('tarkovdev:extracts'),
+  // stash helper
+  stashData: call('stash:data'),
+  stashShow: call('stash:show'),
+  stashTest: call('stash:test'),
+  stashHotkey: call('stash:hotkey'),
+  onStashScan: (cb) => ipcRenderer.on('stash:scan', (_e, d) => cb(d)),
+  // the pop-up card window
+  onCard: (cb) => ipcRenderer.on('card:data', (_e, d) => cb(d)),
+  cardSize: call('card:size'),
 });

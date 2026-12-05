@@ -1,0 +1,92 @@
+/* Stash helper: works out which item is under the cursor from the words read off the screen.
+   Two kinds of text are used: the full-name tooltip the game shows next to a hovered item (best),
+   and the short name printed in the top-right corner of every item (fallback).
+   Pure functions, no DOM, so they can be tested on their own. */
+(function (root) {
+  'use strict';
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+  function lev(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    let prev = new Array(n + 1), cur = new Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      [prev, cur] = [cur, prev];
+    }
+    return prev[n];
+  }
+  function sim(a, b) {
+    if (a === b) return 1;
+    const m = Math.max(a.length, b.length);
+    if (!m || Math.abs(a.length - b.length) > Math.max(2, m * 0.34)) return 0;
+    return 1 - lev(a, b) / m;
+  }
+
+  /* items: [{ id, n: full name, s: short name, ... }] */
+  function buildIndex(items) {
+    const full = new Map(), short = new Map();
+    const add = (map, k, it) => { if (!k) return; if (!map.has(k)) map.set(k, []); map.get(k).push(it); };
+    items.forEach((it) => { add(full, norm(it.n), it); add(short, norm(it.s), it); });
+    return { full, short, fullKeys: [...full.keys()], shortKeys: [...short.keys()] };
+  }
+
+  function lookup(idx, text, kind) {
+    const t = norm(text); if (t.length < 2) return null;
+    const map = kind === 'full' ? idx.full : idx.short;
+    if (map.has(t)) return { items: map.get(t), sim: 1, key: t };
+    if (t.length < (kind === 'full' ? 6 : 4)) return null;
+    let best = null;
+    for (const k of kind === 'full' ? idx.fullKeys : idx.shortKeys) { const s = sim(t, k); if (s > (best ? best.sim : 0)) best = { key: k, sim: s }; }
+    return best && best.sim >= (kind === 'full' ? 0.8 : 0.75) ? { items: map.get(best.key), sim: best.sim, key: best.key } : null;
+  }
+
+  /* words: [{ text, x0, y0, x1, y1 }] in screen pixels; cursor {x,y}; cell = stash cell size in pixels */
+  function candidates(words, cell) {
+    const ws = words.filter((w) => w && String(w.text || '').trim()).map((w) => ({ ...w, yc: (w.y0 + w.y1) / 2 }));
+    ws.sort((a, b) => a.yc - b.yc || a.x0 - b.x0);
+    const lines = [];
+    ws.forEach((w) => { const l = lines.find((L) => Math.abs(L.yc - w.yc) < cell * 0.22); if (l) l.ws.push(w); else lines.push({ yc: w.yc, ws: [w] }); });
+    const out = [];
+    lines.forEach((L) => {
+      L.ws.sort((a, b) => a.x0 - b.x0);
+      const segs = []; let seg = [];
+      L.ws.forEach((w) => { if (seg.length && w.x0 - seg[seg.length - 1].x1 > cell * 0.3) { segs.push(seg); seg = []; } seg.push(w); });
+      if (seg.length) segs.push(seg);
+      segs.forEach((sg) => {
+        for (let i = 0; i < sg.length; i++) for (let j = i; j < Math.min(sg.length, i + 5); j++) {
+          const part = sg.slice(i, j + 1);
+          out.push({ text: part.map((w) => w.text).join(' '), dark: part.every((w) => w.dark), x0: part[0].x0, x1: part[part.length - 1].x1, y0: Math.min(...part.map((w) => w.y0)), y1: Math.max(...part.map((w) => w.y1)), whole: i === 0 && j === sg.length - 1 });
+        }
+      });
+    });
+    return out;
+  }
+
+  /* passes: arrays of words, one per reading (each reading is grouped on its own so duplicates never interleave) */
+  function pick(passes, cursor, cell, idx) {
+    const cands = [].concat(...passes.map((ws) => candidates(ws, cell)));
+    let best = null;
+    const consider = (r) => { if (!best || r.score > best.score) best = r; };
+    for (const c of cands) {
+      // 1) the hover tooltip: a full item name on the game's near-black tooltip box, just beside the cursor
+      if (c.dark && c.x0 > cursor.x - cell * 0.3 && c.x0 < cursor.x + cell * 1.6 && c.y0 > cursor.y - cell * 0.2 && c.y0 < cursor.y + cell * 1.2 && norm(c.text).length >= 5) {
+        const f = lookup(idx, c.text, 'full');
+        // a tooltip shows a full name: long, or several words (short names like "Helix" are not enough)
+        if (f && f.items.some((it) => /\s/.test(String(it.n).trim()) || norm(it.n).length >= 9)) consider({ how: 'tooltip', items: f.items, text: c.text, sim: f.sim, score: 2 + f.sim - Math.hypot(c.x0 - cursor.x, c.y0 - cursor.y) / (cell * 20) });
+      }
+      // 2) the item's own short name: above the cursor, its right edge at or right of it
+      const dy = cursor.y - c.y0, dx = c.x1 - cursor.x;
+      if (dy > -cell * 0.3 && dy < cell * 6 && dx > -cell * 0.3 && dx < cell * 6 && c.y1 < cursor.y + cell * 0.35) {
+        const f = lookup(idx, c.text, 'short') || (norm(c.text).length >= 6 ? lookup(idx, c.text, 'full') : null);
+        const score = f ? f.sim - (Math.max(0, dy) + 0.35 * Math.max(0, dx)) / (cell * 8) + (c.whole ? 0.02 : 0) : 0;
+        if (f && score >= 0.55) consider({ how: 'label', items: f.items, text: c.text, sim: f.sim, score });
+      }
+    }
+    return best;
+  }
+
+  root.StashMatch = { norm, lev, sim, buildIndex, lookup, candidates, pick };
+})(typeof window !== 'undefined' ? window : module.exports);

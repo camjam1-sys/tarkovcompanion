@@ -8,6 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const { pathToFileURL } = require('url');
 const { execFile } = require('child_process');
+const stash = require('./stash');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
@@ -179,7 +180,7 @@ ipcMain.handle('icon:set', (_e, dataUrl) => {
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 app.on('before-quit', () => { quitting = true; rememberBounds(); });
-app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('will-quit', () => { globalShortcut.unregisterAll(); stash.shutdown(); });
 app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(() => {
@@ -192,6 +193,7 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(file).toString());
   });
   win = createWindow();
+  stash.setup(() => (win && !win.isDestroyed() ? win : null));
   if (app.isPackaged) {
     try { require('electron-updater').autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch { /* updater missing */ }
   }
