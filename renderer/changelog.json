@@ -1,8 +1,10 @@
 [
   {
     "id": "2026-12-05w",
-    "title": "Map line-ups kept safe",
+    "title": "Tabs stay put, solid markers, safer map line-ups",
     "items": [
+      "The tabs stay at the top of the window while you scroll.",
+      "Player markers on the Maps tab are solid again (older or other-floor positions only fade a little); they're only see-through in Map Setup.",
       "Map pictures now carry their upload time in their file name, so moving servers or restoring a backup can never hide your map line-up marks again."
     ]
   },
