@@ -4,7 +4,9 @@
     "title": "Keep colours for quests and hideout; labels that land a cell off",
     "items": [
       "Stash outlines for keep are now split: green for a quest, purple for the hideout, and both colours when both need the item. The summary counts each.",
-      "Fixed: a label read with a stray mark from the next cell could put its item one cell over (a GPhone shown on top of the MFD beside it). Each find is now also checked against its picture one cell left and right, and moved where it clearly fits, leaving its old spot to be filled by the right item."
+      "Fixed: a label read with a stray mark from the next cell could put its item one cell over (a GPhone shown on top of the MFD beside it). Each find is now also checked against its picture one cell left and right, and moved where it clearly fits, leaving its old spot to be filled by the right item.",
+      "Fixed: the SG-C10 wasn't found, by screenshot or by the item hotkey. The reader often sees a hyphen as a 5 (\"SG5C10\"), so names with a hyphen now match that spelling too (SG-C10, WD-40, TP-200…).",
+      "Fixed: a label read with its box stretched into the next cell (\"KEK]\" three times its real width) put a phantom copy of the item there, pushing out the real one. Word boxes are now capped at what their letters can take up."
     ]
   },
   {

@@ -63,7 +63,9 @@
   function buildIndex(items) {
     const full = new Map(), short = new Map();
     const add = (map, k, it) => { if (!k) return; if (!map.has(k)) map.set(k, []); map.get(k).push(it); };
-    items.forEach((it) => { add(full, norm(it.n), it); add(short, norm(it.s), it); });
+    items.forEach((it) => { add(full, norm(it.n), it); add(short, norm(it.s), it);
+      // the reader often sees a hyphen as a 5 ("SG-C10" read "SG5C10"): match that spelling too
+      if (/-/.test(it.s || '')) { const k = norm(String(it.s).replace(/-/g, '5')); if (k !== norm(it.s) && !short.has(k)) add(short, k, it); } });
     return { full, short, fullKeys: [...full.keys()], shortKeys: [...short.keys()] };
   }
 
@@ -79,7 +81,10 @@
 
   /* words: [{ text, x0, y0, x1, y1 }] in screen pixels; cursor {x,y}; cell = stash cell size in pixels */
   function candidates(words, cell) {
-    const ws = words.filter((w) => w && String(w.text || '').trim()).map((w) => ({ ...w, yc: (w.y0 + w.y1) / 2 }));
+    // a word's box can come back stretched into the next cell ("KEK]" 90px wide where "KEK" is 19px): cap it at what
+    // its letters could take up, or the item lands a cell too far right and pushes out the real one there
+    const capW = (t) => (String(t).length * 0.13 + 0.1) * cell;
+    const ws = words.filter((w) => w && String(w.text || '').trim()).map((w) => { const c = capW(String(w.text).trim()); return { ...w, x1: w.x1 - w.x0 > 1.6 * c ? w.x0 + c : w.x1, yc: (w.y0 + w.y1) / 2 }; });
     ws.sort((a, b) => a.yc - b.yc || a.x0 - b.x0);
     const lines = [];
     ws.forEach((w) => { const l = lines.find((L) => Math.abs(L.yc - w.yc) < cell * 0.22); if (l) l.ws.push(w); else lines.push({ yc: w.yc, ws: [w] }); });
