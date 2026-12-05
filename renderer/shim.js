@@ -209,7 +209,10 @@
         if (!/^image\//.test(blob.type)) throw Object.assign(new Error('not an image'), { code: 'that file is not an image' });
         if (blob.size > 20 * 1024 * 1024) throw Object.assign(new Error('too big'), { code: 'images must be under 20 MB' });
         const ext = ({ 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' })[blob.type] || 'jpg';
-        fail(await sb.storage.from('maps').upload(`${id}/${Date.now()}.${ext}`, blob, { contentType: blob.type, upsert: false }));
+        const up = sb.storage.from('maps').upload(`${id}/${Date.now()}.${ext}`, blob, { contentType: blob.type, upsert: false });
+        const timeout = new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('the squad server did not answer within 90 seconds'), { code: 'timeout' })), 90000));
+        const res = await Promise.race([up, timeout]);
+        if (res.error) throw Object.assign(new Error('storage: ' + (res.error.message || res.error.error || 'refused')), { code: res.error.statusCode || res.error.status || 'storage' });
         pending.delete(d.id);
         break;
       }

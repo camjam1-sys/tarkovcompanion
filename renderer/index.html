@@ -164,6 +164,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .lg-box label{display:grid;gap:4px;font-weight:600}.lg-box input{width:100%}
 .lg-row{display:flex;gap:8px;flex-wrap:wrap}.lg-sub{color:var(--mut);margin:0;font-size:14px}.lg-msg{min-height:1.3em;margin:0}
 #nav a[hidden]{display:none}
+.upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .calpt{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000a;pointer-events:none;z-index:5}
 .calpt::before,.calpt::after{content:'';position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}.calpt::before{width:2px;height:30px}.calpt::after{width:30px;height:2px}
@@ -445,9 +446,9 @@ function vMaps(setup=false){
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
   const mapPart=src?`${fsbar}${armBar}<div class="mapscroll"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
-    <button class="btn" data-act="fs">Fullscreen</button>${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}
+    <button class="btn" data-act="fs">Fullscreen</button>${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
-    :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*" hidden></label>`:' The board owner can add one.'}</div>`;
+    :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*" hidden></label>${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
   if(setup&&src&&canMark)calib=calSection(map,s,fit);
   if(false){const picks=calibrationPicks(map,s);
@@ -640,8 +641,9 @@ main.addEventListener('input',e=>{if(e.target.id==='q'){S.f.q=e.target.value;S.f
 main.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ftrader'){S.f.trader=t.value;render()}else if(t.id==='fmap'){S.f.map=t.value;render()}else if(t.id==='fk'){S.f.kappa=t.checked;render()}
   else if(t.id==='fileIn'&&t.files.length){importText(await Promise.all([...t.files].map(f=>f.text())));t.value=''}
-  else if(t.id==='mapup'&&t.files[0]&&S.assets){const f=t.files[0],map=S.mapv.map;S.note='Uploading '+map+' map…';render();
-    try{const r=await S.assets.upload(f);await S.db.doc('mapimg/'+slug(map)).set({id:r.id,map,at:Date.now()});S.note=''}catch(err){S.note='Upload failed ('+(err&&err.code||err&&err.message||'error')+').'}render()}
+  else if(t.id==='mapup'&&t.files[0]&&S.assets){const f=t.files[0],map=S.mapv.map;t.value='';S.upMsg=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB) as the ${map} map…`;render();
+    try{const r=await S.assets.upload(f);await S.db.doc('mapimg/'+slug(map)).set({id:r.id,map,at:Date.now()});S.upMsg=`New ${map} map uploaded. Line it up again below.`}
+    catch(err){S.upMsg='Upload failed: '+String(err&&err.message||err&&err.code||err||'unknown error').slice(0,160)+(err&&err.code&&err.message&&err.code!==err.message?` (${String(err.code).slice(0,40)})`:'')}render()}
 });
 main.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('on')}});
 main.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('on')});
