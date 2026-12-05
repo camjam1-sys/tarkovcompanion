@@ -1,8 +1,9 @@
 [
   {
     "id": "2026-12-05zm",
-    "title": "Labels that land a cell off",
+    "title": "Keep colours for quests and hideout; labels that land a cell off",
     "items": [
+      "Stash outlines for keep are now split: green for a quest, purple for the hideout, and both colours when both need the item. The summary counts each.",
       "Fixed: a label read with a stray mark from the next cell could put its item one cell over (a GPhone shown on top of the MFD beside it). Each find is now also checked against its picture one cell left and right, and moved where it clearly fits, leaving its old spot to be filled by the right item."
     ]
   },
