@@ -708,21 +708,43 @@ const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 const NOTE={t:'',v:'',h:0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-notex]')){S.note='';NOTE.t='';render()}});
+/* Keeping typed text and open sections when the page is rebuilt. A field counts as "being typed in" from your first
+   keystroke until you press Enter or click a button in the same card (that's when the app uses the text). */
+const UI={v:'',dirty:new Set()};
+const TYPED='input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=button]),textarea';
+function uiKey(el){const m=$('#main');if(!m||!m.contains(el))return '';if(el.id)return '#'+el.id;const all=[...m.querySelectorAll(TYPED)];return '@'+all.indexOf(el)+(el.name||el.placeholder||'')}
+function uiFind(k){const m=$('#main');if(!m||!k)return null;if(k[0]==='#')return document.getElementById(k.slice(1));const n=parseInt(k.slice(1),10),el=m.querySelectorAll(TYPED)[n];return el&&uiKey(el)===k?el:null}
+const cardOf=el=>el.closest('section,.card,.step,.bar,form,details')||el.parentElement;
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches(TYPED)){const k=uiKey(e.target);if(k)UI.dirty.add(k)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('input')){UI.dirty.delete(uiKey(e.target))}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[data-act]');if(!b)return;const c=cardOf(b);if(!c)return;c.querySelectorAll(TYPED).forEach(el=>UI.dirty.delete(uiKey(el)))},true);
+function uiGrab(){const m=$('#main');if(!m)return null;const vals=[];
+  for(const k of UI.dirty){const el=uiFind(k);if(el)vals.push([k,el.value]);else UI.dirty.delete(k)}
+  const open=[...m.querySelectorAll('details')].map(d=>{const t=(d.querySelector('summary')||{}).textContent||'';return [t.trim(),d.open]});
+  const ae=document.activeElement,focus=ae&&ae!==document.body&&ae.matches&&ae.matches(TYPED)?uiKey(ae):'';
+  return {vals,open,focus,pos:ae&&ae.selectionStart}}
+function uiPut(ui){for(const [k,v] of ui.vals){const el=uiFind(k);if(el&&el.value!==v)el.value=v}
+  const m=$('#main');if(!m)return;const ds=[...m.querySelectorAll('details')];
+  for(const [t,o] of ui.open){const d=ds.find(x=>((x.querySelector('summary')||{}).textContent||'').trim()===t);if(d&&d.open!==o)d.open=o}}
 function render(){
   const v=view(),ae=document.activeElement,keep=ae&&ae.id,pos=ae&&ae.selectionStart;
   document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#lvNum').textContent='Lv '+S.me.lvl;$('#meName').textContent=S.me.name||S.names[S.meId]||'You';appSlot();
   const keepV=['reqMk','reqCam','pinNote'].map(i=>{const el=document.getElementById(i);return el?[i,el.value]:null}).filter(Boolean);
+  // the page is rebuilt from scratch, so carry over what you're typing and which sections you opened
+  const ui=v===UI.v?uiGrab():null;UI.v=v;
   const ms=$('.mapscroll'),sl=ms?[ms.scrollLeft,ms.scrollTop]:null,lc=$('#listcol'),lt=lc?lc.scrollTop:null;
   $('#main').classList.toggle('wide',v==='maps'||v==='mapsetup');
   if(S.note){if(!NOTE.t||NOTE.t!==S.note){NOTE.t=S.note;NOTE.v=v;clearTimeout(NOTE.h);NOTE.h=setTimeout(()=>{if(S.note===NOTE.t){S.note='';NOTE.t='';render()}},12000)}else if(NOTE.v!==v){S.note='';NOTE.t=''}}else NOTE.t='';
   $('#main').innerHTML=(S.note?`<div class="note"><span>${esc(S.note)}</span><button class="notex" data-notex aria-label="Dismiss">×</button></div>`:'')+VIEWS[v]();
   if(S.fs&&v!=='maps'&&v!=='mapsetup'){S.fs=false;document.body.classList.remove('fsmap')}
   keepV.forEach(([i,v])=>{const el=document.getElementById(i);if(el)el.value=v});
+  if(ui)uiPut(ui);
   sizeFs();
   const ms2=$('.mapscroll');if(ms2&&sl){ms2.scrollLeft=sl[0];ms2.scrollTop=sl[1]}
   if(S.zoomTo&&(v==='maps'||v==='mapsetup')){const z=S.zoomTo;S.zoomTo=null;if(z.map===S.mapv.map)requestAnimationFrame(()=>zoomFloor(z.map,z.k))}
   const lc2=$('#listcol');if(lc2&&lt!=null)lc2.scrollTop=lt;
+  if(!keep&&ui&&ui.focus){const el=uiFind(ui.focus);if(el){el.focus();try{if(ui.pos!=null)el.setSelectionRange(ui.pos,ui.pos)}catch(e){}}}
   if(keep&&keep!=='paste'){const el=document.getElementById(keep);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
   if(S.others&&S.user)resolveNames();
 }
