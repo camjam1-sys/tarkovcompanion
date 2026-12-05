@@ -1745,13 +1745,19 @@ async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)
     const need=[...new Set(found.flatMap(f=>cands(f).map(it=>it.id)))].filter(id=>!ICONS.has(id));
     if(need.length){const got=await N2.iconsGet(need);await Promise.all(Object.entries(got||{}).map(async([id,url])=>{try{ICONS.set(id,url?await loadImg(url):null)}catch(e){ICONS.set(id,null)}}))}
     const out=[];
-    for(const f of found){const ax=f.x1,ay=f.y0;let best=null,cur=null;
-      for(const it of cands(f)){const ic=ICONS.get(it.id);if(!ic)continue;
-        for(const rot of it.w!==it.h?[false,true]:[false]){const wc=rot?it.h:it.w,hc=rot?it.w:it.h;if(wc*hc>60)continue;
-          const x0=ax-wc*cell,y1=ay+hc*cell;if(x0<-2||y1>shot.naturalHeight+2)continue;
-          const sc=sigScore(patchSig(shot,x0,ay,wc*cell,hc*cell,wc,hc,false),patchSig(ic,0,0,ic.naturalWidth,ic.naturalHeight,wc,hc,rot));
-          const o={it,rot,wc,hc,sc};if(!best||sc>best.sc)best=o;if(it===f.item&&!!rot===!!f.rotated)cur=o}}
+    // cells already claimed by another find (a label pushed a cell sideways must not land on one of them)
+    const taken=(f,x0,y0,x1,y1)=>found.some(g=>g!==f&&Math.min(x1,g.x1)-Math.max(x0,g.x0)>cell*.3&&Math.min(y1,g.y1)-Math.max(y0,g.y0)>cell*.3);
+    for(const f of found){let ax=f.x1;const ay=f.y0;let best=null,cur=null;
+      // the label can be read with a stray mark from the next cell, putting the box one cell off: try the picture there too
+      for(const dx of [0,-cell,cell]){const axx=f.x1+dx;
+        for(const it of cands(f)){const ic=ICONS.get(it.id);if(!ic)continue;
+          for(const rot of it.w!==it.h?[false,true]:[false]){const wc=rot?it.h:it.w,hc=rot?it.w:it.h;if(wc*hc>60)continue;
+            const x0=axx-wc*cell,y1=ay+hc*cell;if(x0<-2||y1>shot.naturalHeight+2)continue;
+            if(dx&&taken(f,x0,ay,axx,y1))continue;
+            const sc=sigScore(patchSig(shot,x0,ay,wc*cell,hc*cell,wc,hc,false),patchSig(ic,0,0,ic.naturalWidth,ic.naturalHeight,wc,hc,rot))-(dx?.15:0);
+            const o={it,rot,wc,hc,sc,ax:axx};if(!best||sc>best.sc)best=o;if(!dx&&it===f.item&&!!rot===!!f.rotated)cur=o}}}
       if(!best){out.push(f);continue}
+      if(best.ax!==f.x1){ax=best.ax;Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y1:ay+best.hc*cell,iconFix:true,moved:true});cur=best}
       f.iconScore=+best.sc.toFixed(2);
       // a short label whose picture looks nothing like the item was a misread ("SS" inside other text)
       if(best.sc<.3&&norm(f.text).length<=3)continue;

@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05zm",
+    "title": "Labels that land a cell off",
+    "items": [
+      "Fixed: a label read with a stray mark from the next cell could put its item one cell over (a GPhone shown on top of the MFD beside it). Each find is now also checked against its picture one cell left and right, and moved where it clearly fits, leaving its old spot to be filled by the right item."
+    ]
+  },
+  {
     "id": "2026-12-05zl",
     "title": "Empty a container",
     "items": [

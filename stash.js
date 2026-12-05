@@ -498,6 +498,13 @@ function popWindows(img, cell) {
     if (out.some((o) => o.x < c && o.x + o.width > a && o.y < y && o.y + o.height > y0)) continue;
     out.push({ x: a, y: y0, width: c - a, height: y - y0, kind: 'window' });
   }
+  // a window's top must include its title bar: if the close button sits above the line taken as the top, that line
+  // was the bottom of the title bar, so move the top up to just above the button
+  for (const o of out) {
+    const x1 = o.x + o.width; let top = -1;
+    for (let yy = o.y - 1; yy >= Math.max(0, o.y - Math.round(0.7 * cell)); yy--) { if (redRow(yy, Math.round(x1 - 0.6 * cell), x1 - 2) >= 4) top = yy; else if (top >= 0) break; }
+    if (top >= 0) { const y0 = Math.max(0, top - Math.round(4 * cell / 63)); o.height += o.y - y0; o.y = y0; }
+  }
   return out.filter((o) => !out.some((p) => p !== o && p.x <= o.x + 2 && p.y <= o.y + 2 && p.x + p.width >= o.x + o.width - 2 && p.y + p.height >= o.y + o.height - 2));
 }
 
