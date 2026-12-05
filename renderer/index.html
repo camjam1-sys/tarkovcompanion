@@ -160,6 +160,11 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .hreq{list-style:none;margin:0;padding:0;font-size:13.5px}.hreq li{display:flex;gap:6px;padding:2px 0}.hreq .hk{width:14px;flex:none;text-align:center;color:var(--mut)}.hreq li.ok .hk{color:#3f9d4a}.hreq li.no .hk{color:var(--acc)}.hreq li.no{color:var(--acc)}
 .fir{font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 3px;color:var(--mut)}
 .hshop{columns:3 220px;list-style:none;padding:0;margin:8px 0 0;font-size:14px}.hshop li{padding:2px 0;break-inside:avoid}
+.objpop{position:absolute;z-index:30;transform:translate(14px,-50%);width:min(300px,70vw);background:#141611;color:#eee;border:1px solid #444;border-radius:10px;padding:10px 12px;font-size:13.5px;box-shadow:0 8px 24px #0008;pointer-events:auto}
+.objpop.left{transform:translate(calc(-100% - 14px),-50%)}.objpop.up{transform:translate(14px,-100%)}.objpop.left.up{transform:translate(calc(-100% - 14px),-100%)}
+.objpop .ph{display:flex;gap:8px;align-items:center;padding-right:18px}.objpop .ph b{font-size:14.5px}.objpop .qn{min-width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.objpop .pm{color:#aaa;font-size:12px;margin:3px 0 6px}.objpop p{margin:0 0 4px;line-height:1.35}.objpop .pk{color:#e7c35a;font-size:12.5px}.objpop .ok{color:#6fd07a}.objpop a{color:#e1602f;font-size:12px}
+.objpop .px{position:absolute;right:6px;top:4px;background:none;border:0;color:#aaa;font-size:18px;cursor:pointer}
 .floorbar{margin:0 0 8px}.floors button.nofloor{opacity:.55}
 .sqpos.offfloor{opacity:.38;filter:grayscale(.6)}.sqpos em{position:absolute;left:100%;top:-6px;margin-left:2px;font:700 10px/1 "IBM Plex Sans",sans-serif;font-style:normal;background:#111;color:#fff;border-radius:4px;padding:2px 3px;white-space:nowrap;pointer-events:none}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;align-items:start;margin-bottom:28px}
@@ -319,7 +324,7 @@ const onMap=(t,o,map)=>o.mp.length?o.mp.includes(map):t.m===map;
 function allMaps(){const s=new Set();S.tasks.forEach(t=>{if(t.m)s.add(t.m);t.o.forEach(o=>o.mp.forEach(m=>s.add(m)))});
   // maps with no quests (Terminal, …) come from Tarkov.dev's map list
   const have=new Set([...s].map(slug));Object.keys(S.ext||{}).forEach(k=>{if(have.has(k)||!/^[a-z0-9-]+$/.test(k))return;have.add(k);s.add(k.split('-').map((w,i)=>i&&/^(of|the)$/.test(w)?w:w[0].toUpperCase()+w.slice(1)).join(' '))});
-  return [...s].sort()}
+  return [...s].filter(m=>!/infect|tutorial|arena|dark/i.test(m)).sort()}
 
 /* ---------- saving my progress ---------- */
 let saveT=null,saving=false,again=false;
@@ -428,12 +433,32 @@ const markOf=(s,o,map)=>S.markBy[s+'--'+o.id]||(sameAs(o,map)?S.markBy[s+'--'+sa
 const FLOORS={
   'factory':[{k:'tunnels',n:'Tunnels',s:'B',h:[-1e9,-1]},{k:'',n:'Ground floor',s:'1F',h:[-1,3]},{k:'2f',n:'2nd floor',s:'2F',h:[3,6]},{k:'3f',n:'3rd floor',s:'3F',h:[6,1e9]}],
   'the-lab':[{k:'technical',n:'Technical',s:'B',h:[-1e9,-0.9]},{k:'',n:'Main level',s:'1F',h:[-0.9,3]},{k:'2f',n:'2nd level',s:'2F',h:[3,1e9]}],
-  'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,25]},{k:'2f',n:'Mall 2nd floor',s:'2F',h:[25,34]},{k:'3f',n:'Mall 3rd floor',s:'3F',h:[34,1e9]}],
+  'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'Mall 2nd floor',s:'2F',only:true},{k:'3f',n:'Mall 3rd floor',s:'3F',only:true}],
   'reserve':[{k:'bunkers',n:'Bunkers',s:'B',h:[-1e9,-7.27]},{k:'',n:'Surface',s:'1F',h:[-7.27,1e9]}],
   'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
 window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
 const floorsOf=map=>FLOORS[slug(map)]||null;
-function floorAt(map,y){const fl=floorsOf(map);if(!fl||y==null||!isFinite(+y))return null;return fl.find(f=>+y>=f.h[0]&&+y<f.h[1])||null}
+/* Areas: a height band that only counts inside a box of game (x, z) corners, from Tarkov.dev. They pick the floor
+   (the mall's upper floors, Reserve's bunkers) or just label it (t: a building floor with no picture of its own). */
+const AREA=(k,h,b,t)=>({k,h,b,t});
+const MALL=[[120,218],[-222,-327]];
+const AREAS={
+  'interchange':[AREA('2f',[25,34],MALL),AREA('3f',[34,1e9],MALL)],
+  'reserve':[
+    AREA('bunkers',[-1e9,-7.27],[[128,-208],[18,-33]]),AREA('bunkers',[-1e9,-7.27],[[-46,-42],[-176,127]]),AREA('bunkers',[-1e9,-12],[[-40,124],[-124,189]]),
+    AREA('bunkers',[-1e9,18],[[23,173],[-65,189]]),AREA('bunkers',[-7.27,-3.2],[[74,-196],[19,-149]]),AREA('bunkers',[-11,-4.6],[[-246,-79],[-274,-53]]),AREA('bunkers',[-11,-4.6],[[238,-26],[126,45]]),
+    AREA('',[22.1,25.7],[[1,164],[-17,199]],'Dome 2F'),AREA('',[25.7,29.3],[[1,164],[-17,199]],'Dome 3F'),AREA('',[29.3,36],[[1,164],[-17,199]],'Dome 4F'),
+    AREA('',[-3.5,-0.64],[[-77,26],[-177,106]],'Pawn 2F'),AREA('',[-0.64,2.23],[[-77,26],[-177,106]],'Pawn 3F'),AREA('',[2.23,5],[[-77,26],[-177,106]],'Pawn 4F'),AREA('',[5,9.5],[[-77,26],[-177,106]],'Pawn 5F'),
+    AREA('',[-3.5,-0.64],[[-104,-37],[-177,5]],'Black bishop 2F'),AREA('',[-0.64,2.23],[[-104,-37],[-177,5]],'Black bishop 3F'),
+    AREA('',[-3.9,-0.6],[[-47,-47],[-85,-18]],'White bishop 2F'),AREA('',[-0.6,10],[[-47,-47],[-85,-18]],'White bishop 3F'),
+    AREA('',[-4.3,-2.2],[[-19.91,-13],[-78,39]],'White king 2F'),AREA('',[-2.2,2.14],[[-19.91,-13],[-78,39]],'White king 3F'),AREA('',[2.15,6.6],[[-19.91,-13],[-78,39]],'White king 4F'),
+    AREA('',[-3.8,-1.1],[[99,-50],[-2,7]],'Knight 2F'),AREA('',[-1.1,1.6],[[99,-50],[-2,7]],'Knight 3F'),AREA('',[1.6,4.7],[[99,-50],[-2,7]],'Knight 4F'),
+    AREA('',[-3.5,-0.64],[[62,59],[51,108]],'Fence tower 2F'),AREA('',[-1.9,11.3],[[191,-175],[137,-120]],'Train depot 2F'),AREA('',[-4.1,-1.2],[[-128,-139],[-146,-120]],'Scav lands 2F'),
+    ...[[[-109,-156],[-119,-147]],[[289,-92],[299,-82]],[[3,-210],[-7,-200]],[[195,-260],[185,-250]],[[276,17],[266,27]]].map(b=>AREA('',[1,8],b,'Tower'))]};
+const inBox=(x,z,b)=>x>=Math.min(b[0][0],b[1][0])&&x<=Math.max(b[0][0],b[1][0])&&z>=Math.min(b[0][1],b[1][1])&&z<=Math.max(b[0][1],b[1][1]);
+function floorAt(map,y,x,z){const fl=floorsOf(map);if(!fl||y==null||!isFinite(+y))return null;y=+y;
+  if(x!=null&&z!=null&&isFinite(+x)&&isFinite(+z))for(const a of AREAS[slug(map)]||[]){if(y>=a.h[0]&&y<a.h[1]&&inBox(+x,+z,a.b)){const f=fl.find(q=>q.k===a.k);if(f)return a.t?{...f,s:a.t,n:a.t}:f}}
+  return fl.find(f=>!f.only&&f.h&&y>=f.h[0]&&y<f.h[1])||null}
 const curFloor=map=>{const fl=floorsOf(map);if(!fl)return '';const k=(S.floor||{})[slug(map)];return fl.some(f=>f.k===k)?k:''};
 const imgKey=(map,k=curFloor(map))=>slug(map)+(k?'-fl-'+k:'');
 function imgOf(key){const u=S.imgs[key];if(u&&u.url&&/^https:\/\//.test(u.url))return u.url;if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return ''}
@@ -528,14 +553,14 @@ function vMaps(setup=false){
       const on=S.focus===r.t.id?' on':'';
       if(!m&&anyOf(o,map))return;
       if(isArea(o,map)||zoneMark(m)){
-        if(m)areasOf(m).forEach(a=>{marks+=`<span class="area${on}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${(Math.max(.006,+a.r||.05)*200).toFixed(2)}%;--c:${col}"></span><button class="mk sm${on}" data-act="focus" data-id="${esc(r.t.id)}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}</button>`});
+        if(m)areasOf(m).forEach(a=>{marks+=`<span class="area${on}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${(Math.max(.006,+a.r||.05)*200).toFixed(2)}%;--c:${col}"></span><button class="mk sm${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}</button>`});
         else if(fit.f&&hasZ(o,map))o.z[map].forEach(([X,Z])=>{const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
-          marks+=`<span class="area est${on}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span><button class="mk sm est${on}" data-act="focus" data-id="${esc(r.t.id)}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}</button>`});
+          marks+=`<span class="area est${on}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span><button class="mk sm est${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}</button>`});
         return}
       const ex=EXITRX.test(o.d),xc=ex?' exit':'',lbl=ex?`${ICON.exfil}<b>${i+1}</b>`:`${i+1}`;
-      if(m)areasOf(m).forEach(p=>{marks+=`<button class="mk${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}</button>`});
+      if(m)areasOf(m).forEach(p=>{marks+=`<button class="mk${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}</button>`});
       else if(fit.f&&o.z&&o.z[map])o.z[map].forEach(([X,Z])=>{const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
-        marks+=`<button class="mk est${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated)">${lbl}</button>`})})});
+        marks+=`<button class="mk est${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated)">${lbl}</button>`})})});
     if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)).forEach(m=>areasOf(m).forEach(p=>{
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
@@ -552,7 +577,7 @@ function vMaps(setup=false){
     <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
   const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||hasFloorImg(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!hasFloorImg(map,f.k)?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
-  const mapPart=src?`${fsbar}${fsw?`<div class="bar floorbar">${fsw}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
+  const mapPart=src?`${fsbar}${fsw?`<div class="bar floorbar">${fsw}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
@@ -744,7 +769,8 @@ main.addEventListener('click',async e=>{
   else if(a==='quick'){S.note='';S.quick={map:S.mapv.map,queue:quickQueue(S.mapv.map),i:0};armQuick();render()}
   else if(a==='qskip'&&S.quick){S.quick.i++;armQuick();render()}
   else if(a==='unmark'){const k=slug(S.mapv.map)+'--'+id;delete S.markBy[k];S.marks=S.marks.filter(m=>m.id!==k);render();try{await S.db.doc('marks/'+k).delete()}catch(err){}}
-  else if(a==='focus'){S.focus=S.fs&&S.focus===id?null:id;render();const c=document.getElementById('q-'+id);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  else if(a==='focus'){if(b.dataset.o){const same=S.pop&&S.pop.oid===b.dataset.o&&S.pop.l===b.style.left&&S.pop.t===b.style.top;S.pop=same?null:{tid:id,oid:b.dataset.o,n:b.dataset.n,l:b.style.left,t:b.style.top}}else S.pop=null;
+    S.focus=S.fs&&S.focus===id&&!S.pop?null:id;render();const c=document.getElementById('q-'+id);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
   else if(a==='plan'||a==='planall'||a==='planclear'){const s2=slug(S.mapv.map),cur=new Set((S.plans[s2]&&S.plans[s2].tasks)||[]);
     if(a==='plan'){b.checked?cur.add(id):cur.delete(id)}else if(a==='planall'){mapRows(S.mapv.map,players(),S.mapv.all).forEach(r=>cur.add(r.t.id))}else cur.clear();
     const doc={tasks:[...cur].slice(0,200),by:S.meId||'',at:Date.now()};S.plans[s2]=doc;render();
@@ -824,17 +850,31 @@ async function notify(body){try{if(D.app&&D.perm.notifications==='granted')await
 
 /* ---- squad positions ---- */
 /* your newest position picks the floor shown, until you pick a floor yourself (until your next position) */
-function followFloor(map,y){const f=floorAt(map,y);if(!f)return;S.floor=S.floor||{};S.floor[slug(map)]=f.k}
+function followFloor(map,y,x,z){const f=floorAt(map,y,x,z);if(!f)return;S.floor=S.floor||{};S.floor[slug(map)]=f.k}
 async function sharePos(map,p){
   if(!S.db||!S.meId){D.status='Sharing a position needs squad sync, which this view doesn\'t have.';render();return false}
   const doc={map,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),fx:+p.fx.toFixed(4),fz:+p.fz.toFixed(4),at:Date.now(),name:S.me.name.slice(0,40)};
-  S.positions[S.meId]=doc;followFloor(map,doc.y);render();
+  S.positions[S.meId]=doc;followFloor(map,doc.y,doc.x,doc.z);render();
   try{await S.db.doc('positions/'+S.meId).set(doc);return true}catch(e){D.status='Your position could not be shared ('+(e&&e.code||'error')+').';render();return false}}
+/* the pop-up for a marker you clicked: which quest, what to do there, and what you need */
+function objPop(map){const P=S.pop;if(!P)return '';const t=S.byId.get(P.tid);const o=t&&t.o.find(x=>x.id===P.oid);if(!t||!o){S.pop=null;return ''}
+  const me=players()[0],done=me&&(me.done.has(t.id)||me.obj.has(o.id)),qs=D.app?qState(t):null;
+  const keys=o.k&&o.k.length?`<div class="pk">Key: ${esc(o.k.join(' or '))}</div>`:'';
+  const lx=parseFloat(P.l)||50,ty=parseFloat(P.t)||50;
+  return `<div class="objpop${lx>65?' left':''}${ty>70?' up':''}" style="left:${esc(P.l)};top:${esc(P.t)}" role="dialog" aria-label="Objective">
+    <button class="px" data-act="popx" aria-label="Close">×</button>
+    <div class="ph"><span class="qn">${esc(P.n||'')}</span><b>${esc(t.n)}</b></div>
+    <div class="pm">${esc(t.t)}${t.m?' · '+esc(t.m):''}${done?' · <span class="ok">done</span>':qs&&qs.active?' · started':''}</div>
+    <p>${esc(o.d)}${o.f?' <em class="fir">FIR</em>':''}${o.c>1?` <span class="muted">×${o.c}</span>`:''}</p>${keys}
+    ${/^https:\/\//.test(t.w)?`<a href="${esc(t.w)}" target="_blank" rel="noopener">Wiki</a>`:''}</div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="popx"]')){S.pop=null;render();return}
+  if(S.pop&&!e.target.closest('.objpop')&&!e.target.closest('[data-act="focus"]')&&e.target.closest('.mapin')){S.pop=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop=null;render()}});
 function posMarks(map,fit,ps){if(!fit.f)return '';let h='';const ar=S.ar[slug(map)]||1;
   Object.entries(S.positions).forEach(([id,p])=>{if(!p||p.map!==map||Date.now()-(+p.at||0)>POS_TTL)return;const pl=ps.find(x=>x.id===id);if(!pl)return;
     const [u,v]=fit.f(+p.x,+p.z);if(!(u>-.02&&u<1.02&&v>-.02&&v<1.02))return;
     const [u2,v2]=fit.f(+p.x+(+p.fx||0)*10,+p.z+(+p.fz||0)*10);const ang=Math.atan2(v2-v,(u2-u)*ar)*180/Math.PI+90;
-    const pf=floorAt(map,p.y),off=pf&&pf.k!==curFloor(map);
+    const pf=floorAt(map,p.y,p.x,p.z),off=pf&&pf.k!==curFloor(map);
     h+=`<span class="sqpos${Date.now()-p.at>10*60000?' old':''}${off?' offfloor':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${pl.color};--a:${ang.toFixed(0)}deg" title="${esc(pname(pl))} · ${esc(ago(p.at))}${pf?' · '+esc(pf.n):''}"><i></i><b>${esc(pname(pl).slice(0,1).toUpperCase())}</b>${pf&&floorsOf(map)?`<em>${esc(pf.s)}</em>`:''}</span>`});
   return h}
 function posBar(map,fit,ps){

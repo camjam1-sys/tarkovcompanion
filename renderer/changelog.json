@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-05j",
+    "title": "Map tidy-ups",
+    "items": [
+      "Click a quest marker on the map to see a pop-up: the quest, its trader, what to do there, any key you need, and a wiki link. Click elsewhere or press Esc to close it.",
+      "Infected and Lab Dark map variants are no longer listed.",
+      "Floors now check where you are, not just your height: Interchange's upper floors count only inside the mall, Reserve's bunkers are found in every bunker area, and Reserve building floors show as tags like \"Pawn 3F\" or \"Dome 2F\"."
+    ]
+  },
+  {
     "id": "2026-12-05i",
     "title": "Floors",
     "items": [
