@@ -560,7 +560,10 @@ async function readStashShotNow(img, shorts) {
       if (m) { w.tag = 'TB' + m[1]; w.tagName = m[2].replace(/^[^A-Za-z0-9]+/, '').trim(); }
     }
   }));
-  const regions = wins.length ? wins : [{ x: 0, y: Math.round(0.07 * H), width: W, height: Math.round(0.89 * H), kind: 'screen' }];
+  // items are read from below each window's title bar (its name and tag aren't items)
+  const hdr = Math.round(25 * k);
+  // a window's grid sits at a fixed place: item right edges 5px past whole cells from its left edge, item tops 26px below its top
+  const regions = wins.length ? wins.map((w) => ({ ...w, y: w.y + hdr, height: w.height - hdr, gx: w.x + 5 * k, gy: w.y + 26 * k })) : [{ x: 0, y: Math.round(0.07 * H), width: W, height: Math.round(0.89 * H), kind: 'screen' }];
   const strips = [];
   for (const R of regions) for (let y = R.y; y < R.y + R.height; y += 3 * cell) {
     const h = Math.round(Math.min(4 * cell, R.y + R.height - y)); if (h < 8) break;
@@ -594,8 +597,21 @@ async function readStashShotNow(img, shorts) {
   }
   // 4) every grid cell's label strip on its own: cut out, contrast-stretched, and stacked into a few tall sheets, so an
   // item's picture can't spill into its label the way it can in a whole-row read (this finds most of what rows miss)
-  const cells = [];
+  const cells = [], addCell = (x, y) => { if (!cells.some((c) => Math.abs(c.x - x) < 4 && Math.abs(c.y - y) < 4)) cells.push({ x: Math.round(x), y: Math.round(y) }); };
+  // inside a container window: every cell of its grid that has anything in its label strip
+  const bm = img.toBitmap(), inked = (x, y) => {
+    let n = 0, s1 = 0, s2 = 0;
+    for (let yy = Math.round(y + 3 * k); yy < y + 13 * k; yy += 2) for (let xx = Math.round(x + 4 * k); xx < x + cell - 3 * k; xx += 2) {
+      const i = (yy * W + xx) * 4; if (i < 0 || i >= bm.length) continue; const g = 0.114 * bm[i] + 0.587 * bm[i + 1] + 0.299 * bm[i + 2]; n++; s1 += g; s2 += g * g; }
+    const m = s1 / (n || 1); return Math.sqrt(Math.max(0, s2 / (n || 1) - m * m)) > 18;
+  };
+  for (const R of regions) {
+    if (R.gx == null) continue;
+    for (let t = R.gy + Math.ceil((R.y - R.gy) / cell) * cell; t + 17 * k < R.y + R.height; t += cell)
+      for (let xr = R.gx + Math.floor((R.x + R.width - R.gx) / cell) * cell; xr - cell >= R.x - 2; xr -= cell) if (inked(xr - cell, t)) addCell(xr - cell, t);
+  }
   for (const g of groups) {
+    if (regions[g.ri] && regions[g.ri].gx != null) continue; // window grids are done above
     if (g.xs.length < 2) continue;
     const R = regions[g.ri] || { x: 0, y: 0, width: W, height: H };
     const sorted = g.xs.map((x) => (((x + 2 * k) % cell) + cell) % cell).sort((a, b) => a - b), px = sorted[Math.floor(sorted.length / 2)]; // text ends ~2px before the cell's edge
@@ -603,7 +619,7 @@ async function readStashShotNow(img, shorts) {
     for (let t = Math.min(...g.ys) - 2 * cell; t <= Math.max(...g.ys) + 3 * cell; t += cell) {
       if (t < R.y || t + 17 * k >= Math.min(H, R.y + R.height)) continue;
       for (let xr = px + Math.floor((x1 - px) / cell) * cell; xr - cell >= x0 - 2; xr -= cell)
-        if (!cells.some((c) => Math.abs(c.x - (xr - cell)) < 4 && Math.abs(c.y - t) < 4)) cells.push({ x: Math.round(xr - cell), y: Math.round(t) });
+        addCell(xr - cell, t);
     }
   }
   const sheets = [];
@@ -611,7 +627,7 @@ async function readStashShotNow(img, shorts) {
   const [cellWords, bandsA, bandsB] = await Promise.all([
     Promise.all(sheets.map((list) => readSheet(img, list, cell, k, P))).then((x) => x.flat().filter((w) => !skipped(w))),
     ...['a', 'b'].map(async (tr) => (await Promise.all(bands.map((b) => read(b, 3 / k, tr)))).flat())]);
-  await titles; mark('labels'); T.strips = strips.length; T.bands = bands.length * 2; T.sheets = sheets.length;
+  await titles; wins.forEach((w, i) => { if (regions[i]) Object.assign(regions[i], { title: w.title, tag: w.tag, tagName: w.tagName }); }); mark('labels'); T.strips = strips.length; T.bands = bands.length * 2; T.sheets = sheets.length;
   return { W, H, cell, regions, skip, timing: T, passes: [coarse, bandsA.filter((x) => !skipped(x)), bandsB.filter((x) => !skipped(x)), cellWords], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
 }
 

@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zj",
+    "title": "Containers read on their own grid",
+    "items": [
+      "Fixed: a container window's title (\"TB1 - Hideout\") was read as items, e.g. TB1 became a tactical laser. Items are now read from below the title bar.",
+      "Fixed: in a container with only a few items, outlines landed half a cell off. A container window's grid always sits at the same place inside the window, so every cell is now read and every outline snapped onto that grid, however few items there are."
+    ]
+  },
+  {
     "id": "2026-12-05zi",
     "title": "Faster stash reading, container windows at the top of the screen, extras in containers",
     "items": [

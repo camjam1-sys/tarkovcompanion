@@ -1714,7 +1714,11 @@ const SB={res:null,busy:false,err:'',filter:'all',pick:null,from:''};
 async function newestAnyShot(){if(!D.shotDir)return null;const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;SB.t0=Date.now();render();
-  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';if(r.money)saveMoney(r.money,'stash screenshot');const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height})&&!(r.skip||[]).some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});const fs0=await iconCheck(StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside),r);
+  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';if(r.money)saveMoney(r.money,'stash screenshot');const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height})&&!(r.skip||[]).some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});const snapped=StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside);
+    // inside a container window the grid is known: snap every box onto it
+    snapped.forEach(f=>{const R=(r.regions||[]).find(R=>R.gx!=null&&(f.x0+f.x1)/2>=R.x&&(f.x0+f.x1)/2<=R.x+R.width&&(f.y0+f.y1)/2>=R.y-r.cell&&(f.y0+f.y1)/2<=R.y+R.height);if(!R)return;
+      const c=r.cell,right=R.gx+Math.round((f.x1-R.gx)/c)*c,top=R.gy+Math.round((f.y0-R.gy)/c)*c,dx=right-f.x1,dy=top-f.y0;if(Math.abs(dx)<=.5*c&&Math.abs(dy)<=.5*c){f.x0+=dx;f.x1+=dx;f.y0+=dy;f.y1+=dy}});
+    const fs0=await iconCheck(snapped,r);
     // containers you tagged TB1, TB2…: remember what's in them
     const tagged=(r.regions||[]).filter(R=>R.tag&&/^TB\d+/i.test(R.tag)),inTag=x=>tagged.find(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});
     fs0.forEach(x=>{const R=inTag(x);if(R)x.stored=R.tag});
@@ -1761,7 +1765,7 @@ function recoverByPicture(found,r,shot){const cell=r.cell,regs=(r.regions&&r.reg
   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]},mod=v=>((v%cell)+cell)%cell,out=found.slice();
   for(const R of regs){const inR=f=>{const cx=(f.x0+f.x1)/2,cy=(f.y0+f.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height};
     const fs=out.filter(inR);if(fs.length<2)continue;
-    const px=med(fs.map(f=>mod(f.x1))),py=med(fs.map(f=>mod(f.y0)));
+    const px=R.gx!=null?mod(R.gx):med(fs.map(f=>mod(f.x1))),py=R.gy!=null?mod(R.gy):med(fs.map(f=>mod(f.y0)));
     const c0=Math.ceil((R.x-px)/cell),c1=Math.floor((R.x+R.width-px)/cell),r0=Math.ceil((R.y-py)/cell),r1=Math.floor((R.y+R.height-py)/cell);
     const key=(c,rw)=>c+','+rw,used=new Set();
     fs.forEach(f=>{for(let x=f.x0+cell/2;x<f.x1;x+=cell)for(let y=f.y0+cell/2;y<f.y1;y+=cell)used.add(key(Math.floor((x-px)/cell),Math.floor((y-py)/cell)))});
