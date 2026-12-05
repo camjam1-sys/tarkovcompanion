@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05t",
+    "title": "More room for the map",
+    "items": [
+      "Full-screen map: the map name, floors, layers, zoom and buttons now share one slim row at the top instead of three, so the map gets more of the screen."
+    ]
+  },
+  {
     "id": "2026-12-05s",
     "title": "Faster map updates",
     "items": [

@@ -88,7 +88,22 @@ body.fsmap .mapcol .mapscroll{flex:1;max-height:none;border:0;border-radius:0;ma
 body.fsmap .mapcol .mapscroll{container-type:size}
 body.fsmap .mapcol .mapscroll.z1{overflow:hidden} /* at 1x the map always fits: pins at the edge never add scrollbars */
 body.fsmap .mapin{margin:auto;flex:none;width:calc(min(100cqw - 2px,(100cqh - 2px)*var(--ar,1.6))*var(--z,1))}
-body.fsmap .fslegend{display:block;position:absolute;right:10px;top:62px;z-index:4;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;margin:0;padding:6px;list-style:none;background:#1b1e14ee;border:1px solid #3b402e;border-radius:10px}
+.fstop{display:contents}
+/* full screen: one compact row on top (map name, floors, layers, then zoom and buttons on the right) so the map gets the room */
+body.fsmap .fstop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px;background:#1b1e14;color:#ece5cf;app-region:drag;-webkit-app-region:drag}
+body.fsmap .fstop>.fsbar{display:contents}
+body.fsmap .fstop .fsbar>b{order:0;margin-right:4px;font:600 20px "Saira Condensed",sans-serif}
+body.fsmap .fstop>.floorbar{order:1;margin:0;padding:0;background:none;flex-wrap:nowrap}
+body.fsmap .fstop>.layerbar{order:2;margin:0;padding:0;background:none;flex-wrap:nowrap}
+body.fsmap .fstop .fsbar>:not(b){order:3}
+body.fsmap .fstop .fsbar>.seg{margin-left:auto}
+body.fsmap .fstop .fsbar>.fsnote{order:9;flex-basis:100%}
+body.fsmap .fstop button,body.fsmap .fstop select{min-height:30px!important;padding:3px 10px;font-size:14px}
+body.fsmap .fstop .seg button{min-height:30px!important;padding:3px 10px}
+body.fsmap .fstop .layerbar .muted{font-size:12px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfc8b0}
+body.fsmap .fstop .bldchip{background:#ffffff14;color:#ece5cf}
+body.fsmap .fstop button,body.fsmap .fstop select,body.fsmap .fstop label,body.fsmap .fstop input,body.fsmap .fstop .seg{app-region:no-drag;-webkit-app-region:no-drag}
+body.fsmap .fslegend{display:block;position:absolute;right:10px;top:46px;z-index:4;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;margin:0;padding:6px;list-style:none;background:#1b1e14ee;border:1px solid #3b402e;border-radius:10px}
 .fslegend .lg{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:#ece5cf;padding:6px;border-radius:6px;font:14px "IBM Plex Sans",sans-serif;cursor:pointer}
 .fslegend .lg:hover{background:#ffffff14}.fslegend .loc{color:#b9b29a}
 
@@ -659,7 +674,7 @@ function vMaps(setup=false){
   const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||hasFloorImg(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!hasFloorImg(map,f.k)?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
   const layerHTML=!setup&&src?layerBar(s):'';
   const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
-  const mapPart=src?`${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}${objPop(map)}</div></div>
+  const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}</div>${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
