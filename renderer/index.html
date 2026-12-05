@@ -164,6 +164,11 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .lg-box label{display:grid;gap:4px;font-weight:600}.lg-box input{width:100%}
 .lg-row{display:flex;gap:8px;flex-wrap:wrap}.lg-sub{color:var(--mut);margin:0;font-size:14px}.lg-msg{min-height:1.3em;margin:0}
 #nav a[hidden]{display:none}
+.calh{font-size:16px;margin:12px 0 4px}
+.calpt{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000a;pointer-events:none;z-index:5}
+.calpt::before,.calpt::after{content:'';position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}.calpt::before{width:2px;height:30px}.calpt::after{width:30px;height:2px}
+.exdot{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg);background:#3fa597;border:2px solid #fff;box-shadow:0 0 0 1px #000a;z-index:4}
+.calpt.static,.exdot.static{position:relative;display:inline-block;transform:none;flex:none;margin:0 6px}.exdot.static{transform:rotate(45deg)}.calpt.static{width:14px;height:14px}.calpt.static::before{height:18px}.calpt.static::after{width:18px}
 </style>
 </head>
 <body>
@@ -189,7 +194,7 @@ const ago=ms=>{if(!ms)return 'never';const m=Math.round((Date.now()-ms)/60000);r
 const query=mode=>`{tasks${mode==='pve'?'(gameMode: pve)':''}{id name minPlayerLevel kappaRequired lightkeeperRequired wikiLink experience trader{name} map{name} taskRequirements{task{id} status} objectives{id type description maps{name} ...on TaskObjectiveItem{count foundInRaid items{shortName}}}}}`;
 
 const S={tasks:[],byId:new Map(),info:null,me:{name:'',lvl:1,done:[],obj:[],at:0,tt:''},meId:null,others:{},names:{},pins:[],imgs:{},
- db:null,user:null,assets:null,canWrite:true,f:{q:'',trader:'',map:'',status:'avail',kappa:false,limit:120},mapv:{map:'',off:{},all:false,zoom:0},pending:null,marking:null,setupHideEst:false,skips:{},editReq:null,over:{},quick:null,fs:false,fsLegend:false,focus:null,marks:[],markBy:{},positions:{},tt:{},ar:{},plans:{},note:'',mode:'pvp',ready:false};
+ db:null,user:null,assets:null,canWrite:true,f:{q:'',trader:'',map:'',status:'avail',kappa:false,limit:120},mapv:{map:'',off:{},all:false,zoom:0},pending:null,marking:null,setupHideEst:false,skips:{},editReq:null,over:{},quick:null,fs:false,fsLegend:false,focus:null,marks:[],markBy:{},positions:{},tt:{},ar:{},ext:{},calAll:false,plans:{},note:'',mode:'pvp',ready:false};
 let meSets={done:new Set(),obj:new Set()};
 
 /* Quests the EFT wiki marks as removed or replaced (checked 30 Nov 2026). Filtered from every data source. */
@@ -349,6 +354,7 @@ function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<3;c++){let 
 const BASEFIT={'Ground Zero':{f:(X,Z)=>[(936-3*X)/1932,(415+3*Z)/1932],src:'maps/ground-zero.jpg'}};
 function fitFor(map){
   const s=slug(map),pts=[];
+  S.marks.forEach(m=>{if(m.map===s&&String(m.obj||'').startsWith('cal-')&&m.gx!=null&&isFinite(+m.gx))pts.push([+m.gx,+m.gz,+m.x,+m.y])});
   S.marks.forEach(m=>{if(m.map!==s||!m.obj)return;const e=OBJ.get(m.obj);const z=e&&e.o.z&&e.o.z[map];if(z&&z.length===1)pts.push([z[0][0],z[0][1],+m.x,+m.y])});
   const bf=BASEFIT[map];if(pts.length<3&&bf&&!S.imgs[slug(map)])return {n:pts.length,f:bf.f,err:0,base:true};
   if(pts.length<3)return {n:pts.length};
@@ -426,6 +432,7 @@ function vMaps(setup=false){
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
     marks+=posMarks(map,fit,ps);
+    if(setup)marks+=calMarks(map,s,fit);
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
   const arm=S.marking&&S.marking.map===map?S.marking:null;
@@ -442,7 +449,8 @@ function vMaps(setup=false){
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
     :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*" hidden></label>`:' The board owner can add one.'}</div>`;
   let calib='';
-  if(setup&&src&&!fit.f){const picks=calibrationPicks(map,s);
+  if(setup&&src&&canMark)calib=calSection(map,s,fit);
+  if(false){const picks=calibrationPicks(map,s);
     if(picks.length>=3&&canMark)calib=`<section class="step" style="margin-bottom:14px"><h3>Line up ${esc(map)} (${fit.n}/3)</h3><p class="muted" style="margin:0 0 6px">${fit.flat?'Those marks sit almost in a line. Mark a spot further away. ':''}Mark three spots by hand and the board places every other known objective on this map for you.</p>
       <ul class="lst">${picks.map(x=>`<li><span style="flex:1">${esc(x.o.d)} <span class="muted">· ${esc(x.t.n)}</span></span><button class="btn sm" data-act="arm" data-id="${esc(x.o.id)}">Mark</button></li>`).join('')}</ul></section>`}
   else if(setup&&fit.f&&fit.n>3&&fit.err>.04)calib=`<div class="note">Some marks disagree with the others (off by up to ${Math.round(fit.err*100)}% of the map). One of them may be in the wrong spot, or sits on a floor inset.</div>`;
@@ -567,6 +575,7 @@ main.addEventListener('click',async e=>{
     if(arm.area&&!arm.center){S.marking={...arm,center:{x,y}};render();return}
     S.marking=null;
     if(arm.note){S.pending={map,x,y};render();const n=$('#pinNote');if(n)n.focus();return}
+    if(arm.cal){await saveCal(map,arm.cal,x,y);return}
     let doc={map:s,obj:arm.obj,task:arm.task,x,y,by:S.meId||'',at:Date.now()};
     if(!arm.area){const e3=OBJ.get(arm.obj),prev=S.markBy[s+'--'+arm.obj];if(e3&&e3.o.z&&e3.o.z[map]&&e3.o.z[map].length>1&&prev){const pts=areasOf(prev).map(p=>({x:+p.x,y:+p.y})).concat([{x,y}]).slice(-30);doc={...doc,x:pts[0].x,y:pts[0].y,pts}}}
     if(arm.area){const c=arm.center,rad=+Math.min(.5,Math.max(.006,Math.hypot(x-c.x,(y-c.y)*r.height/r.width))).toFixed(4);
@@ -883,6 +892,53 @@ document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.clas
 document.addEventListener('drop',async e=>{document.body.classList.remove('dropshot');if(view()!=='maps'||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();
   const fs=[...e.dataTransfer.files];const f=fs.filter(x=>SHOT.test(x.name)).reduce((a,b)=>!a||b.lastModified>a.lastModified?b:a,null)||fs[0];await shareNamed(f.name,f.lastModified)});
 
+
+
+/* ---------- lining up a map: extracts from Tarkov.dev, and in-raid screenshots ---------- */
+const calKey=(s,id)=>s+'--cal-'+id;
+const calPoints=s=>S.marks.filter(m=>m.map===s&&String(m.obj||'').startsWith('cal-'));
+function spread(list,seeds,n){const pick=[];const all=[...seeds];while(pick.length<n){let best=null,bd=-1;list.forEach(c=>{if(pick.includes(c))return;const d=all.length?Math.min(...all.map(y=>Math.hypot(c.x-y.x,c.z-y.z))):Math.abs(c.x)+Math.abs(c.z);if(d>bd){bd=d;best=c}});if(!best)break;pick.push(best);all.push(best)}return pick}
+function calSection(map,s,fit){
+  const ex=S.ext[s]||[],pts=calPoints(s);
+  const tapped=new Set(pts.map(m=>String(m.obj).slice(4)));
+  const open=ex.filter(e=>!tapped.has('ex-'+e.id));
+  const seeds=pts.map(m=>({x:+m.gx,z:+m.gz}));
+  const show=S.calAll?open:spread(open,seeds,fit.f&&!fit.base?2:3);
+  const n=fit.base?0:fit.n||0;
+  const state=fit.f&&!fit.base?`lined up from ${n} point${n===1?'':'s'}${fit.err>.04?` · some disagree by up to ${Math.round(fit.err*100)}%`:''}`:fit.base?'built-in alignment':`${Math.min(n,3)}/3`;
+  const shotBtn=D.app&&D.shotDir?'<button class="btn sm pri" data-act="calshot">Use my latest screenshot</button>':'';
+  return `<section class="step" style="margin-bottom:14px"><h3>Line up ${esc(map)} <span class="muted" style="font-size:16px">(${state})</span></h3>
+   <p class="muted" style="margin:0 0 8px">Each point tells the board where a game position sits on this picture. Three spread-out points line the map up. More make it more exact.</p>
+   <h4 class="calh">From extracts</h4>
+   ${ex.length?`<ul class="lst">${show.map(e=>`<li><span class="exdot static"></span><span style="flex:1">${esc(e.label)} <span class="muted">· ${esc(e.faction||'extract')}</span></span><button class="btn sm" data-act="calex" data-id="${esc(e.id)}">Tap it on the map</button></li>`).join('')||'<li class="muted">Every extract is placed.</li>'}</ul>
+     ${open.length>show.length||S.calAll?`<button class="btn sm" data-act="calall" style="margin-top:6px">${S.calAll?'Show fewer':`Show all ${open.length} extracts`}</button>`:''}`
+     :`<p class="sum">${S.extErr?esc(S.extErr):D.app?'Loading extract positions from Tarkov.dev…':'Extract positions need the desktop app.'}</p>`}
+   <h4 class="calh">From a screenshot</h4>
+   <p class="sum">In a raid on ${esc(map)}, stand somewhere you can find on the map (a corner, a bridge, a door), press Print Screen, then tap that exact spot here.</p>
+   <div class="bar">${shotBtn}<label class="btn sm">Pick a screenshot<input type="file" id="calShotIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
+   ${pts.length?`<h4 class="calh">Points on this map (${pts.length})</h4><ul class="lst">${pts.map(m=>`<li><span class="calpt static"></span><span style="flex:1">${esc(m.label||calLabel(s,m))}</span><button class="btn sm" data-act="calclear" data-id="${esc(m.id)}">Remove</button></li>`).join('')}</ul>`:''}
+  </section>`}
+function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ex-')){const e=(S.ext[s]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
+function calMarks(map,s,fit){let h='';
+  calPoints(s).forEach(m=>{h+=`<span class="calpt" style="left:${(+m.x*100).toFixed(2)}%;top:${(+m.y*100).toFixed(2)}%" title="${esc(calLabel(s,m))}"></span>`});
+  if(fit.f)(S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="exdot" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(e.label)} (where the alignment puts it)"></span>`});
+  return h}
+async function saveCal(map,cal,x,y){const s=slug(map),k=calKey(s,cal.id);
+  const doc={map:s,obj:'cal-'+cal.id,task:'calibration',x,y,gx:+cal.gx,gz:+cal.gz,by:S.meId||'',at:Date.now()};
+  S.markBy[k]=doc;S.marks=S.marks.filter(m=>m.id!==k).concat([{id:k,...doc}]);S.note='';render();
+  try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That point could not be saved ('+(err&&err.code||'error')+').';render()}}
+function armCalShot(name,map){const p=parseShot(name);
+  if(!p){S.note='That screenshot has no position in its name. Use one taken in raid with Print Screen, not renamed.';render();return}
+  S.quick=null;S.marking={map,cal:{id:'shot-'+Date.now().toString(36),gx:p.x,gz:p.z},d:`Tap exactly where you stood for that screenshot (it must be from ${map})`};render()}
+if(window.squadNative&&window.squadNative.extracts)window.squadNative.extracts().then(x=>{S.ext=x||{};render()},e=>{S.extErr='Extract positions could not be loaded from Tarkov.dev ('+String(e&&e.message||e).slice(0,80)+'). Use screenshots, or try again later.';render()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,map=S.mapv.map,s=slug(map);
+  if(a==='calex'){const ex=(S.ext[s]||[]).find(x=>x.id===id);if(!ex)return;S.quick=null;S.marking={map,cal:{id:'ex-'+ex.id,gx:ex.x,gz:ex.z},d:`Tap the ${ex.label} extract`};render();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
+  else if(a==='calall'){S.calAll=!S.calAll;render()}
+  else if(a==='calclear'){S.marks=S.marks.filter(m=>m.id!==id);delete S.markBy[id];render();try{await S.db.doc('marks/'+id).delete()}catch(err){S.note='That point could not be removed ('+(err&&err.code||'error')+').';render()}}
+  else if(a==='calshot'){const nb=D.shotDir?await newestShot().catch(()=>null):null;if(!nb){S.note='No in-raid screenshots found yet. Press Print Screen during a raid first.';render();return}
+    const mins=Math.round((Date.now()-nb.t)/60000);armCalShot(nb.n,map);if(mins>=15&&S.marking){S.marking.d+=` · that screenshot is ${mins} minutes old`;render()}}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='calShotIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';armCalShot(f.name,S.mapv.map)}});
 
 /* ---------- boot ---------- */
 async function loadBuiltin(){

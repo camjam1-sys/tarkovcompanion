@@ -19,4 +19,5 @@ contextBridge.exposeInMainWorld('squadNative', {
   registerHotkey: call('hotkey:register'),
   notify: call('notify'),
   setIcon: call('icon:set'),
+  extracts: call('tarkovdev:extracts'),
 });

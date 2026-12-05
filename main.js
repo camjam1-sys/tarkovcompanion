@@ -110,6 +110,34 @@ ipcMain.handle('tt:fetch', async (_e, url, token) => {
   return r.text();
 });
 
+// ---------- extract positions from Tarkov.dev (for lining up maps), cached for a week ----------
+const prettyExtract = (n) => String(n || '').replace(/^ex_[a-z]+_/i, '').replace(/^(pmc|scav|shared|coop)_/i, '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+ipcMain.handle('tarkovdev:extracts', async () => {
+  const file = path.join(app.getPath('userData'), 'extracts.json');
+  try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (Date.now() - c.at < 7 * 864e5 && c.maps) return c.maps; } catch { /* none cached */ }
+  const get = async (u) => { const r = await net.fetch(u); if (!r.ok) throw new Error('Tarkov.dev answered ' + r.status); return r.json(); };
+  const [mj, lj] = await Promise.all([get('https://json.tarkov.dev/regular/maps'), get('https://json.tarkov.dev/regular/maps_en').catch(() => ({}))]);
+  const L = (lj && (lj.data || lj)) || {};
+  const raw = (mj && mj.data && mj.data.maps) || {};
+  const out = {};
+  for (const m of Object.values(raw)) {
+    let slug = String(m.normalizedName || '');
+    if (slug === 'ground-zero-21' || slug === 'ground-zero-tutorial') slug = 'ground-zero';
+    if (slug === 'night-factory') slug = 'factory';
+    if (!slug || (out[slug] && out[slug].length)) continue;
+    const seen = new Set(), list = [];
+    for (const e of Array.isArray(m.extracts) ? m.extracts : []) {
+      const p = e && e.position; if (!p || !isFinite(p.x) || !isFinite(p.z)) continue;
+      const label = String(L[e.name] || L[e.name + ' Name'] || prettyExtract(e.name)).slice(0, 60);
+      const key = label.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
+      list.push({ id: String(e.id || e.name).replace(/[^\w-]/g, '').slice(0, 48), label, x: +p.x, z: +p.z, faction: String(e.faction || '') });
+    }
+    out[slug] = list;
+  }
+  try { await fs.promises.writeFile(file, JSON.stringify({ at: Date.now(), maps: out })); } catch { /* not fatal */ }
+  return out;
+});
+
 // ---------- window, hotkey, notifications, icon ----------
 ipcMain.handle('win:isOverlay', () => !!cfg.overlay);
 ipcMain.handle('win:setOverlay', (_e, on) => setOverlay(on));

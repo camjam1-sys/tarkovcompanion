@@ -98,7 +98,7 @@
     marks: { every: 30000, async load() {
       return fail(await sb.from('marks').select('map,objective_id,quest_id,points,confirmed,created_by')).map((r) => {
         const pts = (Array.isArray(r.points) ? r.points : []).filter((p) => p && isFinite(p.x) && isFinite(p.y)); const p0 = pts[0] || { x: 0, y: 0 };
-        return { id: slug(r.map) + '--' + r.objective_id, data: { map: slug(r.map), obj: r.objective_id, task: r.quest_id, x: +p0.x, y: +p0.y, ...(p0.r != null ? { r: +p0.r } : {}), ...(pts.length > 1 ? { pts } : {}), by: r.created_by || '', confirmed: r.confirmed !== false } };
+        return { id: slug(r.map) + '--' + r.objective_id, data: { map: slug(r.map), obj: r.objective_id, task: r.quest_id, x: +p0.x, y: +p0.y, ...(p0.r != null ? { r: +p0.r } : {}), ...(pts.length > 1 ? { pts } : {}), ...(p0.gx != null ? { gx: +p0.gx, gz: +p0.gz } : {}), by: r.created_by || '', confirmed: r.confirmed !== false } };
       });
     } },
     plans: { every: 15000, async load() {
@@ -120,7 +120,7 @@
     } },
     positions: { every: 4000, async load() {
       const r = await sb.from('positions').select('user_id,map,x,y,z,fx,fz,name,updated_at');
-      if (r.error) { posMissing = true; return []; }
+      if (r.error) { posMissing = true; return local.myPos && me ? [{ id: me, data: local.myPos }] : []; } // server not updated yet: keep your own dot
       posMissing = false;
       return r.data.map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at) } }));
     } },
@@ -145,7 +145,7 @@
         const i = id.indexOf('--'); const map = mapName(id.slice(0, i)), obj = id.slice(i + 2);
         if (op === 'delete') { fail(await sb.from('marks').delete().eq('map', map).eq('objective_id', obj)); break; }
         const src = Array.isArray(d.pts) && d.pts.length ? d.pts : [{ x: d.x, y: d.y, ...(d.r != null ? { r: d.r } : {}) }];
-        const points = src.map((p) => ({ x: +p.x, y: +p.y, ...(p.r != null ? { r: +p.r } : (d.r != null ? { r: +d.r } : {})) }));
+        const points = src.map((p) => ({ x: +p.x, y: +p.y, ...(p.r != null ? { r: +p.r } : (d.r != null ? { r: +d.r } : {})), ...(d.gx != null && src.length === 1 ? { gx: +d.gx, gz: +d.gz } : {}) }));
         fail(await sb.from('marks').upsert({ map, objective_id: obj, quest_id: d.task || objQuest.get(obj) || '', points, confirmed: d.confirmed !== false, created_by: me, updated_at: now }, { onConflict: 'map,objective_id' }));
         break;
       }
@@ -182,7 +182,12 @@
       case 'positions': {
         if (id !== me) throw Object.assign(new Error('not yours'), { code: 'permission_denied' });
         const r = await sb.from('positions').upsert({ user_id: me, map: d.map || '', x: +d.x || 0, y: +d.y || 0, z: +d.z || 0, fx: +d.fx || 0, fz: +d.fz || 0, name: String(d.name || '').slice(0, 40), updated_at: new Date(+d.at || 0).toISOString() });
-        if (r.error) throw Object.assign(new Error(r.error.message), { code: posMissing ? 'squad server not updated yet' : (r.error.code || 'error') });
+        if (r.error) {
+          if (!posMissing) throw Object.assign(new Error(r.error.message), { code: r.error.code || 'error' });
+          local.myPos = { map: d.map || '', x: +d.x || 0, y: +d.y || 0, z: +d.z || 0, fx: +d.fx || 0, fz: +d.fz || 0, name: String(d.name || ''), at: +d.at || 0 };
+          refresh(c);
+          throw Object.assign(new Error('positions table missing'), { code: 'only you can see it until the squad server update' });
+        }
         break;
       }
       case 'tt': local.tt = { ...(local.tt || {}), [id]: d }; break;
