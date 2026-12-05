@@ -58,7 +58,7 @@
       segs.forEach((sg) => {
         for (let i = 0; i < sg.length; i++) for (let j = i; j < Math.min(sg.length, i + 5); j++) {
           const part = sg.slice(i, j + 1);
-          out.push({ text: part.map((w) => w.text).join(' '), dark: part.every((w) => w.dark), tip: part.every((w) => w.tip), x0: part[0].x0, x1: part[part.length - 1].x1, y0: Math.min(...part.map((w) => w.y0)), y1: Math.max(...part.map((w) => w.y1)), whole: i === 0 && j === sg.length - 1 });
+          out.push({ text: part.map((w) => w.text).join(' '), dark: part.every((w) => w.dark), tip: part.every((w) => w.tip), x0: part[0].x0, x1: part[part.length - 1].x1, y0: Math.min(...part.map((w) => w.y0)), y1: Math.max(...part.map((w) => w.y1)), whole: i === 0 && j === sg.length - 1, one: i === j });
         }
       });
     });
@@ -96,6 +96,9 @@
     for (const ws of passes) for (const c of candidates(ws, cell)) {
       const t = norm(c.text); if (t.length < 2) continue;
       const exact = idx.short.get(t);
+      // very short names ("SS" is the Aimpoint Standard Spacer) turn up inside other text all the time: a 1-2 letter
+      // name only counts as a label standing on its own, a 3 letter one only as a single word read on its own
+      if (exact && (t.length <= 2 ? !c.whole : t.length === 3 ? !c.one : false)) continue;
       const f = exact ? { items: exact, sim: 1 } : t.length >= 5 ? lookup(idx, c.text, 'short') : null;
       if (!f || f.sim < 0.84) continue;
       const it = f.items[0], right = c.x1 + 1 * k, top = c.y0 - 4 * k;

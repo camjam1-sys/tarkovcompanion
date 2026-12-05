@@ -523,10 +523,11 @@ function setup(boardGetter) {
     if (!img || img.isEmpty()) return null;
     return readExtracts(img);
   });
-  ipcMain.handle('shot:menu', async (_e, src) => {
+  ipcMain.handle('shot:menu', async (_e, src, opts) => {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return null;
+    if (opts && opts.raid) return readInventoryOpen(img); // in raid only the inventory can be open: one small read
     const tr = await readTraders(img);
     if (tr) { const q = await readQuestPage(img).catch(() => null); if (q) tr.quest = q; return tr; }
     return (await readHideout(img)) || readInventoryOpen(img);

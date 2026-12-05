@@ -238,6 +238,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .geoov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}.geoov .gedge{fill:none;stroke:#3fa9f5;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:6 4}.geoov .gbld{fill:#3fa9f522;stroke:#3fa9f5;stroke-width:1.5;vector-effect:non-scaling-stroke}.calguess{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);border:2px dashed #3fa9f5;border-radius:50%;pointer-events:none;z-index:6;box-shadow:0 0 0 2px #0006}
+.sqpos.ghost{opacity:.4;pointer-events:none}.sqpos.ghost *{pointer-events:none}
 .calpt.bad{border-color:#e0533d}.calpt.worst{border-color:#e0533d;border-width:3px;box-shadow:0 0 0 2px #000a,0 0 0 6px #e0533d66}.offtag{font-size:12px;color:var(--muted,#888);margin-left:6px}.offtag.bad{color:#c0392b;font-weight:600}li.caloff{background:#e0533d14}
 .calpt{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000a;pointer-events:none;z-index:5}
 .calpt::before,.calpt::after{content:'';position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}.calpt::before{width:2px;height:30px}.calpt::after{width:30px;height:2px}
@@ -641,7 +642,7 @@ function vMaps(setup=false){
     if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)).forEach(m=>areasOf(m).forEach(p=>{
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
-    marks+=posMarks(map,fit,ps);
+    marks+=posMarks(map,fit,ps,setup);
     if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit);else{if(S.showEx)marks+=exMarks(s,fit);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
@@ -650,7 +651,7 @@ function vMaps(setup=false){
   const armBar=arm?`<div class="arm-bar"><span style="flex:1">${arm.note?'Tap the map to drop a note pin.':`${q?`<b>${q.i+1}/${q.queue.length}</b> · `:arm.cal&&S.calQ?`<b>${S.calQ.i+1}/${S.calQ.queue.length}</b> · `:arm.cal&&S.corQ?`<b>${S.corQ.i+1}/${S.corQ.list.length}</b> · `:''}${arm.area?(arm.center?'<b>Now tap the edge of the area</b> · ':'<b>Tap the centre of the area</b> · '):''}${qt?esc(qt.n)+': ':''}${esc(arm.d)}`}</span>${q?'<button class="btn sm" data-act="qskip">Skip</button>':arm.cal&&S.calQ?'<button class="btn sm" data-act="calqskip">Skip</button>':arm.cal&&S.corQ?'<button class="btn sm" data-act="corqskip">Skip</button>':''}<button class="btn sm" data-act="unarm">${q||(arm.cal&&(S.calQ||S.corQ))?'Stop':'Cancel'}</button></div>`:'';
   const zoom=ZOOMS[S.mapv.zoom]||1;
   const legend=shown.map((r,i)=>`<li><button class="lg" data-act="focus" data-id="${esc(r.t.id)}"><span class="qn" style="background:${QCOL[i%QCOL.length]}">${i+1}</span><span>${esc(r.t.n)}${reqs(r.t,false)}<br><span class="loc">${r.objs.filter(o=>onMap(r.t,o,map)).map(o=>esc(o.d)+(o.k&&o.k.length?' ('+esc(o.k.join(' or '))+')':'')).join(' · ')}</span></span></button></li>`).join('');
-  const myPos=S.positions&&S.meId&&S.positions[S.meId],canFix=!setup&&canW&&isDev()&&fit.f&&myPos&&myPos.map===map&&isFinite(+myPos.x),fixBtn=canFix?`<button class="btn sm" data-act="fixspot" title="Tap where you really are; the map lines up better around there">Fix my spot</button>`:'';
+  const myPos=S.positions&&S.meId&&S.positions[S.meId],canFix=canW&&isDev()&&fit.f&&myPos&&myPos.map===map&&isFinite(+myPos.x),fixBtn=canFix?`<button class="btn sm" data-act="fixspot" title="Tap where you really are; the map lines up better around there">Fix my spot</button>`:'';
   const fsbar=`<div class="fsbar">${D.overlay?`<select data-act="ovmap" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<b>${esc(map)}</b>`}<div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>${fixBtn}
     <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
@@ -977,13 +978,13 @@ function objPop(map){const P=S.pop;if(!P)return '';const t=S.byId.get(P.tid);con
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="popx"]')){S.pop=null;render();return}
   if(S.pop&&!e.target.closest('.objpop')&&!e.target.closest('[data-act="focus"]')&&e.target.closest('.mapin')){S.pop=null;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop=null;render()}});
-function posMarks(map,fit,ps){if(!fit.f)return '';let h='';const ar=S.ar[slug(map)]||1;
+function posMarks(map,fit,ps,setup){if(!fit.f)return '';let h='';const ar=S.ar[slug(map)]||1;
   Object.entries(S.positions).forEach(([id,p])=>{if(!p||p.map!==map||Date.now()-(+p.at||0)>POS_TTL)return;const pl=ps.find(x=>x.id===id);if(!pl)return;
     if(!inPlay(map,+p.x,+p.z,40))return;
     const [u,v]=fit.f(+p.x,+p.z);if(!(u>-.02&&u<1.02&&v>-.02&&v<1.02))return;
     const [u2,v2]=fit.f(+p.x+(+p.fx||0)*10,+p.z+(+p.fz||0)*10);const ang=Math.atan2(v2-v,(u2-u)*ar)*180/Math.PI+90;
     const pf=floorAt(map,p.y,p.x,p.z),off=pf&&pf.k!==curFloor(map);
-    h+=`<span class="sqpos${Date.now()-p.at>10*60000?' old':''}${off?' offfloor':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${pl.color};--a:${ang.toFixed(0)}deg" title="${esc(pname(pl))} · ${esc(ago(p.at))}${pf?' · '+esc(pf.n):''}"><i></i><b>${esc(pname(pl).slice(0,1).toUpperCase())}</b>${pf&&floorsOf(map)?`<em>${esc(pf.s)}</em>`:''}</span>`});
+    h+=`<span class="sqpos${Date.now()-p.at>10*60000?' old':''}${off?' offfloor':''}${setup?' ghost':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${pl.color};--a:${ang.toFixed(0)}deg" title="${esc(pname(pl))} · ${esc(ago(p.at))}${pf?' · '+esc(pf.n):''}"><i></i><b>${esc(pname(pl).slice(0,1).toUpperCase())}</b>${pf&&floorsOf(map)?`<em>${esc(pf.s)}</em>`:''}</span>`});
   return h}
 function posBar(map,fit,ps){
   const rows=Object.entries(S.positions).filter(([id,p])=>p&&Date.now()-(+p.at||0)<POS_TTL).map(([id,p])=>{const pl=ps.find(x=>x.id===id);return pl?`<span class="chk">${dotOf(pl)}${esc(pname(pl))}: ${esc(p.map)} · ${esc(ago(p.at))}</span>`:''}).join('');
@@ -1102,9 +1103,12 @@ async function newestShot(){const names=(await D.api.fs.readdir(D.shotDir)).filt
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b||b.n===D.lastShot)return;const first=D.lastShot===undefined;D.lastShot=b.n;
   if(first||Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;
-  // screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
-  if(await readMenuShot(D.shotDir+'/'+b.n))return;
-  const map=D.raidMap||S.mapv.map;if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(D.shotDir+'/'+b.n,map)}
+  const path=D.shotDir+'/'+b.n,map=D.raidMap||S.mapv.map;
+  // in raid: show and share your position straight away, then check for an open inventory (the only menu you can have there)
+  if(D.inRaid){if(map&&D.sync.pos)sharePos(map,p);readMenuShot(path,true);readExtractsFrom(path,map);return}
+  // out of raid, screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
+  if(await readMenuShot(path))return;
+  if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(path,map)}
 async function scanOldLogs(){if(!D.logDir){D.status='Set the Logs folder first.';render();return}
   D.status='Reading past game logs…';render();let found=[],n=0;
   try{for(const folder of await logFolders()){const dir=D.logDir+'/'+folder;
@@ -1114,8 +1118,9 @@ async function scanOldLogs(){if(!D.logDir){D.status='Set the Logs folder first.'
 async function startSync(){if(D.on)return;D.on=true;
   try{D.logDir=await findLogDir();D.shotDir=await findShotDir();if(D.shotDir){const b=await newestShot().catch(()=>null);if(b){D.lastShot=b.n;if(Date.now()-b.t<3*60000){const p=parseShot(b.n);if(p&&(D.raidMap||S.mapv.map))sharePos(D.raidMap||S.mapv.map,p)}}}}
   catch(e){D.status='Game files could not be read: '+(e&&e.message||e)}
-  const tick=async()=>{try{await tickLogs()}catch(e){}try{await tickShots()}catch(e){}};
-  tick();D.iv=setInterval(tick,4000);
+  // logs every 4 s; screenshots every 1.5 s on their own, so a slow log read never holds up your position
+  const tick=async()=>{try{await tickLogs()}catch(e){}};let shotBusy=false;const tickS=async()=>{if(shotBusy)return;shotBusy=true;try{await tickShots()}catch(e){}shotBusy=false};
+  tick();tickS();D.iv=setInterval(tick,4000);D.ivS=setInterval(tickS,1500);
   const ttTick=()=>{if(D.tt.auto&&LS.get('tsb-tttoken'))ttSync()};setTimeout(ttTick,4000);D.ttIv=setInterval(ttTick,5*60000);render()}
 
 /* ---- window, overlay, hotkey, icon ---- */
@@ -1448,8 +1453,8 @@ function applyQuestShot(q){const n=x=>StashMatch.norm(String(x));const a=n(q.tit
   if(!best||bs<.82)return;
   if(q.state==='completed'&&!meSets.done.has(best.id)){applyQuests([[best.id,'successMessageText',Date.now()]]);S.note=`From your screenshot: ${best.n} is completed.`;render()}
   else if(q.state==='started'){applyQuests([[best.id,'startedMessageText',Date.now()]])}}
-async function readMenuShot(path){if(!N2||!N2.shotMenu)return;
-  try{const r=await N2.shotMenu(path);if(r&&r.kind==='hideout')return (await applyHideoutShot(r))||1;
+async function readMenuShot(path,raid){if(!N2||!N2.shotMenu)return;
+  try{const r=await N2.shotMenu(path,raid?{raid:true}:undefined);if(r&&r.kind==='hideout')return (await applyHideoutShot(r))||1;
     // inventory open: this screenshot is for sorting loot, not your position
     if(r&&r.kind==='inventory'){if(LS.get('tsb-autoinv')!==false){if(D.inRaid){SB.mode='raid'}setFs(false);if(view()!=='stash')location.hash='#stash';const n=path.split('/').pop();setTimeout(()=>scanStash(path,`${n} · just now`),300)}return 1}if(!r||r.kind!=='traders')return;if(r.quest)applyQuestShot(r.quest);const saved=tradersSaved(),got=[];
     r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null||t.ll){saved[t.name]={rep:v!=null?v:(saved[t.name]||{}).rep,ll:t.ll||null,at:Date.now()};got.push(`${t.name} ${v!=null?v:'?'}${t.ll?' (LL'+t.ll+')':''}`)}});
