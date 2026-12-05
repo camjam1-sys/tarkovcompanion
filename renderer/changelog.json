@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05d",
+    "title": "Updates you can see",
+    "items": [
+      "The app checks for updates when it opens and every 30 minutes, and downloads them in the background.",
+      "When one is ready, an Update button appears next to the version number at the top right. Press it to restart into the new version (or it installs the next time you quit)."
+    ]
+  },
+  {
     "id": "2026-12-05c",
     "title": "Cleaner settings, game edition, better stash reading",
     "items": [

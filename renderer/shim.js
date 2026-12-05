@@ -81,6 +81,13 @@
     b.onclick = async () => { await sb.auth.signOut(); localStorage.removeItem('tsb-me'); location.reload(); };
     const slot = document.querySelector('.me'); if (slot) { slot.appendChild(b); ['tsbVer', 'tsbExit'].forEach((id) => { const el = document.getElementById(id); if (el) slot.appendChild(el); }); } // version and Exit stay at the far right
   }
+  /* updates: when a new version has downloaded, offer a restart next to the version */
+  if (N && N.onUpdate) {
+    const show = (d) => { if (!d || d.state !== 'ready') return; const put = () => { const slot = document.querySelector('.me'); if (!slot) return setTimeout(put, 500);
+      let b = document.getElementById('tsbUpd'); if (!b) { b = document.createElement('button'); b.id = 'tsbUpd'; b.type = 'button'; b.className = 'btn sm pri'; b.onclick = () => N.updateInstall(); const v = document.getElementById('tsbVer'); slot.insertBefore(b, v || null); }
+      b.textContent = 'Update to v' + String(d.version || '').replace(/[^\w.-]/g, '') + ': restart'; b.title = 'The new version has downloaded. Restart the app to install it.'; }; put(); };
+    N.onUpdate(show); if (N.updateGet) N.updateGet().then(show).catch(() => {});
+  }
   /* app version, top right */
   if (N && N.version) N.version().then((v) => {
     const put = () => { const slot = document.querySelector('.me'); if (!slot) return setTimeout(put, 300);

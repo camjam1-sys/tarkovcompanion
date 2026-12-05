@@ -163,6 +163,7 @@ ipcMain.handle('tarkovdev:extracts', async () => {
 });
 
 // ---------- window, hotkey, notifications, icon ----------
+let updReady = null;
 ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('app:quit', () => { quitting = true; app.quit(); });
 ipcMain.handle('win:isOverlay', () => !!cfg.overlay);
@@ -213,6 +214,17 @@ app.whenReady().then(() => {
   win = createWindow();
   stash.setup(() => (win && !win.isDestroyed() ? win : null));
   if (app.isPackaged) {
-    try { require('electron-updater').autoUpdater.checkForUpdatesAndNotify().catch(() => {}); } catch { /* updater missing */ }
+    try {
+      const { autoUpdater } = require('electron-updater');
+      autoUpdater.autoInstallOnAppQuit = true;
+      const tell = (d) => { if (win && !win.isDestroyed()) win.webContents.send('update:state', d); };
+      autoUpdater.on('update-available', (i) => tell({ state: 'downloading', version: i && i.version }));
+      autoUpdater.on('update-downloaded', (i) => { updReady = i && i.version; tell({ state: 'ready', version: updReady }); });
+      autoUpdater.on('error', () => tell({ state: 'error' }));
+      const check = () => autoUpdater.checkForUpdates().catch(() => {});
+      check(); setInterval(check, 30 * 60000);
+      ipcMain.handle('update:install', () => { if (updReady) { quitting = true; autoUpdater.quitAndInstall(true, true); } });
+      ipcMain.handle('update:get', () => (updReady ? { state: 'ready', version: updReady } : null));
+    } catch { /* updater missing */ }
   }
 });
