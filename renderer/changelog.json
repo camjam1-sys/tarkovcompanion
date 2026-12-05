@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-05z",
+    "title": "Stash: items checked by picture, and faster reading",
+    "items": [
+      "Each item the Stash tab finds is now compared with its real picture from Tarkov.dev, not just its label. Items with look-alike short names are told apart by how they look, rotated items get the right shape, and a short label that doesn't match the picture under it is dropped.",
+      "Item pictures are downloaded once and kept on your computer, so later scans don't wait for them.",
+      "Screenshots are read with several readers side by side, so a full stash reads roughly 2–3 times faster on most computers."
+    ]
+  },
+  {
     "id": "2026-12-05y",
     "title": "Read your Tasks screen",
     "items": [

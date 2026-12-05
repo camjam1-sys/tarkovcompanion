@@ -1560,9 +1560,42 @@ const SB={res:null,busy:false,err:'',filter:'all',pick:null,from:''};
 async function newestAnyShot(){if(!D.shotDir)return null;const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;render();
-  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height})&&!(r.skip||[]).some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});SB.items=planStash(StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside))}
+  try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height})&&!(r.skip||[]).some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});SB.items=planStash(await iconCheck(StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside),r))}
   catch(e){SB.err='That screenshot could not be read ('+String(e&&e.message||e).slice(0,120)+').'}
   SB.busy=false;render()}
+/* ---------- icon check: compare each found item's patch of the screenshot with Tarkov.dev's picture of every item
+   that could match (same short name; both ways round), keep the best-looking one, and drop finds that look nothing like it ---------- */
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const ICONS=new Map();
+function patchSig(src,sx,sy,sw,sh,wc,hc,rot){const px=wc*hc>24?4:8,W=wc*px,H=hc*px,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+  g.imageSmoothingQuality='high';if(rot){g.translate(W,0);g.rotate(Math.PI/2);g.drawImage(src,sx,sy,sw,sh,0,0,H,W)}else g.drawImage(src,sx,sy,sw,sh,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data,v=[],col=[0,0,0];let n=0;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(y<px*.3)continue; // the label strip along the top row
+    const i=(y*W+x)*4;v.push(.299*d[i]+.587*d[i+1]+.114*d[i+2]);col[0]+=d[i];col[1]+=d[i+1];col[2]+=d[i+2];n++}
+  const m=v.reduce((a,b)=>a+b,0)/(v.length||1),sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length||1))||1;
+  return {g:v.map(x=>(x-m)/sd),c:col.map(x=>x/(n||1))}}
+function sigScore(a,b){if(!a||!b||a.g.length!==b.g.length)return -1;let t=0;for(let i=0;i<a.g.length;i++)t+=a.g[i]*b.g[i];const ncc=t/a.g.length;
+  const cd=Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1],a.c[2]-b.c[2])/441;return .75*ncc+.25*(1-cd)}
+async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)return found;
+  try{const shot=await loadImg(r.image),cell=r.cell,norm=x=>StashMatch.norm(String(x));
+    const cands=f=>{const same=ST.idx.short.get(norm(f.text))||[];return [...new Map([f.item,...(f.alts||[]),...same].filter(Boolean).map(it=>[it.id,it])).values()].slice(0,6)};
+    const need=[...new Set(found.flatMap(f=>cands(f).map(it=>it.id)))].filter(id=>!ICONS.has(id));
+    if(need.length){const got=await N2.iconsGet(need);await Promise.all(Object.entries(got||{}).map(async([id,url])=>{try{ICONS.set(id,url?await loadImg(url):null)}catch(e){ICONS.set(id,null)}}))}
+    const out=[];
+    for(const f of found){const ax=f.x1,ay=f.y0;let best=null,cur=null;
+      for(const it of cands(f)){const ic=ICONS.get(it.id);if(!ic)continue;
+        for(const rot of it.w!==it.h?[false,true]:[false]){const wc=rot?it.h:it.w,hc=rot?it.w:it.h;if(wc*hc>60)continue;
+          const x0=ax-wc*cell,y1=ay+hc*cell;if(x0<-2||y1>shot.naturalHeight+2)continue;
+          const sc=sigScore(patchSig(shot,x0,ay,wc*cell,hc*cell,wc,hc,false),patchSig(ic,0,0,ic.naturalWidth,ic.naturalHeight,wc,hc,rot));
+          const o={it,rot,wc,hc,sc};if(!best||sc>best.sc)best=o;if(it===f.item&&!!rot===!!f.rotated)cur=o}}
+      if(!best){out.push(f);continue}
+      f.iconScore=+best.sc.toFixed(2);
+      // a short label whose picture looks nothing like the item was a misread ("SS" inside other text)
+      if(best.sc<.3&&norm(f.text).length<=3)continue;
+      if(!f.sizeGuess&&(best.it!==f.item||!!best.rot!==!!f.rotated)&&(!cur||best.sc>cur.sc+.05)){
+        Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y0:ay,y1:ay+best.hc*cell,iconFix:true})}
+      out.push(f)}
+    return out}catch(e){return found}}
 /* keep only as many of each item as quests and the hideout still need; the rest get a sell verdict */
 function planStash(found){const used={};return found.map(f=>{let j=judgeItem(f.item);const n=j.needN||0;
   if(j.verdict==='KEEP'){used[f.item.id]=(used[f.item.id]||0)+1;if(used[f.item.id]>n)j={...judgeItem(f.item,{noNeeds:true}),extra:true}}

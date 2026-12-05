@@ -20,6 +20,18 @@ async function reader() {
   ocrReady = true;
   return ocrWorker;
 }
+/* the stash read runs many passes; a few readers side by side do them several at a time */
+let stashPool = null;
+async function readerPool() {
+  if (stashPool) return stashPool;
+  const { createWorker, PSM } = require('tesseract.js');
+  const n = Math.max(2, Math.min(4, (require('os').cpus() || []).length - 1));
+  const ws = [await reader()];
+  for (let i = 1; i < n; i++) { const w = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') }); await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT }); ws.push(w); }
+  let next = 0;
+  stashPool = { size: ws.length, all: ws, pick: () => ws[next++ % ws.length] };
+  return stashPool;
+}
 function wordsOf(data) {
   if (Array.isArray(data.words) && data.words.length) return data.words;
   const out = [];
@@ -405,9 +417,9 @@ function popWindows(img, cell) {
 async function readStashShot(img, shorts) {
   const { width: W, height: H } = img.getSize();
   if (!W || !H) throw new Error('that picture could not be opened');
-  const k = H / 1080, cell = 63 * k, w = await reader(), known = new Set(shorts || []);
+  const k = H / 1080, cell = 63 * k, P = await readerPool(), known = new Set(shorts || []);
   const read = async (box, f, treat) => {
-    const { data } = await w.recognize(prep(img.crop(box), f, treat), {}, { text: true, blocks: true });
+    const { data } = await P.pick().recognize(prep(img.crop(box), f, treat), {}, { text: true, blocks: true });
     return wordsOf(data).filter((x) => x && x.text && String(x.text).trim() && (x.confidence == null || x.confidence > 30))
       .map((x) => ({ text: String(x.text).trim(), x0: box.x + x.bbox.x0 / f, y0: box.y + x.bbox.y0 / f, x1: box.x + x.bbox.x1 / f, y1: box.y + x.bbox.y1 / f }));
   };
@@ -415,11 +427,12 @@ async function readStashShot(img, shorts) {
   // except the game's own menus, tabs and bars, the equipment slots, pouch, special slots and quick-use bar.
   const wins = popWindows(img, cell);
   const regions = wins.length ? wins : [{ x: 0, y: Math.round(0.07 * H), width: W, height: Math.round(0.89 * H), kind: 'screen' }];
-  let coarse = [];
+  const strips = [];
   for (const R of regions) for (let y = R.y; y < R.y + R.height; y += 3 * cell) {
     const h = Math.round(Math.min(4 * cell, R.y + R.height - y)); if (h < 8) break;
-    coarse.push(...(await read({ x: R.x, y: Math.round(y), width: R.width, height: h }, 2.5 / k, 'a')));
+    strips.push({ x: R.x, y: Math.round(y), width: R.width, height: h });
   }
+  let coarse = (await Promise.all(strips.map((b) => read(b, 2.5 / k, 'a')))).flat();
   const skip = wins.length ? [] : StashMatch.chromeSkips(coarse, cell);
   const skipped = (x) => { const cx = (x.x0 + x.x1) / 2, cy = (x.y0 + x.y1) / 2; return skip.some((r) => cx >= r.x && cx <= r.x + r.width && cy >= r.y && cy <= r.y + r.height); };
   coarse = coarse.filter((x) => !skipped(x));
@@ -434,17 +447,17 @@ async function readStashShot(img, shorts) {
     if (!g) groups.push((g = { ph, ri, xs: [], ys: [] }));
     g.xs.push(x.x1); g.ys.push(top);
   }
-  const bandsA = [], bandsB = [];
+  const bands = [];
   for (const g of groups) {
     if (g.xs.length < 2) continue;
     const R = regions[g.ri] || { x: 0, y: 0, width: W, height: H };
     const x0 = Math.max(R.x, Math.min(...g.xs) - 4 * cell), x1 = Math.min(R.x + R.width, Math.max(...g.xs) + cell);
     for (let t = Math.min(...g.ys) - 2 * cell; t <= Math.max(...g.ys) + 3 * cell; t += cell) {
       if (t < R.y || t + 17 * k >= Math.min(H, R.y + R.height)) continue;
-      const box = { x: Math.round(x0), y: Math.round(t + k), width: Math.round(x1 - x0), height: Math.round(16 * k) };
-      bandsA.push(...(await read(box, 3 / k, 'a'))); bandsB.push(...(await read(box, 3 / k, 'b')));
+      bands.push({ x: Math.round(x0), y: Math.round(t + k), width: Math.round(x1 - x0), height: Math.round(16 * k) });
     }
   }
+  const [bandsA, bandsB] = await Promise.all(['a', 'b'].map(async (tr) => (await Promise.all(bands.map((b) => read(b, 3 / k, tr)))).flat()));
   return { W, H, cell, regions, skip, passes: [coarse, bandsA.filter((x) => !skipped(x)), bandsB.filter((x) => !skipped(x))], image: 'data:image/jpeg;base64,' + img.toJPEG(85).toString('base64') };
 }
 
@@ -559,9 +572,31 @@ async function stashData(mode) {
   }
 }
 
+/* ---------- item pictures (Tarkov.dev's stash-grid images), downloaded once and kept in userData/icons ---------- */
+const iconMem = new Map();
+async function itemIcon(id) {
+  if (!/^[a-f0-9]{24}$/.test(id)) return null;
+  if (iconMem.has(id)) return iconMem.get(id);
+  const dir = path.join(app.getPath('userData'), 'icons'), file = path.join(dir, id + '.webp');
+  let buf = null;
+  try { buf = await fs.promises.readFile(file); } catch { /* not yet */ }
+  if (!buf) {
+    try { const r = await net.fetch(`https://assets.tarkov.dev/${id}-grid-image.webp`); if (r.ok) { buf = Buffer.from(await r.arrayBuffer()); await fs.promises.mkdir(dir, { recursive: true }); await fs.promises.writeFile(file, buf); } } catch { /* offline */ }
+  }
+  const url = buf ? 'data:image/webp;base64,' + buf.toString('base64') : null;
+  if (url) { if (iconMem.size > 600) iconMem.clear(); iconMem.set(id, url); }
+  return url;
+}
+async function itemIcons(ids) {
+  const list = [...new Set((Array.isArray(ids) ? ids : []).map(String))].slice(0, 600), out = {};
+  for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(async (id) => { out[id] = await itemIcon(id); }));
+  return out;
+}
+
 function setup(boardGetter) {
   getBoard = boardGetter;
   ipcMain.handle('stash:data', (_e, mode) => stashData(mode));
+  ipcMain.handle('icons:get', (_e, ids) => itemIcons(ids));
   ipcMain.handle('stash:show', (_e, data) => showCard(data));
   ipcMain.handle('stash:test', async (_e, bytes, x, y) => scanAt(nativeImage.createFromBuffer(Buffer.from(bytes)), +x, +y));
   ipcMain.handle('shot:extracts', async (_e, src) => {
@@ -599,6 +634,6 @@ function setup(boardGetter) {
   ipcMain.handle('card:size', (_e, h) => placeCard(h));
   try { globalShortcut.register(HOTKEY, onHotkey); } catch { /* taken by another app */ }
 }
-function shutdown() { [ocrWorker, lineWorker, digitWorker].forEach((w) => w && w.terminate().catch(() => {})); ocrWorker = lineWorker = digitWorker = null; }
+function shutdown() { [...new Set([ocrWorker, lineWorker, digitWorker, ...(stashPool ? stashPool.all : [])])].forEach((w) => w && w.terminate().catch(() => {})); ocrWorker = lineWorker = digitWorker = null; stashPool = null; }
 
 module.exports = { setup, shutdown, HOTKEY };

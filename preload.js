@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   shotsInfo: call('shots:info'),
   shotsClean: call('shots:clean'),
   stashScanShot: call('stash:scanShot'),
+  iconsGet: call('icons:get'),
   onStashScan: (cb) => ipcRenderer.on('stash:scan', (_e, d) => cb(d)),
   // the pop-up card window
   onUpdate: (cb) => ipcRenderer.on('update:state', (_e, d) => cb(d)),
