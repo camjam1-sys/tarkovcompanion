@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zd",
+    "title": "Map edge no longer bends out of shape",
+    "items": [
+      "Fixed: after placing building corners, the map edge (and anything far from your marks) could be thrown across the picture. The local corrections around marks are now smoothed and can never be bigger than the biggest gap at any mark.",
+      "Marks far out of line with the others (over 6%) are now left out of the line-up instead of bending it, and a building's corners are checked together so one misplaced building can't hide behind its own other corners."
+    ]
+  },
+  {
     "id": "2026-12-05zc",
     "title": "Lighter in raid, quicker stash scans out of raid",
     "items": [

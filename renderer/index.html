@@ -558,7 +558,7 @@ function affine(pts){if(pts.length<3)return null;const [p,q,r]=pts;if(pts.length
   return (X,Z)=>[cu[0]*X+cu[1]*Z+cu[2],cv[0]*X+cv[1]*Z+cv[2]]}
 /* weights so that sum_j w_j*exp(-k|p_i-p_j|^2) equals the leftover at every point (tiny ridge keeps it stable) */
 const FITC=new Map(); // line-up results by the exact set of points, so redraws don't redo the maths
-function rbfSolve(P,k,col){const n=P.length;if(n>150)return null;const A=P.map((p,i)=>P.map((q,j)=>Math.exp(-((p[0]-q[0])**2+(p[1]-q[1])**2)*k)+(i===j?1e-6:0)).concat([p[col]]));
+function rbfSolve(P,k,col,lam=.05){const n=P.length;if(n>150)return null;const A=P.map((p,i)=>P.map((q,j)=>Math.exp(-((p[0]-q[0])**2+(p[1]-q[1])**2)*k)+(i===j?lam:0)).concat([p[col]]));
   for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];const d=A[c][c];if(Math.abs(d)<1e-12)return null;
     for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/d;if(f)for(let j=c;j<=n;j++)A[r][j]-=f*A[c][j]}}
   return A.map((row,i)=>row[n]/row[i])}
@@ -569,18 +569,23 @@ function fitKey(map,s){
   const bf=BASEFIT[map];if(pts.length<3&&bf&&s===slug(map)&&!S.imgs[slug(map)])return {n:pts.length,f:bf.f,err:0,base:true};
   if(pts.length<3)return {n:pts.length};
   const sig=s+'|'+pts.map(p=>p.id+':'+p.join(',')).join(';');if(FITC.has(sig))return FITC.get(sig);if(FITC.size>60)FITC.clear();
-  const f=affine(pts);if(!f)return {n:pts.length,flat:true};
-  let err=0;pts.forEach(([X,Z,u,v])=>{const [a,b]=f(X,Z);err=Math.max(err,Math.hypot(a-u,b-v))});
-  /* how far each mark sits from where all the other marks say it should be: the biggest one is the likely mistake */
-  const off={};if(pts.length>=4)pts.forEach((pt,i)=>{const g=affine(pts.filter((_,j)=>j!==i));if(g){const [a,b]=g(pt[0],pt[1]);off[pt.id]=Math.hypot(a-pt[2],b-pt[3])}});
+  const f0=affine(pts);if(!f0)return {n:pts.length,flat:true};
+  /* how far each mark sits from where all the other marks say it should be. A building's 4 corners are checked
+     together (left out as a group), or a misplaced building would hide behind its own other corners */
+  const grp=id=>{const m=/--cal-(bc-.+)-\d+$/.exec(String(id));return m?m[1]:id};
+  const off={};if(pts.length>=4){const gs=new Map();pts.forEach(p=>{const k=grp(p.id);if(!gs.has(k))gs.set(k,[]);gs.get(k).push(p)});
+    gs.forEach((own,k)=>{const g=affine(pts.filter(p=>grp(p.id)!==k));if(g)own.forEach(pt=>{const [a,b]=g(pt[0],pt[1]);off[pt.id]=Math.hypot(a-pt[2],b-pt[3])})})}
   const worst=Object.entries(off).sort((a,b)=>b[1]-a[1])[0],wid=worst&&worst[1]>.04?worst[0]:null;
-  /* Map pictures aren't perfectly to scale, so one straight-line fit is off in places. Near each mark, nudge the fit
-     toward where that mark was tapped; the nudge fades out with distance (the mark most likely wrong is left out). */
-  /* exact through every point you placed (Gaussian radial basis on what's left after the straight fit), fading out with distance */
-  let g=f;const use=pts.filter(p=>p.id!==wid).map(([X,Z,u,v])=>{const [a,b]=f(X,Z);return [X,Z,u-a,v-b]});
+  /* marks far off (over 6%, or the single worst over 4%) are left out of the line-up so they can't bend it */
+  const good=pts.filter(p=>p.id!==wid&&!(off[p.id]>.06)),f=good.length>=3&&affine(good)||f0;
+  let err=0;good.forEach(([X,Z,u,v])=>{const [a,b]=f(X,Z);err=Math.max(err,Math.hypot(a-u,b-v))});
+  /* Map pictures aren't perfectly to scale, so near each mark the straight fit is nudged toward it. The nudge is
+     smoothed (a mark a little out of line with its neighbours can't make it swing) and never bigger than the
+     biggest gap at any mark, so the map edge and other far-away parts can't be thrown across the picture. */
+  let g=f;const use=good.map(([X,Z,u,v])=>{const [a,b]=f(X,Z);return [X,Z,u-a,v-b]});
   if(pts.length>=4&&use.length){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),R=Math.max(15,.06*Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))),k=1/(2*R*R);
-    const wu=rbfSolve(use,k,2),wv=rbfSolve(use,k,3);
-    if(wu&&wv)g=(X,Z)=>{const [a,b]=f(X,Z);let du=0,dv=0;use.forEach(([x,z],i)=>{const w=Math.exp(-((X-x)**2+(Z-z)**2)*k);du+=w*wu[i];dv+=w*wv[i]});return [a+du,b+dv]}}
+    const wu=rbfSolve(use,k,2),wv=rbfSolve(use,k,3),cap=Math.max(...use.map(p=>Math.hypot(p[2],p[3])));
+    if(wu&&wv)g=(X,Z)=>{const [a,b]=f(X,Z);let du=0,dv=0;use.forEach(([x,z],i)=>{const w=Math.exp(-((X-x)**2+(Z-z)**2)*k);du+=w*wu[i];dv+=w*wv[i]});const m=Math.hypot(du,dv);if(m>cap){du*=cap/m;dv*=cap/m}return [a+du,b+dv]}}
   const res={n:pts.length,f:g,straight:f,err,src,off,worst:wid};FITC.set(sig,res);return res;
 }
 /* When the current map image went up (0 for the built-in image): marks placed before it were placed on another picture. */
@@ -704,7 +709,7 @@ function vMaps(setup=false){
     if(picks.length>=3&&canMark)calib=`<section class="step" style="margin-bottom:14px"><h3>Line up ${esc(map)} (${fit.n}/3)</h3><p class="muted" style="margin:0 0 6px">${fit.flat?'Those marks sit almost in a line. Mark a spot further away. ':''}Mark three spots by hand and the board places every other known objective on this map for you.</p>
       <ul class="lst">${picks.map(x=>`<li><span style="flex:1">${esc(x.o.d)} <span class="muted">· ${esc(x.t.n)}</span></span><button class="btn sm" data-act="arm" data-id="${esc(x.o.id)}">Mark</button></li>`).join('')}</ul></section>`}
   {const eo=setup?edgeOff(map,fit):'';if(eo)calib=`<div class="note">${esc(eo)}</div>`+calib}
-  if(setup&&fit.f&&fit.n>3&&fit.err>.04){const w=fit.worst&&S.marks.find(m=>m.id===fit.worst);calib=`<div class="note">Some marks disagree with the others (off by up to ${Math.round(fit.err*100)}% of the map).${w?` The one most likely wrong is <b>${esc(w.label||calLabel(imgKey(map),w))}</b>: it's ${Math.round(fit.off[w.id]*100)}% away from where the other marks put it (red ring on the map). <button class="btn sm" data-act="calclear" data-id="${esc(w.id)}">Remove it</button>`:' One of them may be in the wrong spot, or sits on a floor inset. Remove it under Line up below.'}</div>`+calib}
+  if(setup&&fit.f&&fit.n>3&&(fit.err>.04||fit.worst)){const w=fit.worst&&S.marks.find(m=>m.id===fit.worst),nOut=Object.values(fit.off||{}).filter(x=>x>.06).length;calib=`<div class="note">Some marks disagree with the others${nOut?` (${nOut} left out of the line-up so they can't bend it)`:''}.${w?` The one most likely wrong is <b>${esc(w.label||calLabel(imgKey(map),w))}</b>: it's ${Math.round(fit.off[w.id]*100)}% away from where the other marks put it (red ring on the map). <button class="btn sm" data-act="calclear" data-id="${esc(w.id)}">Remove it</button>`:' One of them may be in the wrong spot, or sits on a floor inset. Remove it under Line up below.'}</div>`+calib}
   const chips=maps.map(m=>`<button data-act="pickmap" data-v="${esc(m)}" aria-pressed="${m===map}">${esc(m)}</button>`).join('');
   const who=ps.map(p=>`<label class="chk"><input type="checkbox" data-act="who" data-id="${esc(p.id)}"${S.mapv.off[p.id]?'':' checked'}>${dotOf(p)}${esc(pname(p))}</label>`).join('');
   const list=listed.map(r=>{const sel=plan.has(r.t.id),i=num.get(r.t.id),col=i!=null?QCOL[i%QCOL.length]:'var(--line)';
