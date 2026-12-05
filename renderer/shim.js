@@ -79,13 +79,15 @@
     if (document.getElementById('tsbOut')) return;
     const b = document.createElement('button'); b.id = 'tsbOut'; b.className = 'btn sm'; b.textContent = 'Sign out'; b.style.marginLeft = '10px';
     b.onclick = async () => { await sb.auth.signOut(); localStorage.removeItem('tsb-me'); location.reload(); };
-    const slot = document.querySelector('.me'); if (slot) slot.appendChild(b);
+    const slot = document.querySelector('.me'); if (slot) { slot.appendChild(b); ['tsbVer', 'tsbExit'].forEach((id) => { const el = document.getElementById(id); if (el) slot.appendChild(el); }); } // version and Exit stay at the far right
   }
   /* app version, top right */
   if (N && N.version) N.version().then((v) => {
     const put = () => { const slot = document.querySelector('.me'); if (!slot) return setTimeout(put, 300);
       let el = document.getElementById('tsbVer'); if (!el) { el = document.createElement('span'); el.id = 'tsbVer'; el.className = 'appver'; slot.appendChild(el); }
-      el.textContent = 'v' + String(v).replace(/[^\w.-]/g, ''); el.title = 'App version'; };
+      el.textContent = 'v' + String(v).replace(/[^\w.-]/g, ''); el.title = 'App version';
+      if (N.quit && !document.getElementById('tsbExit')) { const x = document.createElement('button'); x.id = 'tsbExit'; x.className = 'btn sm appexit'; x.type = 'button'; x.textContent = 'Exit'; x.title = 'Close the app'; x.onclick = () => N.quit(); slot.appendChild(x); }
+      else { const x = document.getElementById('tsbExit'); if (x) slot.appendChild(x); } };
     put();
   }).catch(() => {});
   sb.auth.onAuthStateChange((_ev, session) => { onSession(session); });

@@ -172,6 +172,12 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .lg-row{display:flex;gap:8px;flex-wrap:wrap}.lg-sub{color:var(--mut);margin:0;font-size:14px}.lg-msg{min-height:1.3em;margin:0}
 #nav a[hidden]{display:none}
 .appver{margin-left:12px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.exm{position:absolute;transform:translate(-8px,-50%);z-index:3;pointer-events:auto;display:flex;align-items:center;gap:4px}
+.exm i{flex:none;width:16px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%238fe000'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%238fe000'/%3E%3Cg fill='none' stroke='%238fe000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000a)}
+.exm.scav i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%23f2c230'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%23f2c230'/%3E%3Cg fill='none' stroke='%23f2c230' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E")}
+.exm b{font:600 11px "IBM Plex Sans",sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000,0 0 1px #000;white-space:nowrap}
+.appexit{margin-left:10px}
+.appexit:hover{background:#b33a2a;border-color:#b33a2a;color:#fff}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .calpt{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000a;pointer-events:none;z-index:5}
@@ -203,7 +209,7 @@ const ago=ms=>{if(!ms)return 'never';const m=Math.round((Date.now()-ms)/60000);r
 const query=mode=>`{tasks${mode==='pve'?'(gameMode: pve)':''}{id name minPlayerLevel kappaRequired lightkeeperRequired wikiLink experience trader{name} map{name} taskRequirements{task{id} status} objectives{id type description maps{name} ...on TaskObjectiveItem{count foundInRaid items{shortName}}}}}`;
 
 const S={tasks:[],byId:new Map(),info:null,me:{name:'',lvl:1,done:[],obj:[],at:0,tt:''},meId:null,others:{},names:{},pins:[],imgs:{},
- db:null,user:null,assets:null,canWrite:true,f:{q:'',trader:'',map:'',status:'avail',kappa:false,limit:120},mapv:{map:'',off:{},all:false,zoom:0},pending:null,marking:null,setupHideEst:false,skips:{},editReq:null,over:{},quick:null,fs:false,fsLegend:false,focus:null,marks:[],markBy:{},positions:{},tt:{},ar:{},ext:{},calAll:false,plans:{},note:'',mode:'pvp',ready:false};
+ db:null,user:null,assets:null,canWrite:true,f:{q:'',trader:'',map:'',status:'avail',kappa:false,limit:120},mapv:{map:'',off:{},all:false,zoom:0},pending:null,marking:null,setupHideEst:false,skips:{},editReq:null,over:{},quick:null,fs:false,fsLegend:false,focus:null,marks:[],markBy:{},positions:{},tt:{},ar:{},ext:{},calAll:false,showEx:LS.get('tsb-showex')!==false,plans:{},note:'',mode:'pvp',ready:false};
 let meSets={done:new Set(),obj:new Set()};
 
 /* Quests the EFT wiki marks as removed or replaced (checked 30 Nov 2026). Filtered from every data source. */
@@ -441,7 +447,7 @@ function vMaps(setup=false){
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
     marks+=posMarks(map,fit,ps);
-    if(setup)marks+=calMarks(map,s,fit);
+    if(setup)marks+=calMarks(map,s,fit);else if(S.showEx)marks+=exMarks(s,fit);
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
   const arm=S.marking&&S.marking.map===map?S.marking:null;
@@ -454,7 +460,7 @@ function vMaps(setup=false){
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
   const mapPart=src?`${fsbar}${armBar}<div class="mapscroll"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
-    <button class="btn" data-act="fs">Fullscreen</button>${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
+    <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
     :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*" hidden></label>${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
@@ -928,6 +934,10 @@ function calSection(map,s,fit){
    <div class="bar">${shotBtn}<label class="btn sm">Pick a screenshot<input type="file" id="calShotIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
    ${pts.length?`<h4 class="calh">Points on this map (${pts.length})</h4><ul class="lst">${pts.map(m=>`<li><span class="calpt static"></span><span style="flex:1">${esc(m.label||calLabel(s,m))}</span><button class="btn sm" data-act="calclear" data-id="${esc(m.id)}">Remove</button></li>`).join('')}</ul>`:''}
   </section>`}
+function exMarks(s,fit){if(!fit.f)return '';let h='';
+  (S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;const f=/scav/i.test(e.faction)?'scav':/pmc/i.test(e.faction)?'pmc':'shared';
+    h+=`<span class="exm ${f}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(e.label)} · ${f==='shared'?'PMC and Scav':f.toUpperCase()} extract"><i></i><b>${esc(e.label)}</b></span>`});
+  return h}
 function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ex-')){const e=(S.ext[s]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
 function calMarks(map,s,fit){let h='';
   calPoints(s).forEach(m=>{h+=`<span class="calpt" style="left:${(+m.x*100).toFixed(2)}%;top:${(+m.y*100).toFixed(2)}%" title="${esc(calLabel(s,m))}"></span>`});
@@ -948,7 +958,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(a==='calshot'){const nb=D.shotDir?await newestShot().catch(()=>null):null;if(!nb){S.note='No in-raid screenshots found yet. Press Print Screen during a raid first.';render();return}
     const mins=Math.round((Date.now()-nb.t)/60000);armCalShot(nb.n,map);if(mins>=15&&S.marking){S.marking.d+=` · that screenshot is ${mins} minutes old`;render()}}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='calShotIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';armCalShot(f.name,S.mapv.map)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='exTog'){S.showEx=t.checked;LS.set('tsb-showex',S.showEx);render();return}if(t.id==='calShotIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';armCalShot(f.name,S.mapv.map)}});
 
 
 /* File pickers: the board re-renders every few seconds, which used to replace the <input> while the

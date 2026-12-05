@@ -6,6 +6,7 @@ const call = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
 contextBridge.exposeInMainWorld('squadNative', {
   platform: process.platform,
   version: call('app:version'),
+  quit: call('app:quit'),
   readdir: call('fs:readdir'),
   stat: call('fs:stat'),
   exists: call('fs:exists'),
