@@ -4,6 +4,7 @@
     "title": "Faster map updates",
     "items": [
       "Your position shows up faster: in raid the app shares it as soon as a screenshot lands, and checks for new screenshots every 1.5 seconds instead of 4.",
+      "Player markers: the tip of the arrow is now the exact spot (it used to be the middle of the circle).",
       "Map Setup: your player marker is see-through and taps go through it, so you can fine-tune right where it sits. Fix my spot is now on the full-screen Map Setup bar too.",
       "Stash: the Aimpoint Standard Spacer (short name SS) no longer turns up wherever the text reader sees \"SS\" inside other labels."
     ]
