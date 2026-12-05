@@ -5,7 +5,7 @@
     "items": [
       "When extract marks disagree, the app now names the one most likely in the wrong spot, rings it in red on the map, and gives you a button to remove it.",
       "Under Line up, each mark shows how far it is from where the other marks put it, worst first.",
-      "Building zoom: when your position is inside a big building (Customs dorms, Reserve's Dome and chess buildings, Interchange's mall, Shoreline's resort and more), the map zooms to it and shows its name, and zooms back out when you leave.",
+      "Building zoom: when your position is inside a building with upper floors, the map zooms to it and shows its name, and zooms back out when you leave. 63 buildings on Customs, Reserve, Interchange, Shoreline, Lighthouse, Streets and Ground Zero, measured from Tarkov.dev's floor plans.",
       "Fix my spot (for whoever can use Map Setup): after a screenshot in raid, tap where you really are and the map lines up better around there. Screenshot spots now count toward lining up a map, alongside extracts.",
       "Fixed: the map now zooms in on Interchange's mall floors (the mall's outline is so big the zoom used to round down to none). Building zoom is at least 2x, centred on you, and follows you as you move.",
       "Fixed: text you were typing (like your TarkovTracker token) no longer disappears, and opened sections no longer close, when the app refreshes in the background."

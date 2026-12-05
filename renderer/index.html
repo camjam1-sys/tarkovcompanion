@@ -454,7 +454,7 @@ const FLOORS={
   'the-lab':[{k:'technical',n:'Technical',s:'B',h:[-1e9,-0.9]},{k:'',n:'Main level',s:'1F',h:[-0.9,3]},{k:'2f',n:'2nd level',s:'2F',h:[3,1e9]}],
   'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'Mall 2nd floor',s:'2F',only:true,box:[[120,218],[-222,-327]]},{k:'3f',n:'Mall 3rd floor',s:'3F',only:true,box:[[120,218],[-222,-327]]}],
   'reserve':[{k:'bunkers',n:'Bunkers',s:'B',h:[-1e9,-7.27]},{k:'',n:'Surface',s:'1F',h:[-7.27,1e9]}],
-  'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-290,-250],[-110,-40]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-290,-250],[-110,-40]]}],
+  'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-364,-166],[-141,-72]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-364,-166],[-141,-72]]}],
   'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
 window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
 const floorsOf=map=>FLOORS[slug(map)]||null;
@@ -479,19 +479,31 @@ const AREAS={
 /* Buildings with several floors or lots of rooms: while your position is inside one, the map zooms to it (like the
    mall on Interchange), and zooms back out when you leave. Outlines from Tarkov.dev's interactive maps. */
 const BUILDINGS={
-  'customs':[{n:'Dorms',b:[[243,190],[165,125]]},{n:'Warehouse 17',b:[[73,57],[22,-73]]},{n:'Boiler room',b:[[126,-64],[88,-35]]},
-    {n:'Big red',b:[[-199,-90],[-223,-131]]},{n:'Dead Scav warehouse',b:[[580,-104],[532,-134]]},{n:'USEC stash',b:[[584,-46],[556,-92]]},
-    {n:'Mechanic building',b:[[116,-83],[72,-170]]},{n:'Oil rig and Panda building',b:[[279,-79],[246,-1.4]]},{n:'Switch building',b:[[356,-30],[316,-95]]},
-    {n:'Scav checkpoint',b:[[589,10],[577,-1]]},{n:'Pump building',b:[[625,-120],[599,-139]]}],
-  'reserve':[{n:'Dome',b:[[1,164],[-17,199]]},{n:'Pawns',b:[[-77,26],[-177,106]]},{n:'Black bishop',b:[[-104,-37],[-177,5]]},
-    {n:'White bishop',b:[[-47,-47],[-85,-18]]},{n:'White king',b:[[-19.91,-13],[-78,39]]},{n:'Knights',b:[[99,-50],[-2,7]]},
-    {n:'Train depot',b:[[191,-175],[137,-120]]},{n:'Checkpoint fence tower',b:[[62,59],[51,108]]}],
-  'interchange':[{n:'Mall',b:[[100,194],[-192,-313]]}],  // measured on Tarkov.dev's map: the mall's walls
-  'shoreline':[{n:'Resort',b:[[-290,-250],[-110,-40]]}],
-  'ground-zero':[{n:'Garage',b:[[117,-100],[43,190]]}]};
+  // measured from the floor plans in Tarkov.dev's map pictures (each building's upper floors, plus 3 m for the walls)
+  'customs':[{n:'Dorms (3-story)',b:[[167,145],[200,187]]},{n:'Dorms (2-story)',b:[[221,127],[242,170]]},{n:'Fortress',b:[[186,-159],[220,-95]]},
+    {n:'Crackhouse',b:[[75,-168],[93,-142]]},{n:'Skeleton',b:[[171,-31],[234,3]]},{n:'Big Red',b:[[-223,-131],[-199,-90]]},{n:'Streamer house',b:[[557,-92],[582,-46]]},
+    {n:'Warehouse 4',b:[[317,-95],[335,-52]]},{n:'Old construction',b:[[67,-20],[81,-1]]},{n:'Warehouse 7',b:[[550,-128],[573,-115]]},
+    {n:'Building by ZB-1011',b:[[599,-138],[624,-120]]},{n:'Military checkpoint',b:[[577,0],[588,10]]},{n:'Warehouse 17',b:[[22,-73],[73,57]]},{n:'Boiler',b:[[88,-64],[126,-35]]}],
+  'reserve':[{n:'Dome',b:[[-19,163],[3,200]]},{n:'White Pawn',b:[[-130,79],[-77,107]]},{n:'Black Pawn',b:[[-179,29],[-150,82]]},{n:'White King',b:[[-78,-12],[-20,40]]},
+    {n:'Black Knight',b:[[-2,-32],[29,13]]},{n:'White Knight',b:[[66,-51],[99,-11]]},{n:'White Bishop',b:[[-87,-43],[-48,-18]]},{n:'Black Bishop',b:[[-176,-36],[-105,8]]},
+    {n:'White Rook (train station)',b:[[135,-178],[192,-120]]},{n:'Garage',b:[[77,-11],[117,72]]},{n:'Mechanic',b:[[35,50],[73,71]]},{n:'Warehouse',b:[[83,-188],[139,-165]]},
+    {n:'K buildings',b:[[-4,-142],[63,-87]]},{n:'Barracks',b:[[143,-244],[171,-226]]}],
+  'interchange':[{n:'Mall',b:[[-192,-313],[100,194]]}],  // the mall's walls, read off Tarkov.dev's map
+  'shoreline':[{n:'Resort admin',b:[[-275,-154],[-229,-124]]},{n:'Resort wings',b:[[-364,-105],[-141,-72]]},{n:'Resort',b:[[-364,-166],[-141,-72]]}],
+  'lighthouse':[{n:'Chalet',b:[[-135,74],[-110,137]]},{n:'Pikes Peak resort',b:[[-103,-98],[-71,-44]]},{n:'Water treatment plant 1',b:[[26,-659],[58,-587]]},
+    {n:'Water treatment plant 2',b:[[-135,-758],[-59,-725]]},{n:'Water treatment plant 3',b:[[-203,-702],[-171,-630]]}],
+  'streets-of-tarkov':[{n:'Klimov shopping mall',b:[[-171,-83],[-16,4]]},{n:'Cardinal Bank',b:[[100,-70],[146,-13]]},{n:'Cardinal apartments',b:[[40,-155],[72,-116]]},
+    {n:'Post office',b:[[32,63],[53,163]]},{n:'Pinewood Hotel',b:[[-129,42],[-38,166]]},{n:'Kamchatskaya apartments',b:[[170,51],[193,89]]},{n:'School',b:[[180,94],[219,146]]},
+    {n:'Zmeisky apartments',b:[[100,119],[135,157]]},{n:'Chekannaya apartments',b:[[105,214],[156,238]]},{n:'Tarbank',b:[[33,200],[76,238]]},
+    {n:'Hive and the hotels',b:[[-210,220],[-83,305]]},{n:'Family market',b:[[-233,271],[-215,289]]},{n:'Building by the collapsed crane',b:[[95,273],[129,315]]},
+    {n:'Lexos',b:[[48,269],[70,326]]},{n:'Construction',b:[[189,286],[212,310]]},{n:'Concordia',b:[[131,343],[152,379]]},{n:'Building by the crash site',b:[[194,350],[278,415]]},
+    {n:'Cinema',b:[[-196,372],[-128,425]]},{n:'Razvedchikov St. building',b:[[129,439],[150,459]]}],
+  'ground-zero':[{n:'Capital Insight',b:[[92,252],[141,319]]},{n:'Tarbank',b:[[34,127],[63,163]]},{n:'Oasis',b:[[100,88],[137,120]]},{n:'Fusion',b:[[100,138],[132,207]]},
+    {n:'TerraGroup',b:[[-99,-65],[45,107]]},{n:'Nakatani',b:[[-56,308],[25,364]]},{n:'Garage',b:[[43,-100],[117,190]]}]};
+const BPAD=3,padBox=b=>[[Math.min(b[0][0],b[1][0])-BPAD,Math.min(b[0][1],b[1][1])-BPAD],[Math.max(b[0][0],b[1][0])+BPAD,Math.max(b[0][1],b[1][1])+BPAD]];
 const boxArea=b=>Math.abs(b[0][0]-b[1][0])*Math.abs(b[0][1]-b[1][1]);
 function buildingAt(map,x,z){if(x==null||z==null||!isFinite(+x)||!isFinite(+z))return null;
-  return (BUILDINGS[slug(map)]||[]).filter(d=>inBox(+x,+z,d.b)).sort((p,q)=>boxArea(p.b)-boxArea(q.b))[0]||null}
+  return (BUILDINGS[slug(map)]||[]).filter(d=>inBox(+x,+z,padBox(d.b))).sort((p,q)=>boxArea(p.b)-boxArea(q.b))[0]||null}
 const inBox=(x,z,b)=>x>=Math.min(b[0][0],b[1][0])&&x<=Math.max(b[0][0],b[1][0])&&z>=Math.min(b[0][1],b[1][1])&&z<=Math.max(b[0][1],b[1][1]);
 function floorAt(map,y,x,z){const fl=floorsOf(map);if(!fl||y==null||!isFinite(+y))return null;y=+y;
   if(x!=null&&z!=null&&isFinite(+x)&&isFinite(+z))for(const a of AREAS[slug(map)]||[]){if(y>=a.h[0]&&y<a.h[1]&&inBox(+x,+z,a.b)){const f=fl.find(q=>q.k===a.k);if(f)return a.t?{...f,s:a.t,n:a.t}:f}}
