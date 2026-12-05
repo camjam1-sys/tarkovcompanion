@@ -3,8 +3,8 @@
    The board asks for its services with squad.use(name); this file answers. */
 (() => {
   'use strict';
-  const SUPABASE_URL = 'https://c--6dfbd7f0-e5b9-4cd7-b216-8c42f5ba015a-prod.lovable.cloud';
-  const SUPABASE_KEY = 'sb_publishable_LskRUB7rFAxcEE-mFfDbHg_mXlVjJWc'; // publishable key: safe to ship in an app
+  const SUPABASE_URL = 'https://ttrzaojzxbbuihmvxytu.supabase.co'; // our own Supabase project (moved from Lovable Cloud on 2026-12-05)
+  const SUPABASE_KEY = 'sb_publishable_V-X0r-W3oVSBXauGswXhOA_-IXYo6tK'; // publishable key: safe to ship in an app
   const N = window.squadNative || null;
   const MAPS = ['Customs', 'Ground Zero', 'The Lab', 'Streets of Tarkov', 'Woods', 'Shoreline', 'Lighthouse', 'Reserve', 'Factory', 'Interchange', 'Icebreaker', 'The Labyrinth', 'Terminal'];
   const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'map';
@@ -12,7 +12,7 @@
   const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full */ } } };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tsb-auth' } });
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tsb-auth-2' } });
   let me = null, isAdmin = false, posMissing = false;
   let readyResolve; const ready = new Promise((r) => { readyResolve = r; });
 

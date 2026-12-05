@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05u",
+    "title": "New server",
+    "items": [
+      "The app now uses its own server. Sign in once with your usual email and password: your quests, map line-ups and map pictures came along.",
+      "Sharing your position on the map now works for the whole squad."
+    ]
+  },
+  {
     "id": "2026-12-05t",
     "title": "More room for the map",
     "items": [
