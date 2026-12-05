@@ -571,8 +571,12 @@ function zoomFloor(map,k,bd){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('
   if(!(u1>u0&&v1>v0))return;
   const zNow=ZOOMS[S.mapv.zoom]||1,w1=sc.scrollWidth/zNow,h1=sc.scrollHeight/zNow;
   const need=Math.min(0.9*sc.clientWidth/((u1-u0)*w1),0.9*sc.clientHeight/((v1-v0)*h1));
-  let zi=0;ZOOMS.forEach((z,i)=>{if(z<=need)zi=i});S.mapv.zoom=zi;S.mapv.autoZoom=zi>0;render();
-  const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=(u0+u1)/2*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=(v0+v1)/2*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
+  /* at least 2x, even for a big outline like Interchange's mall (fitting it whole would barely zoom) */
+  let zi=0;ZOOMS.forEach((z,i)=>{if(z<=need)zi=i});zi=Math.max(zi,Math.min(2,ZOOMS.length-1));S.mapv.zoom=zi;S.mapv.autoZoom=true;render();
+  /* centre on you when you're in the building, otherwise on the building */
+  const me=S.positions&&S.meId&&S.positions[S.meId];let cu=(u0+u1)/2,cv=(v0+v1)/2;
+  if(me&&me.map===map&&isFinite(+me.x)&&inBox(+me.x,+me.z,box)){const [a,b2]=fit.f(+me.x,+me.z);if(isFinite(a)&&isFinite(b2)){cu=Math.min(u1,Math.max(u0,a));cv=Math.min(v1,Math.max(v0,b2))}}
+  const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=cu*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=cv*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
 function zoomBy(d){const sc=$('.mapscroll');const c=sc?[(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight]:null;
   const nz=Math.max(0,Math.min(ZOOMS.length-1,S.mapv.zoom+d));if(nz===S.mapv.zoom)return;S.mapv.zoom=nz;S.mapv.autoZoom=false;render();
   const s2=$('.mapscroll');if(s2&&c){const go=()=>{s2.scrollLeft=c[0]*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=c[1]*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
@@ -939,7 +943,7 @@ async function notify(body){try{if(D.app&&D.perm.notifications==='granted')await
 /* your newest position picks the floor shown, until you pick a floor yourself (until your next position) */
 function followFloor(map,y,x,z){const s=slug(map),f=floorAt(map,y,x,z),bd=buildingAt(map,x,z);S.floor=S.floor||{};S.inBld=S.inBld||{};
   const newF=!!f&&S.floor[s]!==f.k,newB=(S.inBld[s]||'')!==(bd?bd.n:'');if(f)S.floor[s]=f.k;S.inBld[s]=bd?bd.n:'';
-  if(newF||newB)S.zoomTo={map,k:curFloor(map),b:bd}}
+  if(newF||newB||(S.mapv.autoZoom&&(bd||(f&&f.box))))S.zoomTo={map,k:curFloor(map),b:bd}}
 async function sharePos(map,p){
   if(!S.db||!S.meId){D.status='Sharing a position needs squad sync, which this view doesn\'t have.';render();return false}
   const doc={map,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),fx:+p.fx.toFixed(4),fz:+p.fz.toFixed(4),at:Date.now(),name:S.me.name.slice(0,40)};

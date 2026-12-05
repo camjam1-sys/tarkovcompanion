@@ -7,6 +7,7 @@
       "Under Line up, each mark shows how far it is from where the other marks put it, worst first.",
       "Building zoom: when your position is inside a big building (Customs dorms, Reserve's Dome and chess buildings, Interchange's mall, Shoreline's resort and more), the map zooms to it and shows its name, and zooms back out when you leave.",
       "Fix my spot (for whoever can use Map Setup): after a screenshot in raid, tap where you really are and the map lines up better around there. Screenshot spots now count toward lining up a map, alongside extracts.",
+      "Fixed: the map now zooms in on Interchange's mall floors (the mall's outline is so big the zoom used to round down to none). Building zoom is at least 2x, centred on you, and follows you as you move.",
       "Fixed: text you were typing (like your TarkovTracker token) no longer disappears, and opened sections no longer close, when the app refreshes in the background."
     ]
   },
