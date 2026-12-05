@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-05za",
+    "title": "Buildings page for admins",
+    "items": [
+      "Admins get a new Buildings page just for lining up Tarkov.dev's building outlines and map edge with the map picture: drag an outline onto its building, click it to drag single corners, and drag the orange squares onto the corners of the map's outer edge. Every drop saves.",
+      "Each building shows how far off it is, measured only against the map edge and the other placed buildings, so extracts and screenshot spots don't skew it, and moving one building doesn't shift the others while you work. The worst ones sort to the top.",
+      "Map Setup still shows the outlines, but moving them is now done on the Buildings page."
+    ]
+  },
+  {
     "id": "2026-12-05z",
     "title": "Stash: items checked by picture, and faster reading",
     "items": [

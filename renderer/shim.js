@@ -70,7 +70,7 @@
     if (me) return;
     me = session.user.id; hideLogin();
     try { const r = await sb.from('user_roles').select('role').eq('user_id', me); isAdmin = !!(r.data || []).some((x) => x.role === 'admin'); } catch { /* member */ }
-    const setupLink = () => { const a = document.querySelector('#nav a[href="#mapsetup"]'); if (a) a.hidden = !isAdmin; };
+    const setupLink = () => { document.querySelectorAll('#nav a[href="#mapsetup"],#nav a[href="#buildings"]').forEach((a) => { a.hidden = !isAdmin; }); };
     setupLink(); setTimeout(setupLink, 1500);
     addSignOut();
     readyResolve();

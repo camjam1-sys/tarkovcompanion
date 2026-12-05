@@ -249,7 +249,19 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .appexit:hover{background:#a8382a;border-color:#a8382a;color:#fff}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
-.geoov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}.geoov .gedge{fill:none;stroke:#3fa9f5;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:6 4}.geoov .gbld{fill:#3fa9f522;stroke:#3fa9f5;stroke-width:1.5;vector-effect:non-scaling-stroke}.geoov .gbld{pointer-events:visiblePainted;cursor:move}.geoov .gbld:hover{fill:#3fa9f544}.geoov .gbld.sel{fill:#3fa9f540;stroke-width:2.5}.mapin.arm .geoov .gbld,.mapin.arm .ghandle{pointer-events:none}.ghandle{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border:2px solid #fff;background:#3fa9f5;border-radius:50%;z-index:7;cursor:grab;box-shadow:0 0 0 2px #0008;touch-action:none}.calguess{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);border:2px dashed #3fa9f5;border-radius:50%;pointer-events:none;z-index:6;box-shadow:0 0 0 2px #0006}
+.bdgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}@media(max-width:900px){.bdgrid{grid-template-columns:1fr}}
+.bdgrid .mapscroll{max-height:calc(100vh - var(--navh,0px) - 150px)}
+.bdov{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none}
+.bdov .bdedge{fill:none;stroke:#f5a623;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:7 4}
+.bdov .bdpoly{fill:#3fa9f51c;stroke:#3fa9f5;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:visiblePainted;cursor:move}
+.bdov .bdpoly.todo{stroke-dasharray:4 3;stroke:#8fb8d6}.bdov .bdpoly:hover{fill:#3fa9f540}.bdov .bdpoly.sel{fill:#3fa9f540;stroke:#fff;stroke-width:2.5}
+.bdlbl{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font:600 11px system-ui;color:#fff;background:#000a;padding:1px 5px;border-radius:4px;white-space:nowrap}.bdlbl.sel{background:#3fa9f5;color:#000}
+.bdh{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border:2px solid #fff;background:#3fa9f5;border-radius:50%;z-index:7;cursor:grab;box-shadow:0 0 0 2px #0008;touch-action:none}
+.bdh.ed{background:#f5a623;border-radius:3px}.bdh.ed.todo{background:#f5a62366}
+.bdlist{list-style:none;margin:0;padding:0}.bdlist li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:5px;cursor:pointer}.bdlist li:hover{background:#ffffff0d}.bdlist li.sel{background:#3fa9f526}
+.bdlist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bdoff{font-size:12px;font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}
+.bdoff.ok{background:#7fa63b33;color:#a9d36a}.bdoff.meh{background:#d6a21e33;color:#e9c15a}.bdoff.bad{background:#c0392b40;color:#f08a7e}
+.geoov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}.geoov .gedge{fill:none;stroke:#3fa9f5;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:6 4}.geoov .gbld{fill:#3fa9f522;stroke:#3fa9f5;stroke-width:1.5;vector-effect:non-scaling-stroke}.geoov .gbld{pointer-events:none}.geoov .gbld:hover{fill:#3fa9f544}.geoov .gbld.sel{fill:#3fa9f540;stroke-width:2.5}.mapin.arm .geoov .gbld,.mapin.arm .ghandle{pointer-events:none}.ghandle{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border:2px solid #fff;background:#3fa9f5;border-radius:50%;z-index:7;cursor:grab;box-shadow:0 0 0 2px #0008;touch-action:none}.calguess{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);border:2px dashed #3fa9f5;border-radius:50%;pointer-events:none;z-index:6;box-shadow:0 0 0 2px #0006}
 .sqpos.ghost{opacity:.4;pointer-events:none}.sqpos.ghost *{pointer-events:none}
 .calpt.bad{border-color:#e0533d}.calpt.worst{border-color:#e0533d;border-width:3px;box-shadow:0 0 0 2px #000a,0 0 0 6px #e0533d66}.offtag{font-size:12px;color:var(--muted,#888);margin-left:6px}.offtag.bad{color:#c0392b;font-weight:600}li.caloff{background:#e0533d14}
 .calpt{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000a;pointer-events:none;z-index:5}
@@ -263,7 +275,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 <header>
   <div class="top">
     <h1>Tarkov Buddi</h1>
-    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#item" id="navItem" hidden>Item</a><a href="#setup">Settings</a></nav>
+    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#buildings" hidden>Buildings</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#item" id="navItem" hidden>Item</a><a href="#setup">Settings</a></nav>
     <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><b id="lvNum">Lv 1</b></div></div>
   </div>
 </header>
@@ -770,7 +782,7 @@ document.addEventListener('change',e=>{if(e.target.id==='autoRaid')LS.set('tsb-a
 document.addEventListener('change',e=>{if(e.target.id==='edition'){LS.set('tsb-edition',e.target.value);S.note=e.target.value?`Game edition saved: ${EDITIONS.find(x=>x[0]===e.target.value)[1]}.`:'';render()}});
 
 /* ---------- render & routing ---------- */
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),item:()=>vItem()};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),buildings:()=>vBuildings(),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),item:()=>vItem()};
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 const NOTE={t:'',v:'',h:0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-notex]')){S.note='';NOTE.t='';render()}});
@@ -801,7 +813,7 @@ function uiGrab(){const m=$('#main');if(!m)return null;const vals=[];
 function uiPut(ui){for(const [k,v] of ui.vals){const el=uiFind(k);if(el&&el.value!==v)el.value=v}
   const m=$('#main');if(!m)return;const ds=[...m.querySelectorAll('details')];
   for(const [t,o] of ui.open){const d=ds.find(x=>((x.querySelector('summary')||{}).textContent||'').trim()===t);if(d&&d.open!==o)d.open=o}}
-function render(){if(S.geoDrag){S.geoDragPending=true;return}if(selOpen()){SEL.pending=true;return}
+function render(){if(S.geoDrag||S.bdDrag){S.geoDragPending=true;return}if(selOpen()){SEL.pending=true;return}
   const v=view(),ae=document.activeElement,keep=ae&&ae.id,pos=ae&&ae.selectionStart;
   document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#lvNum').textContent='Lv '+S.me.lvl;$('#meName').textContent=S.me.name||S.names[S.meId]||'You';appSlot();
@@ -809,7 +821,7 @@ function render(){if(S.geoDrag){S.geoDragPending=true;return}if(selOpen()){SEL.p
   // the page is rebuilt from scratch, so carry over what you're typing and which sections you opened
   const ui=v===UI.v?uiGrab():null;UI.v=v;
   const ms=$('.mapscroll'),sl=ms?[ms.scrollLeft,ms.scrollTop]:null,lc=$('#listcol'),lt=lc?lc.scrollTop:null;
-  $('#main').classList.toggle('wide',v==='maps'||v==='mapsetup');
+  $('#main').classList.toggle('wide',v==='maps'||v==='mapsetup'||v==='buildings');
   if(S.note){if(!NOTE.t||NOTE.t!==S.note){NOTE.t=S.note;NOTE.v=v;clearTimeout(NOTE.h);NOTE.h=setTimeout(()=>{if(S.note===NOTE.t){S.note='';NOTE.t='';render()}},12000)}else if(NOTE.v!==v){S.note='';NOTE.t=''}}else NOTE.t='';
   $('#main').innerHTML=(S.note?`<div class="note"><span>${esc(S.note)}</span><button class="notex" data-notex aria-label="Dismiss">×</button></div>`:'')+VIEWS[v]();
   if(S.fs&&v!=='maps'&&v!=='mapsetup'){S.fs=false;document.body.classList.remove('fsmap')}
@@ -1309,8 +1321,7 @@ function calSection(map,s,fit){
    ${(()=>{const st=staleMarks(s);return st.length?`<div class="note" style="margin:6px 0">${st.length} mark${st.length===1?' was':'s were'} placed on the old ${esc(map)} picture, so ${st.length===1?'it is':'they are'} left out of the alignment and may sit in the wrong place. <button class="btn sm" data-act="clearstale">Remove ${st.length===1?'it':'them'}</button></div>`:''})()}
    ${shotBtn?`<h4 class="calh">From a screenshot ${shotBtn}</h4><p class="muted" style="margin:0 0 8px">Take a screenshot in raid, then tap where you stood. Good for spots far from any extract, like inside buildings. On the Maps tab, <b>Fix my spot</b> does the same.</p>`:''}
    ${fit.f&&!fit.base&&geoOf(map)?(()=>{const g=geoOf(map),names=Object.keys(g.corners||{});return `<h4 class="calh">From building corners and the map edge <label class="chk" style="font-weight:400;margin-left:8px"><input type="checkbox" id="geoOv"${LS.get('tsb-geoov')!==false?' checked':''}> Show Tarkov.dev outlines</label></h4>
-     <p class="muted" style="margin:0 0 8px">Wall corners are sharp points, so they line the map up more exactly than extracts. Blue lines are Tarkov.dev's map edge and buildings, drawn through the current line-up. <b>Drag a blue building outline onto its building</b> in your picture, or click one and drag its corners one at a time; letting go saves them as line-up points. You can also tap corners one by one below. A ring shows roughly where each corner should be.</p>
-     <div class="bar" style="flex-wrap:wrap;gap:6px">${names.map(n=>`<button class="btn sm" data-act="corq" data-v="${esc(n)}">${esc(n)}</button>`).join('')}${(g.edge||[]).length?`<button class="btn sm" data-act="corq" data-v="__edge">Map edge (${g.edge.length})</button>`:''}</div>`})():''}
+     <p class="muted" style="margin:0 0 8px">Blue lines are Tarkov.dev's map edge and buildings, drawn through the current line-up. To move building outlines and the map edge onto your picture, use the <a href="#buildings">Buildings</a> page.</p>`})():''}
    <h4 class="calh">From extracts ${open.length?`<button class="btn sm pri" data-act="calquick" style="margin-left:8px">Quick mark extracts (${open.length})</button>`:''}</h4>
    ${ex.length?`<ul class="lst">${show.map(e=>`<li><span class="exdot static"></span><span style="flex:1">${esc(e.label)} <span class="muted">· ${esc(e.faction||'extract')}</span></span><button class="btn sm" data-act="calex" data-id="${esc(e.id)}">Tap it on the map</button></li>`).join('')||'<li class="muted">Every extract is placed.</li>'}</ul>
      ${open.length>show.length||S.calAll?`<button class="btn sm" data-act="calall" style="margin-top:6px">${S.calAll?'Show fewer':`Show all ${open.length} extracts`}</button>`:''}`
@@ -1383,6 +1394,77 @@ function geoOverlay(map,fit){const g=geoOf(map);if(!g||!fit.f||LS.get('tsb-geoov
   let hs='';Object.entries(g.corners||{}).forEach(([n,c])=>{const sel=S.geoSel===n;h+=`<polygon class="gbld${sel?' sel':''}" data-bld="${esc(n)}" points="${c.map(pt).join(' ')}"><title>${esc(n)}: drag it onto the building, or click it to move single corners</title></polygon>`;
     if(sel)c.forEach((p,i)=>{const [u,v]=fit.f(p[0],p[1]);hs+=`<span class="ghandle" data-bld="${esc(n)}" data-ci="${i}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="Drag this corner onto the building's corner"></span>`})});
   return `<svg class="geoov" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${h}</svg>${hs}`}
+/* ---------- Buildings (admins only): move Tarkov.dev's building outlines and map edge onto the map picture. Each
+   outline's "% off" is measured against the map edge and the other placed buildings only (extracts and screenshot
+   spots don't count here), using one straight fit, so one building can't drag the others around while you work ---------- */
+S.bd={map:'',z:1,sel:null};
+function bdPts(map){return calPoints(slug(map)).filter(m=>/^cal-(bc|ed)-/.test(m.obj)&&m.gx!=null&&isFinite(+m.gx)).map(m=>{const p=[+m.gx,+m.gz,+m.x,+m.y];p.id=m.id;p.obj=m.obj;return p})}
+const bdPct=(f,P)=>100*P.reduce((a,p)=>{const [u,v]=f(p[0],p[1]);return a+Math.hypot(u-p[2],v-p[3])},0)/P.length;
+function bdOffOf(pts,mine){if(!mine.length)return null;const rest=pts.filter(p=>!mine.includes(p)),h=rest.length>=3?affine(rest):null;return h?bdPct(h,mine):null}
+function bdData(map){const g=geoOf(map);if(!g)return null;const pts=bdPts(map);let f=pts.length>=3?affine(pts):null,frame=!!f;
+  if(!f){const F=fitFor(map);f=F.straight||F.f||null}if(!f)return null;
+  const by=new Map(pts.map(p=>[p.obj,p])),at=(own,q)=>own?[own[2],own[3]]:f(q[0],q[1]);
+  const blds=Object.entries(g.corners||{}).map(([n,c])=>{const own=c.map((_,i)=>by.get('cal-bc-'+cslug(n)+'-'+i)),mine=own.filter(Boolean);
+    return {n,c,P:c.map((q,i)=>at(own[i],q)),placed:mine.length,off:bdOffOf(pts,mine)}});
+  const eown=(g.edge||[]).map((_,i)=>by.get('cal-ed-'+i)),emine=eown.filter(Boolean);
+  return {g,f,frame,pts,blds,edge:(g.edge||[]).map((q,i)=>at(eown[i],q)),eown,eplaced:emine.length,eoff:bdOffOf(pts,emine)}}
+const bdCls=o=>o==null?'':o<1.5?'ok':o<4?'meh':'bad';
+const bdTxt=(o,placed,all)=>!placed?'not placed':o==null?(placed<all?`${placed}/${all} placed`:'placed'):`${o<10?o.toFixed(1):Math.round(o)}% off`;
+function vBuildings(){
+  if(!isDev())return `<div class="empty"><h2>Buildings</h2><p>Only admins can line up buildings.</p></div>`;
+  const maps=[...new Set([...allMaps(),...Object.keys(GEO).map(k=>(allMaps().find(m=>slug(m)===k))||'')])].filter(m=>m&&geoOf(m)&&mapSrc(m,0)).sort((a,b)=>a.localeCompare(b));
+  if(!S.bd.map||!maps.includes(S.bd.map))S.bd.map=maps.includes(S.mapv.map)?S.mapv.map:maps.includes('Customs')?'Customs':maps[0]||'';
+  const map=S.bd.map;if(!map)return `<div class="empty"><h2>Buildings</h2><p>No map pictures with Tarkov.dev outlines yet.</p></div>`;
+  const d=bdData(map),src=mapSrc(map,0),z=S.bd.z,pc=([u,v])=>(u*1000).toFixed(1)+','+(v*1000).toFixed(1),can=!!(S.db&&S.canWrite);
+  const opts=maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('');
+  let svg='',hs='';
+  if(d){(d.g.lines||[]).forEach(L=>{svg+=`<${d.g.closed?'polygon':'polyline'} class="bdedge" points="${L.map(q=>pc(d.f(q[0],q[1]))).join(' ')}"/>`});
+    d.blds.forEach(b=>{const sel=S.bd.sel===b.n,ctr=b.P.reduce((a,p)=>[a[0]+p[0]/b.P.length,a[1]+p[1]/b.P.length],[0,0]);
+      svg+=`<polygon class="bdpoly${b.placed?'':' todo'}${sel?' sel':''}" data-bd="${esc(b.n)}" points="${b.P.map(pc).join(' ')}"><title>${esc(b.n)}: drag it onto the building; click it to move its corners</title></polygon>`;
+      if(sel||z>=2)hs+=`<span class="bdlbl${sel?' sel':''}" style="left:${(ctr[0]*100).toFixed(2)}%;top:${(ctr[1]*100).toFixed(2)}%">${esc(b.n)}</span>`;
+      if(sel)b.P.forEach((p,i)=>{hs+=`<span class="bdh" data-bd="${esc(b.n)}" data-ci="${i}" style="left:${(p[0]*100).toFixed(2)}%;top:${(p[1]*100).toFixed(2)}%" title="Drag this corner onto the building's corner"></span>`})});
+    d.edge.forEach((p,i)=>{hs+=`<span class="bdh ed${d.eown[i]?'':' todo'}" data-ed="${i}" style="left:${(p[0]*100).toFixed(2)}%;top:${(p[1]*100).toFixed(2)}%" title="Map edge corner ${i+1}: drag it onto that corner of the map's outer edge"></span>`})}
+  const row=(key,name,o,placed,all)=>`<li class="${S.bd.sel===key?'sel':''}" data-act="bdsel" data-id="${esc(key)}"><span class="nm">${esc(name)}</span><span class="bdoff ${bdCls(o)}">${bdTxt(o,placed,all)}</span></li>`;
+  const list=d?[...d.blds].sort((a,b)=>(b.off??-1)-(a.off??-1)||b.placed-a.placed||a.n.localeCompare(b.n)):[];
+  const sb=d&&S.bd.sel&&d.blds.find(b=>b.n===S.bd.sel);
+  const ref=d?d.pts.length:0;
+  return `<h2>Buildings</h2>
+  <p class="sum">Line up Tarkov.dev's buildings and map edge with your map picture. Drag a blue outline onto its building, or click it and drag its corners one at a time. Drag the orange squares onto the corners of the map's outer edge. Every drop saves, and the map's line-up uses these points. <b>% off</b> is how far a building sits from where the map edge and the other placed buildings put it, as a share of the picture's width.</p>
+  <div class="bar" style="gap:8px;flex-wrap:wrap"><select id="bdMap" aria-label="Map">${opts}</select>
+    <div class="seg" role="group" aria-label="Zoom"><button data-act="bdz" data-id="-1" title="Zoom out">−</button><button disabled>${z}×</button><button data-act="bdz" data-id="1" title="Zoom in">+</button></div>
+    ${!can?'<span class="muted">Sign in as an admin to save changes.</span>':''}${d&&!d.frame?`<span class="muted">Place 3 or more points (map edge corners first) to start measuring % off.</span>`:''}</div>
+  <div class="bdgrid"><div class="mapscroll bdscroll">${src?`<div class="mapin bdin" style="--z:${z}"><img src="${esc(src)}" alt="${esc(map)} map" draggable="false"><svg class="bdov" viewBox="0 0 1000 1000" preserveAspectRatio="none">${svg}</svg>${hs}</div>`:'<p class="muted" style="padding:20px">No picture for this map yet.</p>'}</div>
+  <div class="listcol"><ul class="bdlist">${d?row('__edge','Map edge',d.eoff,d.eplaced,d.edge.length):''}${list.map(b=>row(b.n,b.n,b.off,b.placed,b.c.length)).join('')}</ul>
+   ${sb&&sb.placed&&can?`<p style="margin-top:10px"><button class="btn sm" data-act="bdclr" data-id="${esc(sb.n)}">Clear ${esc(sb.n)}'s placement</button></p>`:''}
+   ${S.bd.sel==='__edge'&&d&&d.eplaced&&can?`<p style="margin-top:10px"><button class="btn sm" data-act="bdclr" data-id="__edge">Clear the map edge placement</button></p>`:''}
+   <p class="muted" style="font-size:12px;margin-top:10px">${ref} line-up point${ref===1?'':'s'} on ${esc(map)} from buildings and the map edge.</p></div></div>`}
+async function bdSave(map,list,what){const s=slug(map),docs=list.map(({id,gx,gz,x,y})=>{const k=calKey(s,id),doc={map:s,obj:'cal-'+id,task:'calibration',x:+x.toFixed(4),y:+y.toFixed(4),gx:+gx,gz:+gz,by:S.meId||'',at:Date.now()};S.markBy[k]=doc;return [k,doc]});
+  const ks=new Set(docs.map(d=>d[0]));S.marks=S.marks.filter(m=>!ks.has(m.id)).concat(docs.map(([k,doc])=>({id:k,...doc})));S.note=`Saved ${what}.`;render();
+  for(const [k,doc] of docs){try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render();break}}}
+document.addEventListener('change',e=>{if(e.target.id==='bdMap'){S.bd.map=e.target.value;S.bd.sel=null;S.note='';render()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||view()!=='buildings')return;const a=b.dataset.act,id=b.dataset.id,map=S.bd.map;
+  if(a==='bdz'){const sc=$('.bdscroll'),z0=S.bd.z,z=Math.max(1,Math.min(6,z0+(+id)));if(z===z0)return;const cx=sc?(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth:.5,cy=sc?(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight:.5;S.bd.z=z;render();
+    const n=$('.bdscroll');if(n){n.scrollLeft=cx*n.scrollWidth-n.clientWidth/2;n.scrollTop=cy*n.scrollHeight-n.clientHeight/2}}
+  else if(a==='bdsel'){S.bd.sel=S.bd.sel===id?null:id;render();const d=bdData(map),bb=id==='__edge'?null:d&&d.blds.find(x=>x.n===id),sc=$('.bdscroll');
+    if(bb&&sc&&S.bd.sel){const cx=bb.P.reduce((a,p)=>a+p[0],0)/bb.P.length,cy=bb.P.reduce((a,p)=>a+p[1],0)/bb.P.length;sc.scrollTo({left:cx*sc.scrollWidth-sc.clientWidth/2,top:cy*sc.scrollHeight-sc.clientHeight/2,behavior:'smooth'})}}
+  else if(a==='bdclr'&&S.db){const s=slug(map),g=geoOf(map),ids=id==='__edge'?(g.edge||[]).map((_,i)=>'ed-'+i):((g.corners||{})[id]||[]).map((_,i)=>'bc-'+cslug(id)+'-'+i),ks=new Set(ids.map(x=>calKey(s,x)));
+    ks.forEach(k=>delete S.markBy[k]);S.marks=S.marks.filter(m=>!ks.has(m.id));S.note=id==='__edge'?'Cleared the map edge placement.':`Cleared ${id}'s placement.`;render();for(const k of ks){try{await S.db.doc('marks/'+k).delete()}catch(err){}}}});
+main.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.bdpoly,.bdh');if(!t||e.button!==0||view()!=='buildings')return;
+  const mi=t.closest('.bdin'),map=S.bd.map,d=bdData(map);if(!mi||!d)return;e.preventDefault();e.stopImmediatePropagation();
+  let o;if(t.dataset.ed!=null){const i=+t.dataset.ed;o={kind:'ed',P0:[d.edge[i]],ids:[{id:'ed-'+i,gx:d.g.edge[i][0],gz:d.g.edge[i][1]}],els:[t],what:`map edge corner ${i+1}`}}
+  else{const n=t.dataset.bd,b=d.blds.find(x=>x.n===n);if(!b)return;const ci=t.classList.contains('bdh')?+t.dataset.ci:-1,idx=ci<0?b.c.map((_,i)=>i):[ci];
+    o={kind:'bd',name:n,ci,P0:b.P,idx,ids:idx.map(i=>({id:'bc-'+cslug(n)+'-'+i,gx:b.c[i][0],gz:b.c[i][1]})),poly:mi.querySelector(`.bdpoly[data-bd="${CSS.escape(n)}"]`),els:[...mi.querySelectorAll(`.bdh[data-bd="${CSS.escape(n)}"]`)],what:ci<0?`${n}'s outline`:`a corner of ${n}`}}
+  S.bdDrag={...o,map,x:e.clientX,y:e.clientY,r:mi.getBoundingClientRect(),moved:false};try{t.setPointerCapture(e.pointerId)}catch(err){}},true);
+window.addEventListener('pointermove',e=>{const d=S.bdDrag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;d.moved=true;
+  const du=(e.clientX-d.x)/d.r.width,dv=(e.clientY-d.y)/d.r.height;
+  if(d.kind==='ed'){d.P=[[d.P0[0][0]+du,d.P0[0][1]+dv]];d.els[0].style.left=d.P[0][0]*100+'%';d.els[0].style.top=d.P[0][1]*100+'%';return}
+  d.P=d.P0.map((p,i)=>d.ci<0||d.ci===i?[p[0]+du,p[1]+dv]:p);if(d.poly)d.poly.setAttribute('points',d.P.map(p=>(p[0]*1000).toFixed(1)+','+(p[1]*1000).toFixed(1)).join(' '));
+  d.els.forEach(h=>{const i=+h.dataset.ci;h.style.left=d.P[i][0]*100+'%';h.style.top=d.P[i][1]*100+'%'})});
+window.addEventListener('pointerup',()=>{const d=S.bdDrag;if(!d)return;S.bdDrag=null;S.geoDragPending=false;
+  if(!d.moved){if(d.kind==='bd'&&d.ci<0)S.bd.sel=S.bd.sel===d.name?null:d.name;else if(d.kind==='ed')S.bd.sel='__edge';render();return}
+  if(!(S.db&&S.canWrite)){S.note='Sign in as an admin to save changes.';render();return}
+  const cl=v=>Math.max(-.02,Math.min(1.02,v)),P=d.kind==='ed'?[d.P[0]]:d.idx.map(i=>d.P[i]);
+  bdSave(d.map,d.ids.map((c,j)=>({...c,x:cl(P[j][0]),y:cl(P[j][1])})),d.what)});
 /* where the line-up pushes Tarkov.dev's map edge off the picture */
 function edgeOff(map,fit){const g=geoOf(map);if(!g||!fit.f||fit.base)return '';const P=(g.lines||[]).flat();if(P.length<4)return '';
   const side={left:0,right:0,top:0,bottom:0};let n=0;for(const [x,z] of P){const [u,v]=fit.f(x,z);let o=false;if(u<-.03){side.left++;o=true}if(u>1.03){side.right++;o=true}if(v<-.03){side.top++;o=true}if(v>1.03){side.bottom++;o=true}if(o)n++}
