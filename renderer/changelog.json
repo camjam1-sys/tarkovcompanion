@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05w",
+    "title": "Map line-ups kept safe",
+    "items": [
+      "Map pictures now carry their upload time in their file name, so moving servers or restoring a backup can never hide your map line-up marks again."
+    ]
+  },
+  {
     "id": "2026-12-05v",
     "title": "A cleaner look",
     "items": [

@@ -157,7 +157,9 @@
         if (!f) return;
         const path = s + '/' + f.name;
         if (!signed[path]) { const u = await sb.storage.from('maps').createSignedUrl(path, 7 * 86400); if (u.error || !u.data) return; signed[path] = u.data.signedUrl; }
-        out.push({ id: s, data: { id: path, url: signed[path], map: name, at: ts(f.created_at) } });
+        // upload time from the file name (<ms>.png), which survives copies and server moves; the server's date only as a fallback
+        const fromName = /^\d{13}\./.test(f.name) ? +f.name.slice(0, 13) : 0;
+        out.push({ id: s, data: { id: path, url: signed[path], map: name, at: fromName || ts(f.created_at) } });
       }));
       return out;
     } },
