@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zk",
+    "title": "Right sizes and fewer false matches",
+    "items": [
+      "Items are outlined at their real size (or turned). An outline used to be cut down when it covered a stray reading, which made 2-cell items show as 1 cell; only built weapons and other big items are still fitted to the space they have.",
+      "Fixed false matches like an AESA being called a CQCM mask: a misread label (\"SMT[ te\") was close enough to \"Smile\" because letters that look alike were treated as nearly the same. Only digit/letter mix-ups (0/O, 1/l, 5/S…) are forgiven now, which also stops a bad reading from crowding out the real ones (the SMTs next to it)."
+    ]
+  },
+  {
     "id": "2026-12-05zj",
     "title": "Containers read on their own grid",
     "items": [

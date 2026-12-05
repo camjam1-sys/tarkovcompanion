@@ -25,7 +25,8 @@
     return 1 - lev(a, b) / m;
   }
   /* characters the text reader mixes up (0/8/O, 1/l/I, 5/S, ...): swapping one for another costs a quarter */
-  const CONF = ['08oqd', '1lit7', '5s', '2z', '6gb', '4a', 'rn', 'ce'];
+  // digit/letter mix-ups only (and O/D): letters swapped for other letters are real differences ("smtte" is not "smile")
+  const CONF = ['0oqd', '08', '1li', '17', '5s', '2z', '6gb', '4a', 'od'];
   const conf = (x, y) => CONF.some((g) => g.includes(x) && g.includes(y));
   function lev2(a, b) {
     const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j), cur = new Array(n + 1);
@@ -170,6 +171,9 @@
       if (!swallows(f, f)) continue;
       const rot = { x0: f.x1 - h * cell, y0: f.y0, x1: f.x1, y1: f.y0 + w * cell };
       if (w !== h && !swallows(f, rot)) { Object.assign(f, rot); f.rotated = true; continue; }
+      // an ordinary item always has its own size (the other label is the misread one); only built weapons and
+      // other big items change size, so only those are cut down to the space they have
+      if (w * h <= 4) continue;
       let cw = 1, ch = 1;
       while (cw < Math.max(w, h) && !swallows(f, { x0: f.x1 - (cw + 1) * cell, y0: f.y0, x1: f.x1, y1: f.y0 + cell })) cw++;
       while (ch < Math.max(w, h) && !swallows(f, { x0: f.x1 - cw * cell, y0: f.y0, x1: f.x1, y1: f.y0 + (ch + 1) * cell })) ch++;
