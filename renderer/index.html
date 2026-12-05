@@ -160,6 +160,8 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .hreq{list-style:none;margin:0;padding:0;font-size:13.5px}.hreq li{display:flex;gap:6px;padding:2px 0}.hreq .hk{width:14px;flex:none;text-align:center;color:var(--mut)}.hreq li.ok .hk{color:#3f9d4a}.hreq li.no .hk{color:var(--acc)}.hreq li.no{color:var(--acc)}
 .fir{font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 3px;color:var(--mut)}
 .hshop{columns:3 220px;list-style:none;padding:0;margin:8px 0 0;font-size:14px}.hshop li{padding:2px 0;break-inside:avoid}
+.floorbar{margin:0 0 8px}.floors button.nofloor{opacity:.55}
+.sqpos.offfloor{opacity:.38;filter:grayscale(.6)}.sqpos em{position:absolute;left:100%;top:-6px;margin-left:2px;font:700 10px/1 "IBM Plex Sans",sans-serif;font-style:normal;background:#111;color:#fff;border-radius:4px;padding:2px 3px;white-space:nowrap;pointer-events:none}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;align-items:start;margin-bottom:28px}
 .setgrid .step{margin:0}.setgrid .step.wide{grid-column:1/-1}.setgrid .step h3{font-size:19px;margin-bottom:10px}
 .setgrid .field{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;align-items:center;margin-bottom:10px}.setgrid .field>span{color:var(--mut);font-size:14px}
@@ -421,17 +423,36 @@ const isSkipped=(o,map)=>!!(S.skips[slug(map)]&&S.skips[slug(map)].has(o.id));
 const noMark=(o,map)=>isSkipped(o,map)||!!o.opt||HANDOVER.test(o.d)||SURVIVE.test(o.d)||KILL.test(o.d)&&!hasZ(o,map)&&GENERIC.test(o.d);
 const areasOf=m=>Array.isArray(m.pts)&&m.pts.length?m.pts:[{x:+m.x,y:+m.y,...(m.r!=null?{r:+m.r}:{})}];
 const markOf=(s,o,map)=>S.markBy[s+'--'+o.id]||(sameAs(o,map)?S.markBy[s+'--'+sameAs(o,map)]:null);
-function mapSrc(map){const s=slug(map),u=S.imgs[s];if(u&&u.url&&/^https:\/\//.test(u.url))return u.url;if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:''}
+/* Floors: heights (game y) from Tarkov.dev's interactive maps. The floor with k:'' is the map's main picture;
+   every other floor has its own picture, made on the same canvas as the main one so one line-up fits them all. */
+const FLOORS={
+  'factory':[{k:'tunnels',n:'Tunnels',s:'B',h:[-1e9,-1]},{k:'',n:'Ground floor',s:'1F',h:[-1,3]},{k:'2f',n:'2nd floor',s:'2F',h:[3,6]},{k:'3f',n:'3rd floor',s:'3F',h:[6,1e9]}],
+  'the-lab':[{k:'technical',n:'Technical',s:'B',h:[-1e9,-0.9]},{k:'',n:'Main level',s:'1F',h:[-0.9,3]},{k:'2f',n:'2nd level',s:'2F',h:[3,1e9]}],
+  'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,25]},{k:'2f',n:'Mall 2nd floor',s:'2F',h:[25,34]},{k:'3f',n:'Mall 3rd floor',s:'3F',h:[34,1e9]}],
+  'reserve':[{k:'bunkers',n:'Bunkers',s:'B',h:[-1e9,-7.27]},{k:'',n:'Surface',s:'1F',h:[-7.27,1e9]}],
+  'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
+window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
+const floorsOf=map=>FLOORS[slug(map)]||null;
+function floorAt(map,y){const fl=floorsOf(map);if(!fl||y==null||!isFinite(+y))return null;return fl.find(f=>+y>=f.h[0]&&+y<f.h[1])||null}
+const curFloor=map=>{const fl=floorsOf(map);if(!fl)return '';const k=(S.floor||{})[slug(map)];return fl.some(f=>f.k===k)?k:''};
+const imgKey=(map,k=curFloor(map))=>slug(map)+(k?'-fl-'+k:'');
+function imgOf(key){const u=S.imgs[key];if(u&&u.url&&/^https:\/\//.test(u.url))return u.url;if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return ''}
+function mapSrc(map,k){const s=slug(map);if(k===undefined)k=curFloor(map);if(k){const f=imgOf(imgKey(map,k));if(f)return f}
+  return imgOf(s)||(BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:'')}
+const hasFloorImg=(map,k)=>!k||!!imgOf(imgKey(map,k));
 function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
   if(Math.abs(M[p][c])<1e-9)return null;[M[c],M[p]]=[M[p],M[c]];for(let r=0;r<3;r++)if(r!==c){const k=M[r][c]/M[c][c];for(let j=c;j<4;j++)M[r][j]-=k*M[c][j]}}return M.map((r,i)=>r[3]/r[i])}
 /* Fit game (x,z) -> image (u,v) from squad marks on objectives that have one known position. */
 /* Built-in alignments for the shipped map images: image fraction = f(game x, z). Squad marks (3+) replace them. */
 const BASEFIT={'Ground Zero':{f:(X,Z)=>[(936-3*X)/1932,(415+3*Z)/1932],src:'maps/ground-zero.jpg'}};
-function fitFor(map){
-  const s=slug(map),pts=[],src={ex:0,shot:0,quest:0},imgAt=imgSince(s),fresh=m=>!imgAt||!(+m.at)||+m.at>=imgAt;
+/* A floor picture lines up with the main one unless the floor has 3+ extract taps of its own
+   (for floor pictures drawn differently, e.g. a schematic of Labs' technical level). */
+function fitFor(map){const k=imgKey(map);if(k!==slug(map)){const own=fitKey(map,k);if(own.n>=3)return own}return fitKey(map,slug(map))}
+function fitKey(map,s){
+  const pts=[],src={ex:0,shot:0,quest:0},imgAt=imgSince(s),fresh=m=>!imgAt||!(+m.at)||+m.at>=imgAt;
   S.marks.forEach(m=>{if(m.map===s&&fresh(m)&&String(m.obj||'').startsWith('cal-ex-')&&m.gx!=null&&isFinite(+m.gx)){pts.push([+m.gx,+m.gz,+m.x,+m.y]);src.ex++}});
   /* alignment comes from extract taps only: quest marks and screenshots no longer count */
-  const bf=BASEFIT[map];if(pts.length<3&&bf&&!S.imgs[slug(map)])return {n:pts.length,f:bf.f,err:0,base:true};
+  const bf=BASEFIT[map];if(pts.length<3&&bf&&s===slug(map)&&!S.imgs[slug(map)])return {n:pts.length,f:bf.f,err:0,base:true};
   if(pts.length<3)return {n:pts.length};
   const [p,q,r]=pts;if(pts.length===3&&Math.abs((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]))<400)return {n:3,flat:true};
   const A=[[0,0,0],[0,0,0],[0,0,0]],bu=[0,0,0],bv=[0,0,0];
@@ -519,7 +540,7 @@ function vMaps(setup=false){
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
     marks+=posMarks(map,fit,ps);
-    if(setup)marks+=calMarks(map,s,fit);else if(S.showEx)marks+=exMarks(s,fit);
+    if(setup)marks+=calMarks(map,imgKey(map),fit);else if(S.showEx)marks+=exMarks(s,fit);
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
   const arm=S.marking&&S.marking.map===map?S.marking:null;
@@ -530,13 +551,14 @@ function vMaps(setup=false){
   const fsbar=`<div class="fsbar">${D.overlay?`<select data-act="ovmap" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<b>${esc(map)}</b>`}<div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
-  const mapPart=src?`${fsbar}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
+  const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||hasFloorImg(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!hasFloorImg(map,f.k)?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
+  const mapPart=src?`${fsbar}${fsw?`<div class="bar floorbar">${fsw}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
     :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*" hidden></label>${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
-  if(setup&&src&&canMark)calib=calSection(map,s,fit);
+  if(setup&&src&&canMark)calib=calSection(map,imgKey(map),fit);
   if(false){const picks=calibrationPicks(map,s);
     if(picks.length>=3&&canMark)calib=`<section class="step" style="margin-bottom:14px"><h3>Line up ${esc(map)} (${fit.n}/3)</h3><p class="muted" style="margin:0 0 6px">${fit.flat?'Those marks sit almost in a line. Mark a spot further away. ':''}Mark three spots by hand and the board places every other known objective on this map for you.</p>
       <ul class="lst">${picks.map(x=>`<li><span style="flex:1">${esc(x.o.d)} <span class="muted">· ${esc(x.t.n)}</span></span><button class="btn sm" data-act="arm" data-id="${esc(x.o.id)}">Mark</button></li>`).join('')}</ul></section>`}
@@ -737,14 +759,15 @@ main.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ftrader'){S.f.trader=t.value;render()}else if(t.id==='fmap'){S.f.map=t.value;render()}else if(t.id==='fk'){S.f.kappa=t.checked;render()}
   else if(t.id==='fileIn'&&t.files.length){importText(await Promise.all([...t.files].map(f=>f.text())));t.value=''}
   else if(t.id==='mapup'&&t.files[0]&&S.assets){const f=t.files[0],map=S.mapv.map;t.value='';S.upMsg=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB) as the ${map} map…`;render();
-    try{const r=await S.assets.upload(f);await S.db.doc('mapimg/'+slug(map)).set({id:r.id,map,at:Date.now()});S.upMsg=`New ${map} map uploaded. Line it up again below.`}
+    try{const k=curFloor(map),key=imgKey(map,k);const r=await S.assets.upload(f);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()});S.upMsg=k?`New picture for ${map} · ${(floorsOf(map).find(x=>x.k===k)||{}).n} uploaded.`:`New ${map} map uploaded. Line it up again below.`}
     catch(err){S.upMsg='Upload failed: '+String(err&&err.message||err&&err.code||err||'unknown error').slice(0,160)+(err&&err.code&&err.message&&err.code!==err.message?` (${String(err.code).slice(0,40)})`:'')}render()}
 });
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="floor"]');if(!b)return;S.floor=S.floor||{};S.floor[slug(S.mapv.map)]=b.dataset.v;render()});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="maprot"]')||!S.assets)return;const map=S.mapv.map,src=mapSrc(map);if(!src)return;
   S.upMsg=`Turning the ${map} map…`;render();
   try{const bm=await createImageBitmap(await (await fetch(src)).blob());const c=document.createElement('canvas');c.width=bm.height;c.height=bm.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(bm,0,0);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],slug(map)+'-rotated.png',{type:'image/png'});
-    const r=await S.assets.upload(f);await S.db.doc('mapimg/'+slug(map)).set({id:r.id,map,at:Date.now()});S.upMsg=`The ${map} map is turned. Tap its extracts again below to line it up.`}
+    const r=await S.assets.upload(f);await S.db.doc('mapimg/'+imgKey(map)).set({id:r.id,map,at:Date.now()});S.upMsg=`The ${map} map is turned. Tap its extracts again below to line it up.`}
   catch(err){S.upMsg='Could not turn the map: '+String(err&&err.message||err).slice(0,140)}render()});
 main.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('on')}});
 main.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('on')});
@@ -800,16 +823,19 @@ function applyQuests(list){const added=[],ql=qlog();let ch=false;
 async function notify(body){try{if(D.app&&D.perm.notifications==='granted')await D.api.notification.show({body:String(body).slice(0,300)})}catch(e){}}
 
 /* ---- squad positions ---- */
+/* your newest position picks the floor shown, until you pick a floor yourself (until your next position) */
+function followFloor(map,y){const f=floorAt(map,y);if(!f)return;S.floor=S.floor||{};S.floor[slug(map)]=f.k}
 async function sharePos(map,p){
   if(!S.db||!S.meId){D.status='Sharing a position needs squad sync, which this view doesn\'t have.';render();return false}
   const doc={map,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),fx:+p.fx.toFixed(4),fz:+p.fz.toFixed(4),at:Date.now(),name:S.me.name.slice(0,40)};
-  S.positions[S.meId]=doc;render();
+  S.positions[S.meId]=doc;followFloor(map,doc.y);render();
   try{await S.db.doc('positions/'+S.meId).set(doc);return true}catch(e){D.status='Your position could not be shared ('+(e&&e.code||'error')+').';render();return false}}
 function posMarks(map,fit,ps){if(!fit.f)return '';let h='';const ar=S.ar[slug(map)]||1;
   Object.entries(S.positions).forEach(([id,p])=>{if(!p||p.map!==map||Date.now()-(+p.at||0)>POS_TTL)return;const pl=ps.find(x=>x.id===id);if(!pl)return;
     const [u,v]=fit.f(+p.x,+p.z);if(!(u>-.02&&u<1.02&&v>-.02&&v<1.02))return;
     const [u2,v2]=fit.f(+p.x+(+p.fx||0)*10,+p.z+(+p.fz||0)*10);const ang=Math.atan2(v2-v,(u2-u)*ar)*180/Math.PI+90;
-    h+=`<span class="sqpos${Date.now()-p.at>10*60000?' old':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${pl.color};--a:${ang.toFixed(0)}deg" title="${esc(pname(pl))} · ${esc(ago(p.at))}"><i></i><b>${esc(pname(pl).slice(0,1).toUpperCase())}</b></span>`});
+    const pf=floorAt(map,p.y),off=pf&&pf.k!==curFloor(map);
+    h+=`<span class="sqpos${Date.now()-p.at>10*60000?' old':''}${off?' offfloor':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${pl.color};--a:${ang.toFixed(0)}deg" title="${esc(pname(pl))} · ${esc(ago(p.at))}${pf?' · '+esc(pf.n):''}"><i></i><b>${esc(pname(pl).slice(0,1).toUpperCase())}</b>${pf&&floorsOf(map)?`<em>${esc(pf.s)}</em>`:''}</span>`});
   return h}
 function posBar(map,fit,ps){
   const rows=Object.entries(S.positions).filter(([id,p])=>p&&Date.now()-(+p.at||0)<POS_TTL).map(([id,p])=>{const pl=ps.find(x=>x.id===id);return pl?`<span class="chk">${dotOf(pl)}${esc(pname(pl))}: ${esc(p.map)} · ${esc(ago(p.at))}</span>`:''}).join('');
@@ -1032,7 +1058,7 @@ const calKey=(s,id)=>s+'--cal-'+id;
 const calPoints=s=>{const t=imgSince(s);return S.marks.filter(m=>m.map===s&&String(m.obj||'').startsWith('cal-ex-')&&(!t||!(+m.at)||+m.at>=t))};
 function spread(list,seeds,n){const pick=[];const all=[...seeds];while(pick.length<n){let best=null,bd=-1;list.forEach(c=>{if(pick.includes(c))return;const d=all.length?Math.min(...all.map(y=>Math.hypot(c.x-y.x,c.z-y.z))):Math.abs(c.x)+Math.abs(c.z);if(d>bd){bd=d;best=c}});if(!best)break;pick.push(best);all.push(best)}return pick}
 function calSection(map,s,fit){
-  const ex=S.ext[s]||[],pts=calPoints(s);
+  const ex=S.ext[slug(map)]||[],pts=calPoints(s);
   const tapped=new Set(pts.map(m=>String(m.obj).slice(4)));
   const open=ex.filter(e=>!tapped.has('ex-'+e.id));
   const seeds=pts.map(m=>({x:+m.gx,z:+m.gz}));
@@ -1055,7 +1081,7 @@ function exMarks(s,fit){if(!fit.f)return '';let h='';const grp=exGroup(s);
       tip=grp.members.length===1?`${e.label} · on your extract list`:all?`${e.label} · everyone in the raid has it`:`${e.label} · only ${who.map(m=>m.name).join(', ')}`;if(!all)lab+=` (${who.map(m=>m.name).join(', ')})`}
     h+=`<span class="exm ${f}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)}"><i></i><b>${esc(lab)}</b></span>`});
   return h}
-function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ex-')){const e=(S.ext[s]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
+function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ex-')){const e=(S.ext[s.replace(/-fl-.*$/,'')]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
 function calMarks(map,s,fit){let h='';
   calPoints(s).forEach(m=>{h+=`<span class="calpt" style="left:${(+m.x*100).toFixed(2)}%;top:${(+m.y*100).toFixed(2)}%" title="${esc(calLabel(s,m))}"></span>`});
   if(fit.f)(S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="exdot" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(e.label)} (where the alignment puts it)"></span>`});
@@ -1064,7 +1090,7 @@ function armCalQ(){const Q=S.calQ;if(!Q)return;const s=slug(Q.map),ex=S.ext[s]||
   while(Q.i<Q.queue.length&&!ex.find(e=>e.id===Q.queue[Q.i]))Q.i++;
   if(Q.i>=Q.queue.length){S.calQ=null;S.marking=null;S.note='Extract quick mark done.';render();return}
   const e=ex.find(x=>x.id===Q.queue[Q.i]);S.quick=null;S.marking={map:Q.map,cal:{id:'ex-'+e.id,gx:e.x,gz:e.z},d:`Tap the ${e.label} extract (Skip if it isn't on this picture)`};render()}
-async function saveCal(map,cal,x,y){const s=slug(map),k=calKey(s,cal.id);
+async function saveCal(map,cal,x,y){const s=imgKey(map),k=calKey(s,cal.id);
   const doc={map:s,obj:'cal-'+cal.id,task:'calibration',x,y,gx:+cal.gx,gz:+cal.gz,by:S.meId||'',at:Date.now()};
   S.markBy[k]=doc;S.marks=S.marks.filter(m=>m.id!==k).concat([{id:k,...doc}]);S.note='';render();
   if(S.calQ&&S.calQ.map===map){S.calQ.i++;armCalQ()}
@@ -1076,11 +1102,11 @@ if(window.squadNative&&window.squadNative.extracts)window.squadNative.extracts()
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,map=S.mapv.map,s=slug(map);
   if(a==='calex'){const ex=(S.ext[s]||[]).find(x=>x.id===id);if(!ex)return;S.quick=null;S.marking={map,cal:{id:'ex-'+ex.id,gx:ex.x,gz:ex.z},d:`Tap the ${ex.label} extract`};render();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(a==='calall'){S.calAll=!S.calAll;render()}
-  else if(a==='calquick'){const pts=calPoints(s),tapped=new Set(pts.map(m=>String(m.obj).slice(4)));const open=(S.ext[s]||[]).filter(x=>!tapped.has('ex-'+x.id));
+  else if(a==='calquick'){const pts=calPoints(imgKey(map)),tapped=new Set(pts.map(m=>String(m.obj).slice(4)));const open=(S.ext[s]||[]).filter(x=>!tapped.has('ex-'+x.id));
     S.calQ={map,queue:spread(open,pts.map(m=>({x:+m.gx,z:+m.gz})),open.length).map(x=>x.id),i:0};armCalQ();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(a==='calqskip'){if(S.calQ){S.calQ.i++;armCalQ()}}
   else if(a==='unarm'){S.calQ=null}
-  else if(a==='clearstale'){const st=staleMarks(s);if(!st.length)return;S.marks=S.marks.filter(m=>!st.includes(m));st.forEach(m=>delete S.markBy[m.id]);S.note='';render();let bad=0;for(const m of st){try{await S.db.doc('marks/'+m.id).delete()}catch(err){bad++}}if(bad){S.note=`${bad} old mark${bad===1?'':'s'} could not be removed.`;render()}}
+  else if(a==='clearstale'){const st=staleMarks(imgKey(map));if(!st.length)return;S.marks=S.marks.filter(m=>!st.includes(m));st.forEach(m=>delete S.markBy[m.id]);S.note='';render();let bad=0;for(const m of st){try{await S.db.doc('marks/'+m.id).delete()}catch(err){bad++}}if(bad){S.note=`${bad} old mark${bad===1?'':'s'} could not be removed.`;render()}}
   else if(a==='calclear'){S.marks=S.marks.filter(m=>m.id!==id);delete S.markBy[id];render();try{await S.db.doc('marks/'+id).delete()}catch(err){S.note='That point could not be removed ('+(err&&err.code||'error')+').';render()}}
   else if(a==='calshot'){const nb=D.shotDir?await newestShot().catch(()=>null):null;if(!nb){S.note='No in-raid screenshots found yet. Press Print Screen during a raid first.';render();return}
     const mins=Math.round((Date.now()-nb.t)/60000);armCalShot(nb.n,map);if(mins>=15&&S.marking){S.marking.d+=` · that screenshot is ${mins} minutes old`;render()}}

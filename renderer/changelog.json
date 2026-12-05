@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-05i",
+    "title": "Floors",
+    "items": [
+      "Factory, Labs, Interchange, Reserve and Icebreaker know their floors (heights from Tarkov.dev). A floor switcher appears above the map once a map has more than one floor picture.",
+      "Your map follows you: when your position updates, it switches to the floor you're on. Pick another floor any time.",
+      "Squadmates' dots show a floor tag (2F, B…) and are dimmed when they're on a different floor from the one shown.",
+      "Map Setup: choose a floor, then Replace map image to upload that floor's picture.",
+      "A floor picture drawn differently from the main one can be lined up on its own: pick the floor in Map Setup and tap 3 or more extracts."
+    ]
+  },
+  {
     "id": "2026-12-05h",
     "title": "More maps",
     "items": [

@@ -6,7 +6,7 @@
   const SUPABASE_URL = 'https://c--6dfbd7f0-e5b9-4cd7-b216-8c42f5ba015a-prod.lovable.cloud';
   const SUPABASE_KEY = 'sb_publishable_LskRUB7rFAxcEE-mFfDbHg_mXlVjJWc'; // publishable key: safe to ship in an app
   const N = window.squadNative || null;
-  const MAPS = ['Customs', 'Ground Zero', 'The Lab', 'Streets of Tarkov', 'Woods', 'Shoreline', 'Lighthouse', 'Reserve', 'Factory', 'Interchange', 'Icebreaker', 'The Labyrinth'];
+  const MAPS = ['Customs', 'Ground Zero', 'The Lab', 'Streets of Tarkov', 'Woods', 'Shoreline', 'Lighthouse', 'Reserve', 'Factory', 'Interchange', 'Icebreaker', 'The Labyrinth', 'Terminal'];
   const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'map';
   const mapName = (s) => MAPS.find((m) => slug(m) === s) || s;
   const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full */ } } };
@@ -149,7 +149,8 @@
     tt: { every: 0, async load() { return Object.entries(local.tt || {}).map(([id, data]) => ({ id, data })); } },
     mapimg: { every: 60000, async load() { // newest image in maps/<slug>/ for each map
       const out = [];
-      await Promise.all(MAPS.map(async (name) => {
+      const extra = Array.isArray(window.squadExtraMaps) ? window.squadExtraMaps.filter((x) => /^[a-z0-9-]{2,60}$/.test(x)) : []; // floor pictures and maps added later
+      await Promise.all([...new Set([...MAPS, ...extra])].map(async (name) => {
         const s = slug(name);
         const r = await sb.storage.from('maps').list(s, { limit: 1, sortBy: { column: 'name', order: 'desc' } });
         const f = r.data && r.data.find((x) => x && x.name && !x.name.startsWith('.'));
