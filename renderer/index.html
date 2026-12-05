@@ -224,7 +224,8 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .lg-box h1{margin:0;font:700 30px var(--disp)}
 .lg-box label{display:grid;gap:4px;font-weight:600}.lg-box input{width:100%}
 .lg-row{display:flex;gap:8px;flex-wrap:wrap}.lg-sub{color:var(--mut);margin:0;font-size:14px}.lg-msg{min-height:1.3em;margin:0}
-#nav a[hidden]{display:none}
+#nav a[hidden]{display:none}#nav .navadm{display:inline-flex;align-items:center;gap:5px}#nav .admico{width:15px;height:15px;color:var(--acc)}
+.subtabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line)}.subtabs a{padding:7px 12px;color:var(--mut,#9a9a8c);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:600}.subtabs a:hover{color:var(--ink)}.subtabs a[aria-current]{color:var(--ink);border-bottom-color:var(--acc)}
 .mapin.arm>*:not(img){pointer-events:none} /* while marking, taps always reach the map */
 .card.started{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.tag.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.tag.qfail{background:#b3402a;color:#fff}.tag.qnot{opacity:.65}
 .wn{position:fixed;inset:0;z-index:90;background:#000a;display:grid;place-items:center;padding:16px}
@@ -275,7 +276,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 <header>
   <div class="top">
     <h1>Tarkov Buddi</h1>
-    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#buildings" hidden>Buildings</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#item" id="navItem" hidden>Item</a><a href="#setup">Settings</a></nav>
+    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#item" id="navItem" hidden>Item</a><a href="#setup">Settings</a><a href="#admin" id="navAdmin" class="navadm" hidden title="Admin"><svg class="admico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</a></nav>
     <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><b id="lvNum">Lv 1</b></div></div>
   </div>
 </header>
@@ -764,14 +765,7 @@ function vSetup(){
    <div class="field"><span>Game mode</span><div class="seg" role="group" aria-label="Game mode" style="display:inline-flex;justify-self:start"><button data-act="mode" data-v="pvp" aria-pressed="${S.mode==='pvp'}">PvP</button><button data-act="mode" data-v="pve" aria-pressed="${S.mode==='pve'}">PvE</button></div></div>
    <p class="sum">Your level shows in the header. Your edition sets your starting stash level on the Hideout page. Quest progress saves to the board for the squad${S.canWrite&&S.db?'':' (right now on this device only)'}.</p></section>
   ${vDesk()}
-  <section class="step"><h3>Quest data</h3><p class="sum">${info}</p>
-   <details><summary>Update quest data by hand</summary>
-   <p>It's built in, so nobody has to import anything. After a patch or wipe, save these four Tarkov.dev files (open each, then Ctrl+S) and drop them below together:
-   ${['tasks','tasks_en','traders_en','maps_en'].map(f=>{const u=`https://json.tarkov.dev/${S.mode==='pve'?'pve':'regular'}/${f}`;return `<a href="${u}" target="_blank" rel="noopener">${f}</a>`}).join(' · ')}</p>
-   <p class="sum">Or, when the Tarkov.dev API is up, <a href="${esc(url)}" target="_blank" rel="noopener">open the GraphQL query</a> and drop or paste that one result.</p>
-   <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
-   <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
-   <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section>
+  <section class="step"><h3>Quest data</h3><p class="sum">${S.info?`Using a shared import: ${S.info.count} quests (${esc(S.info.mode||'pvp').toUpperCase()}), loaded ${ago(S.info.at)}.`:info}</p></section>
   <section class="step"><h3>Backup</h3><div class="bar"><button class="btn" data-act="copyme">Copy my progress as JSON</button><span id="cpMsg" class="muted"></span></div>
    <details><summary>Add progress from somewhere else</summary>
    <textarea id="impMe" placeholder='Paste progress JSON here' aria-label="Progress to import"></textarea><div class="bar"><button class="btn" data-act="importme">Add this progress</button></div></details></section></div>`;
@@ -782,7 +776,23 @@ document.addEventListener('change',e=>{if(e.target.id==='autoRaid')LS.set('tsb-a
 document.addEventListener('change',e=>{if(e.target.id==='edition'){LS.set('tsb-edition',e.target.value);S.note=e.target.value?`Game edition saved: ${EDITIONS.find(x=>x[0]===e.target.value)[1]}.`:'';render()}});
 
 /* ---------- render & routing ---------- */
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),buildings:()=>vBuildings(),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),item:()=>vItem()};
+function vQuestData(){
+  const url='https://api.tarkov.dev/graphql?query='+encodeURIComponent(query(S.mode));
+  const info=S.info?`Using a shared import: ${S.info.count} quests (${esc(S.info.mode||'pvp').toUpperCase()}), loaded ${ago(S.info.at)}. <button class="btn sm" data-act="unshare">Go back to built-in data</button>`
+    :S.builtin?`Using built-in ${S.mode.toUpperCase()} data: ${S.tasks.length} quests from Tarkov.dev, built ${new Date(S.builtin.at).toLocaleDateString()}.`:S.tasks.length?`${S.tasks.length} quests loaded on this device only.`:'Loading quest data…';
+  return `<div class="setgrid">  <section class="step"><h3>Quest data</h3><p class="sum">${info}</p>
+   <details open><summary>Update quest data by hand</summary>
+   <p>It's built in, so nobody has to import anything. After a patch or wipe, save these four Tarkov.dev files (open each, then Ctrl+S) and drop them below together:
+   ${['tasks','tasks_en','traders_en','maps_en'].map(f=>{const u=`https://json.tarkov.dev/${S.mode==='pve'?'pve':'regular'}/${f}`;return `<a href="${u}" target="_blank" rel="noopener">${f}</a>`}).join(' · ')}</p>
+   <p class="sum">Or, when the Tarkov.dev API is up, <a href="${esc(url)}" target="_blank" rel="noopener">open the GraphQL query</a> and drop or paste that one result.</p>
+   <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
+   <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
+   <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),item:()=>vItem()};
+/* ---------- Admin: one tab, with its own sub tabs ---------- */
+const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
+const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
+function admTabs(cur){LS.set('tsb-admtab',cur);return `<nav class="subtabs" aria-label="Admin">${ADMTABS.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}</nav>`}
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 const NOTE={t:'',v:'',h:0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-notex]')){S.note='';NOTE.t='';render()}});
@@ -815,7 +825,7 @@ function uiPut(ui){for(const [k,v] of ui.vals){const el=uiFind(k);if(el&&el.valu
   for(const [t,o] of ui.open){const d=ds.find(x=>((x.querySelector('summary')||{}).textContent||'').trim()===t);if(d&&d.open!==o)d.open=o}}
 function render(){if(S.geoDrag||S.bdDrag){S.geoDragPending=true;return}if(selOpen()){SEL.pending=true;return}
   const v=view(),ae=document.activeElement,keep=ae&&ae.id,pos=ae&&ae.selectionStart;
-  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('#nav a').forEach(a=>{const h=a.getAttribute('href');(h==='#'+v||(h==='#admin'&&isAdmView(v)))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('#lvNum').textContent='Lv '+S.me.lvl;$('#meName').textContent=S.me.name||S.names[S.meId]||'You';appSlot();
   const keepV=['reqMk','reqCam','pinNote'].map(i=>{const el=document.getElementById(i);return el?[i,el.value]:null}).filter(Boolean);
   // the page is rebuilt from scratch, so carry over what you're typing and which sections you opened
@@ -1303,7 +1313,7 @@ document.addEventListener('drop',async e=>{document.body.classList.remove('drops
 
 /* ---------- lining up a map: extracts from Tarkov.dev, and in-raid screenshots ---------- */
 const calKey=(s,id)=>s+'--cal-'+id;
-const isDev=()=>{const a=document.querySelector('#nav a[href="#mapsetup"]');return !!a&&!a.hidden};
+const isDev=()=>{const a=document.getElementById('navAdmin');return !!a&&!a.hidden};
 const calPoints=s=>{const t=imgSince(s);return S.marks.filter(m=>m.map===s&&String(m.obj||'').startsWith('cal-')&&(!t||!(+m.at)||+m.at>=t))};
 function spread(list,seeds,n){const pick=[];const all=[...seeds];while(pick.length<n){let best=null,bd=-1;list.forEach(c=>{if(pick.includes(c))return;const d=all.length?Math.min(...all.map(y=>Math.hypot(c.x-y.x,c.z-y.z))):Math.abs(c.x)+Math.abs(c.z);if(d>bd){bd=d;best=c}});if(!best)break;pick.push(best);all.push(best)}return pick}
 const calSorted=(pts,fit)=>fit.off?[...pts].sort((a,b)=>(fit.off[b.id]||0)-(fit.off[a.id]||0)):pts;

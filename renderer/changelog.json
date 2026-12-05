@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zb",
+    "title": "One Admin tab",
+    "items": [
+      "Admin pages now live under a single Admin tab (marked with a shield), with sub tabs for Map Setup, Buildings and Quest data. It opens on the sub tab you used last.",
+      "Updating quest data by hand moved from Settings to Admin > Quest data; Settings still shows which quest data is in use."
+    ]
+  },
+  {
     "id": "2026-12-05za",
     "title": "Buildings page for admins",
     "items": [

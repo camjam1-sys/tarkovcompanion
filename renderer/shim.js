@@ -70,7 +70,7 @@
     if (me) return;
     me = session.user.id; hideLogin();
     try { const r = await sb.from('user_roles').select('role').eq('user_id', me); isAdmin = !!(r.data || []).some((x) => x.role === 'admin'); } catch { /* member */ }
-    const setupLink = () => { document.querySelectorAll('#nav a[href="#mapsetup"],#nav a[href="#buildings"]').forEach((a) => { a.hidden = !isAdmin; }); };
+    const setupLink = () => { const a = document.getElementById('navAdmin'); if (!a || a.hidden === !isAdmin) return; a.hidden = !isAdmin; if (/^#(admin|mapsetup|buildings|questdata)$/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange')); };
     setupLink(); setTimeout(setupLink, 1500);
     addSignOut();
     readyResolve();

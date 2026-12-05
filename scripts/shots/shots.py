@@ -38,7 +38,10 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={'width': 1400, 'height': 900}, device_scale_factor=1)
         pg.route('**/vendor/supabase.js', lambda r: r.fulfill(body=read('stub-supabase.js'), content_type='application/javascript'))
         pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
-        pg.add_init_script(init(items, extra)); return pg
+        pg.add_init_script(init(items, extra))
+        # admin pages stay out of the README
+        pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#navAdmin{display:none!important}';document.head.appendChild(st)})")
+        return pg
     # Quests, with two quests tagged as started from the game log
     pg = page(); pg.goto(URL + '#quests'); pg.wait_for_timeout(3500)
     ids = pg.evaluate("[...document.querySelectorAll('[data-act=done]')].slice(0,3).map(b=>b.dataset.id)")
