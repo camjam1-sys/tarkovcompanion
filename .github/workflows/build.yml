@@ -19,7 +19,11 @@ jobs:
         with:
           node-version: 20
       - name: Set the version from the build number
-        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
+        # major.minor come from package.json; the patch counts builds since "buildBase" (so a minor bump starts at .0)
+        run: |
+          V=$(node -p "const p=require('./package.json');p.version.split('.').slice(0,2).join('.')+'.'+Math.max(0,${{ github.run_number }}-(p.buildBase||0))")
+          npm version "$V" --no-git-tag-version
+          echo "Version $V"
       - name: Check for syntax errors
         run: node scripts/check.js
       - name: Install
