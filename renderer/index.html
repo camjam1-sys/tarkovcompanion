@@ -80,10 +80,13 @@ body.fsmap header,body.fsmap .chips,body.fsmap .listcol,body.fsmap .nofs,body.fs
 body.fsmap .mapcol{position:fixed;inset:0;z-index:50;background:#0d0f09;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.fsmap .fsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:#1b1e14;color:#ece5cf;font:600 18px "Saira Condensed",sans-serif}
 body.fsmap .fsbar b{margin-right:auto;font-size:22px}
+body.fsmap .fsnote{flex-basis:100%;font:500 14px 'IBM Plex Sans',sans-serif;color:#ece5cf;opacity:.9}
 body.fsmap .fsbar .seg button{min-height:36px}
 body.fsmap .arm-bar{position:static;margin:0;border-radius:0}
 body.fsmap .mapcol .mapscroll{flex:1;max-height:none;border:0;border-radius:0;margin:0;display:flex}
-body.fsmap .mapin{margin:auto;flex:none}
+body.fsmap .mapcol .mapscroll{container-type:size}
+body.fsmap .mapcol .mapscroll.z1{overflow:hidden} /* at 1x the map always fits: pins at the edge never add scrollbars */
+body.fsmap .mapin{margin:auto;flex:none;width:calc(min(100cqw - 2px,(100cqh - 2px)*var(--ar,1.6))*var(--z,1))}
 body.fsmap .fslegend{display:block;position:absolute;right:10px;top:62px;z-index:4;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;margin:0;padding:6px;list-style:none;background:#1b1e14ee;border:1px solid #3b402e;border-radius:10px}
 .fslegend .lg{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:#ece5cf;padding:6px;border-radius:6px;font:14px "IBM Plex Sans",sans-serif;cursor:pointer}
 .fslegend .lg:hover{background:#ffffff14}.fslegend .loc{color:#b9b29a}
@@ -412,7 +415,8 @@ function zoomBy(d){const sc=$('.mapscroll');const c=sc?[(sc.scrollLeft+sc.client
   const s2=$('.mapscroll');if(s2&&c){const go=()=>{s2.scrollLeft=c[0]*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=c[1]*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
 function sizeFs(){const mi=$('.mapin'),img=$('#mapimg'),sc=$('.mapscroll');if(!mi||!img||!sc)return;
   if(!document.body.classList.contains('fsmap')){mi.style.width='';return}
-  const go=()=>{const ar=img.naturalWidth/img.naturalHeight||1;const w=Math.min(sc.clientWidth,sc.clientHeight*ar);mi.style.width=Math.round(w*(ZOOMS[S.mapv.zoom]||1))+'px'};
+  /* the CSS does the fitting (it follows every resize); this only tells it the picture's shape */
+  const go=()=>{const ar=img.naturalWidth/img.naturalHeight||1;mi.style.width='';mi.style.setProperty('--ar',ar.toFixed(4))};
   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true})}
 async function setFs(on){S.fs=on;document.body.classList.toggle('fsmap',on);
   try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});
@@ -467,9 +471,9 @@ function vMaps(setup=false){
   const zoom=ZOOMS[S.mapv.zoom]||1;
   const legend=shown.map((r,i)=>`<li><button class="lg" data-act="focus" data-id="${esc(r.t.id)}"><span class="qn" style="background:${QCOL[i%QCOL.length]}">${i+1}</span><span>${esc(r.t.n)}${reqs(r.t,false)}<br><span class="loc">${r.objs.filter(o=>onMap(r.t,o,map)).map(o=>esc(o.d)+(o.k&&o.k.length?' ('+esc(o.k.join(' or '))+')':'')).join(' · ')}</span></span></button></li>`).join('');
   const fsbar=`<div class="fsbar">${D.overlay?`<select data-act="ovmap" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<b>${esc(map)}</b>`}<div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
-    <button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
+    <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
-  const mapPart=src?`${fsbar}${armBar}<div class="mapscroll"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
+  const mapPart=src?`${fsbar}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
@@ -743,6 +747,8 @@ async function latestFromHandle(h){
 async function shareNamed(n,t){const p=parseShot(n);if(!p){S.note='That file name has no position in it. Use a screenshot taken in raid with the game\'s own key (Print Screen), not renamed.';render();return}
   const mins=Math.round((Date.now()-t)/60000);
   if(await sharePos(S.mapv.map,p)){S.note=`Your position on ${S.mapv.map} is shared with the squad${mins>=10?` (that screenshot is ${mins} minutes old)`:''}.`;render()}}
+/* full-screen button: the desktop app reads the Screenshots folder itself; elsewhere the folder picker is used */
+async function shareMine(){if(D.app&&D.shotDir){const nb=await newestShot().catch(()=>null);if(!nb){S.note='No in-raid screenshots yet. Press Print Screen during a raid first.';render();return}await shareNamed(nb.n,nb.t);return}await shareLatest()}
 async function shareLatest(){let h=shotDir;if(!h){h=await pickShotFolder();if(!h)return}
   let b=null;try{b=await latestFromHandle(h)}catch(e){S.note=`The board couldn't read the Screenshots folder (${e&&e.name||'error'}: ${String(e&&e.message||e).slice(0,140)}). Press "Change folder" and pick it again, or use "Pick a file".`;render();return}
   if(!b){S.note='The board needs permission to read that folder. Press the button again and allow it.';render();return}
@@ -897,6 +903,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     if(+j.lvl>S.me.lvl)S.me.lvl=Math.min(79,+j.lvl);if(!S.me.name&&j.name)S.me.name=String(j.name).slice(0,40);S.note=n?`Added ${n} completed quests and objectives.`:'Nothing new in that progress.';changed()}
   else if(a==='savett'){S.me.tt=$('#ttName').value.trim().slice(0,60);changed();mergeTT()}
   else if(a==='shotlatest')shareLatest();
+  else if(a==='sharemine')shareMine();
   else if(a==='shotfolder'){shotDir=null;await pickShotFolder()}
   else if(a==='posclear'){if(!S.db||!S.meId)return;delete S.positions[S.meId];render();try{await S.db.doc('positions/'+S.meId).set({map:'',at:0})}catch(err){}}
 });
