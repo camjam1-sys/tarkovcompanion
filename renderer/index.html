@@ -442,6 +442,7 @@ const FLOORS={
   'the-lab':[{k:'technical',n:'Technical',s:'B',h:[-1e9,-0.9]},{k:'',n:'Main level',s:'1F',h:[-0.9,3]},{k:'2f',n:'2nd level',s:'2F',h:[3,1e9]}],
   'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'Mall 2nd floor',s:'2F',only:true,box:[[120,218],[-222,-327]]},{k:'3f',n:'Mall 3rd floor',s:'3F',only:true,box:[[120,218],[-222,-327]]}],
   'reserve':[{k:'bunkers',n:'Bunkers',s:'B',h:[-1e9,-7.27]},{k:'',n:'Surface',s:'1F',h:[-7.27,1e9]}],
+  'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-290,-250],[-110,-40]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-290,-250],[-110,-40]]}],
   'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
 window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
 const floorsOf=map=>FLOORS[slug(map)]||null;
@@ -450,6 +451,7 @@ const floorsOf=map=>FLOORS[slug(map)]||null;
 const AREA=(k,h,b,t)=>({k,h,b,t});
 const MALL=[[120,218],[-222,-327]];
 const AREAS={
+  'shoreline':[AREA('underground',[-1e9,-5],[[-137,-68],[-237,-104]]),AREA('underground',[-1e9,-5],[[-234,-134],[-268,-163]])],
   'interchange':[AREA('2f',[25,34],MALL),AREA('3f',[34,1e9],MALL)],
   'reserve':[
     AREA('bunkers',[-1e9,-7.27],[[128,-208],[18,-33]]),AREA('bunkers',[-1e9,-7.27],[[-46,-42],[-176,127]]),AREA('bunkers',[-1e9,-12],[[-40,124],[-124,189]]),
@@ -679,6 +681,7 @@ function vSetup(){
 }
 const EDITIONS=[['standard','Standard'],['leftbehind','Left Behind'],['prepare','Prepare for Escape'],['eod','Edge of Darkness'],['unheard','The Unheard']];
 const EDITION_STASH={standard:1,leftbehind:2,prepare:3,eod:4,unheard:4};
+document.addEventListener('change',e=>{if(e.target.id==='autoRaid')LS.set('tsb-autoraid',!!e.target.checked)});
 document.addEventListener('change',e=>{if(e.target.id==='edition'){LS.set('tsb-edition',e.target.value);S.note=e.target.value?`Game edition saved: ${EDITIONS.find(x=>x[0]===e.target.value)[1]}.`:'';render()}});
 
 /* ---------- render & routing ---------- */
@@ -971,10 +974,28 @@ async function tickLogs(){
     if(isA&&Date.now()-D.appAt<15000)continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;D.logSize[p]=st.size;
     let text;try{text=await D.api.fs.readFile(p,'utf8')}catch(e){continue}
     if(isN)applyQuests(questsFromLog(text));
-    else{D.appAt=Date.now();const all=[...text.matchAll(/Location: ([A-Za-z0-9_]+)/g)];const id=all.length?all[all.length-1][1].toLowerCase():'';const map=LOC[id]||'';
-      const rid=[...text.matchAll(/shortId: ([A-Za-z0-9]+)/g)],sid=[...text.matchAll(/Sid: ([A-Za-z0-9_-]+)/g)];const raid=(rid.length?rid[rid.length-1][1]:'')||(sid.length?sid[sid.length-1][1]:'');
-      const rm=[...text.matchAll(/RaidMode: ([A-Za-z]+)/g)];const rmode=rm.length?rm[rm.length-1][1].toLowerCase():'';if(rmode==='local'||rmode==='online'){const want=rmode==='local'?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}if(raid&&raid!==D.raidId){D.raidId=raid;render()}
-      if(map&&map!==D.raidMap){D.raidMap=map;if(allMaps().includes(map)&&(D.overlay||view()==='maps')){S.mapv.map=map;S.focus=null}render()}}}}
+    else{D.appAt=Date.now();const map=raidMapFrom(text);
+      const raid=raidIdFrom(text);
+      const rm=[...text.matchAll(/RaidMode: ([A-Za-z]+)/g)];const rmode=rm.length?rm[rm.length-1][1].toLowerCase():'';if(rmode==='local'||rmode==='online'){const want=rmode==='local'?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}const lk=loadKeyFrom(text),newRaid=lk>=0&&lk!==D.loadKey;if(lk>=0)D.loadKey=lk;if(raid&&raid!==D.raidId){D.raidId=raid;render()}
+      if(map&&map!==D.raidMap){D.raidMap=map;if(allMaps().includes(map)&&(D.overlay||view()==='maps')){S.mapv.map=map;S.focus=null}render()}
+      // a raid is loading: open its map full screen (not for the log the app finds already there when it starts)
+      if(newRaid&&map&&D.logPrimed&&LS.get('tsb-autoraid')!==false&&allMaps().includes(map)){if(view()!=='maps')location.hash='#maps';S.mapv.map=map;S.focus=null;S.mapv.zoom=0;S.floor=S.floor||{};delete S.floor[slug(map)];render();if(!D.overlay)setFs(true);S.note=`Raid loading: ${map}.`}
+      D.logPrimed=true}}}
+/* Which map the newest raid in an application log is on. Older game versions write "Location: bigmap";
+   1.3 writes "scene preset path:maps/woods_preset.bundle" while loading and "Locations:Woods ->" once in raid. */
+function mapFromId(id){id=String(id||'').toLowerCase();if(LOC[id])return LOC[id];const n=id.replace(/[^a-z]/g,'');
+  const ms=allMaps().map(m=>[m,slug(m).replace(/[^a-z]/g,'')]),lk=Object.entries(LOC).map(([k,v])=>[v,k.replace(/[^a-z]/g,'')]);
+  const ex=ms.find(([,k])=>k===n)||lk.find(([,k])=>k===n);if(ex)return ex[0];
+  const pre=[...ms,...lk].filter(([,k])=>k.length>=4&&(n.startsWith(k)||k.startsWith(n))).sort((a,b)=>b[1].length-a[1].length)[0];return pre?pre[0]:''}
+function raidMapFrom(text){let best=null;const take=(re,f)=>{for(const m of text.matchAll(re)){if(!best||m.index>best.i)best={i:m.index,v:f(m[1])}}};
+  take(/Location: ([A-Za-z0-9_]+)/g,mapFromId);
+  take(/scene preset path:maps\/([a-z0-9_]+?)(?:_preset)?\.bundle/gi,id=>mapFromId(id.replace(/_preset$/,'')));
+  take(/Locations:([A-Za-z0-9 _'-]+?) ->/g,n=>mapFromId(n));
+  return best&&best.v||''}
+function raidIdFrom(text){let best=null;for(const re of [/shortId: ([A-Za-z0-9]+)/g,/Sid: ([A-Za-z0-9_-]+)/g,/RaidId:([0-9a-f]{24})/g])for(const m of text.matchAll(re)){if(!best||m.index>best.i)best={i:m.index,v:m[1]}}return best?best.v:''}
+/* where the newest raid started loading in this log (changes once per raid) */
+function loadKeyFrom(text){let i=-1;for(const re of [/Location: [A-Za-z0-9_]+/g,/scene preset path:maps\//g])for(const m of text.matchAll(re))i=Math.max(i,m.index);return i}
+  return best?best.v.replace(/@\d+$/,m=>/scene preset/.test(text.slice(best.i,best.i+20))?m:''):''}
 async function newestShot(){const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&SHOT.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b||b.n===D.lastShot)return;const first=D.lastShot===undefined;D.lastShot=b.n;
@@ -1045,7 +1066,7 @@ function vDesk(){
    <div class="bar"><label class="btn">Read quests from my Logs folder<input type="file" id="logIn" webkitdirectory multiple hidden></label><span class="muted">${esc(D.status)}</span></div></section>
    <section class="step"><h3>TarkovTracker</h3><p class="muted">If you run TarkovMonitor, it sends your quests to TarkovTracker. Pages here can't reach TarkovTracker, so that sync comes with the Lovable version. Link your name now so it picks you up there.</p>${link}</section>`;
   const fa=D.perm['full-access'];
-  const files=fa==='granted'?`<div class="bar"><label class="chk"><input type="checkbox" id="syncLogs"${D.sync.logs?' checked':''}> Tick quests from game logs</label><label class="chk"><input type="checkbox" id="syncPos"${D.sync.pos?' checked':''}> Share my position from screenshots</label></div>
+  const files=fa==='granted'?`<div class="bar"><label class="chk"><input type="checkbox" id="syncLogs"${D.sync.logs?' checked':''}> Tick quests from game logs</label><label class="chk"><input type="checkbox" id="syncPos"${D.sync.pos?' checked':''}> Share my position from screenshots</label><label class="chk"><input type="checkbox" id="autoRaid"${LS.get('tsb-autoraid')!==false?' checked':''}> Open the raid's map full screen when a raid loads</label></div>
      <div class="bar"><input id="logDir" value="${esc(D.logDir)}" placeholder="EFT Logs folder" style="flex:1 1 320px" aria-label="EFT Logs folder"><button class="btn sm" data-act="savelogdir">Save</button><button class="btn sm" data-act="scanlogs">Read past logs</button></div>
      <div class="bar"><input id="shotDir" value="${esc(D.shotDir)}" placeholder="EFT Screenshots folder" style="flex:1 1 320px" aria-label="EFT Screenshots folder"><button class="btn sm" data-act="saveshotdir">Save</button></div>
      ${D.shotDir&&N2&&N2.shotsClean?`<div class="bar"><span>Screenshot clean-up:</span><select id="shotClean" aria-label="Delete old screenshots">${[['0','Off'],['1','Delete screenshots older than 1 day'],['3','older than 3 days'],['7','older than 7 days']].map(([v,l])=>`<option value="${v}"${String(LS.get('tsb-shotclean')||0)===v?' selected':''}>${l}</option>`).join('')}</select>

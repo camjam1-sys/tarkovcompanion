@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-05l",
+    "title": "Raid start",
+    "items": [
+      "When a raid starts loading, the app opens that map full screen (turn it off in Settings → Game folders).",
+      "Fixed: the app couldn't tell which map you were on with the current game version (its log format changed), so the extract list, the map switch and squad raid matching now work again.",
+      "Shoreline knows its floors: the resort's 2nd and 3rd floors (the map zooms in on the resort) and its underground."
+    ]
+  },
+  {
     "id": "2026-12-05k",
     "title": "Ammo tiers",
     "items": [
