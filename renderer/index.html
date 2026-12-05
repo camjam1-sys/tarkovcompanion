@@ -160,6 +160,8 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .hreq{list-style:none;margin:0;padding:0;font-size:13.5px}.hreq li{display:flex;gap:6px;padding:2px 0}.hreq .hk{width:14px;flex:none;text-align:center;color:var(--mut)}.hreq li.ok .hk{color:#3f9d4a}.hreq li.no .hk{color:var(--acc)}.hreq li.no{color:var(--acc)}
 .fir{font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 3px;color:var(--mut)}
 .hshop{columns:3 220px;list-style:none;padding:0;margin:8px 0 0;font-size:14px}.hshop li{padding:2px 0;break-inside:avoid}
+.ihist{display:flex;flex-wrap:wrap;gap:6px}.ifacts{list-style:none;padding:0;margin:8px 0 0}.ifacts li{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.ifacts li>span:first-child{flex:1;color:var(--mut)}
+.itrade{list-style:none;padding:0;margin:6px 0 0}.itrade li{display:grid;grid-template-columns:26px 1fr auto auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}.itrade li.best b{color:var(--acc)}.itrade .trimg{width:24px;height:24px;border-radius:4px}
 .atable{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:8px}.atable table{border-collapse:collapse;width:100%;font-size:14px}.atable th,.atable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .atable th{position:sticky;top:0;background:var(--panel);font-size:12.5px;color:var(--mut)}.atable td.an,.atable th:first-child{text-align:left}.atable tr{cursor:pointer}.atable tr:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}.atable tr.on td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .atable td.tc{color:#fff;font-weight:700;text-align:center;width:30px}.atable th.tc{text-align:center}
@@ -239,7 +241,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
     <div><h1>Squad <span>Board</span></h1><div class="sub">Escape from Tarkov quests, tracked together</div></div>
     <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><button id="lvDn" aria-label="Level down">−</button><b id="lvNum">Lv 1</b><button id="lvUp" aria-label="Level up">+</button></div></div>
   </div>
-  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#setup">Settings</a></nav>
+  <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#mapsetup">Map Setup</a><a href="#stash" id="navStash" hidden>Stash</a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#item" id="navItem" hidden>Item</a><a href="#setup">Settings</a></nav>
 </header>
 <main id="main"><p class="muted">Loading…</p></main>
 <script src="vendor/supabase.js"></script>
@@ -685,7 +687,7 @@ document.addEventListener('change',e=>{if(e.target.id==='autoRaid')LS.set('tsb-a
 document.addEventListener('change',e=>{if(e.target.id==='edition'){LS.set('tsb-edition',e.target.value);S.note=e.target.value?`Game edition saved: ${EDITIONS.find(x=>x[0]===e.target.value)[1]}.`:'';render()}});
 
 /* ---------- render & routing ---------- */
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo()};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>vMaps(true),squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),item:()=>vItem()};
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 const NOTE={t:'',v:'',h:0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-notex]')){S.note='';NOTE.t='';render()}});
@@ -995,7 +997,6 @@ function raidMapFrom(text){let best=null;const take=(re,f)=>{for(const m of text
 function raidIdFrom(text){let best=null;for(const re of [/shortId: ([A-Za-z0-9]+)/g,/Sid: ([A-Za-z0-9_-]+)/g,/RaidId:([0-9a-f]{24})/g])for(const m of text.matchAll(re)){if(!best||m.index>best.i)best={i:m.index,v:m[1]}}return best?best.v:''}
 /* where the newest raid started loading in this log (changes once per raid) */
 function loadKeyFrom(text){let i=-1;for(const re of [/Location: [A-Za-z0-9_]+/g,/scene preset path:maps\//g])for(const m of text.matchAll(re))i=Math.max(i,m.index);return i}
-  return best?best.v.replace(/@\d+$/,m=>/scene preset/.test(text.slice(best.i,best.i+20))?m:''):''}
 async function newestShot(){const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&SHOT.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
 async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b||b.n===D.lastShot)return;const first=D.lastShot===undefined;D.lastShot=b.n;
@@ -1377,8 +1378,9 @@ function cardFor(p,r){
   const it=p.items[0],c=judgeItem(it);
   c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
   c.state='result';return c}
-if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r))});
-if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
+if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r));
+  if(p&&p.items[0]){const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));IT.sel=p.items[0].id;if(view()==='item')render()}});
+if(N2&&N2.stashData){setTimeout(()=>{loadStash();N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo','navItem'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}</div>`}
 function vStashSettings(){
   if(!N2||!N2.stashData)return '';
@@ -1389,6 +1391,30 @@ function vStashSettings(){
    <div class="bar"><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
    ${ST.testImg?`<p class="sum">Click the item in the picture, where your cursor would be.</p><div class="sttest"><img id="stashTestImg" src="${ST.testImg}" alt="Stash screenshot to test">${ST.test?`<span class="stdot" style="left:${ST.test.px}%;top:${ST.test.py}%"></span>`:''}</div>${ST.testRes?cardHTML(ST.testRes):''}`:''}
   </section>`}
+/* ---------- Item: the item you last checked with Alt+Shift+I, in full, plus your recent checks ---------- */
+const IT={sel:''};
+function vItem(){
+  if(!N2||!N2.stashData)return '<section class="step"><h3>Item</h3><p>Item checks come with the desktop app.</p></section>';
+  if(!ST.data){loadStash();return `<section class="step"><h3>Item</h3><p>${esc(ST.err||'Loading item data from Tarkov.dev…')}</p></section>`}
+  const byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),hist=(LS.get('tsb-itemhist')||[]).filter(x=>byId.has(x.id));
+  const it=byId.get(IT.sel)||(hist[0]&&byId.get(hist[0].id));
+  const histHTML=hist.length?`<div class="ihist">${hist.map(x=>{const i=byId.get(x.id);return `<button class="btn sm${it&&i.id===it.id?' pri':''}" data-act="itemsel" data-id="${esc(i.id)}" title="${esc(ago(x.at))}">${esc(i.s||i.n)}</button>`}).join('')}</div>`:'';
+  if(!it)return `<section class="step"><h3>Item</h3><p>Hover an item in game until its name pops up and press <b>${esc(ST.hotkey||'Alt+Shift+I')}</b>. The item shows up here in full, with your recent checks.</p></section>`;
+  const c=judgeItem(it),d=ST.data,slots=Math.max(1,it.w*it.h),price=it.low||it.avg,fee=fleaFee(it.base,price,d.flea),lvl=+S.me.lvl||1,minLvl=Math.max(d.flea.min||15,it.minFlea||0);
+  const traders=(it.sell||[]).map(([n,p,img],i)=>`<li${i===0?' class="best"':''}>${img&&/^https:\/\/assets\.tarkov\.dev\//.test(img)?`<img class="trimg" src="${esc(img)}" alt="">`:'<span class="trimg"></span>'}<span>${esc(n)}</span><b>${rub(p)}</b><span class="muted">${rub(p/slots)}/slot</span></li>`).join('')||'<li class="muted">No trader buys it</li>';
+  const ammo=(d.ammo||[]).find(a=>a.id===it.id);
+  const needs=c.lines.filter(l=>l.k==='Quest'||l.k==='Hideout');
+  return `<section class="step"><h3>Item</h3><p class="sum">The item you last checked with ${esc(ST.hotkey||'Alt+Shift+I')}. Recent checks:</p>${histHTML}</section>
+  <div class="agrid"><section class="step">${cardHTML(c)}
+    <ul class="ifacts"><li><span>Size</span><b>${it.w}×${it.h} (${slots} slot${slots>1?'s':''})</b></li><li><span>Short name</span><b>${esc(it.s||'')}</b></li>${ammo?`<li><span>Ammo</span><b>${ammo.dmg} dmg · ${ammo.pen} pen</b> <button class="btn sm" data-act="itemammo" data-cal="${esc(ammo.cal)}" data-id="${esc(ammo.id)}">Open in Ammo</button></li>`:''}</ul></section>
+   <section class="step"><h3>Flea market</h3>${it.noFlea?'<p>Can\'t be sold on the flea market.</p>':`<ul class="ifacts">
+     <li><span>Lowest price</span><b>${it.low?rub(it.low):'—'}</b></li><li><span>24 h average</span><b>${it.avg?rub(it.avg):'—'}</b></li>
+     <li><span>Fee to list at ${price?rub(price):'—'}</span><b>${price?rub(fee):'—'}</b></li><li><span>You'd get</span><b>${price?rub(price-fee):'—'}</b> <span class="muted">${price?rub((price-fee)/slots)+'/slot':''}</span></li>
+     <li><span>Can list it from</span><b>level ${minLvl}</b>${lvl<minLvl?' <span class="muted">(you\'re '+lvl+')</span>':''}</li></ul>`}
+     <h3 style="margin-top:12px">Traders</h3><ul class="itrade">${traders}</ul></section>
+   <section class="step"><h3>Still needed for</h3>${needs.length?`<ul class="ifacts">${needs.map(l=>`<li><span>${esc(l.k)}</span><b>${esc(l.v)}</b></li>`).join('')}</ul>`:'<p class="muted">No quest or hideout upgrade you still have needs it.</p>'}</section></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="itemsel"]');if(b){IT.sel=b.dataset.id;render();return}
+  const a=e.target.closest('[data-act="itemammo"]');if(a){AM.cal=a.dataset.cal;AM.sel=a.dataset.id;location.hash='#ammo'}});
 /* ---------- Ammo: tiers against each armor class, damage per hit and shots to kill ---------- */
 const AM={cal:LS.get('tsb-ammo-cal')||'',cls:+(LS.get('tsb-ammo-cls')||4),dur:100,sel:'',helm:+(LS.get('tsb-ammo-helm')||0)};
 const TIERCOL=['#7a2020','#a3402a','#b8742c','#b9a032','#7da23a','#3f9d4a','#2c7fbf'];

@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05m",
+    "title": "Item tab and a fix",
+    "items": [
+      "Fixed: v1.0.26 had an error that stopped the board from loading.",
+      "New Item tab: the item you last checked with Alt+Shift+I in full (flea prices and fee, every trader's offer, what still needs it), plus your last 20 checks. Ammo links straight to the Ammo tab."
+    ]
+  },
+  {
     "id": "2026-12-05l",
     "title": "Raid start",
     "items": [

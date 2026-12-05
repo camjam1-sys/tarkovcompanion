@@ -20,6 +20,8 @@ jobs:
           node-version: 20
       - name: Set the version from the build number
         run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
+      - name: Check for syntax errors
+        run: node scripts/check.js
       - name: Install
         run: npm install
       - name: Build and publish the installer
