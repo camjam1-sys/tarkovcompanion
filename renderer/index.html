@@ -181,7 +181,7 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .objpop .ph{display:flex;gap:8px;align-items:center;padding-right:18px}.objpop .ph b{font-size:14.5px}.objpop .qn{min-width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
 .objpop .pm{color:#aaa;font-size:12px;margin:3px 0 6px}.objpop p{margin:0 0 4px;line-height:1.35}.objpop .pk{color:#e7c35a;font-size:12.5px}.objpop .ok{color:#6fd07a}.objpop a{color:#e1602f;font-size:12px}
 .objpop .px{position:absolute;right:6px;top:4px;background:none;border:0;color:#aaa;font-size:18px;cursor:pointer}
-.floorbar{margin:0 0 8px}.floors button.nofloor{opacity:.55}
+.floorbar{margin:0 0 8px}.bldchip{font-size:13px;padding:3px 9px;border-radius:12px;background:#0000000f;align-self:center}.floors button.nofloor{opacity:.55}
 .sqpos.offfloor{opacity:.38;filter:grayscale(.6)}.sqpos em{position:absolute;left:100%;top:-6px;margin-left:2px;font:700 10px/1 "IBM Plex Sans",sans-serif;font-style:normal;background:#111;color:#fff;border-radius:4px;padding:2px 3px;white-space:nowrap;pointer-events:none}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px;align-items:start;margin-bottom:28px}
 .setgrid .step{margin:0}.setgrid .step.wide{grid-column:1/-1}.setgrid .step h3{font-size:19px;margin-bottom:10px}
@@ -476,6 +476,22 @@ const AREAS={
     AREA('',[-3.8,-1.1],[[99,-50],[-2,7]],'Knight 2F'),AREA('',[-1.1,1.6],[[99,-50],[-2,7]],'Knight 3F'),AREA('',[1.6,4.7],[[99,-50],[-2,7]],'Knight 4F'),
     AREA('',[-3.5,-0.64],[[62,59],[51,108]],'Fence tower 2F'),AREA('',[-1.9,11.3],[[191,-175],[137,-120]],'Train depot 2F'),AREA('',[-4.1,-1.2],[[-128,-139],[-146,-120]],'Scav lands 2F'),
     ...[[[-109,-156],[-119,-147]],[[289,-92],[299,-82]],[[3,-210],[-7,-200]],[[195,-260],[185,-250]],[[276,17],[266,27]]].map(b=>AREA('',[1,8],b,'Tower'))]};
+/* Buildings with several floors or lots of rooms: while your position is inside one, the map zooms to it (like the
+   mall on Interchange), and zooms back out when you leave. Outlines from Tarkov.dev's interactive maps. */
+const BUILDINGS={
+  'customs':[{n:'Dorms',b:[[243,190],[165,125]]},{n:'Warehouse 17',b:[[73,57],[22,-73]]},{n:'Boiler room',b:[[126,-64],[88,-35]]},
+    {n:'Big red',b:[[-199,-90],[-223,-131]]},{n:'Dead Scav warehouse',b:[[580,-104],[532,-134]]},{n:'USEC stash',b:[[584,-46],[556,-92]]},
+    {n:'Mechanic building',b:[[116,-83],[72,-170]]},{n:'Oil rig and Panda building',b:[[279,-79],[246,-1.4]]},{n:'Switch building',b:[[356,-30],[316,-95]]},
+    {n:'Scav checkpoint',b:[[589,10],[577,-1]]},{n:'Pump building',b:[[625,-120],[599,-139]]}],
+  'reserve':[{n:'Dome',b:[[1,164],[-17,199]]},{n:'Pawns',b:[[-77,26],[-177,106]]},{n:'Black bishop',b:[[-104,-37],[-177,5]]},
+    {n:'White bishop',b:[[-47,-47],[-85,-18]]},{n:'White king',b:[[-19.91,-13],[-78,39]]},{n:'Knights',b:[[99,-50],[-2,7]]},
+    {n:'Train depot',b:[[191,-175],[137,-120]]},{n:'Checkpoint fence tower',b:[[62,59],[51,108]]}],
+  'interchange':[{n:'Mall',b:[[120,218],[-222,-327]]}],
+  'shoreline':[{n:'Resort',b:[[-290,-250],[-110,-40]]}],
+  'ground-zero':[{n:'Garage',b:[[117,-100],[43,190]]}]};
+const boxArea=b=>Math.abs(b[0][0]-b[1][0])*Math.abs(b[0][1]-b[1][1]);
+function buildingAt(map,x,z){if(x==null||z==null||!isFinite(+x)||!isFinite(+z))return null;
+  return (BUILDINGS[slug(map)]||[]).filter(d=>inBox(+x,+z,d.b)).sort((p,q)=>boxArea(p.b)-boxArea(q.b))[0]||null}
 const inBox=(x,z,b)=>x>=Math.min(b[0][0],b[1][0])&&x<=Math.max(b[0][0],b[1][0])&&z>=Math.min(b[0][1],b[1][1])&&z<=Math.max(b[0][1],b[1][1]);
 function floorAt(map,y,x,z){const fl=floorsOf(map);if(!fl||y==null||!isFinite(+y))return null;y=+y;
   if(x!=null&&z!=null&&isFinite(+x)&&isFinite(+z))for(const a of AREAS[slug(map)]||[]){if(y>=a.h[0]&&y<a.h[1]&&inBox(+x,+z,a.b)){const f=fl.find(q=>q.k===a.k);if(f)return a.t?{...f,s:a.t,n:a.t}:f}}
@@ -540,10 +556,12 @@ function calibrationPicks(map,s){
   return pick;
 }
 /* Floors that cover a small part of the map (Interchange's mall floors): zoom in on that part; zoom back out for the rest */
-function zoomFloor(map,k){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('.mapscroll'),fit=fitFor(map),im=$('#mapimg');if(!sc)return;
-  if(im&&!(im.complete&&im.naturalWidth)){im.addEventListener('load',()=>zoomFloor(map,k),{once:true});return}
-  if(!f||!f.box||!fit.f){if(S.mapv.autoZoom){S.mapv.autoZoom=false;S.mapv.zoom=0;render()}return}
-  const b=f.box,c=[[b[0][0],b[0][1]],[b[1][0],b[1][1]],[b[0][0],b[1][1]],[b[1][0],b[0][1]]].map(([x,z])=>fit.f(x,z));
+function zoomFloor(map,k,bd){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('.mapscroll'),fit=fitFor(map),im=$('#mapimg');if(!sc)return;
+  if(bd===undefined){const n=(S.inBld||{})[slug(map)];bd=n?(BUILDINGS[slug(map)]||[]).find(d=>d.n===n)||null:null}
+  if(im&&!(im.complete&&im.naturalWidth)){im.addEventListener('load',()=>zoomFloor(map,k,bd),{once:true});return}
+  const box=bd&&bd.b||f&&f.box;
+  if(!box||!fit.f){if(S.mapv.autoZoom){S.mapv.autoZoom=false;S.mapv.zoom=0;render()}return}
+  const b=box,c=[[b[0][0],b[0][1]],[b[1][0],b[1][1]],[b[0][0],b[1][1]],[b[1][0],b[0][1]]].map(([x,z])=>fit.f(x,z));
   const u0=Math.max(0,Math.min(...c.map(p=>p[0]))),u1=Math.min(1,Math.max(...c.map(p=>p[0]))),v0=Math.max(0,Math.min(...c.map(p=>p[1]))),v1=Math.min(1,Math.max(...c.map(p=>p[1])));
   if(!(u1>u0&&v1>v0))return;
   const zNow=ZOOMS[S.mapv.zoom]||1,w1=sc.scrollWidth/zNow,h1=sc.scrollHeight/zNow;
@@ -551,7 +569,7 @@ function zoomFloor(map,k){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('.ma
   let zi=0;ZOOMS.forEach((z,i)=>{if(z<=need)zi=i});S.mapv.zoom=zi;S.mapv.autoZoom=zi>0;render();
   const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=(u0+u1)/2*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=(v0+v1)/2*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
 function zoomBy(d){const sc=$('.mapscroll');const c=sc?[(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight]:null;
-  const nz=Math.max(0,Math.min(ZOOMS.length-1,S.mapv.zoom+d));if(nz===S.mapv.zoom)return;S.mapv.zoom=nz;render();
+  const nz=Math.max(0,Math.min(ZOOMS.length-1,S.mapv.zoom+d));if(nz===S.mapv.zoom)return;S.mapv.zoom=nz;S.mapv.autoZoom=false;render();
   const s2=$('.mapscroll');if(s2&&c){const go=()=>{s2.scrollLeft=c[0]*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=c[1]*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
 function sizeFs(){const mi=$('.mapin'),img=$('#mapimg'),sc=$('.mapscroll');if(!mi||!img||!sc)return;
   if(!document.body.classList.contains('fsmap')){mi.style.width='';return}
@@ -615,7 +633,8 @@ function vMaps(setup=false){
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
   const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||hasFloorImg(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!hasFloorImg(map,f.k)?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
   const layerHTML=!setup&&src?layerBar(s):'';
-  const mapPart=src?`${fsbar}${layerHTML}${fsw?`<div class="bar floorbar">${fsw}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}${objPop(map)}</div></div>
+  const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
+  const mapPart=src?`${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
@@ -742,7 +761,7 @@ function render(){
   if(ui)uiPut(ui);
   sizeFs();
   const ms2=$('.mapscroll');if(ms2&&sl){ms2.scrollLeft=sl[0];ms2.scrollTop=sl[1]}
-  if(S.zoomTo&&(v==='maps'||v==='mapsetup')){const z=S.zoomTo;S.zoomTo=null;if(z.map===S.mapv.map)requestAnimationFrame(()=>zoomFloor(z.map,z.k))}
+  if(S.zoomTo&&(v==='maps'||v==='mapsetup')){const z=S.zoomTo;S.zoomTo=null;if(z.map===S.mapv.map)requestAnimationFrame(()=>zoomFloor(z.map,z.k,z.b))}
   const lc2=$('#listcol');if(lc2&&lt!=null)lc2.scrollTop=lt;
   if(!keep&&ui&&ui.focus){const el=uiFind(ui.focus);if(el){el.focus();try{if(ui.pos!=null)el.setSelectionRange(ui.pos,ui.pos)}catch(e){}}}
   if(keep&&keep!=='paste'){const el=document.getElementById(keep);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
@@ -912,7 +931,9 @@ async function notify(body){try{if(D.app&&D.perm.notifications==='granted')await
 
 /* ---- squad positions ---- */
 /* your newest position picks the floor shown, until you pick a floor yourself (until your next position) */
-function followFloor(map,y,x,z){const f=floorAt(map,y,x,z);if(!f)return;S.floor=S.floor||{};if(S.floor[slug(map)]!==f.k)S.zoomTo={map,k:f.k};S.floor[slug(map)]=f.k}
+function followFloor(map,y,x,z){const s=slug(map),f=floorAt(map,y,x,z),bd=buildingAt(map,x,z);S.floor=S.floor||{};S.inBld=S.inBld||{};
+  const newF=!!f&&S.floor[s]!==f.k,newB=(S.inBld[s]||'')!==(bd?bd.n:'');if(f)S.floor[s]=f.k;S.inBld[s]=bd?bd.n:'';
+  if(newF||newB)S.zoomTo={map,k:curFloor(map),b:bd}}
 async function sharePos(map,p){
   if(!S.db||!S.meId){D.status='Sharing a position needs squad sync, which this view doesn\'t have.';render();return false}
   const doc={map,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),fx:+p.fx.toFixed(4),fz:+p.fz.toFixed(4),at:Date.now(),name:S.me.name.slice(0,40)};
