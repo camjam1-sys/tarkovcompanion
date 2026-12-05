@@ -436,7 +436,7 @@ function gateTag(t,st,me){if(st!=='gated')return '';const g=gate(t,me);if(!g)ret
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="storyok"]');if(!b)return;const d=storyDone();d[b.dataset.v]=true;LS.set('tsb-story',d);render()});
 function logTags(t,st){if(!D.app)return '';const q=qState(t);
   if(!q)return st==='avail'&&Object.keys(qlog()).length?'<span class="tag qnot" title="No start found in your game logs">Not started</span>':'';
-  if(q.active)return `<span class="tag qon" title="From your game log">Started ${esc(when(q.e.started))}</span>`;
+  if(q.active){const pr=qprog()[t.id];return `<span class="tag qon" title="From your game log and Tasks screenshots">Started ${esc(when(q.e.started))}${pr?` · ${pr.approx?'~':''}${pr.p}% done`:''}</span>`}
   if(q.failed)return `<span class="tag qfail" title="From your game log">Failed ${esc(when(q.e.failed))}</span>`;
   if(q.done&&q.e.done)return `<span class="tag" title="From your game log">Completed ${esc(when(q.e.done))}</span>`;
   return ''}
@@ -1499,13 +1499,28 @@ async function applyHideoutShot(r){if(!ST.data)await loadStash();if(!ST.data)ret
     let lv=s.level!=null?s.level:(s.orange||s.locked)?0:max===1?1:null;if(lv==null)continue;lv=Math.max(0,Math.min(max,lv));hl[st.id]=lv;got.push(`${st.name} ${lv}`)}
   if(got.length){LS.set('tsb-hideout',hl);S.note=`Read hideout levels: ${got.join(', ')}. Scroll the station bar and take another screenshot for the rest.`;render()}return got.length}
 /* a screenshot of a quest's page on a trader's Tasks tab: "completed" there ticks it */
-function applyQuestShot(q){const n=x=>StashMatch.norm(String(x));const a=n(q.title);let best=null,bs=0;
+function questByTitle(title){const n=x=>StashMatch.norm(String(x));const a=n(title);let best=null,bs=0;
   for(const t of S.tasks){const b=n(t.n);const sc=a===b?1:StashMatch.sim(a,b);if(sc>bs){bs=sc;best=t}}
-  if(!best||bs<.82)return;
+  return best&&bs>=.82?best:null}
+/* a screenshot of Character > Tasks: every row's status, and how far along it is */
+const qprog=()=>LS.get('tsb-qprog')||{};
+function applyTaskList(rows){const now=Date.now(),list=[],prog=qprog(),seen=[],miss=[];
+  rows.forEach(r=>{const t=questByTitle(r.title);if(!t){miss.push(r.title);return}seen.push(t.n);
+    if(r.state==='started'&&!meSets.done.has(t.id))list.push([t.id,'startedMessageText',now]);
+    else if(r.state==='completed')list.push([t.id,'successMessageText',now]);
+    else if(r.state==='failed')list.push([t.id,'failMessageText',now]);
+    if(r.pct!=null)prog[t.id]={p:r.pct,approx:!!r.approx,at:now}});
+  LS.set('tsb-qprog',prog);const before=new Set(Object.keys(qlog()).filter(id=>qState(S.byId.get(id)||{id})?.active));
+  if(list.length)applyQuests(list);
+  const fresh=list.filter(([id,k])=>k==='startedMessageText'&&!before.has(id)).length;
+  S.note=`From your Tasks screen: read ${seen.length} quest${seen.length===1?'':'s'}${fresh?`, ${fresh} newly marked started`:''}${miss.length?`; couldn't match ${miss.slice(0,3).map(x=>'"'+x+'"').join(', ')}${miss.length>3?'…':''}`:''}.`;render()}
+function applyQuestShot(q){const best=questByTitle(q.title);if(!best)return;
   if(q.state==='completed'&&!meSets.done.has(best.id)){applyQuests([[best.id,'successMessageText',Date.now()]]);S.note=`From your screenshot: ${best.n} is completed.`;render()}
   else if(q.state==='started'){applyQuests([[best.id,'startedMessageText',Date.now()]])}}
 async function readMenuShot(path,raid){if(!N2||!N2.shotMenu)return;
   try{const r=await N2.shotMenu(path,raid?{raid:true}:undefined);if(r&&r.kind==='hideout')return (await applyHideoutShot(r))||1;
+    // Character > Tasks: update quest status and progress; not a position, not a stash
+    if(r&&r.kind==='tasks'){applyTaskList(r.tasks||[]);return 1}
     // inventory open: this screenshot is for sorting loot, not your position
     if(r&&r.kind==='inventory'){if(LS.get('tsb-autoinv')!==false){if(D.inRaid){SB.mode='raid'}setFs(false);if(view()!=='stash')location.hash='#stash';const n=path.split('/').pop();setTimeout(()=>scanStash(path,`${n} · just now`),300)}return 1}if(!r||r.kind!=='traders')return;if(r.quest)applyQuestShot(r.quest);const saved=tradersSaved(),got=[];
     r.traders.forEach(t=>{const v=standingOf(t.name,t.reads);if(v!=null||t.ll){saved[t.name]={rep:v!=null?v:(saved[t.name]||{}).rep,ll:t.ll||null,at:Date.now()};got.push(`${t.name} ${v!=null?v:'?'}${t.ll?' (LL'+t.ll+')':''}`)}});

@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05y",
+    "title": "Read your Tasks screen",
+    "items": [
+      "A screenshot of Character > Tasks now updates your quests: every row's status (active, completed or failed) and how far along it is. Progress shows on the quest's Started tag, like \"Started 2h ago · 45% done\"."
+    ]
+  },
+  {
     "id": "2026-12-05x",
     "title": "Building outlines stay where you put them",
     "items": [

@@ -258,6 +258,54 @@ async function readQuestPage(img) {
   return title.length >= 3 ? { title, state } : null;
 }
 
+/* ---------- Character > Tasks: the task table (name, location, status, progress) ---------- */
+// how full a task row's progress bar is (0-100), from its pixels: filled part bright, empty part near black
+function barFill(img, y) {
+  const { width: W, height: H } = img.getSize(), x0 = Math.round(0.556 * W), w = Math.round(0.1 * W), y0 = Math.round(y + 0.008 * H), h = Math.max(1, Math.round(0.018 * H));
+  const c = img.crop({ x: x0, y: y0, width: w, height: h }), z = c.getSize(), b = c.toBitmap();
+  let best = null;
+  for (let j = 0; j < z.height; j++) {
+    const on = [];
+    for (let i = 0; i < z.width; i++) { const k = (j * z.width + i) * 4, g = 0.114 * b[k] + 0.587 * b[k + 1] + 0.299 * b[k + 2]; if (g < 22 || g > 70) on.push([i, g > 70]); }
+    if (on.length < 0.6 * z.width) continue;
+    const span = on[on.length - 1][0] - on[0][0] + 1, fill = on.filter((p) => p[1]).length;
+    if (!best || fill > best.fill) best = { span, fill };
+  }
+  return best && best.span ? (100 * best.fill) / best.span : null;
+}
+async function readTaskList(img) {
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) return null;
+  const f = (2 * 1080) / H, rd = await reader();
+  // the table header says Task, Location, Status, Progress
+  const head = String(((await rd.recognize(prep(img.crop({ x: 0, y: Math.round(0.095 * H), width: Math.round(0.66 * W), height: Math.round(0.035 * H) }), f, 'a'), {}, { text: true })).data || {}).text || '').toUpperCase();
+  if (!/TASK/.test(head) || !/PROGRESS/.test(head) || !/(STATUS|LOCATION)/.test(head)) return null;
+  // task names, one per row, with where each row sits
+  const top = Math.round(0.13 * H), col = { x: Math.round(0.138 * W), y: top, width: Math.round(0.26 * W), height: Math.round(0.845 * H) };
+  const { data } = await rd.recognize(prep(img.crop(col), f, 'a'), {}, { text: true, blocks: true });
+  const rows = [];
+  for (const w of wordsOf(data || {})) {
+    const t = String(w.text || '').trim(); if (!t) continue;
+    const y = top + ((w.bbox.y0 + w.bbox.y1) / 2) / f, x = w.bbox.x0;
+    let r = rows.find((q) => Math.abs(q.y - y) < 0.02 * H); if (!r) rows.push((r = { y, w: [] }));
+    r.w.push([x, t]);
+  }
+  const lw = await lineReader(), cell = async (x0, x1, y0, y1) => ((await lw.recognize(grayPng(img.crop({ x: Math.round(x0 * W), y: Math.max(0, Math.round(y0)), width: Math.round((x1 - x0) * W), height: Math.round(y1 - y0) }), (3 * 1080) / H), {}, { text: true })).data.text || '').trim();
+  const tasks = [];
+  for (const r of rows.sort((a, b) => a.y - b.y)) {
+    const title = r.w.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join(' ').replace(/^[^A-Za-z0-9]+/, '').replace(/\s+/g, ' ').trim();
+    if (title.length < 3 || r.y > 0.97 * H) continue;
+    const st = (await cell(0.48, 0.552, r.y - 0.025 * H, r.y + 0.025 * H)).toLowerCase();
+    const state = /complet|success/.test(st) ? 'completed' : /fail/.test(st) ? 'failed' : /activ|progress|start/.test(st) ? 'started' : '';
+    // the percentage text (the game's 3 reads like a 5) checked against how full the row's progress bar is
+    const pm = /(\d{1,3})\s*%/.exec(await cell(0.585, 0.63, r.y - 0.04 * H, r.y)), bar = barFill(img, r.y);
+    let pct = pm ? Math.min(100, +pm[1]) : null, approx = false;
+    if (bar != null && (pct == null || Math.abs(pct - bar) > 6)) { pct = Math.round(bar); approx = true; }
+    tasks.push({ title, state, pct, approx });
+  }
+  return tasks.length ? { kind: 'tasks', tasks } : null;
+}
+
 /* ---------- is this a screenshot with the inventory open? (the character tabs along the top) ---------- */
 async function readInventoryOpen(img) {
   const { width: W, height: H } = img.getSize();
@@ -527,10 +575,10 @@ function setup(boardGetter) {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return null;
-    if (opts && opts.raid) return readInventoryOpen(img); // in raid only the inventory can be open: one small read
+    if (opts && opts.raid) return (await readTaskList(img)) || readInventoryOpen(img); // in raid only the inventory (or its Tasks tab) can be open
     const tr = await readTraders(img);
     if (tr) { const q = await readQuestPage(img).catch(() => null); if (q) tr.quest = q; return tr; }
-    return (await readHideout(img)) || readInventoryOpen(img);
+    return (await readHideout(img)) || (await readTaskList(img)) || readInventoryOpen(img);
   });
   ipcMain.handle('stash:scanShot', async (_e, src, shorts) => {
     let img = null;
