@@ -237,6 +237,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .appexit:hover{background:#b33a2a;border-color:#b33a2a;color:#fff}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
+.geoov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}.geoov .gedge{fill:none;stroke:#3fa9f5;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:6 4}.geoov .gbld{fill:#3fa9f522;stroke:#3fa9f5;stroke-width:1.5;vector-effect:non-scaling-stroke}.calguess{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);border:2px dashed #3fa9f5;border-radius:50%;pointer-events:none;z-index:6;box-shadow:0 0 0 2px #0006}
 .calpt.bad{border-color:#e0533d}.calpt.worst{border-color:#e0533d;border-width:3px;box-shadow:0 0 0 2px #000a,0 0 0 6px #e0533d66}.offtag{font-size:12px;color:var(--muted,#888);margin-left:6px}.offtag.bad{color:#c0392b;font-weight:600}li.caloff{background:#e0533d14}
 .calpt{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000a;pointer-events:none;z-index:5}
 .calpt::before,.calpt::after{content:'';position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}.calpt::before{width:2px;height:30px}.calpt::after{width:30px;height:2px}
@@ -624,29 +625,29 @@ function vMaps(setup=false){
   const plan=setup?new Set():new Set((S.plans[s]&&S.plans[s].tasks)||[]);
   const shown=plan.size?allRows.filter(r=>plan.has(r.t.id)):listed;
   const num=new Map(shown.map((r,i)=>[r.t.id,i]));
-  let marks='',nEst=0;
+  let marks='',nEst=0,nOff=0;
   if(src){shown.forEach((r,i)=>{const col=QCOL[i%QCOL.length];r.objs.forEach(o=>{if(o.opt||SURVIVE.test(o.d))return;if(sameAs(o,map)&&r.objs.some(x=>x.id===sameAs(o,map)))return;const m=markOf(s,o,map);const tip=`${i+1}. ${r.t.n}: ${o.d}`;
       const on=S.focus===r.t.id?' on':'';
       if(!m&&anyOf(o,map))return;
       if(isArea(o,map)||zoneMark(m)){
         if(m)areasOf(m).forEach(a=>{marks+=`<span class="area${on}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${(Math.max(.006,+a.r||.05)*200).toFixed(2)}%;--c:${col}"></span><button class="mk sm${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}</button>`});
-        else if(fit.f&&hasZ(o,map))o.z[map].forEach(([X,Z])=>{const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
+        else if(fit.f&&hasZ(o,map))o.z[map].forEach(([X,Z])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
           marks+=`<span class="area est${on}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span><button class="mk sm est${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}</button>`});
         return}
       const ex=EXITRX.test(o.d),xc=ex?' exit':'',lbl=ex?`${ICON.exfil}<b>${i+1}</b>`:`${i+1}`;
       if(m)areasOf(m).forEach(p=>{marks+=`<button class="mk${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}</button>`});
-      else if(fit.f&&o.z&&o.z[map])o.z[map].forEach(([X,Z])=>{const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
+      else if(fit.f&&o.z&&o.z[map])o.z[map].forEach(([X,Z])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
         marks+=`<button class="mk est${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated)">${lbl}</button>`})})});
     if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)).forEach(m=>areasOf(m).forEach(p=>{
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
     marks+=posMarks(map,fit,ps);
-    if(setup)marks+=calMarks(map,imgKey(map),fit);else{if(S.showEx)marks+=exMarks(s,fit);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
+    if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit);else{if(S.showEx)marks+=exMarks(s,fit);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
   const arm=S.marking&&S.marking.map===map?S.marking:null;
   const q=S.quick&&S.quick.map===map?S.quick:null,qt=arm&&arm.task?S.byId.get(arm.task):null;
-  const armBar=arm?`<div class="arm-bar"><span style="flex:1">${arm.note?'Tap the map to drop a note pin.':`${q?`<b>${q.i+1}/${q.queue.length}</b> · `:arm.cal&&S.calQ?`<b>${S.calQ.i+1}/${S.calQ.queue.length}</b> · `:''}${arm.area?(arm.center?'<b>Now tap the edge of the area</b> · ':'<b>Tap the centre of the area</b> · '):''}${qt?esc(qt.n)+': ':''}${esc(arm.d)}`}</span>${q?'<button class="btn sm" data-act="qskip">Skip</button>':arm.cal&&S.calQ?'<button class="btn sm" data-act="calqskip">Skip</button>':''}<button class="btn sm" data-act="unarm">${q||(arm.cal&&S.calQ)?'Stop':'Cancel'}</button></div>`:'';
+  const armBar=arm?`<div class="arm-bar"><span style="flex:1">${arm.note?'Tap the map to drop a note pin.':`${q?`<b>${q.i+1}/${q.queue.length}</b> · `:arm.cal&&S.calQ?`<b>${S.calQ.i+1}/${S.calQ.queue.length}</b> · `:arm.cal&&S.corQ?`<b>${S.corQ.i+1}/${S.corQ.list.length}</b> · `:''}${arm.area?(arm.center?'<b>Now tap the edge of the area</b> · ':'<b>Tap the centre of the area</b> · '):''}${qt?esc(qt.n)+': ':''}${esc(arm.d)}`}</span>${q?'<button class="btn sm" data-act="qskip">Skip</button>':arm.cal&&S.calQ?'<button class="btn sm" data-act="calqskip">Skip</button>':arm.cal&&S.corQ?'<button class="btn sm" data-act="corqskip">Skip</button>':''}<button class="btn sm" data-act="unarm">${q||(arm.cal&&(S.calQ||S.corQ))?'Stop':'Cancel'}</button></div>`:'';
   const zoom=ZOOMS[S.mapv.zoom]||1;
   const legend=shown.map((r,i)=>`<li><button class="lg" data-act="focus" data-id="${esc(r.t.id)}"><span class="qn" style="background:${QCOL[i%QCOL.length]}">${i+1}</span><span>${esc(r.t.n)}${reqs(r.t,false)}<br><span class="loc">${r.objs.filter(o=>onMap(r.t,o,map)).map(o=>esc(o.d)+(o.k&&o.k.length?' ('+esc(o.k.join(' or '))+')':'')).join(' · ')}</span></span></button></li>`).join('');
   const myPos=S.positions&&S.meId&&S.positions[S.meId],canFix=!setup&&canW&&isDev()&&fit.f&&myPos&&myPos.map===map&&isFinite(+myPos.x),fixBtn=canFix?`<button class="btn sm" data-act="fixspot" title="Tap where you really are; the map lines up better around there">Fix my spot</button>`:'';
@@ -666,6 +667,7 @@ function vMaps(setup=false){
   if(false){const picks=calibrationPicks(map,s);
     if(picks.length>=3&&canMark)calib=`<section class="step" style="margin-bottom:14px"><h3>Line up ${esc(map)} (${fit.n}/3)</h3><p class="muted" style="margin:0 0 6px">${fit.flat?'Those marks sit almost in a line. Mark a spot further away. ':''}Mark three spots by hand and the board places every other known objective on this map for you.</p>
       <ul class="lst">${picks.map(x=>`<li><span style="flex:1">${esc(x.o.d)} <span class="muted">· ${esc(x.t.n)}</span></span><button class="btn sm" data-act="arm" data-id="${esc(x.o.id)}">Mark</button></li>`).join('')}</ul></section>`}
+  {const eo=setup?edgeOff(map,fit):'';if(eo)calib=`<div class="note">${esc(eo)}</div>`+calib}
   if(setup&&fit.f&&fit.n>3&&fit.err>.04){const w=fit.worst&&S.marks.find(m=>m.id===fit.worst);calib=`<div class="note">Some marks disagree with the others (off by up to ${Math.round(fit.err*100)}% of the map).${w?` The one most likely wrong is <b>${esc(w.label||calLabel(imgKey(map),w))}</b>: it's ${Math.round(fit.off[w.id]*100)}% away from where the other marks put it (red ring on the map). <button class="btn sm" data-act="calclear" data-id="${esc(w.id)}">Remove it</button>`:' One of them may be in the wrong spot, or sits on a floor inset. Remove it under Line up below.'}</div>`+calib}
   const chips=maps.map(m=>`<button data-act="pickmap" data-v="${esc(m)}" aria-pressed="${m===map}">${esc(m)}</button>`).join('');
   const who=ps.map(p=>`<label class="chk"><input type="checkbox" data-act="who" data-id="${esc(p.id)}"${S.mapv.off[p.id]?'':' checked'}>${dotOf(p)}${esc(pname(p))}</label>`).join('');
@@ -695,7 +697,7 @@ function vMaps(setup=false){
   <div class="bar">${who}</div>
   <div class="bar"><div class="seg" role="group" aria-label="Which quests"><button data-act="mall" data-v="0" aria-pressed="${!S.mapv.all}">Open for squad</button><button data-act="mall" data-v="1" aria-pressed="${S.mapv.all}">All quests here</button></div>
    ${canW?`<button class="btn" data-act="planall">Put all listed on map</button>${plan.size?'<button class="btn" data-act="planclear">Clear map selection</button>':''}`:''}</div>
-  <p class="sum">${plan.size?'The map shows the quests ticked "On map". Ticks are shared with the squad.':'Nothing ticked, so the map shows every quest listed. Tick "On map" to narrow it for the squad.'}${nEst?` ${nEst} spots estimated.`:''}</p>
+  <p class="sum">${plan.size?'The map shows the quests ticked "On map". Ticks are shared with the squad.':'Nothing ticked, so the map shows every quest listed. Tick "On map" to narrow it for the squad.'}${nEst?` ${nEst} spots estimated.`:''}${nOff?` ${nOff} estimate${nOff===1?' is':'s are'} hidden: Tarkov.dev puts ${nOff===1?'it':'them'} off the playable map.`:''}</p>
 `}
   ${list?list+skipped:(setup?`<div class="empty">Every markable objective on ${esc(map)} has a marker${S.setupHideEst?' or an estimate':''}.</div>${skipped}`:'<div class="empty">Nobody selected has open objectives here. Switch to "All quests here" to see everything.</div>')}</div></div>`;
 }
@@ -977,6 +979,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="popx"]')){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop=null;render()}});
 function posMarks(map,fit,ps){if(!fit.f)return '';let h='';const ar=S.ar[slug(map)]||1;
   Object.entries(S.positions).forEach(([id,p])=>{if(!p||p.map!==map||Date.now()-(+p.at||0)>POS_TTL)return;const pl=ps.find(x=>x.id===id);if(!pl)return;
+    if(!inPlay(map,+p.x,+p.z,40))return;
     const [u,v]=fit.f(+p.x,+p.z);if(!(u>-.02&&u<1.02&&v>-.02&&v<1.02))return;
     const [u2,v2]=fit.f(+p.x+(+p.fx||0)*10,+p.z+(+p.fz||0)*10);const ang=Math.atan2(v2-v,(u2-u)*ar)*180/Math.PI+90;
     const pf=floorAt(map,p.y,p.x,p.z),off=pf&&pf.k!==curFloor(map);
@@ -1252,6 +1255,9 @@ function calSection(map,s,fit){
    <p class="muted" style="margin:0 0 8px">Tap extracts on the picture. Three far apart line the map up; four or five make it more exact. Tap the extract's actual spot, not its label.</p>
    ${(()=>{const st=staleMarks(s);return st.length?`<div class="note" style="margin:6px 0">${st.length} mark${st.length===1?' was':'s were'} placed on the old ${esc(map)} picture, so ${st.length===1?'it is':'they are'} left out of the alignment and may sit in the wrong place. <button class="btn sm" data-act="clearstale">Remove ${st.length===1?'it':'them'}</button></div>`:''})()}
    ${shotBtn?`<h4 class="calh">From a screenshot ${shotBtn}</h4><p class="muted" style="margin:0 0 8px">Take a screenshot in raid, then tap where you stood. Good for spots far from any extract, like inside buildings. On the Maps tab, <b>Fix my spot</b> does the same.</p>`:''}
+   ${fit.f&&!fit.base&&geoOf(map)?(()=>{const g=geoOf(map),names=Object.keys(g.corners||{});return `<h4 class="calh">From building corners and the map edge <label class="chk" style="font-weight:400;margin-left:8px"><input type="checkbox" id="geoOv"${LS.get('tsb-geoov')!==false?' checked':''}> Show Tarkov.dev outlines</label></h4>
+     <p class="muted" style="margin:0 0 8px">Wall corners are sharp points, so they line the map up more exactly than extracts. Blue lines are Tarkov.dev's map edge and buildings, drawn through the current line-up: where they don't sit on your picture's walls and edge, tap corners there. A ring shows roughly where each corner should be.</p>
+     <div class="bar" style="flex-wrap:wrap;gap:6px">${names.map(n=>`<button class="btn sm" data-act="corq" data-v="${esc(n)}">${esc(n)}</button>`).join('')}${(g.edge||[]).length?`<button class="btn sm" data-act="corq" data-v="__edge">Map edge (${g.edge.length})</button>`:''}</div>`})():''}
    <h4 class="calh">From extracts ${open.length?`<button class="btn sm pri" data-act="calquick" style="margin-left:8px">Quick mark extracts (${open.length})</button>`:''}</h4>
    ${ex.length?`<ul class="lst">${show.map(e=>`<li><span class="exdot static"></span><span style="flex:1">${esc(e.label)} <span class="muted">· ${esc(e.faction||'extract')}</span></span><button class="btn sm" data-act="calex" data-id="${esc(e.id)}">Tap it on the map</button></li>`).join('')||'<li class="muted">Every extract is placed.</li>'}</ul>
      ${open.length>show.length||S.calAll?`<button class="btn sm" data-act="calall" style="margin-top:6px">${S.calAll?'Show fewer':`Show all ${open.length} extracts`}</button>`:''}`
@@ -1274,7 +1280,7 @@ function bestKeys(s){const L=S.layers[s]||{};if(!ST.data)return [];const by=ST.b
   const seen=new Set(),out=[];for(const l of L.locks||[]){const it=by.get(l.key);if(!it)continue;const v=it.avg||it.low||it.base||0;out.push({...l,it,v})}
   return out.sort((a,b)=>b.v-a.v).filter(x=>{if(seen.has(x.it.id))return false;seen.add(x.it.id);return true}).slice(0,10)}
 function layerMarks(s,fit){if(!fit.f)return '';const L=S.layers[s]||{};let h='';
-  const put=(o,cls,ico,lab,tip)=>{const [u,v]=fit.f(o.x,o.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="lym ${cls}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)}"><i>${ico}</i>${lab?`<b>${esc(lab)}</b>`:''}</span>`};
+  const put=(o,cls,ico,lab,tip)=>{if(!inPlay(s,o.x,o.z))return;const [u,v]=fit.f(o.x,o.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="lym ${cls}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)}"><i>${ico}</i>${lab?`<b>${esc(lab)}</b>`:''}</span>`};
   if(S.lay.transits)(L.transits||[]).forEach(t=>put(t,'tr','⇄',t.label.replace(/^Transit to /i,'→ '),`${t.label}${t.cond?' · '+t.cond:''}`));
   if(S.lay.bosses){const seen=new Set();(L.bosses||[]).forEach(b=>{const k=b.label+Math.round(b.x)+Math.round(b.z);if(seen.has(k))return;seen.add(k);put(b,'bo','☠',`${b.label} ${b.chance}%`,`${b.label} · ${b.chance}% chance${b.where?' · '+b.where:''}`)})}
   if(S.lay.switches)(L.switches||[]).forEach(w=>put(w,'sw','⚡','',`${w.label}${w.type?' · '+w.type:''}`));
@@ -1297,9 +1303,49 @@ function exMarks(s,fit){if(!fit.f)return '';let h='';const grp=exGroup(s);
     const rq=exReqs(s,e);if(rq.length)tip+=' · '+rq.join(' · ');
     h+=`<span class="exm ${f}${S.route&&S.route.id===e.id?' route':''}" data-act="exroute" data-id="${esc(e.id)}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(tip)} · click for a line from you"><i></i><b>${esc(lab)}${rq.length?' <em class="exreq">!</em>':''}</b></span>`});
   return h}
-function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ex-')){const e=(S.ext[s.replace(/-fl-.*$/,'')]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
+function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ed-'))return 'Map edge corner';if(id.startsWith('bc-')){const g=GEO[s.replace(/-fl-.*$/,'')],nm=g&&Object.keys(g.corners||{}).find(n=>id.startsWith('bc-'+cslug(n)+'-'));return (nm||'Building')+' corner'}if(id.startsWith('ex-')){const e=(S.ext[s.replace(/-fl-.*$/,'')]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
+/* ---------- Tarkov.dev outlines: each map's edge and its buildings' wall corners, in game coordinates ---------- */
+let GEO={};fetch('data/mapgeo.json').then(r=>r.json()).then(j=>{GEO=j||{};PLAY.clear();render()},()=>{});
+const geoOf=map=>GEO[slug(map).replace(/-fl-.*$/,'')]||null;
+const PLAY=new Map();
+function hull(P){P=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(P.length<3)return P;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+/* the playable area: the edge itself where Tarkov.dev draws it all the way round, otherwise the hull of its edge pieces,
+   the extracts and the buildings (so open ground and shoreline aren't cut off) */
+function playArea(map){const s=slug(map).replace(/-fl-.*$/,'');if(PLAY.has(s))return PLAY.get(s);const g=GEO[s];let poly=null;
+  if(g&&g.closed&&g.lines&&g.lines[0]&&g.lines[0].length>3)poly=g.lines[0];
+  else if(g&&g.lines){const P=g.lines.flat().concat((S.ext[s]||[]).map(e=>[e.x,e.z])).concat(Object.values(g.corners||{}).flat());if(P.length>=3){const h=hull(P);
+    let A=0;for(let i=0;i<h.length;i++){const p=h[i],q=h[(i+1)%h.length];A+=p[0]*q[1]-q[0]*p[1]}if(Math.abs(A)/2>20000)poly=h}}
+  if(poly&&(S.ext[s]||[]).length)PLAY.set(s,poly);return poly}
+function inPlay(map,X,Z,pad=25){const P=playArea(map);if(!P||!isFinite(X)||!isFinite(Z))return true;let ins=false;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>Z)!==(zj>Z)&&X<(xj-xi)*(Z-zi)/(zj-zi)+xi)ins=!ins}
+  if(ins)return true;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){const [x1,z1]=P[j],[x2,z2]=P[i],dx=x2-x1,dz=z2-z1,L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((X-x1)*dx+(Z-z1)*dz)/L));if(Math.hypot(X-x1-t*dx,Z-z1-t*dz)<=pad)return true}
+  return false}
+/* the outline overlay for Map Setup, drawn through the current line-up */
+function geoOverlay(map,fit){const g=geoOf(map);if(!g||!fit.f||LS.get('tsb-geoov')===false)return '';
+  const pt=([x,z])=>{const [u,v]=fit.f(x,z);return (u*1000).toFixed(1)+','+(v*1000).toFixed(1)};
+  let h='';(g.lines||[]).forEach(L=>{h+=g.closed?`<polygon class="gedge" points="${L.map(pt).join(' ')}"/>`:`<polyline class="gedge" points="${L.map(pt).join(' ')}"/>`});
+  Object.values(g.corners||{}).forEach(c=>{h+=`<polygon class="gbld" points="${c.map(pt).join(' ')}"/>`});
+  return `<svg class="geoov" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`}
+/* where the line-up pushes Tarkov.dev's map edge off the picture */
+function edgeOff(map,fit){const g=geoOf(map);if(!g||!fit.f||fit.base)return '';const P=(g.lines||[]).flat();if(P.length<4)return '';
+  const side={left:0,right:0,top:0,bottom:0};let n=0;for(const [x,z] of P){const [u,v]=fit.f(x,z);let o=false;if(u<-.03){side.left++;o=true}if(u>1.03){side.right++;o=true}if(v<-.03){side.top++;o=true}if(v>1.03){side.bottom++;o=true}if(o)n++}
+  if(n<Math.max(2,P.length*.05))return '';const w=Object.entries(side).filter(([,c])=>c).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
+  return `The line-up puts part of the map's edge off the picture (${w.slice(0,2).join(' and ')}). Tap a corner on that side under Line up.`}
+/* corner tap targets: a building's wall corners and the map edge, named by where they sit on the picture */
+const cslug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function cornerName(fit,c,all){if(!fit.f)return 'corner';const [u,v]=fit.f(c[0],c[1]);const ctr=all.map(p=>fit.f(p[0],p[1])).reduce((a,p)=>[a[0]+p[0]/all.length,a[1]+p[1]/all.length],[0,0]);
+  return `${v<ctr[1]?'top':'bottom'}-${u<ctr[0]?'left':'right'} corner`}
+function cornerTargets(map,fit,name){const g=geoOf(map);if(!g)return [];
+  if(name==='__edge')return (g.edge||[]).map((c,i)=>({id:'ed-'+i,gx:c[0],gz:c[1],d:`Tap this corner of the map's outer edge (the ring shows roughly where)`}));
+  const c=(g.corners||{})[name];if(!c)return [];return c.map((p,i)=>({id:'bc-'+cslug(name)+'-'+i,gx:p[0],gz:p[1],d:`Tap the ${cornerName(fit,p,c)} of ${name} (the ring shows roughly where)`}))}
+function armCorQ(){const Q=S.corQ;if(!Q)return;if(Q.i>=Q.list.length){S.corQ=null;S.marking=null;S.note='Corners done.';render();return}
+  const t=Q.list[Q.i];S.quick=null;S.calQ=null;S.marking={map:Q.map,cal:{id:t.id,gx:t.gx,gz:t.gz},d:t.d};render()}
 function calMarks(map,s,fit){let h='';
   calPoints(s).forEach(m=>{const o=fit&&fit.off&&fit.off[m.id],bad=!!fit&&fit.worst===m.id;h+=`<span class="calpt${bad?' bad':''}${bad&&fit.worst===m.id?' worst':''}" style="left:${(+m.x*100).toFixed(2)}%;top:${(+m.y*100).toFixed(2)}%" title="${esc(calLabel(s,m))}${o!=null?` · off by ${Math.round(o*100)}%`:''}"></span>`});
+  const ar=S.marking&&S.marking.cal&&S.marking.map===map?S.marking.cal:null;if(ar&&fit.f){const [u,v]=fit.f(+ar.gx,+ar.gz);if(u>-.05&&u<1.05&&v>-.05&&v<1.05)h+=`<span class="calguess" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="Roughly where the app expects it"></span>`}
   if(fit.f)(S.ext[s]||[]).forEach(e=>{const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;h+=`<span class="exdot" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(e.label)} (where the alignment puts it)"></span>`});
   return h}
 function armCalQ(){const Q=S.calQ;if(!Q)return;const s=slug(Q.map),ex=S.ext[s]||[];
@@ -1310,6 +1356,7 @@ async function saveCal(map,cal,x,y){const s=imgKey(map),k=calKey(s,cal.id);
   const doc={map:s,obj:'cal-'+cal.id,task:'calibration',x,y,gx:+cal.gx,gz:+cal.gz,by:S.meId||'',at:Date.now()};
   S.markBy[k]=doc;S.marks=S.marks.filter(m=>m.id!==k).concat([{id:k,...doc}]);S.note='';render();
   if(S.calQ&&S.calQ.map===map){S.calQ.i++;armCalQ()}
+  if(S.corQ&&S.corQ.map===map){S.corQ.i++;armCorQ()}
   try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That point could not be saved ('+(err&&err.code||'error')+').';render()}}
 function armCalShot(name,map){const p=parseShot(name);
   if(!p){S.note='That screenshot has no position in its name. Use one taken in raid with Print Screen, not renamed.';render();return}
@@ -1318,17 +1365,20 @@ if(window.squadNative&&window.squadNative.extracts)window.squadNative.extracts()
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,map=S.mapv.map,s=slug(map);
   if(a==='calex'){const ex=(S.ext[s]||[]).find(x=>x.id===id);if(!ex)return;S.quick=null;S.marking={map,cal:{id:'ex-'+ex.id,gx:ex.x,gz:ex.z},d:`Tap the ${ex.label} extract`};render();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(a==='calall'){S.calAll=!S.calAll;render()}
-  else if(a==='calquick'){const pts=calPoints(imgKey(map)),tapped=new Set(pts.map(m=>String(m.obj).slice(4)));const open=(S.ext[s]||[]).filter(x=>!tapped.has('ex-'+x.id));
+  else if(a==='calquick'){S.corQ=null;const pts=calPoints(imgKey(map)),tapped=new Set(pts.map(m=>String(m.obj).slice(4)));const open=(S.ext[s]||[]).filter(x=>!tapped.has('ex-'+x.id));
     S.calQ={map,queue:spread(open,pts.map(m=>({x:+m.gx,z:+m.gz})),open.length).map(x=>x.id),i:0};armCalQ();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(a==='calqskip'){if(S.calQ){S.calQ.i++;armCalQ()}}
-  else if(a==='unarm'){S.calQ=null}
+  else if(a==='unarm'){S.calQ=null;S.corQ=null}
   else if(a==='clearstale'){const st=staleMarks(imgKey(map));if(!st.length)return;S.marks=S.marks.filter(m=>!st.includes(m));st.forEach(m=>delete S.markBy[m.id]);S.note='';render();let bad=0;for(const m of st){try{await S.db.doc('marks/'+m.id).delete()}catch(err){bad++}}if(bad){S.note=`${bad} old mark${bad===1?'':'s'} could not be removed.`;render()}}
   else if(a==='calclear'){S.marks=S.marks.filter(m=>m.id!==id);delete S.markBy[id];render();try{await S.db.doc('marks/'+id).delete()}catch(err){S.note='That point could not be removed ('+(err&&err.code||'error')+').';render()}}
+  else if(a==='corq'){const fit=fitFor(map),list=cornerTargets(map,fit,b.dataset.v);if(!list.length)return;S.corQ={map,list,i:0};armCorQ();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}
+  else if(a==='corqskip'){if(S.corQ){S.corQ.i++;armCorQ()}}
   else if(a==='fixspot'){const p=S.positions&&S.positions[S.meId];if(!p||p.map!==map)return;S.quick=null;S.calQ=null;
     S.marking={map,cal:{id:'shot-'+(+p.at||Date.now()).toString(36),gx:+p.x,gz:+p.z},d:'Tap where you really are (where your last screenshot was taken). Zoom in first for a precise tap.'};render()}
   else if(a==='calshot'){const nb=D.shotDir?await newestShot().catch(()=>null):null;if(!nb){S.note='No in-raid screenshots found yet. Press Print Screen during a raid first.';render();return}
     const mins=Math.round((Date.now()-nb.t)/60000);armCalShot(nb.n,map);if(mins>=15&&S.marking){S.marking.d+=` · that screenshot is ${mins} minutes old`;render()}}
 });
+document.addEventListener('change',e=>{if(e.target.id==='geoOv'){LS.set('tsb-geoov',!!e.target.checked);render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='exTog'){S.showEx=t.checked;LS.set('tsb-showex',S.showEx);render();return}if(t.id==='calShotIn'&&t.files&&t.files[0]){const f=t.files[0];t.value='';armCalShot(f.name,S.mapv.map)}});
 
 

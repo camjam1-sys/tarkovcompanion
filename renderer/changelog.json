@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-05q",
+    "title": "Map outlines",
+    "items": [
+      "Map Setup draws Tarkov.dev's map edge and building outlines on your map picture, through the current line-up, so you can see where it's off.",
+      "Line up offers building corners and map edge corners as tap targets: sharp points that line a map up more exactly than extracts. A ring shows roughly where each one should be.",
+      "If the line-up pushes part of the map's edge off the picture, Map Setup says which side.",
+      "Estimated quest spots, map layers and positions that fall outside the playable map are hidden instead of drawn in the wrong place."
+    ]
+  },
+  {
     "id": "2026-12-05p",
     "title": "Building zoom, lining up maps, and typing in Settings",
     "items": [
