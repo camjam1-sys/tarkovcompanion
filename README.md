@@ -62,6 +62,8 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 
 ![Settings, including keybinds and game folders](docs/screenshots/settings.jpg)
 
+**Startup:** turn on *Start with Windows, in the tray* and *Open the board when Tarkov starts*, and the app waits in the tray and opens as soon as the game starts. Closing the window then keeps it in the tray; use the tray icon's **Quit** to close it fully.
+
 ## Keybinds
 
 The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt plus another key).

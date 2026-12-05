@@ -38,6 +38,9 @@ contextBridge.exposeInMainWorld('squadNative', {
   // the pop-up card window
   onUpdate: (cb) => ipcRenderer.on('update:state', (_e, d) => cb(d)),
   updateGet: call('update:get'),
+  startupGet: call('startup:get'),
+  startupSet: call('startup:set'),
+  onGame: (cb) => ipcRenderer.on('game:state', (_e, d) => cb(d)),
   updateInstall: call('update:install'),
   onCard: (cb) => ipcRenderer.on('card:data', (_e, d) => cb(d)),
   cardSize: call('card:size'),

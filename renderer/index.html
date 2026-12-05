@@ -1186,6 +1186,7 @@ function vDesk(){
    <div class="bar" style="margin-top:10px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?`<span class="muted">${esc(boardKey())} shows or hides the board.</span>`:''}</div>
    <p class="sum">The game must run in <b>Borderless windowed</b> mode for the floating map to show over it.</p></section>
    ${vKeys()}
+   ${vStartup()}
    <section class="step wide"><h3>Game folders</h3>${D.status?`<p class="note" style="margin:6px 0 10px">${esc(D.status)}</p>`:''}${files}</section>
    ${vStashSettings()}
    <section class="step"><h3>TarkovTracker</h3>${tt}${link}</section>`}
@@ -1618,6 +1619,15 @@ function accelOf(e){const mods=[];if(e.ctrlKey)mods.push('Ctrl');if(e.altKey)mod
   if(/^Key[A-Z]$/.test(c))k=c.slice(3);else if(/^Digit\d$/.test(c))k=c.slice(5);else if(/^F\d{1,2}$/.test(c))k=c;else if(/^Numpad\d$/.test(c))k='num'+c.slice(6);
   else k={Space:'Space',Tab:'Tab',Backspace:'Backspace',Delete:'Delete',Insert:'Insert',Home:'Home',End:'End',PageUp:'PageUp',PageDown:'PageDown',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backquote:'`',NumpadAdd:'numadd',NumpadSubtract:'numsub',NumpadMultiply:'nummult',NumpadDivide:'numdiv',NumpadDecimal:'numdec'}[c]||'';
   return k?[...mods,k].join('+'):''}
+/* Startup: start with Windows in the tray, and open when Tarkov starts */
+const SU={st:null};
+if(N2&&N2.startupGet)N2.startupGet().then(x=>{SU.st=x;render()},()=>{});
+if(N2&&N2.onGame)N2.onGame(d=>{if(d&&d.up){S.note='Tarkov started: the board is open.';render()}});
+function vStartup(){if(!D.app||!N2||!N2.startupGet||!SU.st)return '';const st=SU.st;
+  return `<section class="step"><h3>Startup</h3><div class="bar" style="flex-direction:column;align-items:flex-start;gap:6px"><label class="chk"><input type="checkbox" id="suAuto"${st.autoStart?' checked':''}${st.packaged?'':' disabled'}> Start with Windows, in the tray</label><label class="chk"><input type="checkbox" id="suGame"${st.openWithGame?' checked':''}> Open the board when Tarkov starts</label></div>
+   <p class="sum">With both on, the app waits in the tray (it uses almost nothing) and opens as soon as the game starts. Closing the window then keeps it in the tray; use the tray icon's Quit to close it fully.${st.packaged?'':' Starting with Windows only works in the installed app.'}</p></section>`}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='suAuto'&&t.id!=='suGame')return;const o=t.id==='suAuto'?{autoStart:t.checked}:{openWithGame:t.checked};
+  try{const r=await N2.startupSet(o);SU.st={...SU.st,...r}}catch(err){}render()});
 function vKeys(){if(!D.app)return '';const item=ST.hotkey||LS.get('tsb-key-item')||'Alt+Shift+I';
   const row=(id,label,cur)=>`<li><span style="flex:1">${label}</span><button class="btn sm keycap${KB.listen===id?' pri':''}" data-act="keyset" data-v="${id}">${KB.listen===id?'Press the new keys…':esc(cur)}</button>${KB.listen===id?'<button class="btn sm" data-act="keycancel">Cancel</button>':`<button class="btn sm" data-act="keyreset" data-v="${id}">Default</button>`}</li>`;
   return `<section class="step"><h3>Keybinds</h3><ul class="lst">${row('board','Show or hide the board',boardKey())}${N2&&N2.stashSetHotkey?row('item','Stash card for the item under the cursor',item):''}</ul>

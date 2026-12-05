@@ -18,7 +18,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 
 const RENDERER = path.join(__dirname, 'renderer');
 const CFG_FILE = () => path.join(app.getPath('userData'), 'window.json');
-let cfg = { overlay: false, bounds: {} };
+let cfg = { overlay: false, bounds: {}, autoStart: false, openWithGame: true };
 let win = null, tray = null, icon = null, hotkey = '', quitting = false;
 
 function loadCfg() { try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CFG_FILE(), 'utf8')) }; } catch { /* first run */ } }
@@ -27,6 +27,35 @@ const mode = () => (cfg.overlay ? 'overlay' : 'normal');
 
 function rememberBounds() { if (win && !win.isDestroyed() && !win.isMinimized() && !win.isFullScreen()) { cfg.bounds[mode()] = win.getBounds(); saveCfg(); } }
 
+// ---------- start with Windows, and open when the game starts ----------
+const startHidden = process.argv.includes('--tray');
+function applyLoginItem() {
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  try { app.setLoginItemSettings({ openAtLogin: !!cfg.autoStart, args: ['--tray'] }); } catch { /* not fatal */ }
+}
+let gameUp = null, gameTimer = null;
+function checkGame() {
+  if (process.platform !== 'win32') return;
+  execFile('tasklist', ['/FI', 'IMAGENAME eq EscapeFromTarkov.exe', '/FO', 'CSV', '/NH'], { timeout: 8000, windowsHide: true }, (err, out) => {
+    if (err) return;
+    const up = /EscapeFromTarkov\.exe/i.test(String(out));
+    const was = gameUp; gameUp = up;
+    // only on the change from not running to running (and on start-up in the tray, if it's already running)
+    if (up && was !== true && (was === false || startHidden) && cfg.openWithGame && win && !win.isDestroyed()) {
+      if (cfg.overlay) { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); } else { if (win.isMinimized()) win.restore(); win.show(); }
+      win.webContents.send('game:state', { up: true });
+    } else if (!up && was === true && win && !win.isDestroyed()) win.webContents.send('game:state', { up: false });
+  });
+}
+function watchGame() { clearInterval(gameTimer); gameTimer = null; if (process.platform === 'win32' && (cfg.openWithGame || cfg.autoStart)) { checkGame(); gameTimer = setInterval(checkGame, 8000); } }
+ipcMain.handle('startup:get', () => ({ autoStart: !!cfg.autoStart, openWithGame: !!cfg.openWithGame, packaged: app.isPackaged, gameUp: !!gameUp }));
+ipcMain.handle('startup:set', (_e, o) => {
+  if (o && typeof o.autoStart === 'boolean') cfg.autoStart = o.autoStart;
+  if (o && typeof o.openWithGame === 'boolean') cfg.openWithGame = o.openWithGame;
+  saveCfg(); applyLoginItem(); watchGame();
+  return { autoStart: cfg.autoStart, openWithGame: cfg.openWithGame };
+});
+
 function createWindow() {
   const ov = !!cfg.overlay;
   const b = cfg.bounds[mode()] || {};
@@ -34,7 +63,7 @@ function createWindow() {
     width: b.width || (ov ? 560 : 1280), height: b.height || (ov ? 620 : 860),
     ...(b.x != null ? { x: b.x, y: b.y } : {}),
     minWidth: ov ? 300 : 640, minHeight: ov ? 240 : 480,
-    frame: !ov, alwaysOnTop: ov, skipTaskbar: false, fullscreen: !ov, // the full board opens borderless full screen
+    show: !startHidden, frame: !ov, alwaysOnTop: ov, skipTaskbar: false, fullscreen: !ov, // the full board opens borderless full screen
     backgroundColor: '#15170f', title: 'Tarkov Buddi App', autoHideMenuBar: true,
     ...(icon ? { icon } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
@@ -48,7 +77,11 @@ function createWindow() {
   w.setMenuBarVisibility(false);
   w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://board/')) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
-  w.on('close', () => { if (w === win && !w.isFullScreen()) rememberBounds(); });
+  w.on('close', (e) => {
+    if (w === win && !w.isFullScreen()) rememberBounds();
+    // started with Windows: closing the window keeps the app in the tray, watching for the game
+    if (w === win && !quitting && cfg.autoStart) { e.preventDefault(); w.hide(); }
+  });
   w.on('closed', () => { if (w === win) { win = null; if (!quitting) app.quit(); } });
   w.loadURL('app://board/index.html');
   return w;
@@ -248,6 +281,7 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(file).toString());
   });
   win = createWindow();
+  applyLoginItem(); watchGame();
   stash.setup(() => (win && !win.isDestroyed() ? win : null));
   if (app.isPackaged) {
     try {

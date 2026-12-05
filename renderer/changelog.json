@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05r",
+    "title": "Opens with Tarkov",
+    "items": [
+      "Settings → Startup: start with Windows in the tray, and open the board when Tarkov starts. With both on, closing the window keeps the app in the tray (Quit from the tray icon to close it fully)."
+    ]
+  },
+  {
     "id": "2026-12-05q",
     "title": "Map outlines",
     "items": [
