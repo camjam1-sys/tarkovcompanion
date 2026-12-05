@@ -256,7 +256,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
 .stashtabs{align-items:center;gap:10px;flex-wrap:wrap}.isearch{flex:1 1 240px;max-width:420px}.isearch input{width:100%}.itemcard{margin:8px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#ffffff05}
 .moneyrow{display:flex;gap:18px;flex-wrap:wrap}.mcell{display:flex;flex-direction:column;gap:2px;min-width:160px}.mcell b{font-size:22px;font-variant-numeric:tabular-nums}.msym{font-weight:700;color:var(--acc)}
-.cbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.cbox>summary{cursor:pointer;font-size:15px}.cbox[open]>summary{margin-bottom:6px}.chead{display:flex;gap:8px;align-items:center}.clist{list-style:none;margin:6px 0 0;padding:0}.clist li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff08}.cnm{flex:1;min-width:0}.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}.tag.ok{background:#7fa63b33;color:#a9d36a}.tag.xs{background:#e0932b33;color:#f0b35a}.clist li.cx .cnm{color:#f0b35a}.xtxt{color:#f0b35a}.caddin{flex:1;max-width:320px}
+.cbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.cbox>summary{cursor:pointer;font-size:15px}.cbox[open]>summary{margin-bottom:6px}.chead{display:flex;gap:8px;align-items:center}.clist{list-style:none;margin:6px 0 0;padding:0}.clist li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff08}.cnm{flex:1;min-width:0}.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}.tag.ok{background:#7fa63b33;color:#a9d36a}.tag.xs{background:#e0932b33;color:#f0b35a}.tag.mv{background:#3fa9f533;color:#8fcaf7}.clist li.cm .cnm,.mvtxt{color:#8fcaf7}.clist li{flex-wrap:wrap}.clist li.cx .cnm{color:#f0b35a}.xtxt{color:#f0b35a}.caddin{flex:1;max-width:320px}
 .bdgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}@media(max-width:900px){.bdgrid{grid-template-columns:1fr}}
 .bdgrid .mapscroll{max-height:calc(100vh - var(--navh,0px) - 150px)}
 .bdov{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none}
@@ -1799,21 +1799,20 @@ function moneyNeeds(){const out={rub:0,eur:0,usd:0};if(!ST.data)return out;const
   return out}
 function vContainers(){const C=containers(),m=money(),byId=ST.byId||(ST.data&&(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))),need=moneyNeeds();
   const cur=(k,sym)=>`<div class="mcell"><span class="msym">${sym}</span><b>${m?Number(m[k]).toLocaleString('en-US').replace(/,/g,' '):'—'}</b>${need[k]?`<span class="muted">${m&&m[k]>=need[k]?'covers':'short of'} the ${Number(need[k]).toLocaleString('en-US').replace(/,/g,' ')} your quests and next hideout levels need</span>`:''}</div>`;
-  // what each container should keep: needs are filled from the first container on, anything past that is extra
-  const left={};C.forEach(c=>Object.keys(c.items||{}).forEach(id=>{if(left[id]==null){const it=byId&&byId.get(id);left[id]=it?(judgeItem(it).needN||0):0}}));
-  const split=new Map();C.forEach(c=>Object.entries(c.items||{}).forEach(([id,n])=>{const keep=Math.min(+n||0,left[id]||0);left[id]=(left[id]||0)-keep;split.set(c.tag+'|'+id,{keep,extra:(+n||0)-keep})}));
-  const nExtra=c=>Object.keys(c.items||{}).reduce((a,id)=>a+((split.get(c.tag+'|'+id)||{}).extra||0),0);
-  const rows=c=>Object.entries(c.items||{}).sort((a,b)=>((split.get(c.tag+'|'+b[0])||{}).extra||0)-((split.get(c.tag+'|'+a[0])||{}).extra||0)).map(([id,n])=>{const it=byId&&byId.get(id);if(!it)return '';const j=judgeItem(it),nd=j.needN||0,sp=split.get(c.tag+'|'+id)||{keep:0,extra:0};
-    const why=esc(j.lines.filter(l=>l.k==='Quest'||l.k==='Hideout').map(l=>l.v).join('; '));
-    const tag=!nd?`<span class="tag xs" title="No quest or hideout upgrade you still have needs it">not needed · take out ${n}</span>`:sp.extra?`<span class="tag xs" title="${why}">${nd} needed · ${sp.extra} extra</span>`:`<span class="tag ok" title="${why}">needed: ${nd}</span>`;
-    return `<li class="${!nd||sp.extra?'cx':''}"><span class="cnm">${esc(it.n)}</span><b>×${n}</b>${tag}<button class="btn sm" data-act="cminus" data-tag="${esc(c.tag)}" data-id="${esc(id)}" title="Remove one">−</button><button class="btn sm" data-act="cplus" data-tag="${esc(c.tag)}" data-id="${esc(id)}" title="Add one">+</button></li>`}).join('');
+  const P=planContainers(C,byId),pl=(c,id)=>P.rows.get(c.tag+'|'+id)||{keep:0,moves:[],extra:0};
+  const nExtra=c=>Object.keys(c.items||{}).reduce((a,id)=>a+pl(c,id).extra,0),nMove=c=>Object.keys(c.items||{}).reduce((a,id)=>a+pl(c,id).moves.reduce((x,m)=>x+m.n,0),0);
+  const rows=c=>Object.entries(c.items||{}).sort((a,b)=>{const A=pl(c,a[0]),B=pl(c,b[0]);return (B.extra+B.moves.length*100)-(A.extra+A.moves.length*100)}).map(([id,n])=>{const it=byId&&byId.get(id);if(!it)return '';const p=pl(c,id),nd=P.need.get(id)||{q:0,h:0};
+    const why=esc(judgeItem(it).lines.filter(l=>l.k==='Quest'||l.k==='Hideout').map(l=>l.v).join('; '));
+    const tags=[p.keep?`<span class="tag ok" title="${why}">${p.keep} for ${p.keepFor}</span>`:'',...p.moves.map(m=>`<span class="tag mv" title="${why}">move ${m.n} → ${esc(m.to)}${m.toTitle?' '+esc(m.toTitle):''} (${m.for})</span>`),p.extra?`<span class="tag xs" title="${nd.q+nd.h?why:'No quest or hideout upgrade you still have needs it'}">${p.extra} extra · take out</span>`:''].join('');
+    return `<li class="${p.extra?'cx':p.moves.length?'cm':''}"><span class="cnm">${esc(it.n)}</span><b>×${n}</b>${tags}<button class="btn sm" data-act="cminus" data-tag="${esc(c.tag)}" data-id="${esc(id)}" title="Remove one">−</button><button class="btn sm" data-act="cplus" data-tag="${esc(c.tag)}" data-id="${esc(id)}" title="Add one">+</button></li>`}).join('');
   return `<section class="step"><h3>Money</h3><div class="moneyrow">${cur('rub','₽')}${cur('eur','€')}${cur('usd','$')}</div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">${m?`From a ${esc(m.src||'screenshot')}, ${ago(m.at)}. `:''}Read from any screenshot of your character screen or a trader (the totals at the top right).</p></section>
    <section class="step"><h3>Containers</h3>
-    <p class="sum">Tag a container in game with a name starting <b>TB</b> and a number (TB1, TB2…), open it and take a screenshot, then read it on Sort stash. What's inside is saved here and counts toward what quests and the hideout still need, so the Stash page won't tell you to keep more. When a quest that used stored items is completed, you'll be asked to take them out.</p>
+    <p class="sum">Tag a container in game with a name starting <b>TB</b> and a number, plus what it's for: <b>TB2 - Quests</b>, <b>TB1 - Hideout</b> (anything else holds both). Open it, take a screenshot and read it on Sort stash. Each item is checked against what your quests and the hideout still need: what belongs where it is, what to <span class="mvtxt">move</span> to the other container, and what's <span class="xtxt">extra</span>. Stored items count toward those needs, so the Stash page won't tell you to keep more. When a quest that used stored items is completed, you'll be asked to take them out.</p>
     ${C.length?C.map(c=>{const ids=Object.keys(c.items||{}),tot=ids.reduce((a,id)=>a+(+c.items[id]||0),0),nNeed=ids.filter(id=>{const it=byId&&byId.get(id);return it&&(judgeItem(it).needN||0)>0}).length;
-      return `<details class="cbox"><summary><b>${esc(c.tag)}</b>${c.title?` ${esc(c.title)}`:''}${nExtra(c)?` <span class="tag xs">${nExtra(c)} extra</span>`:''}</summary>
-      <div class="chead"><span class="muted">${tot} item${tot===1?'':'s'}${nNeed?` · ${nNeed} kind${nNeed===1?'':'s'} still needed`:''}${nExtra(c)?` · <b class="xtxt">${nExtra(c)} more than needed</b>`:''}${c.at?' · read '+ago(c.at):''}</span><button class="btn sm" data-act="cdel" data-tag="${esc(c.tag)}" style="margin-left:auto">Remove container</button></div>
+      return `<details class="cbox"><summary><b>${esc(c.tag)}</b>${c.title?` ${esc(c.title)}`:''} <span class="muted">· ${KINDNAME[kindOf(c)]}</span>${nMove(c)?` <span class="tag mv">${nMove(c)} to move</span>`:''}${nExtra(c)?` <span class="tag xs">${nExtra(c)} extra</span>`:''}</summary>
+      <div class="chead"><span class="muted">${tot} item${tot===1?'':'s'}${nNeed?` · ${nNeed} kind${nNeed===1?'':'s'} still needed`:''}${nMove(c)?` · <b class="mvtxt">${nMove(c)} to move</b>`:''}${nExtra(c)?` · <b class="xtxt">${nExtra(c)} more than needed</b>`:''}${c.at?' · read '+ago(c.at):''}</span>
+        <label class="chk" style="margin-left:auto">Holds <select class="ckind" data-tag="${esc(c.tag)}" aria-label="What ${esc(c.tag)} holds">${Object.entries(KINDNAME).map(([k,l])=>`<option value="${k}"${kindOf(c)===k?' selected':''}>${l}</option>`).join('')}</select></label><button class="btn sm" data-act="cdel" data-tag="${esc(c.tag)}">Remove container</button></div>
       <ul class="clist">${rows(c)||'<li class="muted">Empty.</li>'}</ul>
       <div class="bar" style="margin-top:6px"><input id="cadd-${esc(c.tag)}" class="caddin" placeholder="Add an item by name" aria-label="Add an item to ${esc(c.tag)}" autocomplete="off"><button class="btn sm" data-act="cadditem" data-tag="${esc(c.tag)}">Add</button></div></details>`}).join(''):'<p class="muted">No containers yet.</p>'}
     <div class="bar" style="margin-top:10px"><input id="cnewtag" placeholder="TB3" style="max-width:120px" aria-label="New container tag"><input id="cnewname" placeholder="What it's for (optional)" aria-label="New container name"><button class="btn sm" data-act="cnew">Add container</button></div></section>`}
@@ -1827,6 +1826,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='cnew'){const t=String(($('#cnewtag')||{}).value||'').trim(),nm=String(($('#cnewname')||{}).value||'').trim();if(!t)return;if(C.some(x=>x.tag.toLowerCase()===t.toLowerCase())){S.note=t+' is already there.';render();return}C.push({tag:t,title:nm,at:0,items:{}})}
   saveContainers(C);render()});
 document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ckind'))return;const C=containers(),c=C.find(x=>x.tag===t.dataset.tag);if(c){c.kind=t.value;saveContainers(C);render()}});
 /* a quest just completed that took items you stored: offer to take them out (one tap) */
 let doneSeen=null;
 setInterval(()=>{if(!ST.data||!S.tasks.length)return;const now=new Set(meSets.done);if(!doneSeen){doneSeen=now;return}
@@ -1840,6 +1840,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="cpyes
   if(b.dataset.act==='cpyes'){const C=containers();(S.contPrompt||[]).forEach(r=>{const c=C.find(x=>x.tag===r.tag);if(c&&c.items[r.id]){c.items[r.id]-=r.n;if(c.items[r.id]<=0)delete c.items[r.id]}});saveContainers(C);S.note='Taken out of your containers.'}
   S.contPrompt=null;render()});
 const containers=()=>{const c=LS.get('tsb-containers');return Array.isArray(c)?c:[]};
+/* what a container is for: set by hand, else from its name ("TB2 - Quests", "TB1 - Hideout"), else both */
+const KINDNAME={q:'Quest items',h:'Hideout items',g:'Quest and hideout items'};
+const kindOf=c=>c.kind||(/quest/i.test(c.title||'')?'q':/hide ?out|hideout|\bhide\b/i.test(c.title||'')?'h':'g');
+/* how many of an item open quests and coming hideout levels still need, kept apart */
+function needsOf(it){const out={q:0,h:0};if(!ST.data)return out;
+  for(const q of ST.data.taskItems){if(q.items.length>6||!q.items.includes(it.id)||meSets.done.has(q.t)||meSets.obj.has(q.o))continue;out.q+=+q.n||1}
+  const hl=hideoutLevels();for(const st of ST.data.hideout)for(const L of st.levels){if(L.l<=(+hl[st.id]||0))continue;for(const [id,n] of L.req)if(id===it.id)out.h+=+n||1}
+  return out}
+/* Share each item's quest and hideout needs out over your containers: quest boxes cover quest needs, hideout boxes
+   hideout needs, mixed boxes either. What's left over in one kind of box but needed by the other kind is to move;
+   anything past both needs is extra. Returns rows per container|item: { keep, keepFor, moves:[{n,to,for}], extra }. */
+function planContainers(C,byId){const rows=new Map(),need=new Map(),ids=new Set();C.forEach(c=>Object.keys(c.items||{}).forEach(id=>ids.add(id)));
+  const first=k=>C.find(c=>kindOf(c)===k)||C.find(c=>kindOf(c)==='g');
+  for(const id of ids){const it=byId&&byId.get(id),nd=it?needsOf(it):{q:0,h:0};need.set(id,nd);const left={...nd},spare=[];
+    const r=c=>{const k=c.tag+'|'+id;if(!rows.has(k))rows.set(k,{keep:0,keepFor:'',moves:[],extra:0});return rows.get(k)};
+    const order=['q','h','g'];
+    for(const kd of order)for(const c of C.filter(c=>kindOf(c)===kd)){const n=+(c.items||{})[id]||0;if(!n)continue;const row=r(c);let have=n;
+      const take=(k,lab)=>{const t=Math.min(have,left[k]);if(t>0){left[k]-=t;have-=t;row.keep+=t;row.keepFor=row.keepFor&&row.keepFor!==lab?'quests and hideout':lab}};
+      if(kd==='q')take('q','quests');else if(kd==='h')take('h','hideout');else{take('q','quests');take('h','hideout')}
+      if(have>0)spare.push({c,row,n:have})}
+    // leftovers in one kind of box that the other kind still needs: move them there
+    for(const sp of spare){for(const [k,lab] of [['h','hideout'],['q','quests']]){if(sp.n<=0||left[k]<=0)continue;const dest=first(k);
+        const t=Math.min(sp.n,left[k]);left[k]-=t;sp.n-=t;
+        if(dest&&dest!==sp.c)sp.row.moves.push({n:t,to:dest.tag,toTitle:dest.title||'',for:lab});else{sp.row.keep+=t;sp.row.keepFor=sp.row.keepFor&&sp.row.keepFor!==lab?'quests and hideout':lab}}
+      sp.row.extra+=sp.n}}
+  return {rows,need}}
 function saveContainers(c){LS.set('tsb-containers',c)}
 function storedCounts(skipTags){const out={};containers().forEach(c=>{if(skipTags&&skipTags.has(c.tag))return;Object.entries(c.items||{}).forEach(([id,n])=>{out[id]=(out[id]||0)+(+n||0)})});return out}
 function storedWhere(id){return containers().filter(c=>c.items&&c.items[id]).map(c=>`${c.items[id]} in ${c.tag}`)}
@@ -1889,7 +1915,9 @@ function vStashSort(){
    <div class="bar"><button class="btn pri" data-act="sblatest"${SB.busy?' disabled':''}>${SB.busy?'Reading…':'Read my latest screenshot'}</button><label class="btn">Pick a screenshot<input type="file" id="sbIn" accept="image/png,image/jpeg,image/bmp" hidden></label>
    ${r?`<div class="seg" role="group" aria-label="Show">${f('all','All')}${f('KEEP','Keep')}${f('FLEA','Flea')}${f('TRADER','Trader')}</div>`:''}${SB.from?`<span class="muted">${esc(SB.from)}${SB.ms?` · <span title="${esc(r&&r.timing?`${r.timing.n} readers · readers ready ${secs(r.timing.readers)} · first pass done ${secs(r.timing.coarse)} (${r.timing.strips} strips) · labels done ${secs(r.timing.labels)} (${r.timing.bands} rows, ${r.timing.sheets} cell sheets) · matching ${secs(SB.ms-(r.ms||0))}`:'')}">read in ${secs(SB.ms)}</span>`:''}</span>`:''}</div>
    ${SB.err?`<div class="note">${esc(SB.err)}</div>`:''}
-   ${SB.busy?'<p class="muted">Reading every label on the screenshot. This takes a few seconds.</p>':''}${r&&(r.regions||[]).some(R=>R.tag)?`<p class="sum">Saved to Containers: ${(r.regions||[]).filter(R=>R.tag).map(R=>`<b>${esc(R.tag)}</b>${R.tagName?' '+esc(R.tagName):''}`).join(', ')}.</p>`:''}${(()=>{const ex={};it.filter(x=>x.j&&x.j.extraStored).forEach(x=>{const k=x.j.stored+'|'+x.item.n;ex[k]=(ex[k]||0)+1});const e=Object.entries(ex);return e.length?`<p class="sum"><b class="xtxt">More than quests and the hideout need</b> (outlined to sell): ${e.map(([k,n])=>{const [t,nm]=k.split('|');return `${esc(nm)}${n>1?' ×'+n:''} <span class="muted">(${esc(t)})</span>`}).join(', ')}.</p>`:''})()}
+   ${SB.busy?'<p class="muted">Reading every label on the screenshot. This takes a few seconds.</p>':''}${r&&(r.regions||[]).some(R=>R.tag)?`<p class="sum">Saved to Containers: ${(r.regions||[]).filter(R=>R.tag).map(R=>`<b>${esc(R.tag)}</b>${R.tagName?' '+esc(R.tagName):''}`).join(', ')}.</p>`:''}${r&&(r.regions||[]).some(R=>R.tag)&&ST.data?(()=>{const C=containers(),byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),P=planContainers(C,byId),read=new Set((r.regions||[]).filter(R=>R.tag).map(R=>R.tag)),mv=[],ex=[];
+      C.filter(c=>read.has(c.tag)).forEach(c=>Object.keys(c.items||{}).forEach(id=>{const p=P.rows.get(c.tag+'|'+id),nm=(byId.get(id)||{}).n||'item';if(!p)return;p.moves.forEach(m=>mv.push(`${esc(nm)} ×${m.n} <span class="muted">${esc(c.tag)} → ${esc(m.to)}</span>`));if(p.extra)ex.push(`${esc(nm)}${p.extra>1?' ×'+p.extra:''} <span class="muted">(${esc(c.tag)})</span>`)}));
+      return (mv.length?`<p class="sum"><b class="mvtxt">Move</b>: ${mv.join(', ')}.</p>`:'')+(ex.length?`<p class="sum"><b class="xtxt">More than quests and the hideout need</b>, take out (outlined to sell): ${ex.join(', ')}.</p>`:'')+(!mv.length&&!ex.length?'<p class="sum">Everything in these containers is where it belongs.</p>':'')})():''}
    ${r?`<p class="sum"><b>${it.length}</b> items recognised · Keep <b>${sum.KEEP}</b> · Flea <b>${sum.FLEA}</b> (${rub(money.FLEA)} after fees) · Trader <b>${sum.TRADER}</b>${Object.entries(byTr).sort((a,b)=>b[1].rub-a[1].rub).map(([t,v])=>` · ${esc(t)} ${v.n} (${rub(v.rub)})`).join('')}${sum['NO BUYER']?` · No buyer ${sum['NO BUYER']}`:''}. Items with no outline weren't read; hover them in game and use Alt+Shift+I.</p>
      <div class="sbview"><img src="${r.image}" alt="Your stash screenshot">${boxes}</div>
      ${SB.pick!=null&&it[SB.pick]?cardHTML({...it[SB.pick].j,note:`Read "${it[SB.pick].text}"${it[SB.pick].j.extra?' · you have more than quests and the hideout need':''}${it[SB.pick].alts.length?' · could also be: '+it[SB.pick].alts.map(a=>a.n).join(', '):''}`}):''}

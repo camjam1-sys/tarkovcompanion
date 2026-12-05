@@ -37,7 +37,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - **Whole stash:** the **Stash** tab reads a screenshot of your stash or an open container and outlines every item: green keep, blue flea, yellow trader. Only as many as you still need are marked keep.
 - PvE or PvP prices from Tarkov.dev, refreshed every hour.
 - **Item lookup:** search any item on the Stash tab, or press Alt+Shift+I in game, for flea prices and fees, every trader's offer, what still needs it, and your recent checks.
-- **Containers:** tag a container in game TB1, TB2… and screenshot it open. Its contents are saved and count toward what quests and the hideout still need; when a quest is completed you're offered to take its items out.
+- **Containers:** tag a container in game TB1, TB2… with what it's for (TB2 - Quests, TB1 - Hideout) and screenshot it open; the app reads it even if the window covers the menu tabs. Each item is checked against what quests and the hideout still need: what belongs, what to move to the other container, and what's extra. Stored items count toward those needs, and when a quest is completed you're offered to take its items out.
 - **Money:** your roubles, euros and dollars, read from any screenshot of your character or a trader.
 - Labels are read cell by cell, and items whose label can't be read are found by matching their picture against items already found. The time each read takes is shown.
 

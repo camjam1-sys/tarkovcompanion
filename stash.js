@@ -399,7 +399,9 @@ async function readInventoryOpen(img) {
   const { data } = await (await reader()).recognize(prep(strip, f, 'a'), {}, { text: true });
   const t = String((data && data.text) || '').toUpperCase();
   const hits = ['OVERALL', 'GEAR', 'HEALTH', 'SKILLS', 'TASKS', 'CUSTOMIZATION', 'ACHIEVEMENTS'].filter((w) => t.includes(w)).length;
-  return hits >= 3 ? { kind: 'inventory' } : null;
+  if (hits >= 3) return { kind: 'inventory' };
+  // container windows can cover the tab bar: an open container window (found by its border and close button) is enough
+  return popWindows(img, (63 * H) / 1080).length ? { kind: 'inventory', windows: true } : null;
 }
 
 /* ---------- menu screenshots: the Traders screen (standing under each trader) ---------- */
