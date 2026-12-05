@@ -141,7 +141,7 @@
       found.push({ item: it, alts: f.items.slice(1, 3), text: c.text, sim: f.sim, loose: f.sim < 0.84, whole: c.whole, tx0: c.x0, tx1: c.x1, ty: c.y0, x0: right - it.w * cell, y0: top, x1: right, y1: top + it.h * cell });
     }
     // a word inside a longer label that matched ("battery" in "Car battery") is not an item of its own
-    const inner = (f) => found.some((g) => g !== f && g.sim >= 0.9 && Math.abs(g.ty - f.ty) < cell * 0.3 && g.tx0 <= f.tx0 + 2 && g.tx1 >= f.tx1 - 2 && norm(g.text).length > norm(f.text).length);
+    const inner = (f) => found.some((g) => g !== f && g.sim >= 0.85 && Math.abs(g.ty - f.ty) < cell * 0.3 && g.tx0 <= f.tx0 + 2 && g.tx1 >= f.tx1 - 2 && norm(g.text).length > norm(f.text).length);
     for (let i = found.length - 1; i >= 0; i--) if (inner(found[i])) found.splice(i, 1);
     // one item per label spot: keep the best reading where boxes start at the same place
     found.sort((a, b) => b.sim - a.sim || (b.whole ? 1 : 0) - (a.whole ? 1 : 0) || norm(b.text).length - norm(a.text).length);
@@ -176,7 +176,7 @@
       Object.assign(f, { x0: f.x1 - cw * cell, y1: f.y0 + ch * cell }); f.sizeGuess = true;
     }
     const out = [];
-    for (const f of kept) if (!out.some((g) => overlap(f, g) > 0.5 * Math.min(area(f), area(g)))) out.push(f);
+    for (const f of kept) if (!out.some((g) => overlap(f, g) > 0.42 * Math.min(area(f), area(g)))) out.push(f);
     return out.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
   }
 

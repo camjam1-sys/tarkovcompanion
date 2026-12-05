@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zi",
+    "title": "Container windows at the top of the screen",
+    "items": [
+      "Fixed: container windows pushed against the top of the screen weren't recognised, so the whole screen was read: items outside the containers (the quick-use bar, the stash behind) got outlined, and the TB tags weren't picked up. They're now found from the window's bottom edge and its close button.",
+      "Fewer double outlines: a short name inside a longer label (\"Blue\" in \"Blue Folders\") and boxes half on top of another are dropped."
+    ]
+  },
+  {
     "id": "2026-12-05zh",
     "title": "Containers, money, better stash reading, and map updates",
     "items": [

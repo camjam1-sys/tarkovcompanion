@@ -474,6 +474,20 @@ function popWindows(img, cell) {
     const yb = Math.max(...bot.filter((r) => r[0] - bot[0][0] <= 12).map((r) => r[0]));
     out.push({ x: a, y, width: c - a, height: yb - y, kind: 'window' });
   }
+  // a window pushed against the top of the screen has no top border to find: from a bottom border, look straight up
+  // for the window's red close button (top right of its title bar) and start the window just above it
+  const redRow = (y, x0, x1) => { let n = 0; for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) { const i = at(x, y), B = b[i], G = b[i + 1], R = b[i + 2]; if (R > 40 && R > 2.5 * G && R > 2.5 * B) n++; } return n; };
+  for (const [y, a, c] of runs) {
+    if (c - a < 5 * cell || y < 3 * cell) continue;
+    if (out.some((o) => Math.abs(o.x - a) <= 8 && Math.abs(o.x + o.width - c) <= 8 && Math.abs(o.y + o.height - y) <= 14)) continue; // already a window's bottom
+    if (runs.some(([y2, a2, c2]) => y2 > y && y2 - y <= 12 && Math.abs(a2 - a) <= 6 && Math.abs(c2 - c) <= 6)) continue; // only the lowest of a double line
+    let top = -1;
+    for (let yy = 0; yy < Math.min(y - 2 * cell, 0.12 * H); yy++) if (redRow(yy, Math.round(c - 0.6 * cell), c - 2) >= 4) { top = yy; break; }
+    if (top < 0) continue;
+    const y0 = Math.max(0, top - Math.round(4 * cell / 63));
+    if (out.some((o) => o.x < c && o.x + o.width > a && o.y < y && o.y + o.height > y0)) continue;
+    out.push({ x: a, y: y0, width: c - a, height: y - y0, kind: 'window' });
+  }
   return out.filter((o) => !out.some((p) => p !== o && p.x <= o.x + 2 && p.y <= o.y + 2 && p.x + p.width >= o.x + o.width - 2 && p.y + p.height >= o.y + o.height - 2));
 }
 
