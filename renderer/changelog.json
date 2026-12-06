@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zt",
+    "title": "Floor pictures built in",
+    "items": [
+      "The floor pictures for Customs Dorms (2nd, 3rd), Shoreline Resort (ground, 2nd, 3rd, basement) and Ground Zero (underground, 2nd, 3rd) now come with the app, cut out so only the floor shows. An admin places each one once in Map Setup (Place picture), and then everyone can switch to it.",
+      "Terminal has a built-in map picture."
+    ]
+  },
+  {
     "id": "2026-12-05zs",
     "title": "Building floors",
     "items": [

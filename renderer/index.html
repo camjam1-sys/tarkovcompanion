@@ -480,7 +480,7 @@ function logTags(t,st){if(!D.app)return '';const q=qState(t);
 function emptyData(){return `<div class="empty"><h2>No quest data yet</h2><p>Load the quest list from Tarkov.dev once on Settings. Everyone on this board gets it after that.</p><a class="btn pri" href="#setup" style="display:inline-block;text-decoration:none">Go to Settings</a></div>`}
 
 const ZOOMS=[1,1.5,2,3,4];
-const BUILTIN_MAPS=['customs','ground-zero','the-lab','streets-of-tarkov','woods','shoreline','lighthouse','reserve'];
+const BUILTIN_MAPS=['customs','ground-zero','the-lab','streets-of-tarkov','woods','shoreline','lighthouse','reserve','terminal'];
 const QCOL=['#e1602f','#3f8fd8','#d6a21e','#7fa63b','#b267cf','#2fb0a0','#de5a8a','#9a8460','#5ec4e6','#e88a2f'];
 let OBJ=new Map(),ANY=new Map(),SAME=new Map();
 const anyOf=(o,map)=>ANY.get(o.id+'|'+map);
@@ -523,7 +523,7 @@ const floorsOf=map=>FLOORS[slug(map)]||null;
 function placeOf(map,k){if(!k)return null;const m=S.marks.find(x=>x.map===slug(map)&&x.obj==='cal-fp-'+k);if(!m)return null;
   const p=m.pts||[{x:m.x,y:m.y,r:m.r}],a=p[0]||{},b=p[1]||{},c=p[2];
   return {cx:+a.x||.5,cy:+a.y||.5,w:+a.r||0,rot:+b.x||0,op:b.y!=null&&isFinite(+b.y)?+b.y:1,h:c&&isFinite(+c.x)&&isFinite(+c.y)&&+c.y>+c.x?[+c.x,+c.y]:null}}
-const placedOver=(map,k)=>{const p=placeOf(map,k);return p&&p.w>0&&!!imgOf(imgKey(map,k))?p:null};
+const placedOver=(map,k)=>{const p=placeOf(map,k);return p&&p.w>0&&!!floorUrl(map,k)?p:null};
 /* Areas: a height band that only counts inside a box of game (x, z) corners, from Tarkov.dev. They pick the floor
    (the mall's upper floors, Reserve's bunkers) or just label it (t: a building floor with no picture of its own). */
 const AREA=(k,h,b,t)=>({k,h,b,t});
@@ -581,7 +581,12 @@ const imgKey=(map,k=curFloor(map))=>slug(map)+(k?'-fl-'+k:'');
 function imgOf(key){const u=S.imgs[key];if(u&&u.url&&/^https:\/\//.test(u.url))return u.url;if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return ''}
 function mapSrc(map,k){const s=slug(map);if(k===undefined)k=curFloor(map);if(k&&!placedOver(map,k)&&!(S.fp&&S.fp.k===k&&S.fp.map===map&&S.fp.w>0)){const f=imgOf(imgKey(map,k));if(f)return f}
   return imgOf(s)||(BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:'')}
-const hasFloorImg=(map,k)=>!k||!!imgOf(imgKey(map,k));
+/* floor pictures shipped with the app (building floors cropped from Tarkov.dev's map): used once placed in Map Setup */
+const BUILTIN_FLOORS=new Set(['customs-fl-dorms-2f','customs-fl-dorms-3f','shoreline-fl-2f','shoreline-fl-3f','shoreline-fl-underground','shoreline-fl-resort-1f','ground-zero-fl-2f','ground-zero-fl-3f','ground-zero-fl-garage']);
+const floorUrl=(map,k)=>{const key=imgKey(map,k);return imgOf(key)||(BUILTIN_FLOORS.has(key)?`maps/floors/${key}.png`:'')};
+const hasFloorImg=(map,k)=>!k||!!floorUrl(map,k);
+// a floor you can switch to outside Map Setup: its own uploaded picture, or a shipped one that has been placed
+const usableFloor=(map,k)=>!k||!!imgOf(imgKey(map,k))||!!placedOver(map,k);
 function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
   if(Math.abs(M[p][c])<1e-9)return null;[M[c],M[p]]=[M[p],M[c]];for(let r=0;r<3;r++)if(r!==c){const k=M[r][c]/M[c][c];for(let j=c;j<4;j++)M[r][j]-=k*M[c][j]}}return M.map((r,i)=>r[3]/r[i])}
 /* Fit game (x,z) -> image (u,v) from squad marks on objectives that have one known position. */
@@ -656,17 +661,18 @@ function calibrationPicks(map,s){
 }
 /* Floors that cover a small part of the map (Interchange's mall floors): zoom in on that part; zoom back out for the rest */
 /* the placed floor picture over the (dimmed) main one; in Map Setup the one being placed */
-function floorOver(map,k,setup){if(!k)return '';const ed=setup&&S.fp&&S.fp.map===map&&S.fp.k===k?S.fp:null,p=ed||placedOver(map,k),u=imgOf(imgKey(map,k));if(!p||!(p.w>0)||!u)return '';
+function floorOver(map,k,setup){if(!k)return '';const ed=setup&&S.fp&&S.fp.map===map&&S.fp.k===k?S.fp:null,p=ed||placedOver(map,k),u=floorUrl(map,k);if(!p||!(p.w>0)||!u)return '';
   return `<img class="flover${ed?' edit':''}" src="${esc(u)}" alt="" draggable="false" style="left:${(p.cx*100).toFixed(3)}%;top:${(p.cy*100).toFixed(3)}%;width:${(p.w*100).toFixed(3)}%;transform:translate(-50%,-50%) rotate(${(+p.rot).toFixed(2)}deg);opacity:${(+p.op).toFixed(2)}">`}
 function fpBar(map,k){if(!hasFloorImg(map,k))return '';const f=(floorsOf(map)||[]).find(x=>x.k===k)||{},cur=placeOf(map,k),ed=S.fp&&S.fp.map===map&&S.fp.k===k?S.fp:null,me=S.positions&&S.meId&&S.positions[S.meId],my=me&&me.map===map&&isFinite(+me.y)?+me.y:null;
-  if(!ed)return `<div class="bar fpbar"><span class="muted">${esc(f.n||k)}: ${cur&&cur.w>0?'placed over part of the map':'covers the whole map'}${cur&&cur.h?` · heights ${cur.h[0]} to ${cur.h[1]}`:''}</span><button class="btn sm" data-act="fpedit">Place picture / set heights</button></div>`;
+  if(!ed)return `<div class="bar fpbar"><span class="muted">${esc(f.n||k)}: ${cur&&cur.w>0?'placed over part of the map':!imgOf(imgKey(map,k))?'picture comes with the app: place it over the map to use it':'covers the whole map'}${cur&&cur.h?` · heights ${cur.h[0]} to ${cur.h[1]}`:''}</span><button class="btn sm" data-act="fpedit">Place picture / set heights</button></div>`;
   return `<div class="bar fpbar"><b>${esc(f.n||k)}</b><label class="chk"><input type="checkbox" id="fpPart"${ed.w>0?' checked':''}> Only part of the map (drag it into place)</label>
     ${ed.w>0?`<span class="seg"><button data-act="fpn" data-v="w-" title="Smaller">−</button><button data-act="fpn" data-v="w+" title="Bigger">+</button></span><span class="seg"><button data-act="fpn" data-v="r-" title="Turn left">⟲</button><button data-act="fpn" data-v="r+" title="Turn right">⟳</button></span><span class="seg"><button data-act="fpn" data-v="x-">←</button><button data-act="fpn" data-v="y-">↑</button><button data-act="fpn" data-v="y+">↓</button><button data-act="fpn" data-v="x+">→</button></span><label>See-through <input type="range" id="fpOp" min="0.3" max="1" step="0.05" value="${ed.op}"></label><span class="muted">width ${(ed.w*100).toFixed(1)}% · turn ${(+ed.rot).toFixed(1)}°</span>`:''}
     <label>Heights <input type="number" step="0.1" id="fpH0" value="${ed.h0!=null?ed.h0:''}" placeholder="from" style="width:70px"> to <input type="number" step="0.1" id="fpH1" value="${ed.h1!=null?ed.h1:''}" placeholder="to" style="width:70px"></label>${my!=null?`<button class="btn sm" data-act="fpmy" title="Sets the heights around your last shared position (height ${my.toFixed(2)})">Use my height (${my.toFixed(1)})</button>`:'<span class="muted">Share a position on this floor to set its height from it.</span>'}
     <button class="btn sm pri" data-act="fpsave">Save</button><button class="btn sm" data-act="fpcancel">Cancel</button></div>`}
 function fpStart(map,k){const cur=placeOf(map,k),f=(floorsOf(map)||[]).find(x=>x.k===k)||{},fit=fitFor(map);let cx=.5,cy=.5,w=.3;
   if(f.box&&fit.f){const c=[[f.box[0][0],f.box[0][1]],[f.box[1][0],f.box[1][1]]].map(([x,z])=>fit.f(x,z));cx=(c[0][0]+c[1][0])/2;cy=(c[0][1]+c[1][1])/2;w=Math.min(.9,Math.max(.05,Math.abs(c[0][0]-c[1][0])*1.6))}
-  S.fp=cur?{map,k,cx:cur.w>0?cur.cx:cx,cy:cur.w>0?cur.cy:cy,w:cur.w>0?cur.w:(f.box?w:0),rot:cur.rot,op:cur.op,h0:cur.h?cur.h[0]:null,h1:cur.h?cur.h[1]:null}:{map,k,cx,cy,w:f.box?w:0,rot:0,op:1,h0:null,h1:null}}
+  const shipped=!imgOf(imgKey(map,k))&&BUILTIN_FLOORS.has(imgKey(map,k));if(shipped&&!f.box)w=.3;
+  S.fp=cur?{map,k,cx:cur.w>0?cur.cx:cx,cy:cur.w>0?cur.cy:cy,w:cur.w>0?cur.w:(f.box||shipped?w:0),rot:cur.rot,op:cur.op,h0:cur.h?cur.h[0]:null,h1:cur.h?cur.h[1]:null}:{map,k,cx,cy,w:f.box||shipped?w:0,rot:0,op:1,h0:null,h1:null}}
 async function fpSave(){const e=S.fp;if(!e||!S.db)return;const s=slug(e.map),id='fp-'+e.k,key=calKey(s,id),h0=parseFloat(e.h0),h1=parseFloat(e.h1),hs=isFinite(h0)&&isFinite(h1)&&h1>h0;
   const pts=[{x:+e.cx.toFixed(5),y:+e.cy.toFixed(5),r:+(+e.w).toFixed(5)},{x:+(+e.rot).toFixed(2),y:+(+e.op).toFixed(2)},...(hs?[{x:h0,y:h1}]:[])];
   const doc={map:s,obj:'cal-'+id,task:'calibration',x:pts[0].x,y:pts[0].y,r:pts[0].r,pts,by:S.meId||'',at:Date.now()};S.markBy[key]=doc;S.marks=S.marks.filter(m=>m.id!==key).concat([{id:key,...doc}]);S.fp=null;S.note='Saved the floor picture\'s place and heights.';render();
@@ -763,7 +769,7 @@ function vMaps(setup=false){
   const fsbar=`<div class="fsbar">${D.overlay?`<select data-act="ovmap" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<b>${esc(map)}</b>`}<div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>${fixBtn}
     <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
-  const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||hasFloorImg(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!hasFloorImg(map,f.k)?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
+  const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||usableFloor(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!(setup?hasFloorImg(map,f.k):usableFloor(map,f.k))?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
   const layerHTML=!setup&&src?layerBar(s):'';
   const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
   const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image: the same canvas as the main picture, or just the building (then place it here).</span>`:''}</div>`:''}${setup&&fk?fpBar(map,fk):''}</div>${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg"${floorOver(map,fk,setup)?' class="dimmed"':''} src="${src}" alt="${esc(map)} map" draggable="false">${floorOver(map,fk,setup)}${marks}${objPop(map)}</div></div>
