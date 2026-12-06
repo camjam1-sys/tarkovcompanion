@@ -1272,12 +1272,15 @@ main.addEventListener('input',e=>{if(e.target.id==='q'){S.f.q=e.target.value;S.f
 main.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ftrader'){S.f.trader=t.value;render()}else if(t.id==='fmap'){S.f.map=t.value;render()}else if(t.id==='fk'){S.f.kappa=t.checked;render()}
   else if(t.id==='fileIn'&&t.files.length){importText(await Promise.all([...t.files].map(f=>f.text())));t.value=''}
-  else if(t.id==='mapup'&&t.files[0]&&S.assets){let f=t.files[0],how='';const map=S.mapv.map;t.value='';
-    {const k0=curFloor(map),f0=k0&&(floorsOf(map)||[]).find(x=>x.k===k0);if(f0&&f0.box&&!confirm(`This replaces the floor plan for ${map} · ${f0.n}. The picture should show just that floor (cropped to the building); it's then placed over the map. A whole-map picture would cover everything. Upload it?`))return}
-    if(/\.(html?|svg)$/i.test(f.name)||/text\/html|svg/.test(f.type)){S.upMsg=`Reading the map out of ${f.name}…`;render();
-      try{const r=await pageToMap(f);f=r.file;how=' ('+r.how+')'}catch(err){S.upMsg=`${f.name}: ${String(err&&err.message||err).slice(0,200)}.`;render();return}}
+  else if(t.id==='mapup'&&t.files[0]&&S.assets){let f=t.files[0],how='',crop=null;const map=S.mapv.map;t.value='';const k0=curFloor(map),f0=k0&&(floorsOf(map)||[]).find(x=>x.k===k0);
+    if(/\.(html?|svg)$/i.test(f.name)||/text\/html|svg/.test(f.type)){S.upMsg=`Reading the map out of ${f.name}…`;render();let r;
+      try{r=await pageToMap(f)}catch(err){S.upMsg=`${f.name}: ${String(err&&err.message||err).slice(0,200)}.`;render();return}
+      if(r.floor&&!k0&&!confirm(`That page shows only ${r.floor}, cropped to it. Upload it as the main ${map} map? To use it as a floor, pick that floor above first, then upload it again.`)){S.upMsg='';render();return}
+      f=r.file;how=' ('+(r.floor?r.floor+': ':'')+r.how+')';crop=r.crop}
+    if(f0&&f0.box&&!crop&&!confirm(`This replaces the floor plan for ${map} · ${f0.n}. The picture should show just that floor (cropped to the building); it's then placed over the map. A whole-map picture would cover everything. Upload it?`))return
     S.upMsg=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB) as the ${map} map${how}…`;render();
-    try{const k=curFloor(map),key=imgKey(map,k);const r=await S.assets.upload(f);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()});S.upMsg=(k?`New picture for ${map} · ${(floorsOf(map).find(x=>x.k===k)||{}).n} uploaded`:`New ${map} map uploaded`)+how+(k?'.':'. Line it up again below.')}
+    try{const k=curFloor(map),key=imgKey(map,k);const r=await S.assets.upload(f);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()});S.upMsg=(k?`New picture for ${map} · ${(floorsOf(map).find(x=>x.k===k)||{}).n} uploaded`:`New ${map} map uploaded`)+how+(k?'.':'. Line it up again below.');
+      if(k&&crop)S.upMsg+=' '+await placeCropped(map,k,crop)}
     catch(err){S.upMsg='Upload failed: '+String(err&&err.message||err&&err.code||err||'unknown error').slice(0,160)+(err&&err.code&&err.message&&err.code!==err.message?` (${String(err.code).slice(0,40)})`:'')}render()}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="floor"]');if(!b)return;S.floor=S.floor||{};S.floor[slug(S.mapv.map)]=b.dataset.v;S.zoomTo={map:S.mapv.map,k:b.dataset.v};render()});
@@ -1922,20 +1925,33 @@ document.addEventListener('click',e=>{if(view()!=='buildings'||!S.cb||S.cb.map!=
    styles it needs) and drawn as a sharp picture; a page whose map is made of tiles (Tarkov.dev's tiled maps) gets
    its tiles, saved in the page's "_files" folder, put back together. The result is uploaded like any picture. */
 const MAPPIX=4096;
-async function svgToPng(svgText,name){
+/* a floor cropped out of the same SVG map as the main picture: its place over the main picture is known exactly */
+async function placeCropped(map,k,c){let a=0;try{const im=await loadImg(mapSrc(map,''));a=im.naturalWidth/im.naturalHeight}catch(e){}
+  if(!a||Math.abs(a/(c.W/c.H)-1)>0.01)return 'Place it over the map with "Place picture / set heights" (the main picture isn\'t from the same map file, so its place can\'t be worked out).';
+  const s=slug(map),id='fp-'+k,key=calKey(s,id),cur=placeOf(map,k),pts=[{x:+((c.x+c.w/2)/c.W).toFixed(5),y:+((c.y+c.h/2)/c.H).toFixed(5),r:+(c.w/c.W).toFixed(5)},{x:0,y:cur&&isFinite(cur.op)?+cur.op:1},...(cur&&cur.h?[{x:cur.h[0],y:cur.h[1]}]:[])];
+  const doc={map:s,obj:'cal-'+id,task:'calibration',x:pts[0].x,y:pts[0].y,r:pts[0].r,pts,by:S.meId||'',at:Date.now()};S.markBy[key]=doc;S.marks=S.marks.filter(m=>m.id!==key).concat([{id:key,...doc}]);
+  try{await S.db.collection('marks').doc(key).set(doc)}catch(err){return 'Its place could not be saved: place it with "Place picture / set heights".'}
+  return `Placed over the map automatically${cur&&cur.h?' (heights kept)':''}.`}
+async function svgDraw(svg,vb,W,H){svg.setAttribute('viewBox',vb.join(' '));svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  try{const im=await loadImg(url),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);return c}finally{URL.revokeObjectURL(url)}}
+/* opt.crop: draw only the part with something on it (a building's floor), found from a first, smaller drawing */
+async function svgToPng(svgText,name,opt={}){
   const doc=new DOMParser().parseFromString(svgText,'image/svg+xml'),svg=doc.documentElement;
   if(!svg||svg.nodeName.toLowerCase()!=='svg'||doc.querySelector('parsererror'))throw new Error('the SVG could not be read');
   svg.querySelectorAll('script,foreignObject').forEach(n=>n.remove());
   [...svg.querySelectorAll('*')].forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))n.removeAttribute(a.name)}));
   let vb=(svg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
-  if(vb.length!==4||!vb.every(isFinite)||vb[2]<=0||vb[3]<=0){const w=parseFloat(svg.getAttribute('width'))||1000,h=parseFloat(svg.getAttribute('height'))||1000;vb=[0,0,w,h];svg.setAttribute('viewBox',vb.join(' '))}
-  const sc=MAPPIX/Math.max(vb[2],vb[3]),W=Math.round(vb[2]*sc),H=Math.round(vb[3]*sc);
-  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.removeAttribute('style');
-  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
-  try{const im=await loadImg(url),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
-    const b=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!b)throw new Error('the picture could not be made');
-    return {file:new File([b],name.replace(/\.[^.]+$/,'')+'.png',{type:'image/png'}),how:`made from the page's SVG map (${W}×${H})`}}
-  finally{URL.revokeObjectURL(url)}}
+  if(vb.length!==4||!vb.every(isFinite)||vb[2]<=0||vb[3]<=0){const w=parseFloat(svg.getAttribute('width'))||1000,h=parseFloat(svg.getAttribute('height'))||1000;vb=[0,0,w,h]}
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.removeAttribute('style');const full=vb.slice();let crop=null;
+  if(opt.crop){const s1=2048/Math.max(vb[2],vb[3]),w1=Math.round(vb[2]*s1),h1=Math.round(vb[3]*s1),c1=await svgDraw(svg,vb,w1,h1),d=c1.getContext('2d').getImageData(0,0,w1,h1).data;
+    let x0=w1,y0=h1,x1=-1,y1=-1;for(let y=0;y<h1;y++)for(let x=0;x<w1;x++)if(d[(y*w1+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1<0)throw new Error('that floor has nothing drawn on it');
+    const m=Math.max(2,0.02*Math.max(x1-x0,y1-y0));x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w1,x1+1+m);y1=Math.min(h1,y1+1+m);
+    vb=[full[0]+x0/s1,full[1]+y0/s1,(x1-x0)/s1,(y1-y0)/s1];crop={x:vb[0]-full[0],y:vb[1]-full[1],w:vb[2],h:vb[3],W:full[2],H:full[3]}}
+  const sc=MAPPIX/Math.max(vb[2],vb[3]),W=Math.round(vb[2]*sc),H=Math.round(vb[3]*sc),c=await svgDraw(svg,vb,W,H);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!b)throw new Error('the picture could not be made');
+  return {file:new File([b],name.replace(/\.[^.]+$/,'')+'.png',{type:'image/png'}),crop,how:crop?`cropped to the floor (${W}×${H})`:`made from the page's SVG map (${W}×${H})`}}
 async function pageToMap(f){
   const text=await f.text();
   if(/\.svg$/i.test(f.name)||/^\s*(<\?xml[^>]*>\s*)?<svg\b/i.test(text))return svgToPng(text,f.name);
@@ -1946,7 +1962,13 @@ async function pageToMap(f){
   if(best&&size>=50){const inner=[...best.children].find(c=>c.nodeName.toLowerCase()==='svg'&&c.querySelectorAll('path,polygon,rect').length>=size*.9)||best;
     const own=inner.querySelector('style');
     if(!own){const css=[...doc.querySelectorAll('style')].map(x=>x.textContent).join('\n');if(css.trim()){const st=doc.createElementNS('http://www.w3.org/2000/svg','style');st.textContent=css;inner.insertBefore(st,inner.firstChild)}}
-    return svgToPng(new XMLSerializer().serializeToString(inner),f.name)}
+    // Tarkov.dev's maps hold every floor as a layer and hide the ones not picked: keep what the page showed.
+    // With the ground hidden, the page shows one floor on its own: crop the picture to it.
+    const layers=[...inner.querySelectorAll('g')].filter(g=>/\b(base|overlay)-layer\b/.test(g.getAttribute('class')||''));
+    const hidden=layers.filter(g=>/\bhidden-layer\b/.test(g.getAttribute('class')||'')),shown=layers.filter(g=>!hidden.includes(g));
+    hidden.forEach(g=>g.remove());
+    const floor=hidden.length&&shown.length&&!shown.some(g=>/\bbase-layer\b/.test(g.getAttribute('class')||''))?shown.map(g=>(g.id||'floor').replace(/_/g,' ')).join(' + '):'';
+    const r=await svgToPng(new XMLSerializer().serializeToString(inner),f.name,{crop:!!floor});r.floor=floor;return r}
   // 2) a tiled map: the tile layer with the most tiles, put back together where the page had them
   const groups=new Map();doc.querySelectorAll('img.leaflet-tile').forEach(t=>{const g=t.parentElement;if(!groups.has(g))groups.set(g,[]);groups.get(g).push(t)});
   const tiles=[...groups.values()].sort((a,b)=>b.length-a.length)[0];
