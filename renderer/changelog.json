@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-06l",
+    "title": "Admin: Factory outline",
+    "items": [
+      "Factory now has Tarkov.dev's outline on the Buildings page: its outer edge (8 corners to drag) plus the Pit and Platform. The other maps' outlines are unchanged, so your line-ups stay as they are."
+    ]
+  },
+  {
     "id": "2026-12-06k",
     "title": "Admin: recheck Tarkov.dev map data",
     "items": [
