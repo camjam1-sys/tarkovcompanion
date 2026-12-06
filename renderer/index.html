@@ -1300,10 +1300,21 @@ function raidEnds(folder,text){let last=null;
   if(D.endSeen===key)return;D.endSeen=key;D.raidEnd=last;deathCheck()}
 function deathCheck(){const T=D.raidEnd;if(!T||D.deathAsked===T)return;
   const c=(D.raidShots||[]).filter(x=>x.t>=T-DEATH_WIN&&x.t<=T+3000).sort((a,b)=>b.t-a.t)[0];if(!c)return;
-  D.deathAsked=T;S.deathAsk={map:c.map,x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),at:c.t,before:Math.max(0,Math.round((T-c.t)/1000))};render()}
-function deathPromptHTML(){const A=S.deathAsk;if(!A)return '';
+  D.deathAsked=T;const A={map:c.map,x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),at:c.t,before:Math.max(0,Math.round((T-c.t)/1000))};
+  // near an extract or transit: you got out. Anywhere else: you died there (with an Undo). No extract data for the map: ask.
+  const k=slug(c.map),L=S.layers[k]||{},exits=(S.ext[k]||[]).concat(L.transits||[]).filter(e=>isFinite(+e.x)&&isFinite(+e.z));
+  if(!exits.length){S.deathAsk=A;render();return}
+  const near=exits.map(e=>({e,d:Math.hypot(+e.x-A.x,+e.z-A.z)})).sort((a,b)=>a.d-b.d)[0];
+  if(near.d<=EXIT_NEAR){S.note=`Raid over next to ${near.e.label||near.e.name||'an extract'}: counted as extracted, no death marked.`;render();return}
+  LS.set('tsb-deaths',deaths().concat([{map:A.map,x:A.x,y:A.y,z:A.z,at:A.at}]).slice(-300));S.deathDone={...A,far:Math.round(near.d),ex:near.e.label||near.e.name||'an extract'};render()}
+const EXIT_NEAR=40; // metres from an extract's point that still counts as extracting there
+function deathPromptHTML(){const Dn=S.deathDone;
+  if(Dn)return `<div class="note cprompt dprompt"><span>Raid over: death marked on <b>${esc(Dn.map)}</b> where you took your last screenshot (${Dn.far} m from the nearest extract, ${esc(Dn.ex)}).</span> <button class="btn sm" data-act="deathundo">Undo, I got out</button> <button class="btn sm" data-act="deathok">OK</button></div>`;
+  const A=S.deathAsk;if(!A)return '';
   return `<div class="note cprompt dprompt"><span>Raid over. Did you die on <b>${esc(A.map)}</b> where you took your last screenshot (${A.before} s before the raid ended)?</span> <button class="btn sm pri" data-act="deathyes">Yes, mark my death</button> <button class="btn sm" data-act="deathno">No, I got out</button></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="deathyes"],[data-act="deathno"],[data-act="deathclear"],[data-act="deathshow"]');if(!b)return;const a=b.dataset.act;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="deathyes"],[data-act="deathno"],[data-act="deathclear"],[data-act="deathshow"],[data-act="deathundo"],[data-act="deathok"]');if(!b)return;const a=b.dataset.act;
+  if(a==='deathundo'&&S.deathDone){const Dn=S.deathDone;LS.set('tsb-deaths',deaths().filter(d=>!(d.map===Dn.map&&d.at===Dn.at)));S.note='Death marker removed.'}
+  if(a==='deathundo'||a==='deathok')S.deathDone=null;
   if(a==='deathyes'&&S.deathAsk){const A=S.deathAsk;LS.set('tsb-deaths',deaths().concat([{map:A.map,x:A.x,y:A.y,z:A.z,at:A.at}]).slice(-300));S.note=`Death marked on ${A.map}.`}
   if(a==='deathyes'||a==='deathno')S.deathAsk=null;
   if(a==='deathshow')LS.set('tsb-showdeaths',LS.get('tsb-showdeaths')===false);

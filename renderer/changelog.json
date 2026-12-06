@@ -3,8 +3,8 @@
     "id": "2026-12-06g",
     "title": "Mark where you died",
     "items": [
-      "When you die, press your Tarkov screenshot key as the screen fades. When the raid ends, the app asks: did you die where you took that screenshot? Say yes and a red ✕ marks the spot on the map.",
-      "It only asks when a screenshot with a position was taken in the last 45 seconds before the raid ended (the game's logs say when a raid ends, but not how). Say no if you extracted.",
+      "When you die, press your Tarkov screenshot key as the screen fades. If that screenshot was taken in the last 45 seconds before the raid ended, the app decides how it ended from where you were:",
+      "Within 40 m of an extract or transit: you got out, nothing is marked. Anywhere else: a red ✕ marks where you died, with an Undo button in case you extracted somewhere odd. (On a map without extract data, it asks instead.)",
       "Your deaths stay on this computer. Show or hide them, or clear them for a map, from the bar under the map."
     ]
   },
