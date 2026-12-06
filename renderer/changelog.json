@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06o",
+    "title": "Admin: custom buildings",
+    "items": [
+      "On Admin > Buildings, any map with a picture can have custom buildings: click the corners (as many as the shape needs), name it and save. While a player is inside one, the map zooms to it.",
+      "Give a custom building floors (name, label, height from–to, or \"My height\"), then add each floor's plan picture in Map Setup: they switch like any other building's floors."
+    ]
+  },
+  {
     "id": "2026-12-06n",
     "title": "One update, straight to the newest",
     "items": [
