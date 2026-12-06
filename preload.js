@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   mapData: call('tarkovdev:mapdata'),
   stashData: call('stash:data'),
   stashShow: call('stash:show'),
+  stashCardOff: call('stash:cardOff'),
   stashTest: call('stash:test'),
   stashHotkey: call('stash:hotkey'),
   stashSetHotkey: call('stash:setHotkey'),

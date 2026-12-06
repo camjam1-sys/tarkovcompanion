@@ -7,6 +7,7 @@ const path = require('path');
 const fs = require('fs');
 
 const HOTKEY = 'Alt+Shift+I';
+let cardOff = false; // the floating card can be turned off (look at the app on a second monitor instead)
 let hotkey = HOTKEY; // the item hotkey in use (can be changed in Settings)
 let getBoard = () => null; // the board window (it matches the item and builds the card)
 let card = null, cardTimer = null, lastPt = null, busy = false, ocrWorker = null, ocrReady = false;
@@ -687,6 +688,7 @@ function placeCard(h) {
   card.setBounds({ x: Math.round(Math.max(wa.x, x)), y: Math.round(Math.max(wa.y, y)), width: w, height: h });
 }
 function showCard(data) {
+  if (cardOff) return;
   const c = ensureCard();
   const send = () => c.webContents.send('card:data', data);
   if (c.webContents.isLoading()) c.webContents.once('did-finish-load', send); else send();
@@ -817,6 +819,7 @@ function setup(boardGetter) {
   ipcMain.handle('stash:data', (_e, mode) => stashData(mode));
   ipcMain.handle('icons:get', (_e, ids) => itemIcons(ids));
   ipcMain.handle('stash:show', (_e, data) => showCard(data));
+  ipcMain.handle('stash:cardOff', (_e, off) => { cardOff = !!off; if (off && card && !card.isDestroyed()) card.hide(); return cardOff; });
   ipcMain.handle('stash:test', async (_e, bytes, x, y) => scanAt(nativeImage.createFromBuffer(Buffer.from(bytes)), +x, +y));
   ipcMain.handle('shot:extracts', async (_e, src) => {
     let img = null;

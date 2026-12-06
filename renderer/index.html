@@ -2343,19 +2343,23 @@ function cardFor(p,r){
     color:keep?(needQ?KEEPCOL.q:needH?KEEPCOL.h:'#7fa63b'):c.bestBy==='flea'?'#5f93cf':c.bestBy?'#d6a21e':'#6b6f5d',best:c.best,bestBy:keep?'keep':c.bestBy,slots:c.slots};
   c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
   c.state='result';return c}
-if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r));
+if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;const cf=cardFor(p,r);N2.stashShow(cf);
+  if(LS.get('tsb-cardoff')&&cf.state!=='result'){S.note=cf.title+(cf.note?': '+cf.note:'');if(view()!=='stash')location.hash='#stash';else render()}
   // every lookup goes in the log on the Stash page, which opens on the item (a location screenshot still takes you to the map)
   if(p&&p.items[0]){const c=cardFor(p,r),h=LS.get('tsb-itemlog')||[];h.unshift({id:p.items[0].id,at:Date.now(),v:c.best||0,by:c.bestBy||'',col:c.color||''});LS.set('tsb-itemlog',h.slice(0,100));
     const h2=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h2.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h2.slice(0,20));IT.sel=p.items[0].id;IT.open=true;
     if(view()!=='stash')location.hash='#stash';else render()}});
 if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
+document.addEventListener('change',e=>{if(e.target.id!=='cardOffIn')return;LS.set('tsb-cardoff',e.target.checked);if(N2&&N2.stashCardOff)N2.stashCardOff(e.target.checked)});
+if(N2&&N2.stashCardOff&&LS.get('tsb-cardoff'))N2.stashCardOff(true).catch(()=>{});
 function vStashSettings(){
   if(!N2||!N2.stashData)return '';
   const d=ST.data;
   return `<section class="step"><h3>Stash helper</h3>
    <p>In your stash, hover an item until its name pops up, then press <b>${esc(ST.hotkey||'Alt+Shift+I')}</b>. A card shows whether to <b>keep</b> it (quests or hideout still need it), sell it on the <b>flea</b>, or sell it to a <b>trader</b>.</p>
    <p class="sum">${d?`${d.items.length.toLocaleString()} items · ${d.mode==='pve'?'PvE':'PvP'} prices from Tarkov.dev, updated ${esc(new Date(d.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}${d.stale?' (offline copy)':''}.`:esc(ST.err||'Loading prices from Tarkov.dev…')} Hideout needs use your levels on the <a href="#hideout">Hideout</a> page. ${ST.hotkey?'':'<b>The hotkey could not be registered</b>: another app may be using Alt+Shift+I.'}</p>
+   <label class="chk"><input type="checkbox" id="cardOffIn"${LS.get('tsb-cardoff')?' checked':''}> Don't show the floating card: the item opens in this app instead (handy on a second monitor)</label>
    <div class="bar"><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
    ${ST.testImg?`<p class="sum">Click the item in the picture, where your cursor would be.</p><div class="sttest"><img id="stashTestImg" src="${ST.testImg}" alt="Stash screenshot to test">${ST.test?`<span class="stdot" style="left:${ST.test.px}%;top:${ST.test.py}%"></span>`:''}</div>${ST.testRes?cardHTML(ST.testRes):''}`:''}
   </section>`}
