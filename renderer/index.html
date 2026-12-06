@@ -282,6 +282,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 body.bdfsmode .bdgrid{position:fixed;inset:0;z-index:60;background:var(--bg,#111315);padding:8px;gap:8px;grid-template-columns:minmax(0,1fr) 320px;align-items:stretch}
 body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin:0}body.bdfsmode .bdgrid .listcol{height:calc(100vh - 16px);overflow:auto}
 .bdnote{margin:0 0 8px;padding:8px 10px;border:1px solid #c9a22766;border-radius:6px;background:#c9a2271a;font-size:13px;line-height:1.45}
+.floorpick{display:flex;align-items:center;gap:6px}.floorpick select{min-width:220px;font-size:15px;padding:6px 10px;border-radius:8px}
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -862,6 +863,14 @@ document.addEventListener('wheel',e=>{if(!S.fs||e.ctrlKey)return;const sc=e.targ
   const r=sc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,fx=(sc.scrollLeft+px)/sc.scrollWidth,fy=(sc.scrollTop+py)/sc.scrollHeight;
   S.mapv.zoom=nz;S.mapv.autoZoom=false;S.mapv.mkZoom=null;render();
   const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=fx*s2.scrollWidth-px;s2.scrollTop=fy*s2.scrollHeight-py};go();requestAnimationFrame(go)}},{passive:false});
+/* many floors (Icebreaker's decks): one dropdown, top deck first, with up/down to step a floor at a time */
+const floorOrder=fl=>fl.slice().sort((a,b)=>((b.h?b.h[0]:-1e12)-(a.h?a.h[0]:-1e12)));
+function floorPicker(map,fvis,fk,setup){const L=floorOrder(fvis),i=L.findIndex(f=>f.k===fk);
+  return `<div class="floorpick"><button class="btn sm" data-act="floorstep" data-v="-1" title="Floor up"${i<=0?' disabled':''}>▲</button><select id="floorSel" aria-label="Floor">${L.map(f=>`<option value="${esc(f.k)}"${f.k===fk?' selected':''}>${esc((f.s?f.s+' · ':'')+f.n)}${!(setup?hasFloorImg(map,f.k):usableFloor(map,f.k))?' (no picture yet)':''}</option>`).join('')}</select><button class="btn sm" data-act="floorstep" data-v="1" title="Floor down"${i<0||i>=L.length-1?' disabled':''}>▼</button><span class="muted">${i+1} of ${L.length}</span></div>`}
+function pickFloor(k){S.floor=S.floor||{};S.floor[slug(S.mapv.map)]=k;S.zoomTo={map:S.mapv.map,k};render()}
+document.addEventListener('change',e=>{if(e.target.id==='floorSel')pickFloor(e.target.value)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="floorstep"]');if(!b)return;const map=S.mapv.map,setup=location.hash.startsWith('#mapsetup'),fk=curFloor(map);
+  const L=floorOrder((floorsOf(map)||[]).filter(f=>setup||usableFloor(map,f.k)||f.k===fk)),i=L.findIndex(f=>f.k===fk),n=L[i+(+b.dataset.v)];if(n)pickFloor(n.k)});
 function sizeFs(){const mi=$('.mapin'),img=$('#mapimg'),sc=$('.mapscroll');if(!mi||!img||!sc)return;
   if(!document.body.classList.contains('fsmap')){mi.style.width='';return}
   /* the CSS does the fitting (it follows every resize); this only tells it the picture's shape */
@@ -932,7 +941,7 @@ function vMaps(setup=false){
   const fsbar=`<div class="fsbar">${D.overlay?`<select data-act="ovmap" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<b>${esc(map)}</b>`}<div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>${fixBtn}
     <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
-  const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||usableFloor(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!(setup?hasFloorImg(map,f.k):usableFloor(map,f.k))?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
+  const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||usableFloor(map,f.k)||f.k===fk):[],fsw=fvis.length>6?floorPicker(map,fvis,fk,setup):fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!(setup?hasFloorImg(map,f.k):usableFloor(map,f.k))?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
   const layerHTML=!setup&&src?layerBar(s):'';
   const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
   const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image: the same canvas as the main picture, or just the building (then place it here).</span>`:''}</div>`:''}${setup&&fk?fpBar(map,fk):''}</div>${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg"${floorOver(map,fk,setup)?' class="dimmed"':''} src="${src}" alt="${esc(map)} map" draggable="false">${floorOver(map,fk,setup)}${marks}${objPop(map)}</div></div>

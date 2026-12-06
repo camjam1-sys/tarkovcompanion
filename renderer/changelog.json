@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06x",
+    "title": "Item lookup fixed; tidier floor picker",
+    "items": [
+      "Fixed: Alt+Shift+I (and other screen reads) could get stuck on \"getting the text reader ready\". The reader now starts from the files that come with the app, and gives up with a message instead of waiting forever.",
+      "Maps with lots of floors, like Icebreaker's decks, pick the floor from one dropdown (top deck first) with ▲ ▼ to step a floor at a time, instead of a row of squashed buttons."
+    ]
+  },
+  {
     "id": "2026-12-06v",
     "title": "Desktop shortcut: your choice",
     "items": [

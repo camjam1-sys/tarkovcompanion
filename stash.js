@@ -16,17 +16,29 @@ let card = null, cardTimer = null, lastPt = null, busy = false, ocrWorker = null
 /* Tesseract's English models ship with the app (ocr/best and ocr/fast), so the reader works without downloading
    anything. Only if a shipped file can't be used is it downloaded (and cached). A reader that fails reports the
    error instead of crashing the app (a dropped connection used to show a crash box). */
-const OCR_DIR = path.join(__dirname, 'ocr').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
+const OCR_DIR = path.join(__dirname, 'ocr');
 const ocrErr = (e) => console.error('text reader:', e && e.message || e);
+// The reader's threads can't read inside the app's archive, so the shipped model is copied out to the app's data
+// folder once (and again if it was damaged); the reader loads it from there.
+async function langDir(kind) {
+  const dst = path.join(app.getPath('userData'), 'ocr-pack', kind), f = path.join(dst, 'eng.traineddata.gz'), src = path.join(OCR_DIR, kind, 'eng.traineddata.gz');
+  const buf = await fs.promises.readFile(src);
+  try { const st = await fs.promises.stat(f); if (st.size === buf.length) return dst; } catch { /* not copied yet */ }
+  await fs.promises.mkdir(dst, { recursive: true });
+  await fs.promises.writeFile(f + '.part', buf); await fs.promises.rename(f + '.part', f);
+  return dst;
+}
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('took too long')), ms))]);
 async function makeWorker(fast) {
   const { createWorker } = require('tesseract.js');
+  const kind = fast ? 'fast' : 'best';
   const tries = [
-    { langPath: path.join(OCR_DIR, fast ? 'fast' : 'best'), cachePath: path.join(app.getPath('userData'), fast ? 'ocr-fast' : 'ocr'), cacheMethod: 'none' },
-    fast ? { langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast', cachePath: path.join(app.getPath('userData'), 'ocr-fast') } : { cachePath: path.join(app.getPath('userData'), 'ocr') },
-    ...(fast ? [{ cachePath: path.join(app.getPath('userData'), 'ocr') }] : []),
+    async () => ({ langPath: await langDir(kind), cachePath: path.join(app.getPath('userData'), fast ? 'ocr-fast' : 'ocr'), cacheMethod: 'none' }),
+    async () => (fast ? { langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast', cachePath: path.join(app.getPath('userData'), 'ocr-fast') } : { cachePath: path.join(app.getPath('userData'), 'ocr') }),
+    ...(fast ? [async () => ({ cachePath: path.join(app.getPath('userData'), 'ocr') })] : []),
   ];
   let last;
-  for (const o of tries) { try { return await createWorker('eng', 1, { ...o, errorHandler: ocrErr }); } catch (e) { last = e; } }
+  for (const t of tries) { try { return await within(createWorker('eng', 1, { ...(await t()), errorHandler: ocrErr }), 60000); } catch (e) { last = e; ocrErr(e); } }
   throw new Error('the text reader could not start (' + (last && last.message || last) + ')');
 }
 async function reader() {
