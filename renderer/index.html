@@ -827,7 +827,8 @@ function vMaps(setup=false){
   let listed=setup?setupRows(map,allRows):mapRows(map,ps,S.mapv.all);
   if(setup){listed=listed.slice().sort((a,b)=>(noData(b)?1:0)-(noData(a)?1:0));if(S.setupNoData)listed=listed.filter(noData)}
   const plan=setup?new Set():new Set((S.plans[s]&&S.plans[s].tasks)||[]);
-  const shown=plan.size?allRows.filter(r=>plan.has(r.t.id)):listed;
+  // the map shows only quests you chose on your raid plan (Map Setup shows everything it lists)
+  const shown=setup?listed:allRows.filter(r=>plan.has(r.t.id));
   const num=new Map(shown.map((r,i)=>[r.t.id,i]));
   let marks='',nEst=0,nOff=0;
   if(src){shown.forEach((r,i)=>{const col=QCOL[i%QCOL.length];r.objs.forEach(o=>{if(o.opt||SURVIVE.test(o.d))return;if(sameAs(o,map)&&r.objs.some(x=>x.id===sameAs(o,map)))return;const m=markOf(s,o,map);const tip=`${i+1}. ${r.t.n}: ${o.d}`;
@@ -907,7 +908,7 @@ function vMaps(setup=false){
   <div class="bar">${who}</div>
   <div class="bar"><div class="seg" role="group" aria-label="Which quests"><button data-act="mall" data-v="0" aria-pressed="${!S.mapv.all}">Open for squad</button><button data-act="mall" data-v="1" aria-pressed="${S.mapv.all}">All quests here</button></div>
    <a class="btn" style="text-decoration:none" href="#quests" data-act="planq" data-v="${esc(map)}">Plan quests for ${esc(map)}</a></div>
-  <p class="sum">${plan.size?'The map shows the quests on your raid plan, numbered; faint marks are quests your squad planned.':'Nothing on your raid plan, so the map shows every quest listed. Plan quests on the Quests tab to narrow it; faint marks are quests your squad planned.'}${nEst?` ${nEst} spots estimated.`:''}${nOff?` ${nOff} estimate${nOff===1?' is':'s are'} hidden: Tarkov.dev puts ${nOff===1?'it':'them'} off the playable map.`:''}</p>${plan.size?bringList(map,shown):''}
+  <p class="sum">${plan.size?'The map shows the quests on your raid plan, numbered; faint marks are quests your squad planned.':'No quests on the map yet: press Plan on quests on the Quests tab to show them. Faint marks are quests your squad planned.'}${nEst?` ${nEst} spots estimated.`:''}${nOff?` ${nOff} estimate${nOff===1?' is':'s are'} hidden: Tarkov.dev puts ${nOff===1?'it':'them'} off the playable map.`:''}</p>${plan.size?bringList(map,shown):''}
 `}
   ${list?list+skipped:(setup?`<div class="empty">Every markable objective on ${esc(map)} has a marker${S.setupHideEst?' or an estimate':''}.</div>${skipped}`:'<div class="empty">Nobody selected has open objectives here. Switch to "All quests here" to see everything.</div>')}</div></div>`;
 }
