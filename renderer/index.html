@@ -279,6 +279,9 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .cbpoly{fill:#3fbf7f22;stroke:#3fbf7f;stroke-width:2;vector-effect:non-scaling-stroke}.cbpoly.sel{fill:#3fbf7f44}.cbpoly.draft{fill:#e7c35a22;stroke:#e7c35a;stroke-dasharray:6 4}
 .cbh{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#e7c35a;color:#111;font:800 10px var(--sans);display:grid;place-items:center;pointer-events:none;box-shadow:0 0 0 2px #000a}
 .cblbl{color:#8ff0bd}.bdlist li.cbrow{display:block;cursor:default}.cbbtns{display:flex;gap:4px;margin-top:4px}.cbft{width:100%;border-collapse:collapse}.cbft th{text-align:left;font-size:12px;color:var(--muted,#9ca0a6);font-weight:600}.cbft td{padding:2px 3px}.cbft input{width:100%;box-sizing:border-box}.cbfl{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}.cbfl h4{margin:0 0 4px}
+body.bdfsmode .bdgrid{position:fixed;inset:0;z-index:60;background:var(--bg,#111315);padding:8px;gap:8px;grid-template-columns:minmax(0,1fr) 320px;align-items:stretch}
+body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin:0}body.bdfsmode .bdgrid .listcol{height:calc(100vh - 16px);overflow:auto}
+.bdnote{margin:0 0 8px;padding:8px 10px;border:1px solid #c9a22766;border-radius:6px;background:#c9a2271a;font-size:13px;line-height:1.45}
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -846,6 +849,14 @@ function zoomFloor(map,k,bd){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('
 function zoomBy(d){const sc=$('.mapscroll');const c=sc?[(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight]:null;
   const nz=Math.max(0,Math.min(ZOOMS.length-1,S.mapv.zoom+d));if(nz===S.mapv.zoom)return;S.mapv.zoom=nz;S.mapv.autoZoom=false;render();
   const s2=$('.mapscroll');if(s2&&c){const go=()=>{s2.scrollLeft=c[0]*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=c[1]*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
+/* full-screen map: the scroll wheel zooms (toward the spot under the cursor) instead of scrolling */
+let wheelAt=0;
+document.addEventListener('wheel',e=>{if(!S.fs||e.ctrlKey)return;const sc=e.target.closest&&e.target.closest('.mapscroll');if(!sc||e.target.closest('.objpop,.fslegend,.listcol'))return;
+  e.preventDefault();const now=Date.now();if(now-wheelAt<120||!e.deltaY)return;wheelAt=now;
+  const d=e.deltaY<0?1:-1,nz=Math.max(0,Math.min(ZOOMS.length-1,S.mapv.zoom+d));if(nz===S.mapv.zoom)return;
+  const r=sc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,fx=(sc.scrollLeft+px)/sc.scrollWidth,fy=(sc.scrollTop+py)/sc.scrollHeight;
+  S.mapv.zoom=nz;S.mapv.autoZoom=false;S.mapv.mkZoom=null;render();
+  const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=fx*s2.scrollWidth-px;s2.scrollTop=fy*s2.scrollHeight-py};go();requestAnimationFrame(go)}},{passive:false});
 function sizeFs(){const mi=$('.mapin'),img=$('#mapimg'),sc=$('.mapscroll');if(!mi||!img||!sc)return;
   if(!document.body.classList.contains('fsmap')){mi.style.width='';return}
   /* the CSS does the fitting (it follows every resize); this only tells it the picture's shape */
@@ -1836,12 +1847,14 @@ function vBuildings(){
   <p class="sum">Line up Tarkov.dev's buildings and map edge with your map picture. Drag a blue outline onto its building, or click it and drag its corners one at a time. Drag the orange squares onto the corners of the map's outer edge. Every drop saves, and the map's line-up uses these points. <b>% off</b> is how far a building sits from where the map edge and the other placed buildings put it, as a share of the picture's width.</p>
   <div class="bar" style="gap:8px;flex-wrap:wrap"><select id="bdMap" aria-label="Map">${opts}</select>
     <div class="seg" role="group" aria-label="Zoom"><button data-act="bdz" data-id="-1" title="Zoom out">−</button><button disabled>${z}×</button><button data-act="bdz" data-id="1" title="Zoom in">+</button></div>
+    <button class="btn sm" data-act="bdfs" aria-pressed="${!!S.bdFs}">${S.bdFs?'Exit full screen':'Full screen'}</button>
     ${!can?'<span class="muted">Sign in as an admin to save changes.</span>':''}${d&&!d.frame?`<span class="muted">Place 3 or more points (map edge corners first) to start measuring % off.</span>`:''}</div>
   <div class="bdgrid${S.cb&&S.cb.map===map?' bddraw':''}"><div class="mapscroll bdscroll">${src?`<div class="mapin bdin" style="--z:${z}"><div class="bdpad"><div class="bdimg"><img src="${esc(src)}" alt="${esc(map)} map" draggable="false"><svg class="bdov" viewBox="0 0 1000 1000" preserveAspectRatio="none">${svg}</svg>${hs}</div></div></div>`:'<p class="muted" style="padding:20px">No picture for this map yet.</p>'}</div>
-  <div class="listcol"><ul class="bdlist">${d?row('__edge','Map edge',d.eoff,d.eplaced,d.edge.length):''}${list.map(b=>row(b.n,b.n,b.off,b.placed,b.c.length)).join('')}</ul>
+  <div class="listcol">${S.bdFs?`<div class="bar" style="margin-bottom:8px"><select id="bdMap" aria-label="Map">${opts}</select><div class="seg" role="group" aria-label="Zoom"><button data-act="bdz" data-id="-1">−</button><button disabled>${z}×</button><button data-act="bdz" data-id="1">+</button></div><button class="btn sm" data-act="bdfs">Exit full screen</button></div>`:''}
+   ${!d&&geoOf(map)?`<p class="bdnote">Tarkov.dev's buildings and map edge show up here once ${esc(map)} is lined up: in <a href="#mapsetup">Map Setup</a>, mark at least 3 checkpoints (extracts) on the map picture.</p>`:''}<ul class="bdlist">${d?row('__edge','Map edge',d.eoff,d.eplaced,d.edge.length):''}${list.map(b=>row(b.n,b.n,b.off,b.placed,b.c.length)).join('')}</ul>
    ${sb&&sb.placed&&can?`<p style="margin-top:10px"><button class="btn sm" data-act="bdclr" data-id="${esc(sb.n)}">Clear ${esc(sb.n)}'s placement</button></p>`:''}
    ${S.bd.sel==='__edge'&&d&&d.eplaced&&can?`<p style="margin-top:10px"><button class="btn sm" data-act="bdclr" data-id="__edge">Clear the map edge placement</button></p>`:''}
-   ${d?`<p class="muted" style="font-size:12px;margin-top:10px">${ref} line-up point${ref===1?'':'s'} on ${esc(map)} from buildings and the map edge.</p>`:`<p class="muted" style="font-size:12px;margin-top:10px">Tarkov.dev has no building outlines for ${esc(map)}: draw your own below.</p>`}
+   ${d?`<p class="muted" style="font-size:12px;margin-top:10px">${ref} line-up point${ref===1?'':'s'} on ${esc(map)} from buildings and the map edge.${d.blds.length?'':` Tarkov.dev only has the map edge for ${esc(map)}: draw buildings yourself below.`}</p>`:!geoOf(map)?`<p class="muted" style="font-size:12px;margin-top:10px">Tarkov.dev has no outlines for ${esc(map)}: draw your own buildings below.</p>`:''}
    ${cb.panel}</div></div>`}
 /* custom buildings on the Buildings page: draw an outline (click its corners), name it, give it floors */
 const cbFit=map=>{const F=fitKey(map,slug(map));return F&&F.f||null};
@@ -1899,6 +1912,17 @@ document.addEventListener('click',e=>{if(view()!=='buildings'||!S.cb||S.cb.map!=
 async function bdSave(map,list,what){const s=slug(map),docs=list.map(({id,gx,gz,x,y})=>{const k=calKey(s,id),doc={map:s,obj:'cal-'+id,task:'calibration',x:+x.toFixed(4),y:+y.toFixed(4),gx:+gx,gz:+gz,by:S.meId||'',at:Date.now()};S.markBy[k]=doc;return [k,doc]});
   const ks=new Set(docs.map(d=>d[0]));S.marks=S.marks.filter(m=>!ks.has(m.id)).concat(docs.map(([k,doc])=>({id:k,...doc})));S.note=`Saved ${what}.`;render();
   for(const [k,doc] of docs){try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render();break}}}
+function setBdFs(on){S.bdFs=!!on;document.body.classList.toggle('bdfsmode',S.bdFs);
+  try{if(S.bdFs&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!S.bdFs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}render()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="bdfs"]')&&view()==='buildings'){e.preventDefault();setBdFs(!S.bdFs)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.bdFs&&!e.target.closest('input,textarea,select'))setBdFs(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.bdFs){S.bdFs=false;document.body.classList.remove('bdfsmode');render()}});
+window.addEventListener('hashchange',()=>{if(S.bdFs&&location.hash!=='#buildings'){S.bdFs=false;document.body.classList.remove('bdfsmode')}});
+// full-screen Buildings page: the wheel zooms too (toward the cursor)
+document.addEventListener('wheel',e=>{if(!S.bdFs||e.ctrlKey)return;const sc=e.target.closest&&e.target.closest('.bdscroll');if(!sc)return;e.preventDefault();
+  const now=Date.now();if(now-wheelAt<120||!e.deltaY)return;wheelAt=now;const z0=S.bd.z,z=Math.max(1,Math.min(6,z0+(e.deltaY<0?1:-1)));if(z===z0)return;
+  const r=sc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,fx=(sc.scrollLeft+px)/sc.scrollWidth,fy=(sc.scrollTop+py)/sc.scrollHeight;S.bd.z=z;render();
+  const n=$('.bdscroll');if(n){n.scrollLeft=fx*n.scrollWidth-px;n.scrollTop=fy*n.scrollHeight-py}},{passive:false});
 document.addEventListener('change',e=>{if(e.target.id==='bdMap'){S.bd.map=e.target.value;S.bd.sel=null;S.note='';render()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||view()!=='buildings')return;const a=b.dataset.act,id=b.dataset.id,map=S.bd.map;
   if(a==='bdz'){const sc=$('.bdscroll'),z0=S.bd.z,z=Math.max(1,Math.min(6,z0+(+id)));if(z===z0)return;const cx=sc?(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth:.5,cy=sc?(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight:.5;S.bd.z=z;render();

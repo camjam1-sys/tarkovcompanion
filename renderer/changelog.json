@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06p",
+    "title": "Scroll to zoom the full-screen map",
+    "items": [
+      "On the full-screen map, the scroll wheel zooms in and out (toward where your cursor is) instead of scrolling.",
+      "Admin > Buildings has a Full screen button (the wheel zooms there too), and says when a map's Tarkov.dev buildings are waiting for it to be lined up: mark at least 3 checkpoints in Map Setup."
+    ]
+  },
+  {
     "id": "2026-12-06o",
     "title": "Admin: custom buildings",
     "items": [

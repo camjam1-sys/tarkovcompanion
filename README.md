@@ -108,6 +108,7 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | Keys | What it does |
 | --- | --- |
 | **+** / **−** | Zoom in / out |
+| **Scroll wheel** | Zoom in / out, toward the cursor |
 | **Q** | Show or hide the quest list |
 | **Esc** | Cancel marking, or leave full screen |
 
