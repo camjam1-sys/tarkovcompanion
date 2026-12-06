@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-06j",
+    "title": "Equipment for planned quests, marker status, map dropdowns",
+    "items": [
+      "The raid plan lists the equipment your planned quests want on that map: the weapon (or \"any 5.56x45mm weapon\" when it's a whole caliber, with the list one click away), weapon parts, what to wear and what not to wear, from Tarkov.dev. Where Tarkov.dev has no list, the quest's own words are shown (\"Using UNTAR helmet and armor, and 5.56x45 UN weapons\").",
+      "Quest cards show an Unmarked or Partly marked pill when the map doesn't have a spot yet for some of the quest's objectives.",
+      "The Maps tab and the raid plan pick the map from a dropdown instead of a row of buttons."
+    ]
+  },
+  {
     "id": "2026-12-06i",
     "title": "Item details tab",
     "items": [

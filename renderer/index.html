@@ -210,6 +210,7 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 @media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;align-items:center;justify-content:space-between}
 .ov{grid-template-columns:7em minmax(0,1fr) 2.5em}.ov .btn{grid-column:1/-1}.row{grid-template-columns:6em minmax(0,1fr) auto}}
 /* the arrow's tip is the exact position: the circle sits 26px behind it, opposite the way you face */
+.bring.gneed .gl{margin-top:2px}.bring.gneed li{display:block}.bring.gneed li>.muted{display:block;font-size:12px}.gmore{display:inline}.gmore summary{display:inline;cursor:pointer;color:var(--muted,#9ca0a6);font-size:12px}
 .dth{position:absolute;transform:translate(-50%,-50%);z-index:6;width:22px;height:22px;border-radius:50%;background:#1a0d0d;border:2px solid #e0533f;color:#ff6a55;display:grid;place-items:center;font:900 13px var(--sans);box-shadow:0 0 0 2px #000a,0 0 10px #e0533f99;pointer-events:auto}
 .dth.offfloor{opacity:.4}.dth em{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:700 9px var(--sans);font-style:normal;color:#fff;background:#000b;padding:0 3px;border-radius:3px}
 .sqpos{position:absolute;width:32px;height:32px;transform:translate(-50%,-50%) rotate(var(--a)) translateY(26px);z-index:6}
@@ -272,6 +273,8 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .tav{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:700;color:var(--mut);border:1px solid var(--line)}
 .qcard .meta .tr{color:var(--ink);font-weight:600}.qcard .side{display:flex!important;flex-direction:row!important;gap:6px;flex-wrap:nowrap;justify-content:flex-end;align-items:center}.qcard .side .btn{white-space:nowrap}.qcard .objs{margin-left:58px}.qcard .need{margin-left:58px}
 .spill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:1px 4px 1px 9px;background:var(--line);color:var(--ink);line-height:20px}
+.mapsel{min-width:200px;font-size:15px;padding:8px 12px;margin:0 0 10px;border-radius:8px}
+.spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
 @media (max-width:640px){.qcard .qrow{grid-template-columns:36px minmax(0,1fr)}.qcard .side{grid-column:1/-1;justify-content:flex-start}.tav{width:36px;height:36px}.qcard .objs,.qcard .need{margin-left:0}}.lym.lmedit{cursor:move;pointer-events:auto;outline:1px dashed #ffd400}.lym.moved i{box-shadow:0 0 0 2px #ffd400}#mapimg.dimmed{filter:brightness(.4) saturate(.5)}.flover{position:absolute;pointer-events:none;mix-blend-mode:lighten;max-width:none;transform-origin:50% 50%}.flover.edit{pointer-events:auto;cursor:move;outline:2px dashed #ffd400}.fpbar{flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.repbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px;background:#ffffff05}.repbox textarea{width:100%;min-height:70px;margin:6px 0}
@@ -483,7 +486,7 @@ function planPanel(){const maps=allMaps();if(!maps.length)return '';const map=ma
   const others=[...new Set(sq.map(x=>x.q))].filter(q=>!mine.some(t=>t.id===q)).map(id=>S.byId.get(id)).filter(Boolean);
   const counts=maps.map(m=>[m,((S.plans[slug(m)]&&S.plans[slug(m)].tasks)||[]).length]).filter(x=>x[1]);
   const bring=mine.length?bringList(map,mine.map(t=>({t}))):'';
-  return `<aside class="planpanel"><h3>Raid plan</h3><select id="planMapQ" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>
+  return `<aside class="planpanel"><h3>Raid plan</h3><select id="planMapQ" class="mapsel" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>
    ${counts.length>1||counts.length&&counts[0][0]!==map?`<p class="muted" style="margin:4px 0 0">Also planned: ${counts.filter(x=>x[0]!==map).map(([m,n])=>`${esc(m)} (${n})`).join(', ')}</p>`:''}
    ${mine.length?`<ol class="planl">${mine.map((t,i)=>`<li><span class="qn" style="background:${QCOL[i%QCOL.length]}">${i+1}</span><span style="flex:1">${esc(t.n)}</span><button class="btn sm ghost" data-act="qplan" data-id="${esc(t.id)}" data-m="${esc(map)}" title="Take it off the plan">×</button></li>`).join('')}</ol>`:'<p class="muted">Press <b>Plan</b> on a quest to add it. The map then shows just your planned quests.</p>'}
    ${others.length?`<p class="muted" style="margin:8px 0 2px">Your squad planned:</p><ul class="planl sq">${others.map(t=>{const who=sq.filter(x=>x.q===t.id).map(x=>ps.find(p=>p.id===x.by)).filter(Boolean);return `<li>${who.map(dotOf).join('')}<span style="flex:1">${esc(t.n)}</span><button class="btn sm ghost" data-act="qplan" data-id="${esc(t.id)}" data-m="${esc(map)}">Plan too</button></li>`}).join('')}</ul>`:''}
@@ -537,7 +540,7 @@ function card(t,st,me){
   return `<article class="card qcard${st==='done'||st==='failed'?' done':''}${qs&&qs.active?' started':''}"><div class="qrow">
   ${pic?`<img class="tav" src="${esc(pic)}" alt="${esc(t.t)}" title="${esc(t.t)}" loading="lazy">`:`<span class="tav" title="${esc(t.t)}">${esc(t.t.slice(0,1))}</span>`}
   <div class="qmain"><h3>${head}${reqs(t)}</h3>${reqEdit(t)}
-   <div class="meta"><span class="tr">${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span>${t.l>0?`<span>Lv ${t.l}</span>`:''}${reqTag(t,me)}${statusPill(t,st)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}${gateTag(t,st,me)}</div></div>
+   <div class="meta"><span class="tr">${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span>${t.l>0?`<span>Lv ${t.l}</span>`:''}${reqTag(t,me)}${statusPill(t,st)}${st==='done'||st==='failed'?'':markPill(t)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}${gateTag(t,st,me)}</div></div>
   <div class="side">${acts}</div></div>
   ${miss.length?`<div class="need">Needs ${miss.map(m=>esc(m.n)).join(', ')} · <button class="btn sm" data-act="chain" data-id="${esc(t.id)}">I've done those</button></div>`:''}
   <ul class="objs">${objs}</ul></article>`;
@@ -567,6 +570,12 @@ const sameAs=(o,map)=>SAME.get(o.id+'|'+map);
 const KILL=/^(eliminate|kill|neutralize|shoot)\b/i;
 const GENERIC=/^(eliminate|kill|neutralize|shoot)\s+(\d+\s+)?(any\s+)?(scavs?|pmcs?|pmc operatives|bear|usec|targets?|enemies)\b(?!.*\b(boss|bosses|guards?)\b)/i;
 const hasZ=(o,map)=>!!(o.z&&o.z[map]);
+/* does the map show where this quest's objectives are? (a spot from Tarkov.dev or the quest list, or one set by hand) */
+function markPill(t){let need=0,have=0;const me=players()[0];
+  for(const o of t.o||[]){if(o.opt||me&&me.obj&&me.obj.has(o.id))continue;
+    for(const m of o.mp||[]){if(noMark(o,m))continue;need++;if(markOf(slug(m),o,m)||hasZ(o,m)||anyOf(o,m)||sameAs(o,m))have++}}
+  if(!need||have===need)return '';
+  return have?`<span class="spill qmark part" title="${need-have} of ${need} objective spots aren't on the map yet">Partly marked</span>`:`<span class="spill qmark" title="None of this quest's objective spots are on the map yet">Unmarked</span>`}
 const LOCATE=/^locate\b/i;
 const EXITRX=/\b(extract\w*|exfil\w*|exits?|transit\w*)\b/i;
 const zoneMark=m=>!!m&&m.r!=null;
@@ -881,7 +890,6 @@ function vMaps(setup=false){
       <ul class="lst">${picks.map(x=>`<li><span style="flex:1">${esc(x.o.d)} <span class="muted">· ${esc(x.t.n)}</span></span><button class="btn sm" data-act="arm" data-id="${esc(x.o.id)}">Mark</button></li>`).join('')}</ul></section>`}
   {const eo=setup?edgeOff(map,fit):'';if(eo)calib=`<div class="note">${esc(eo)}</div>`+calib}
   if(setup&&fit.f&&fit.n>3&&(fit.err>.04||fit.worst)){const w=fit.worst&&S.marks.find(m=>m.id===fit.worst),nOut=Object.values(fit.off||{}).filter(x=>x>.06).length;calib=`<div class="note">Some marks disagree with the others${nOut?` (${nOut} left out of the line-up so they can't bend it)`:''}.${w?` The one most likely wrong is <b>${esc(w.label||calLabel(imgKey(map),w))}</b>: it's ${Math.round(fit.off[w.id]*100)}% away from where the other marks put it (red ring on the map). <button class="btn sm" data-act="calclear" data-id="${esc(w.id)}">Remove it</button>`:' One of them may be in the wrong spot, or sits on a floor inset. Remove it under Line up below.'}</div>`+calib}
-  const chips=maps.map(m=>`<button data-act="pickmap" data-v="${esc(m)}" aria-pressed="${m===map}">${esc(m)}</button>`).join('');
   const who=ps.map(p=>`<label class="chk"><input type="checkbox" data-act="who" data-id="${esc(p.id)}"${S.mapv.off[p.id]?'':' checked'}>${dotOf(p)}${esc(pname(p))}</label>`).join('');
   const list=listed.map(r=>{const sel=plan.has(r.t.id),i=num.get(r.t.id),col=i!=null?QCOL[i%QCOL.length]:'var(--line)';
     const objs=setup?r.objs:(sel||!plan.size?(allRows.find(x=>x.t.id===r.t.id)||r).objs:r.objs);
@@ -898,7 +906,7 @@ function vMaps(setup=false){
   let skipped='';if(setup){const sk=S.skips[s];if(sk&&sk.size){const byT=new Map();sk.forEach(id=>{const e=OBJ.get(id);if(!e)return;if(!byT.has(e.t.id))byT.set(e.t.id,{t:e.t,objs:[]});byT.get(e.t.id).objs.push(e.o)});
     skipped=`<h3 style="margin:22px 0 6px;font-size:22px">Marked as not needing a marker (${byT.size})</h3><ul class="lst">${[...byT.values()].map(x=>`<li><span style="flex:1">${esc(x.t.n)} <span class="muted">· ${x.objs.length} objective${x.objs.length===1?'':'s'}</span></span>${canW?`<button class="btn sm" data-act="unskipq" data-id="${esc(x.t.id)}">Restore</button>`:''}</li>`).join('')}</ul>`}}
   const pinList=S.pins.filter(p=>p.map===map);
-  return `<div class="chips" role="group" aria-label="Map">${chips}</div>
+  return `<select id="mapPick" class="mapsel" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>
   <div class="mapgrid"><div class="mapcol">${mapPart}${calib}
   ${S.pending&&S.pending.map===map?`<div class="bar"><input id="pinNote" placeholder="What's here? e.g. Dorm 214 key spot" maxlength="120" style="flex:1 1 240px"><button class="btn pri" data-act="pinsave">Save note</button><button class="btn" data-act="pincancel">Cancel</button></div>`:''}
   ${pinList.length?`<ul class="lst" style="margin-bottom:14px">${pinList.map(p=>{const pl=ps.find(x=>x.id===p.by);return `<li><span class="dot" style="background:${pl?pl.color:'#888'}"></span><span style="flex:1">${esc(p.note||'Note')}</span>${p.by===S.meId?`<button class="btn sm" data-act="pindel" data-id="${esc(p.id)}">Remove</button>`:''}</li>`}).join('')}</ul>`:''}
@@ -915,6 +923,29 @@ function vMaps(setup=false){
   ${list?list+skipped:(setup?`<div class="empty">Every markable objective on ${esc(map)} has a marker${S.setupHideEst?' or an estimate':''}.</div>${skipped}`:'<div class="empty">Nobody selected has open objectives here. Switch to "All quests here" to see everything.</div>')}</div></div>`;
 }
 /* what to bring into a raid for the quests on the map: items to plant or stash, markers, and keys */
+/* Equipment a planned quest wants you to use or wear (Tarkov.dev's kill conditions): weapons (any one; one caliber
+   for the lot says "any 5.56x45mm weapon"), weapon parts and gear (each combination worn together, any one of them),
+   and gear you must not wear. Without Tarkov.dev's list, the objective's own words ("while using …") are shown. */
+function calOf(c){if(!c||!ST.data)return '';const L=ST.data.ammo.filter(a=>a.cal===c);return L.length&&window.Ballistics?Ballistics.caliberLabel(L):String(c).replace(/^Caliber/,'')}
+function gearFor(o){const G=ST.data&&ST.data.taskGear&&ST.data.taskGear[o.id],byId=ST.byId||(ST.data&&(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))),nm=id=>{const i=byId&&byId.get(id);return i?i.n:''};
+  const lines=[];
+  if(G){
+    if(G.w.length){const ws=G.w.map(id=>byId&&byId.get(id)).filter(Boolean),cals=[...new Set(ws.map(i=>i.cal).filter(Boolean))];
+      if(ws.length>3&&cals.length===1)lines.push({k:'Weapon',v:`any ${calOf(cals[0])} weapon on the list`,more:ws.map(i=>i.n)});
+      else lines.push({k:ws.length>1?'Weapon (any)':'Weapon',v:ws.map(i=>i.n+(i.cal?` (${calOf(i.cal)})`:'')).join(', ')})}
+    if(G.wm.length)lines.push({k:'Weapon parts',v:G.wm.map(c=>c.map(nm).filter(Boolean).join(' + ')).filter(Boolean).join(' or ')});
+    if(G.wear.length)lines.push({k:'Wear',v:G.wear.map(c=>c.map(nm).filter(Boolean).join(' + ')).filter(Boolean).join(' or ')});
+    if(G.nwear.length)lines.push({k:"Don't wear",v:G.nwear.map(nm).filter(Boolean).join(', ')})}
+  if(!lines.length){const m=/\b(?:while|whilst)\s+((?:using|wearing|having)\b.+?)(?:\s+on\s+(?:[A-Z][\w']*(?:\s+(?:of\s+)?[A-Z][\w']*)*)(?:\s*(?:,|or|and)\s*[A-Z][\w' ]+)*)?\.?$/i.exec(o.d||'')||/\b((?:using|with)\s+(?:an?\s+)?[\d.]+x\d+\w*\b.*?weapons?)\b/i.exec(o.d||'');
+    if(m)lines.push({k:'Needs',v:m[1].replace(/^./,c=>c.toUpperCase())})}
+  return lines.filter(l=>l.v)}
+function gearList(map,rows){const out=[];
+  for(const r of rows){const t=r.t;if(meSets.done.has(t.id))continue;
+    for(const o of t.o){if(meSets.obj.has(o.id)||o.opt)continue;if((o.mp||[]).length&&!(o.mp||[]).includes(map))continue;
+      const g=gearFor(o);if(!g.length)continue;const key=JSON.stringify(g);const ex=out.find(x=>x.key===key);if(ex){ex.why.add(t.n);continue}
+      out.push({key,g,why:new Set([t.n])})}}
+  if(!out.length)return '';
+  return `<div class="bring gneed"><h4>Equipment needed</h4><ul>${out.map(x=>`<li><span class="muted">${esc([...x.why].join(', '))}</span>${x.g.map(l=>`<div class="gl"><b>${esc(l.k)}:</b> ${esc(l.v)}${l.more?` <details class="gmore"><summary>${l.more.length} weapons</summary>${esc(l.more.join(', '))}</details>`:''}</div>`).join('')}</li>`).join('')}</ul></div>`}
 function bringList(map,rows){const me=players()[0],out=new Map(),add=(k,label,why,n)=>{const x=out.get(k)||{label,why:new Set(),n:0};x.why.add(why);x.n+=n||1;out.set(k,x)};
   const byId=ST.byId||(ST.data&&(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))));
   for(const r of rows){const t=r.t;if(meSets.done.has(t.id))continue;
@@ -924,8 +955,9 @@ function bringList(map,rows){const me=players()[0],out=new Map(),add=(k,label,wh
       else{const m=/\bwith an? (MS2000 Marker|[A-Z][\w .-]{2,40}? (?:marker|beacon))/i.exec(o.d);if(m)add('m:'+m[1].toLowerCase(),m[1],t.n,1);
         else if(/^(stash|plant|place|hide)\b/i.test(o.d)&&!/camera|quest item/i.test(o.d)){const m2=/^(?:stash|plant|place|hide)\s+(?:an?\s+|the\s+|\d+\s+)?(.+?)\s+(?:in|on|at|inside|under|near)\b/i.exec(o.d);if(m2)add('t:'+m2[1].toLowerCase(),m2[1],t.n,+o.c||1)}}
       (o.k||[]).forEach(k=>add('k:'+k,k,t.n,0))}}
-  if(!out.size)return `<div class="bring"><h4>Bring into the raid</h4><p class="muted">Nothing to bring for these quests.</p></div>`;
-  return `<div class="bring"><h4>Bring into the raid</h4><ul>${[...out.values()].map(x=>`<li><b>${x.n>1?x.n+'× ':''}${esc(x.label)}</b><span class="muted">${esc([...x.why].join(', '))}</span></li>`).join('')}</ul><p class="muted" style="font-size:12px;margin:4px 0 0">Keys are listed when an objective needs one. Items given to you by a trader for the quest aren't listed.</p></div>`}
+  const gear=gearList(map,rows);
+  if(!out.size)return `<div class="bring"><h4>Bring into the raid</h4><p class="muted">Nothing to bring for these quests.</p></div>`+gear;
+  return `<div class="bring"><h4>Bring into the raid</h4><ul>${[...out.values()].map(x=>`<li><b>${x.n>1?x.n+'× ':''}${esc(x.label)}</b><span class="muted">${esc([...x.why].join(', '))}</span></li>`).join('')}</ul><p class="muted" style="font-size:12px;margin:4px 0 0">Keys are listed when an objective needs one. Items given to you by a trader for the quest aren't listed.</p></div>`+gear}
 function vSquad(){
   const ps=players(),tot=S.tasks.length||1,kap=S.tasks.filter(t=>t.k);
   const cards=ps.map(p=>{const done=S.tasks.filter(t=>p.done.has(t.id)).length,kd=kap.filter(t=>p.done.has(t.id)).length,av=S.tasks.filter(t=>status(t,p)==='avail').length;
@@ -1125,7 +1157,6 @@ main.addEventListener('click',async e=>{
   else if(a==='savename'){S.me.name=$('#nm').value.trim();changed()}
   else if(a==='load'){importText($('#paste').value)}
   else if(a==='copyq'||a==='copyme'){const txt=a==='copyq'?query(S.mode):JSON.stringify(serialize());try{await navigator.clipboard.writeText(txt);const m=$(a==='copyq'?'#impMsg':'#cpMsg');if(m)m.textContent='Copied.'}catch(err){const m=$(a==='copyq'?'#impMsg':'#cpMsg');if(m)m.textContent='Copy was blocked here.'}}
-  else if(a==='pickmap'){S.mapv.map=b.dataset.v;S.marking=null;S.quick=null;S.pending=null;S.focus=null;render()}
   else if(a==='zoom'){zoomBy(+b.dataset.v)}
   else if(a==='mall'){S.mapv.all=b.dataset.v==='1';render()}
   else if(a==='arm'||a==='armzone'){const e2=OBJ.get(id);if(e2){S.quick=null;S.marking={map:S.mapv.map,obj:id,task:e2.t.id,d:e2.o.d,area:a==='armzone'||isArea(e2.o,S.mapv.map),zone:a==='armzone'};render();const w=$('.mapscroll');if(w&&innerWidth<1000)w.scrollIntoView({block:'start',behavior:'smooth'})}}
@@ -2200,6 +2231,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     if(!it){S.note='No item matches "'+el.value+'".';render();return}c.items=c.items||{};c.items[it.id]=(c.items[it.id]||0)+1;S.note=`Added ${it.n} to ${c.tag}.`}
   else if(a==='cnew'){const t=String(($('#cnewtag')||{}).value||'').trim(),nm=String(($('#cnewname')||{}).value||'').trim();if(!t)return;if(C.some(x=>x.tag.toLowerCase()===t.toLowerCase())){S.note=t+' is already there.';render();return}C.push({tag:t,title:nm,at:0,items:{}})}
   saveContainers(C);render()});
+document.addEventListener('change',e=>{if(e.target.id!=='mapPick')return;S.mapv.map=e.target.value;S.marking=null;S.quick=null;S.pending=null;S.focus=null;S.pop=null;render()});
 document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;if(SB.sub!=='items'&&IT.q.trim()){SB.sub='items';LS.set('tsb-sbsub','items')}render();const q=document.getElementById('itemQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ckind'))return;const C=containers(),c=C.find(x=>x.tag===t.dataset.tag);if(c){c.kind=t.value;saveContainers(C);render()}});
 /* a quest just completed that took items you stored: offer to take them out (one tap) */

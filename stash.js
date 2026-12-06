@@ -797,12 +797,12 @@ async function stashData(mode) {
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
   if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 5 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 6 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
     const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders, maps] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders', 'maps'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' || f === 'maps' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 5, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 6, taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -819,6 +819,7 @@ async function stashData(mode) {
       const sell = (it.sellToTrader || []).filter((x) => x && x.trader && +x.priceRUB > 0).map((x) => [TR(x.trader) || 'Trader', Math.round(+x.priceRUB), img[x.trader] || '']).sort((a, b) => b[1] - a[1]);
       out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), minFlea: +it.minLevelForFlea || 0, sell });
       const pr = it.properties;
+      if (pr && pr.caliber && (types.includes('gun') || types.includes('weapon'))) out.items[out.items.length - 1].cal = String(pr.caliber);
       if (types.includes('ammo') && pr && pr.caliber && +pr.damage > 0 && pr.ammoType !== 'grenade') out.ammo.push({ id: it.id, n, s, cal: String(pr.caliber), dmg: +pr.damage, pen: +pr.penetrationPower || 0, ad: +pr.armorDamage || 0, pc: +pr.projectileCount || 1, frag: +pr.fragmentationChance || 0, speed: +pr.initialSpeed || 0, tracer: !!pr.tracer, price: Math.round(+it.avg24hPrice || +it.lastLowPrice || 0), noFlea: types.includes('noFlea') });
     }
     for (const st of Object.values(hideout || {})) {
@@ -843,6 +844,14 @@ async function stashData(mode) {
       // quests that fail this one when finished (choosing an ending)
       const fails = (t.failConditions || []).filter((f) => f && f.type === 'taskStatus' && f.task).map((f) => ({ t: f.task.id || f.task, st: f.status || [] }));
       if (fails.length) out.taskFail[t.id] = fails;
+      // what a kill objective wants you to use or wear: weapons (any one), weapon parts and gear (each inner list is one
+      // combination, any one combination will do), and gear you must not wear
+      const ids = (a) => (Array.isArray(a) ? a.map((x) => (x && x.id) || x).filter((x) => typeof x === 'string') : []);
+      for (const o of t.objectives) {
+        if (!o || !o.id) continue;
+        const g = { w: ids(o.usingWeapon), wm: (o.usingWeaponMods || []).map(ids).filter((x) => x.length), wear: (o.wearing || []).map(ids).filter((x) => x.length), nwear: ids(o.notWearing) };
+        if (g.w.length || g.wm.length || g.wear.length || g.nwear.length) out.taskGear[o.id] = g;
+      }
       // where each objective is (map id -> [x, z] spots), for objectives the built-in quest list has no position for
       for (const o of t.objectives) {
         const z = {};
