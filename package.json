@@ -28,7 +28,11 @@
       "preload.js",
       "stash.js",
       "renderer/**/*",
+      "ocr/**/*",
       "package.json"
+    ],
+    "asarUnpack": [
+      "ocr/**/*"
     ],
     "directories": {
       "output": "dist",

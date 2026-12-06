@@ -3,6 +3,13 @@
 // Logs and Screenshots folders, and owns the window (normal or floating map),
 // the global hotkey, notifications, the tray icon and auto-updates.
 const { app, BrowserWindow, protocol, net, ipcMain, globalShortcut, Notification, Tray, Menu, nativeImage, shell, screen } = require('electron');
+// The stash helper's text reader (Tesseract) runs in its own threads: a failure there (say, a dropped connection)
+// is logged, not shown as a crash box. Every other error still shows as before.
+process.on('uncaughtException', (e) => {
+  const t = String((e && (e.stack || e.message)) || e);
+  if (/tesseract|traineddata|tessdata/i.test(t)) { console.error('text reader:', t); return; }
+  try { require('electron').dialog.showErrorBox('A JavaScript error occurred in the main process', t); } catch { console.error(t); }
+});
 const path = require('path');
 const fs = require('fs');
 const os = require('os');

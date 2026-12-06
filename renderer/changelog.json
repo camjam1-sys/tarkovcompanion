@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06u",
+    "title": "Stash helper works offline from the start",
+    "items": [
+      "The text reader's English files now come with the app, so the stash helper no longer downloads them the first time (a dropped download showed a JavaScript error box on some PCs).",
+      "If the text reader ever fails, the app carries on: the stash helper says it couldn't read, instead of an error box."
+    ]
+  },
+  {
     "id": "2026-12-06t",
     "title": "Admin: floors straight from Tarkov.dev's tiles",
     "items": [

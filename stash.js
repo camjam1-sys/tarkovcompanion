@@ -13,10 +13,26 @@ let getBoard = () => null; // the board window (it matches the item and builds t
 let card = null, cardTimer = null, lastPt = null, busy = false, ocrWorker = null, ocrReady = false;
 
 /* ---------- text reading ---------- */
+/* Tesseract's English models ship with the app (ocr/best and ocr/fast), so the reader works without downloading
+   anything. Only if a shipped file can't be used is it downloaded (and cached). A reader that fails reports the
+   error instead of crashing the app (a dropped connection used to show a crash box). */
+const OCR_DIR = path.join(__dirname, 'ocr').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
+const ocrErr = (e) => console.error('text reader:', e && e.message || e);
+async function makeWorker(fast) {
+  const { createWorker } = require('tesseract.js');
+  const tries = [
+    { langPath: path.join(OCR_DIR, fast ? 'fast' : 'best'), cachePath: path.join(app.getPath('userData'), fast ? 'ocr-fast' : 'ocr'), cacheMethod: 'none' },
+    fast ? { langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast', cachePath: path.join(app.getPath('userData'), 'ocr-fast') } : { cachePath: path.join(app.getPath('userData'), 'ocr') },
+    ...(fast ? [{ cachePath: path.join(app.getPath('userData'), 'ocr') }] : []),
+  ];
+  let last;
+  for (const o of tries) { try { return await createWorker('eng', 1, { ...o, errorHandler: ocrErr }); } catch (e) { last = e; } }
+  throw new Error('the text reader could not start (' + (last && last.message || last) + ')');
+}
 async function reader() {
   if (ocrWorker) return ocrWorker;
-  const { createWorker, PSM } = require('tesseract.js');
-  ocrWorker = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') });
+  const { PSM } = require('tesseract.js');
+  ocrWorker = await makeWorker(false);
   await ocrWorker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
   ocrReady = true;
   return ocrWorker;
@@ -26,16 +42,14 @@ async function reader() {
 let stashPool = null, lowUse = false, scansRunning = 0, shrinkLater = false;
 const poolWant = () => (lowUse ? 1 : Math.max(2, Math.min(8, (require('os').cpus() || []).length - 1)));
 async function readerPool() {
-  const { createWorker, PSM } = require('tesseract.js');
+  const { PSM } = require('tesseract.js');
   if (!stashPool) { const ws = []; let next = 0; stashPool = { all: ws, pick: () => ws[next++ % ws.length] }; }
   const want = poolWant() - stashPool.all.length;
   if (want > 0) {
     // started side by side, with Tesseract's "fast" English model (2-3x quicker on stash labels than the default
     // "best" one, kept in its own cache folder); if it can't be downloaded, the default model is used
     const make = async () => {
-      let w;
-      try { w = await createWorker('eng', 1, { langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast', cachePath: path.join(app.getPath('userData'), 'ocr-fast') }); }
-      catch { w = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') }); }
+      const w = await makeWorker(true);
       await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT }); return w;
     };
     const made = await Promise.all(Array.from({ length: want }, make));
@@ -132,8 +146,8 @@ function findTooltip(gray, W, H, cx, cy, c) {
 let lineWorker = null;
 async function lineReader() {
   if (lineWorker) return lineWorker;
-  const { createWorker, PSM } = require('tesseract.js');
-  lineWorker = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') });
+  const { PSM } = require('tesseract.js');
+  lineWorker = await makeWorker(false);
   await lineWorker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
   return lineWorker;
 }
@@ -409,8 +423,8 @@ async function readInventoryOpen(img) {
 let digitWorker = null;
 async function digitReader() {
   if (digitWorker) return digitWorker;
-  const { createWorker, PSM } = require('tesseract.js');
-  digitWorker = await createWorker('eng', 1, { cachePath: path.join(app.getPath('userData'), 'ocr') });
+  const { PSM } = require('tesseract.js');
+  digitWorker = await makeWorker(false);
   await digitWorker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789.-' });
   return digitWorker;
 }
