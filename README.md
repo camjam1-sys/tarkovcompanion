@@ -81,6 +81,20 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 
 **Startup:** turn on *Start with Windows, in the tray* and *Open the board when Tarkov starts*, and the app waits in the tray and opens as soon as the game starts. Closing the window then keeps it in the tray; use the tray icon's **Quit** to close it fully.
 
+## Setting up your Screenshots folder
+The app reads your position, extracts, quests and stash from the screenshots Tarkov saves. It looks in the usual places by itself; if Settings says **Screenshots folder not found**, set it up like this (the same steps are in **Settings → Game folders**):
+
+1. **Check Tarkov's screenshot key.** In Tarkov, open **Settings → Controls** and find **Screenshot**. It's **Print Screen** unless you changed it; any key works.
+2. **Take one screenshot in game** (in a raid or on any menu). Tarkov only makes the Screenshots folder after your first screenshot.
+3. **Open the folder.** In File Explorer, click the address bar, paste `%USERPROFILE%\Documents\Escape from Tarkov\Screenshots` and press Enter.
+4. **Not there? OneDrive may have moved your Documents.** Try `%USERPROFILE%\OneDrive\Documents\Escape from Tarkov\Screenshots`.
+5. **Still not there?** In File Explorer, right-click **Documents**, choose **Properties** and open the **Location** tab to see where your Documents really are. The folder is `Escape from Tarkov\Screenshots` inside it.
+6. **Copy the folder's path:** with the Screenshots folder open, click the address bar and press **Ctrl+C**.
+7. **Paste it in the app:** **Settings → Game folders**, click the **Screenshots folder** box, press **Ctrl+V**, then **Save**.
+8. **Test it:** in a raid, press your screenshot key. Your dot appears on the Maps tab within a couple of seconds.
+
+Keep Tarkov's own file names (they hold your position), and use **Screenshot clean-up** in Settings to keep the folder small.
+
 ## Keybinds
 
 The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt plus another key).

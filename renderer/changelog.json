@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-06y",
+    "title": "Screenshots folder guide",
+    "items": [
+      "Settings → Game folders has a step-by-step guide to setting up and finding your Screenshots folder (including when OneDrive has moved your Documents). It opens by itself if the folder hasn't been found yet."
+    ]
+  },
+  {
     "id": "2026-12-06x",
     "title": "Item lookup fixed; tidier floor picker",
     "items": [
