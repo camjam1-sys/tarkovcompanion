@@ -8,7 +8,9 @@
       "Raid planning moved to the Squad page: pick a map, tick the quests to push (Plan all listed, Clear plan), and the map shows only those for the whole squad. Where to queue next's Plan raid opens it there.",
       "Quest markers on the map are easier to see: brighter colours, a white ring with a dark halo, shadowed numbers, and estimated spots filled in (still with a dashed edge) instead of see-through.",
       "Map Setup: quests with objectives Tarkov.dev has no position for are outlined in amber with a No Tarkov.dev spot label and listed first; tick Only quests with no Tarkov.dev spot to see just those.",
-      "Quests that need more than a level show a small lock with a count: earlier quests (finished or started), Fence standing, story progress, or a choice that fails other quests. Hover it for the list, with ✓ next to what you already have; it turns grey once everything is met."
+      "Quests that need more than a level show a small lock with a count: earlier quests (finished or started), Fence standing, story progress, or a choice that fails other quests. Hover it for the list, with ✓ next to what you already have; it turns grey once everything is met.",
+      "Clicking a quest marker zooms in on it and opens its details; clicking anywhere else on the map (or Esc) closes them and zooms back to where you were.",
+      "Quest data from Tarkov.dev (loaded with item prices) now fills in spots for objectives the built-in list has no position for, adds the trader loyalty level or standing a quest needs to the lock indicator, and catches more choice quests that fail each other."
     ]
   },
   {

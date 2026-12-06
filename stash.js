@@ -727,12 +727,12 @@ async function stashData(mode) {
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
   if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 4 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 5 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
-    const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' ? {} : Promise.reject(e)))));
+    const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders, maps] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders', 'maps'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' || f === 'maps' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 4, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 5, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -767,7 +767,21 @@ async function stashData(mode) {
       const tn = tasksEn[t.id + ' name'] || tasksEn[t.name] || t.name || '';
       for (const o of t.objectives) if ((o.type === 'giveItem' || o.type === 'plantItem') && Array.isArray(o.items) && o.items.length && !o.optional)
         out.taskItems.push({ t: t.id, tn, o: o.id, ty: o.type, n: +o.count || 1, fir: !!o.foundInRaid, items: o.items.map((x) => (x && x.id) || x) });
+      // trader loyalty level / standing a quest needs to unlock
+      const trq = (t.traderRequirements || t.traderLevelRequirements || []).map((r) => r && ({ tr: (r.trader && (r.trader.id || r.trader)) || '', ty: r.requirementType || (r.level != null ? 'level' : 'level'), cmp: r.compareMethod || '>=', v: r.value != null ? +r.value : +r.level })).filter((r) => r && r.tr && isFinite(r.v));
+      if (trq.length) out.taskReq[t.id] = trq;
+      // quests that fail this one when finished (choosing an ending)
+      const fails = (t.failConditions || []).filter((f) => f && f.type === 'taskStatus' && f.task).map((f) => ({ t: f.task.id || f.task, st: f.status || [] }));
+      if (fails.length) out.taskFail[t.id] = fails;
+      // where each objective is (map id -> [x, z] spots), for objectives the built-in quest list has no position for
+      for (const o of t.objectives) {
+        const z = {};
+        for (const zn of o.zones || []) { const m = zn && ((zn.map && (zn.map.id || zn.map)) || ''); const pz = zn && zn.position; if (m && pz && isFinite(pz.x) && isFinite(pz.z)) (z[m] ||= []).push([+(+pz.x).toFixed(1), +(+pz.z).toFixed(1)]); }
+        for (const pl of o.possibleLocations || []) { const m = pl && ((pl.map && (pl.map.id || pl.map)) || ''); for (const pz of (pl && pl.positions) || []) if (m && pz && isFinite(pz.x) && isFinite(pz.z)) (z[m] ||= []).push([+(+pz.x).toFixed(1), +(+pz.z).toFixed(1)]); }
+        if (Object.keys(z).length && o.id) out.objZones[o.id] = z;
+      }
     }
+    for (const m of Object.values((maps && (maps.maps || maps)) || {})) if (m && m.id && m.normalizedName) out.mapIds[m.id] = m.normalizedName;
     mem[mode] = out;
     try { await fs.promises.writeFile(file, JSON.stringify(out)); } catch { /* not fatal */ }
     return out;

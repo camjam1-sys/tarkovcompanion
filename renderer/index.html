@@ -324,7 +324,14 @@ let meSets={done:new Set(),obj:new Set()};
 
 /* Quests the EFT wiki marks as removed or replaced (checked 30 Nov 2026). Filtered from every data source. */
 const REMOVED=new Set(["596a204686f774576d4c95de", "5a27d2af86f7744e1115b323", "59c93e8e86f7742a406989c4", "5a27ba9586f7741b543d8e85", "5ac3460c86f7742880308185", "5ac3479086f7742880308199", "5a03173786f77451cb427172", "5ae448a386f7744d3730fff0", "63ab180c87413d64ae0ac20a", "5ac346cf86f7741d63233a02", "5ac346e886f7741d6118b99b", "639135b04ed9512be67647d7", "5d25e2a986f77409dd5cdf2a", "5d6fb2c086f77449da599c24", "5a27bb5986f7741dfb660900", "5d25e48d86f77408251c4bfb", "5ede567cfa6dc072ce15d6e3", "6179acbdc760af5ad2053585", "5b47876e86f7744d1c353205", "5c0d0d5086f774363760aef2", "639135cd8ba6894d155e77cb", "5c12452c86f7744b83469073", "5c0bdb5286f774166e38eed4", "5c0be5fc86f774467a116593", "64e7b99017ab941a6f7bf9d7", "64e7b9a4aac4cd0a726562cb", "5d6fbc2886f77449d825f9d3", "596a101f86f7741ddb481582", "5ae4499a86f77449783815db", "5ae449a586f7744bde357696", "6573387d0b26ed4fde798de3", "675c04f4db8807b75d0f38e8", "675c1ec7a46173572a0bf20a"]);
-function setTasks(arr){S.tasks=(Array.isArray(arr)?arr:[]).filter(t=>!REMOVED.has(t.id));S.byId=new Map(S.tasks.map(t=>[t.id,t]));OBJ=new Map();S.tasks.forEach(t=>t.o.forEach(o=>OBJ.set(o.id,{t,o})));
+/* Tarkov.dev's live task data (loaded with item prices) fills in what the built-in quest list lacks: spots for
+   objectives that have none, and the trader loyalty level or standing a quest needs */
+const allMapNames=()=>[...new Set(S.tasks.flatMap(t=>[t.m,...t.o.flatMap(o=>o.mp)]).filter(Boolean))];
+function augmentTasks(list){const d=ST.data;if(!d||!d.objZones)return;const names=new Map(allMapNames().map(m=>[slug(m),m])),trN=new Map((d.traders||[]).map(t=>[t.id,t.name]));
+  for(const t of list){const rq=d.taskReq&&d.taskReq[t.id];if(rq)t.trq=rq.map(r=>({...r,n:trN.get(r.tr)||''})).filter(r=>r.n);
+    for(const o of t.o){const z=d.objZones[o.id];if(!z)continue;for(const [mid,pts] of Object.entries(z)){const nm=names.get(String(d.mapIds[mid]||'').replace(/^night-/,''));if(!nm||!pts.length)continue;
+      if(!(o.mp.includes(nm)||t.m===nm))continue;o.z=o.z||{};if(!o.z[nm]){o.z[nm]=pts;o.zLive=true}}}}}
+function setTasks(arr){S.tasks=(Array.isArray(arr)?arr:[]).filter(t=>!REMOVED.has(t.id));try{augmentTasks(S.tasks)}catch(e){}S.byId=new Map(S.tasks.map(t=>[t.id,t]));OBJ=new Map();S.tasks.forEach(t=>t.o.forEach(o=>OBJ.set(o.id,{t,o})));
   ANY=new Map();SAME=new Map();S.tasks.forEach(t=>t.o.forEach((o,oi)=>{if(!o.z)return;Object.entries(o.z).forEach(([map,pts])=>{
     const sib=t.o.filter(x=>x!==o&&!x.opt&&x.z&&x.z[map]&&x.z[map].length===1);
     if(pts.length>1){const hit=new Set();if(pts.every(p=>{const m=sib.find(x=>Math.hypot(x.z[map][0][0]-p[0],x.z[map][0][1]-p[1])<5);if(m)hit.add(m.id);return !!m})&&hit.size>1)ANY.set(o.id+'|'+map,[...hit]);return}
@@ -385,6 +392,7 @@ const ALT_GROUPS=[['597a0f5686f774273b74f676','597a160786f77477531d39d2','597a17
 const markedFailed=()=>LS.get('tsb-failed')||{};
 function failedWhy(t,P){if(P&&P.isMe&&markedFailed()[t.id])return 'marked';
   for(const g of ALT_GROUPS)if(g.includes(t.id)){const o=g.find(id=>id!==t.id&&P&&P.done.has(id));if(o)return 'alt:'+o}
+  const fc=ST.data&&ST.data.taskFail&&ST.data.taskFail[t.id];if(fc&&P){const o=fc.find(f=>(!f.st.length||f.st.includes('complete'))&&P.done.has(f.t));if(o)return 'alt:'+o.t}
   if(P&&P.isMe&&D.app&&typeof qlog==='function'){const e=qlog()[t.id];if(e&&e.failed&&(!e.started||e.failed>=e.started))return 'log'}
   return null}
 function status(t,P){
@@ -485,11 +493,15 @@ function vQuests(){if(!ST.data&&!ST.loading&&N2&&N2.stashData)loadStash();
 }
 /* a small marker on quests that need more than a level: earlier quests, a trader standing, story progress, or a
    choice that fails other quests. Hover (or tap) for the list, with what you already have ticked */
+const g0=t=>ALT_GROUPS.find(g=>g.includes(t.id));
 function reqTag(t,me){const out=[];
   t.rq.forEach(([rid,st])=>{const q=S.byId.get(rid);if(!q)return;const done=me.done.has(rid),need=st.includes('complete')?'finished':st.includes('active')?'started':'finished';out.push(`${done?'✓':'•'} ${q.n} ${need}`)});
   if(t.t==='Fence'&&/^Compensation for Damage/i.test(t.n))out.push('• Fence standing −1 or lower');
+  const sv=LS.get('tsb-traders')||{};(t.trq||[]).forEach(r=>{const have=sv[r.n]||{};const lvl=r.ty==='level';const cur=lvl?have.ll:have.rep;const ok=cur!=null&&(r.cmp==='<='?+cur<=r.v:r.cmp==='<'?+cur<r.v:+cur>=r.v);
+    out.push(`${ok?'✓':'•'} ${r.n} ${lvl?`loyalty level ${r.v}`:`standing ${r.cmp==='<='||r.cmp==='<'?'':''}${r.v}${r.cmp==='<='?' or lower':r.cmp==='>='?' or higher':''}`}`)});
+  const fc=ST.data&&ST.data.taskFail&&ST.data.taskFail[t.id];if(fc&&!g0(t))out.push('• Choice: finishing '+fc.map(f=>(S.byId.get(f.t)||{n:'another quest'}).n).join(' or ')+' fails it');
   if(STORY_GATE[t.n])out.push(`${storyDone()[STORY_GATE[t.n]]?'✓':'•'} Story: ${STORY_GATE[t.n]}`);
-  const g=ALT_GROUPS.find(g=>g.includes(t.id));if(g)out.push('• Choice: finishing it fails '+g.filter(x=>x!==t.id).map(x=>(S.byId.get(x)||{n:'?'}).n).join(' and '));
+  const g=g0(t);if(g)out.push('• Choice: finishing it fails '+g.filter(x=>x!==t.id).map(x=>(S.byId.get(x)||{n:'?'}).n).join(' and '));
   if(!out.length)return '';const open=out.filter(x=>x.startsWith('•')).length;
   return `<span class="rqtag${open?'':' met'}" tabindex="0" title="${esc('Needs:\n'+out.join('\n'))}">${ICON.lock||'⛓'}${out.length}</span>`}
 function card(t,st,me){
@@ -1080,7 +1092,11 @@ main.addEventListener('click',async e=>{
   else if(a==='qskip'&&S.quick){S.quick.i++;armQuick();render()}
   else if(a==='unmark'){const k=slug(S.mapv.map)+'--'+id;delete S.markBy[k];S.marks=S.marks.filter(m=>m.id!==k);render();try{await S.db.doc('marks/'+k).delete()}catch(err){}}
   else if(a==='focus'){if(b.dataset.o){const same=S.pop&&S.pop.oid===b.dataset.o&&S.pop.l===b.style.left&&S.pop.t===b.style.top;S.pop=same?null:{tid:id,oid:b.dataset.o,n:b.dataset.n,l:b.style.left,t:b.style.top}}else S.pop=null;
-    S.focus=S.fs&&S.focus===id&&!S.pop?null:id;render();const c=document.getElementById('q-'+id);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    S.focus=S.fs&&S.focus===id&&!S.pop?null:id;
+    // a marker on the map: zoom in on it (once), remembering the view to go back to
+    const pu=parseFloat(b.style.left),pv=parseFloat(b.style.top);
+    if(b.closest('.mapin')&&isFinite(pu)&&isFinite(pv)&&!location.hash.startsWith('#mapsetup')){markZoom(pu/100,pv/100);return}
+    render();const c=document.getElementById('q-'+id);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
   else if(a==='plan'||a==='planall'||a==='planclear'){const s2=slug(S.mapv.map),cur=new Set((S.plans[s2]&&S.plans[s2].tasks)||[]);
     if(a==='plan'){b.checked?cur.add(id):cur.delete(id)}else if(a==='planall'){mapRows(S.mapv.map,players(),S.mapv.all).forEach(r=>cur.add(r.t.id))}else cur.clear();
     const doc={tasks:[...cur].slice(0,200),by:S.meId||'',at:Date.now()};S.plans[s2]=doc;render();
@@ -1194,9 +1210,19 @@ function objPop(map){const P=S.pop;if(!P)return '';const t=S.byId.get(P.tid);con
     <div class="pm">${esc(t.t)}${t.m?' · '+esc(t.m):''}${done?' · <span class="ok">done</span>':qs&&qs.active?' · started':''}</div>
     <p>${esc(o.d)}${o.f?' <em class="fir">FIR</em>':''}${o.c>1?` <span class="muted">×${o.c}</span>`:''}</p>${keys}
     ${/^https:\/\//.test(t.w)?`<a href="${esc(t.w)}" target="_blank" rel="noopener">Wiki</a>`:''}</div>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-act="popx"]')){S.pop=null;render();return}
-  if(S.pop&&!e.target.closest('.objpop')&&!e.target.closest('[data-act="focus"]')&&e.target.closest('.mapin')){S.pop=null;render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop=null;render()}});
+/* clicking a marker zooms in on it; clicking anywhere else on the map closes its details and zooms back out */
+function markZoom(u,v){const sc=$('.mapscroll');if(!sc)return;
+  if(!S.mapv.mkZoom)S.mapv.mkZoom={z:S.mapv.zoom,c:[(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight]};
+  const want=ZOOMS.findIndex(z=>z>=3);S.mapv.zoom=Math.max(S.mapv.zoom,want<0?ZOOMS.length-1:want);S.mapv.autoZoom=false;render();
+  const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollTo({left:u*s2.scrollWidth-s2.clientWidth/2,top:v*s2.scrollHeight-s2.clientHeight/2})};go();requestAnimationFrame(go)}
+  const c=S.focus&&document.getElementById('q-'+S.focus);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function unMarkZoom(){const z=S.mapv.mkZoom;S.mapv.mkZoom=null;if(!z)return false;S.mapv.zoom=z.z;render();
+  const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=z.c[0]*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=z.c[1]*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}return true}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="popx"]')){S.pop=null;unMarkZoom()||render();return}
+  if(location.hash.startsWith('#mapsetup')||S.marking||S.pending||S.quick)return;
+  if(!e.target.closest('.mapscroll')||e.target.closest('.objpop')||e.target.closest('[data-act]')||e.target.closest('button,a,input,select,label'))return;
+  if(S.pop||S.mapv.mkZoom){S.pop=null;S.focus=null;unMarkZoom()||render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.pop||S.mapv.mkZoom)){S.pop=null;unMarkZoom()||render()}});
 function posMarks(map,fit,ps,setup){if(!fit.f)return '';let h='';const ar=S.ar[slug(map)]||1;
   Object.entries(S.positions).forEach(([id,p])=>{if(!p||p.map!==map||Date.now()-(+p.at||0)>POS_TTL)return;const pl=ps.find(x=>x.id===id);if(!pl)return;
     if(!inPlay(map,+p.x,+p.z,40))return;
@@ -2198,7 +2224,7 @@ async function loadStash(force){
   if(!N2||!N2.stashData)return null;const mode=stashMode();
   if(!force&&ST.data&&ST.mode===mode)return ST.data;
   if(ST.loading&&!force)return ST.loading;
-  ST.loading=N2.stashData(mode).then(d=>{ST.data=d;ST.mode=mode;ST.idx=StashMatch.buildIndex(d.items);ST.err='';return d},e=>{ST.err='Item prices could not be loaded from Tarkov.dev ('+String(e&&e.message||e).slice(0,100)+').';return null}).finally(()=>{ST.loading=null;render()});
+  ST.loading=N2.stashData(mode).then(d=>{ST.data=d;ST.mode=mode;ST.idx=StashMatch.buildIndex(d.items);ST.err='';if(S.tasks.length&&d.objZones)setTasks(S.tasks);return d},e=>{ST.err='Item prices could not be loaded from Tarkov.dev ('+String(e&&e.message||e).slice(0,100)+').';return null}).finally(()=>{ST.loading=null;render()});
   return ST.loading}
 function fleaFee(base,price,f){if(!base||!price)return 0;const VO=base,VR=price;let PO=Math.log10(VO/VR),PR=Math.log10(VR/VO);if(VR<VO)PO=Math.pow(PO,1.08);if(VR>=VO)PR=Math.pow(PR,1.08);return Math.round(VO*(f.ro||.05)*Math.pow(4,PO)+VR*(f.rr||.05)*Math.pow(4,PR))}
 /* what one item is worth and who still needs it */
