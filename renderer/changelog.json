@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-06b",
+    "title": "Cleaner quest list",
+    "items": [
+      "Quest cards show the trader's picture, and one status pill says where the quest stands and what set it: your game log, a screenshot (SS), by hand (Manual) or TarkovTracker, each with its own icon. Hover it for when.",
+      "The Quests tab shows only you; your squad's progress stays on the Squad page.",
+      "Raid planning moved to the Squad page: pick a map, tick the quests to push (Plan all listed, Clear plan), and the map shows only those for the whole squad. Where to queue next's Plan raid opens it there."
+    ]
+  },
+  {
     "id": "2026-12-06a",
     "title": "Ammo chart fix",
     "items": [
