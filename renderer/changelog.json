@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06w",
+    "title": "Admin: new floors from Tarkov.dev's",
+    "items": [
+      "When making floors from Tarkov.dev's tiles or a saved page, Use as has Create new floor: that layer becomes its own floor tab on the map, with Tarkov.dev's heights when it has them (Icebreaker's 16 decks all do).",
+      "A floor you created can be deleted from Map Setup (Delete this floor). When floors' heights overlap, the narrower one counts, so a specific deck wins over a broad one."
+    ]
+  },
+  {
     "id": "2026-12-06v",
     "title": "Desktop shortcut: your choice",
     "items": [
