@@ -7,6 +7,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 ### Quests
 - Every quest with its trader, level, keys, markers and cameras, plus Kappa and Lightkeeper tags.
 - Squad progress side by side: see who can do what, and what you can queue together.
+- **Squads:** your squad has a name and a 6-letter code to share. Playing with another group? **Join a squad for a raid** with their code: for 4 hours the Squad page, map and plans show that squad, and you stay in your own.
 - Quests you start and finish tick themselves from the game logs, with a **Started** tag and filter.
 - Each quest card shows the trader's picture and a status pill saying what last set it: game **Log**, a screenshot (**SS**), **Manual** or TarkovTracker.
 - Fence's Compensation for Damage quests and story-gated quests stay locked until you qualify.

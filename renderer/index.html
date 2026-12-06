@@ -254,7 +254,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
-.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.mk.ofl,.area.ofl{opacity:.38}.mk.ofl:hover{opacity:.85}.mk .flb{position:absolute;top:-11px;right:-14px;font:700 9px/13px var(--sans);font-style:normal;background:#111;color:#fff;border:1px solid #fff8;border-radius:6px;padding:0 3px;text-shadow:none}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
+.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.sqhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}.sqhead h2{margin:0}.sqcode{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.sqcode b{font:700 16px var(--mono,monospace);letter-spacing:2px;color:var(--ink)}.tag.sqtemp{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.sqform input{min-width:180px}.mk.ofl,.area.ofl{opacity:.38}.mk.ofl:hover{opacity:.85}.mk .flb{position:absolute;top:-11px;right:-14px;font:700 9px/13px var(--sans);font-style:normal;background:#111;color:#fff;border:1px solid #fff8;border-radius:6px;padding:0 3px;text-shadow:none}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
 /* quest markers stand out on light and dark maps: bigger bright triangles, a white then dark outline, shadowed
    numbers; estimated spots are striped instead of faded */
 .mk:not(.exit){width:30px;height:27px;font-size:13px;text-shadow:0 0 3px #000,0 0 2px #000;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.5px #000) drop-shadow(0 2px 3px #000a)}
@@ -910,8 +910,32 @@ function vSquad(){
     const mx=Math.max(1,...scores.map(s=>s.shared));
     ov=`<h2>Where to queue next</h2><p class="sum">Quests that two or more of you can push on the same map.</p>${scores.map(s=>`<div class="ov"><b>${esc(s.m)}</b><div class="track"><i style="width:${(s.shared/mx*100).toFixed(1)}%"></i></div><span class="num">${s.shared}</span><button class="btn sm" data-act="planmap" data-v="${esc(s.m)}">Plan raid</button></div>`).join('')}`;
   }else if(ps.length<2)ov='<div class="empty">Share this page with your squad. Their progress shows up here as soon as they open it.</div>';
-  return `<h2>Squad</h2><div class="grid">${cards}</div>${planner(ps)}${ov}`;
+  return `${squadBar()}<div class="grid">${cards}</div>${planner(ps)}${ov}`;
 }
+/* your squad: its name and invite code, and joining another squad just for a raid (4 hours) */
+function squadBar(){const L=S.squads||[],home=L.find(q=>q.home),act=L.find(q=>q.active)||home,temps=L.filter(q=>!q.home),api=S.user&&S.user.squad;
+  if(!api)return '<h2>Squad</h2>';
+  const until=q=>q.until?new Date(q.until).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+  const ed=S.sqEdit||'';
+  return `<div class="sqbar"><div class="sqhead"><h2>${esc(act?act.name:'Squad')}</h2>${act&&!act.home?`<span class="tag sqtemp">Raiding with this squad until ${esc(until(act))}</span>`:''}
+   ${act?`<span class="sqcode" title="Share this code so others can join">Code <b>${esc(act.code)}</b> <button class="btn sm" data-act="sqcopy" data-v="${esc(act.code)}">Copy</button></span>`:''}
+   ${act&&act.home?`<button class="btn sm" data-act="sqedit" data-v="rename">Rename</button>`:''}</div>
+  ${temps.length||(act&&!act.home)?`<div class="bar">${home?`<button class="btn sm${act&&act.home?' pri':''}" data-act="sqshow" data-v="${esc(home.id)}">${esc(home.name)} (your squad)</button>`:''}${temps.map(q=>`<button class="btn sm${act&&act.id===q.id?' pri':''}" data-act="sqshow" data-v="${esc(q.id)}">${esc(q.name)} · until ${esc(until(q))}</button><button class="btn sm ghost" data-act="sqleave" data-v="${esc(q.id)}" title="Leave ${esc(q.name)}">Leave</button>`).join('')}</div>`:''}
+  ${!home?'<p class="note">You\'re not in a squad yet: create one, or join with a squadmate\'s code.</p>':''}
+  <div class="bar"><button class="btn sm" data-act="sqedit" data-v="raid">Join a squad for a raid</button><button class="btn sm" data-act="sqedit" data-v="home">Switch squad</button><button class="btn sm" data-act="sqedit" data-v="new">Create a squad</button></div>
+  ${ed?`<div class="bar sqform">${ed==='rename'?`<input id="sqIn" maxlength="40" value="${esc(act?act.name:'')}" placeholder="Squad name">`:ed==='new'?'<input id="sqIn" maxlength="40" placeholder="New squad name">':'<input id="sqIn" maxlength="8" placeholder="Code, e.g. ABC123" style="text-transform:uppercase">'}
+   <button class="btn sm pri" data-act="sqgo">${ed==='raid'?'Join for 4 hours':ed==='home'?'Make it my squad':ed==='new'?'Create':'Save'}</button><button class="btn sm" data-act="sqedit" data-v="">Cancel</button>
+   <span class="muted">${ed==='raid'?'You stay in your own squad; this one shows here and on the map until you leave it or 4 hours pass.':ed==='home'?'You leave your current squad and join this one.':ed==='new'?'You leave your current squad and start a new one with its own code.':''}</span></div>`:''}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="sq"]');if(!b||!S.user||!S.user.squad)return;const a=b.dataset.act,v=b.dataset.v,api=S.user.squad;
+  try{if(a==='sqcopy'){await navigator.clipboard.writeText(v);S.note='Squad code copied.';render();return}
+    if(a==='sqedit'){S.sqEdit=v;render();setTimeout(()=>{const i=$('#sqIn');if(i)i.focus()},30);return}
+    if(a==='sqshow'){await api.show(v);return}
+    if(a==='sqleave'){await api.leave(v);S.note='Left that squad.';render();return}
+    if(a==='sqgo'){const val=($('#sqIn')||{}).value||'',ed=S.sqEdit,act=(S.squads||[]).find(q=>q.active);
+      if(ed==='rename'&&act)await api.rename(act.id,val);else if(ed==='new')await api.create(val);else if(ed==='raid')await api.join(val,true);else if(ed==='home')await api.join(val,false);
+      S.sqEdit='';S.note=ed==='raid'?'Joined for this raid (4 hours).':ed==='home'?'Switched squad.':ed==='new'?'Squad created: share its code.':'Renamed.';render()}}
+  catch(err){S.note=String(err&&err.message||err);render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sqIn'){const b=$('[data-act="sqgo"]');if(b)b.click()}});
 /* raid planning lives here: pick a map, tick the quests to push; the map shows those for the whole squad */
 function planner(ps){if(!S.tasks.length)return '';const maps=allMaps(),map=maps.includes(S.mapv.map)?S.mapv.map:maps[0];if(!map)return '';const s=slug(map),canW=S.db&&S.canWrite;
   const plan=new Set((S.plans[s]&&S.plans[s].tasks)||[]),rows=mapRows(map,ps,S.mapv.all);
@@ -2466,6 +2490,7 @@ render();loadBuiltin();bootDesktop();
   db.collection('marks').onSnapshot(snap=>{const by={};S.marks=snap.docs.map(d=>{const x={id:d.id,...(d.data()||{})};by[d.id]=x;return x});S.markBy=by;render()},()=>{});
   db.collection('overrides').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data()||{});S.over=o;render()},()=>{});
   db.collection('skips').onSnapshot(snap=>{const k={};snap.docs.forEach(d=>{const x=d.data()||{};k[d.id]=new Set(Array.isArray(x.objs)?x.objs.map(String):[])});S.skips=k;render()},()=>{});
+  db.collection('squads').onSnapshot(snap=>{S.squads=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   db.collection('plans').onSnapshot(snap=>{const p={};snap.docs.forEach(d=>p[d.id]=d.data()||{});S.plans=p;render()},()=>{});
   db.collection('exlists').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.map)o[d.id]=x});EXL.squad=o;render()},()=>{});
   db.collection('positions').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.map)o[d.id]=x});S.positions=o;render()},()=>{});

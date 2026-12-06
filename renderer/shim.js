@@ -105,11 +105,30 @@
   const ts = (v) => (v ? Date.parse(v) || 0 : 0);
   const local = {}; // collections kept on this computer only (TarkovTracker pulls)
   const signed = {}, pending = new Map(); // map image links; picked files waiting to upload
+  /* ---------- squads: your home squad, plus any you joined for a raid (4 hours). The board shows one at a time ---------- */
+  let SQ = { at: 0, list: [], active: '' };
+  async function squads(force) {
+    if (!force && Date.now() - SQ.at < 8000) return SQ;
+    const m = await sb.from('squad_members').select('squad_id,user_id,home,temp_until');
+    if (m.error) { SQ = { at: Date.now(), list: [], active: '', off: true }; return SQ; } // server without squads: everyone is one squad
+    const ids = [...new Set((m.data || []).map((r) => r.squad_id))], now = Date.now();
+    const sq = ids.length ? fail(await sb.from('squads').select('id,name,code').in('id', ids)) : [];
+    const live = (r) => r.home || (r.temp_until && Date.parse(r.temp_until) > now);
+    const list = sq.map((q) => { const rows = (m.data || []).filter((r) => r.squad_id === q.id && live(r)); const mine = rows.find((r) => r.user_id === me);
+      return { id: q.id, name: q.name, code: q.code, home: !!(mine && mine.home), until: mine && !mine.home ? Date.parse(mine.temp_until) : 0, members: rows.map((r) => r.user_id), guests: rows.filter((r) => !r.home).map((r) => r.user_id) }; })
+      .filter((q) => q.members.includes(me));
+    const pick = LS.get('tsb-activesq'), temp = list.filter((q) => !q.home).sort((a, b) => b.until - a.until)[0], home = list.find((q) => q.home);
+    const active = (list.find((q) => q.id === pick) || temp || home || {}).id || '';
+    SQ = { at: Date.now(), list, active };
+    return SQ;
+  }
+  const inActive = async () => { const q = await squads(); if (q.off) return null; const a = q.list.find((x) => x.id === q.active); return new Set(a ? a.members : [me]); };
   const TABLES = {
+    squads: { every: 15000, async load() { const q = await squads(true); return q.list.map((x) => ({ id: x.id, data: { ...x, active: x.id === q.active } })); } },
     players: { every: 10000, async load() {
       const [p, g] = await Promise.all([sb.from('profiles').select('id,display_name,level'), sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at')]);
-      const prog = new Map(fail(g).map((r) => [r.user_id, r]));
-      return fail(p).map((r) => { const pr = prog.get(r.id) || {};
+      const prog = new Map(fail(g).map((r) => [r.user_id, r])), only = await inActive();
+      return fail(p).filter((r) => !only || only.has(r.id)).map((r) => { const pr = prog.get(r.id) || {};
         return { id: r.id, data: { name: r.display_name === 'Operator' ? '' : r.display_name, lvl: r.level, done: pr.completed_quests || [], obj: pr.completed_objectives || [], at: ts(pr.updated_at), ...(r.id === me ? { tt: LS.get('tsb-ttlink') || '' } : {}) } }; });
     } },
     marks: { every: 30000, async load() {
@@ -119,7 +138,8 @@
       });
     } },
     plans: { every: 15000, async load() {
-      const by = {}; fail(await sb.from('plans').select('map,quest_id')).forEach((r) => { (by[slug(r.map)] ||= []).push(r.quest_id); });
+      const q = await squads(), by = {};
+      fail(await sb.from('plans').select(q.off ? 'map,quest_id' : 'map,quest_id,squad_id')).forEach((r) => { if (!q.off && q.active && r.squad_id !== q.active) return; (by[slug(r.map)] ||= []).push(r.quest_id); });
       return Object.entries(by).map(([id, tasks]) => ({ id, data: { tasks } }));
     } },
     skips: { every: 30000, async load() {
@@ -138,13 +158,14 @@
     positions: { every: 4000, async load() {
       const r = await sb.from('positions').select('user_id,map,x,y,z,fx,fz,name,updated_at');
       if (r.error) { posMissing = true; return local.myPos && me ? [{ id: me, data: local.myPos }] : []; } // server not updated yet: keep your own dot
-      posMissing = false;
-      return r.data.map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at) } }));
+      posMissing = false;const only = await inActive();
+      return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at) } }));
     } },
     exlists: { every: 8000, async load() {
       const r = await sb.from('extract_lists').select('user_id,map,raid,exits,transits,name,updated_at');
       if (r.error) return local.myEx && me ? [{ id: me, data: local.myEx }] : []; // squad server not updated yet: keep your own list
-      return r.data.map((p) => ({ id: p.user_id, data: { map: p.map, raid: p.raid, exits: p.exits || [], transits: p.transits || [], name: p.name, at: ts(p.updated_at) } }));
+      const only = await inActive();
+      return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, raid: p.raid, exits: p.exits || [], transits: p.transits || [], name: p.name, at: ts(p.updated_at) } }));
     } },
     tt: { every: 0, async load() { return Object.entries(local.tt || {}).map(([id, data]) => ({ id, data })); } },
     mapimg: { every: 60000, async load() { // newest image in maps/<slug>/ for each map
@@ -188,10 +209,11 @@
       }
       case 'plans': {
         const map = mapName(id), want = new Set((d && d.tasks) || []);
-        const cur = new Set(fail(await sb.from('plans').select('quest_id').eq('map', map)).map((r) => r.quest_id));
+        const sq = await squads(), sid = !sq.off && sq.active ? sq.active : null, scope = (qr) => (sid ? qr.eq('squad_id', sid) : qr);
+        const cur = new Set(fail(await scope(sb.from('plans').select('quest_id').eq('map', map))).map((r) => r.quest_id));
         const gone = [...cur].filter((q) => !want.has(q)), add = [...want].filter((q) => !cur.has(q));
-        if (gone.length) fail(await sb.from('plans').delete().eq('map', map).in('quest_id', gone));
-        if (add.length) fail(await sb.from('plans').insert(add.map((q) => ({ map, quest_id: q, created_by: me }))));
+        if (gone.length) fail(await scope(sb.from('plans').delete().eq('map', map).in('quest_id', gone)));
+        if (add.length) fail(await sb.from('plans').insert(add.map((q) => ({ map, quest_id: q, created_by: me, ...(sid ? { squad_id: sid } : {}) }))));
         break;
       }
       case 'skips': {
@@ -299,6 +321,15 @@
       const res = await sb.from('scan_reports').insert({ note: String(r.note || '').slice(0, 2000), file: String(r.file || '').slice(0, 300), app_version: String(r.version || '').slice(0, 40), image_path, data: r.data || {} }).select('id').single();
       if (res.error) throw new Error(res.error.message || 'could not save the report');
       return res.data.id;
+    },
+    /* squads: create one, join one by its code (for a raid: 4 hours, or as your squad), leave, rename, pick which to show */
+    squad: {
+      async run(fn, args) { await ready; const r = await sb.rpc(fn, args); if (r.error) throw new Error(r.error.message || 'That did not work'); await squads(true); await Promise.all(['squads', 'players', 'positions', 'exlists', 'plans'].map(refresh)); return r.data; },
+      create(name) { return this.run('create_squad', { p_name: String(name || '').slice(0, 40) }); },
+      async join(code, temp) { const id = await this.run('join_squad', { p_code: String(code || '').trim().toUpperCase(), p_temp: !!temp }); if (temp) { LS.set('tsb-activesq', id); await squads(true); await Promise.all(['squads', 'players', 'positions', 'exlists', 'plans'].map(refresh)); } return id; },
+      leave(id) { if (LS.get('tsb-activesq') === id) LS.set('tsb-activesq', ''); return this.run('leave_squad', { p_squad: id }); },
+      rename(id, name) { return this.run('rename_squad', { p_squad: id, p_name: String(name || '').slice(0, 40) }); },
+      async show(id) { LS.set('tsb-activesq', id || ''); await squads(true); await Promise.all(['squads', 'players', 'positions', 'exlists', 'plans'].map(refresh)); },
     },
     async profiles(ids) { const r = await sb.from('profiles').select('id,display_name').in('id', ids); const o = {}; (r.data || []).forEach((p) => { o[p.id] = { name: p.display_name === 'Operator' ? '' : p.display_name }; }); return o; },
   };

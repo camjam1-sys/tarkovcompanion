@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-06c",
+    "title": "Squads",
+    "items": [
+      "Squads: everyone is in one squad with a name and a 6-letter code (the Squad page shows it, with Copy and Rename). You see the progress, positions and extract lists of people in your squad only.",
+      "Join a squad for a raid: enter another squad's code and you're in it for 4 hours while staying in your own. The Squad page, map and plans switch to that squad; buttons switch back to yours, or Leave.",
+      "Switch squad or Create a squad to move for good. Raid plans belong to a squad, so a squad you visit doesn't see yours."
+    ]
+  },
+  {
     "id": "2026-12-06b",
     "title": "Cleaner quest list",
     "items": [
