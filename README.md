@@ -28,6 +28,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Areas where a quest wants kills are outlined in red with stripes and say who to kill (PMC, Scav, Rogue…). Extracts a quest asks you to leave through are ringed and numbered.
 - Plan your raid on the **Quests** tab: press **Plan** on quests and they collect in the raid plan beside the list, with what to bring (items to plant or stash, markers and keys). The map shows your planned quests numbered, and your squad's planned quests as faint marks.
 - Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
+- **Death markers:** press Print Screen as the screen fades when you die. After the raid the app asks whether you died there, and marks the spot with a red ✕ (yours only, on this computer).
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
 
@@ -85,12 +86,14 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | --- | --- |
 | **Alt+Shift+M** | Show or hide the board |
 | **Alt+Shift+I** | Stash helper card for the item under the cursor |
+| **Alt+Shift+O** | Live stash overlay on or off (beta) |
 | **F11** | Full screen on or off (the app opens full screen) |
 
 ### In game (the app watches your Screenshots folder)
 | Keys | What it does |
 | --- | --- |
 | **Print Screen** in raid | Shares your position with the squad |
+| **Print Screen** as you die | Marks where you died, once you confirm after the raid |
 | Double-press **O**, then **Print Screen** | Reads your available extracts |
 | **Print Screen** on the Traders screen | Updates trader standings and loyalty levels |
 | **Print Screen** on a quest's page (Traders → Tasks) | Ticks the quest if it says completed |

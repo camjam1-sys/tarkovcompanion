@@ -210,6 +210,8 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 @media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;align-items:center;justify-content:space-between}
 .ov{grid-template-columns:7em minmax(0,1fr) 2.5em}.ov .btn{grid-column:1/-1}.row{grid-template-columns:6em minmax(0,1fr) auto}}
 /* the arrow's tip is the exact position: the circle sits 26px behind it, opposite the way you face */
+.dth{position:absolute;transform:translate(-50%,-50%);z-index:6;width:22px;height:22px;border-radius:50%;background:#1a0d0d;border:2px solid #e0533f;color:#ff6a55;display:grid;place-items:center;font:900 13px var(--sans);box-shadow:0 0 0 2px #000a,0 0 10px #e0533f99;pointer-events:auto}
+.dth.offfloor{opacity:.4}.dth em{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:700 9px var(--sans);font-style:normal;color:#fff;background:#000b;padding:0 3px;border-radius:3px}
 .sqpos{position:absolute;width:32px;height:32px;transform:translate(-50%,-50%) rotate(var(--a)) translateY(26px);z-index:6}
 .sqpos i{position:absolute;inset:0}
 .sqpos i::before{content:'';position:absolute;left:50%;top:-10px;transform:translateX(-50%);border:8px solid transparent;border-bottom:14px solid var(--c);border-top:0;filter:drop-shadow(0 0 2px #000)}
@@ -851,7 +853,7 @@ function vMaps(setup=false){
     if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)).forEach(m=>areasOf(m).forEach(p=>{
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
-    marks+=posMarks(map,fit,ps,setup);
+    marks+=posMarks(map,fit,ps,setup);if(!setup)marks+=deathMarks(map,fit);
     if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit)+(S.lmEdit?layerMarks(s,fit,true):'');else{const qx=questExtracts(s,shown);if(S.showEx||qx.size)marks+=exMarks(s,fit,qx,!!S.showEx);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
@@ -1054,7 +1056,7 @@ function render(){if(S.geoDrag||S.bdDrag){S.geoDragPending=true;return}if(selOpe
   const ms=$('.mapscroll'),sl=ms?[ms.scrollLeft,ms.scrollTop]:null,lc=$('#listcol'),lt=lc?lc.scrollTop:null;
   $('#main').classList.toggle('wide',v==='maps'||v==='mapsetup'||v==='buildings');
   if(S.note){if(!NOTE.t||NOTE.t!==S.note){NOTE.t=S.note;NOTE.v=v;clearTimeout(NOTE.h);NOTE.h=setTimeout(()=>{if(S.note===NOTE.t){S.note='';NOTE.t='';render()}},12000)}else if(NOTE.v!==v){S.note='';NOTE.t=''}}else NOTE.t='';
-  $('#main').innerHTML=(S.note?`<div class="note"><span>${esc(S.note)}</span><button class="notex" data-notex aria-label="Dismiss">×</button></div>`:'')+(typeof contPromptHTML==='function'?contPromptHTML():'')+VIEWS[v]();
+  $('#main').innerHTML=(S.note?`<div class="note"><span>${esc(S.note)}</span><button class="notex" data-notex aria-label="Dismiss">×</button></div>`:'')+(typeof deathPromptHTML==='function'?deathPromptHTML():'')+(typeof contPromptHTML==='function'?contPromptHTML():'')+VIEWS[v]();
   if(S.fs&&v!=='maps'&&v!=='mapsetup'){S.fs=false;document.body.classList.remove('fsmap')}
   keepV.forEach(([i,v])=>{const el=document.getElementById(i);if(el)el.value=v});
   if(ui)uiPut(ui);
@@ -1287,6 +1289,32 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="popx"]')){
   if(!e.target.closest('.mapscroll')||e.target.closest('.objpop')||e.target.closest('[data-act]')||e.target.closest('button,a,input,select,label'))return;
   if(S.pop||S.mapv.mkZoom){S.pop=null;S.focus=null;unMarkZoom()||render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.pop||S.mapv.mkZoom)){S.pop=null;unMarkZoom()||render()}});
+/* ---- death markers: the logs say when a raid ended (PvE "client/match/local/end", online "userMatchOver") but not how.
+   A screenshot taken in the last 45 s before the end is where it happened, so the app asks once: did you die there? ---- */
+const deaths=()=>LS.get('tsb-deaths')||[];
+const DEATH_WIN=45000;
+function raidEnds(folder,text){let last=null;
+  for(const m of text.matchAll(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d(?:\.\d+)?)\|[^\n]*(?:---> Request[^\n]*client\/match\/local\/end|payloadType=userMatchOver)/gm)){const t=Date.parse(m[1]+'T'+m[2]);if(isFinite(t))last=t}
+  if(!last)return;const key=folder+':'+last;
+  if(D.endSeen===undefined){D.endSeen=key;return} // the end already in the log when the app starts: no question
+  if(D.endSeen===key)return;D.endSeen=key;D.raidEnd=last;deathCheck()}
+function deathCheck(){const T=D.raidEnd;if(!T||D.deathAsked===T)return;
+  const c=(D.raidShots||[]).filter(x=>x.t>=T-DEATH_WIN&&x.t<=T+3000).sort((a,b)=>b.t-a.t)[0];if(!c)return;
+  D.deathAsked=T;S.deathAsk={map:c.map,x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),at:c.t,before:Math.max(0,Math.round((T-c.t)/1000))};render()}
+function deathPromptHTML(){const A=S.deathAsk;if(!A)return '';
+  return `<div class="note cprompt dprompt"><span>Raid over. Did you die on <b>${esc(A.map)}</b> where you took your last screenshot (${A.before} s before the raid ended)?</span> <button class="btn sm pri" data-act="deathyes">Yes, mark my death</button> <button class="btn sm" data-act="deathno">No, I got out</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="deathyes"],[data-act="deathno"],[data-act="deathclear"],[data-act="deathshow"]');if(!b)return;const a=b.dataset.act;
+  if(a==='deathyes'&&S.deathAsk){const A=S.deathAsk;LS.set('tsb-deaths',deaths().concat([{map:A.map,x:A.x,y:A.y,z:A.z,at:A.at}]).slice(-300));S.note=`Death marked on ${A.map}.`}
+  if(a==='deathyes'||a==='deathno')S.deathAsk=null;
+  if(a==='deathshow')LS.set('tsb-showdeaths',LS.get('tsb-showdeaths')===false);
+  if(a==='deathclear'){const map=S.mapv.map;if(!confirm(`Remove all ${deaths().filter(d=>d.map===map).length} death markers on ${map}? This can't be undone.`))return;LS.set('tsb-deaths',deaths().filter(d=>d.map!==map))}
+  render()});
+function deathMarks(map,fit){if(!fit.f||LS.get('tsb-showdeaths')===false)return '';let h='';const cur=curFloor(map);
+  deaths().filter(d=>d.map===map).forEach(d=>{const [u,v]=fit.f(+d.x,+d.z);if(!(u>-.02&&u<1.02&&v>-.02&&v<1.02))return;const pf=floorAt(map,d.y,d.x,d.z),off=pf&&pf.k!==cur;
+    h+=`<span class="dth${off?' offfloor':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="You died here · ${esc(new Date(d.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${pf?' · '+esc(pf.n):''}">✕${off&&pf?`<em>${esc(pf.s)}</em>`:''}</span>`});
+  return h}
+function deathBar(map){const n=deaths().filter(d=>d.map===map).length;if(!n)return '';const on=LS.get('tsb-showdeaths')!==false;
+  return `<button class="btn sm" data-act="deathshow" aria-pressed="${on}" title="Where you died on ${esc(map)}">${on?'Hide':'Show'} my deaths (${n})</button>${on?'<button class="btn sm" data-act="deathclear">Clear deaths here</button>':''}`}
 function posMarks(map,fit,ps,setup){if(!fit.f)return '';let h='';const ar=S.ar[slug(map)]||1;
   Object.entries(S.positions).forEach(([id,p])=>{if(!p||p.map!==map||Date.now()-(+p.at||0)>POS_TTL)return;const pl=ps.find(x=>x.id===id);if(!pl)return;
     if(!inPlay(map,+p.x,+p.z,40))return;
@@ -1301,7 +1329,7 @@ function posBar(map,fit,ps){
    <button class="btn sm pri" data-act="shotlatest" title="Shares the newest in-raid screenshot from your Screenshots folder">Share my latest screenshot on ${esc(map)}</button>
    ${shotDir?`<button class="btn sm" data-act="shotfolder" title="Watching ${esc(shotDir.name||'')}">Change folder</button>`:''}
    <label class="btn sm" title="Pick one screenshot by hand, or drag one from File Explorer onto the map">Pick a file<input type="file" id="shotIn" accept="image/png,image/jpeg,image/bmp" hidden></label><input type="file" id="shotDirIn" webkitdirectory multiple hidden>
-   ${S.positions[S.meId]&&Date.now()-(+S.positions[S.meId].at||0)<POS_TTL?'<button class="btn sm" data-act="posclear">Hide my position</button>':''}
+   ${S.positions[S.meId]&&Date.now()-(+S.positions[S.meId].at||0)<POS_TTL?'<button class="btn sm" data-act="posclear">Hide my position</button>':''}${deathBar(map)}
    ${fit.f?'':`<span class="muted">Positions appear on ${esc(map)} once it's lined up in Map Setup.</span>`}</div>`}
 
 /* ---- watched Screenshots folder (no file access needed: the browser's own folder picker) ---- */
@@ -1367,13 +1395,14 @@ async function logFolders(){return (await D.api.fs.readdir(D.logDir)).filter(e=>
 async function tickLogs(){
   if(!D.logDir||!D.sync.logs)return;const fl=await logFolders();const cur=fl[fl.length-1];if(!cur)return;const dir=D.logDir+'/'+cur;
   for(const f of await D.api.fs.readdir(dir)){if(!f.isFile)continue;const isN=/notifications/i.test(f.name),isA=/application/i.test(f.name),isB=/backend_\d/i.test(f.name);if(!isN&&!isA&&!isB)continue;
-    if(isA&&Date.now()-D.appAt<15000)continue;if(isB&&Date.now()-(D.beAt||0)<30000)continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;D.logSize[p]=st.size;
+    if(isA&&Date.now()-D.appAt<15000)continue;if(isB&&Date.now()-(D.beAt||0)<(D.inRaid?5000:30000))continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;D.logSize[p]=st.size;
     let text;try{text=await D.api.fs.readFile(p,'utf8')}catch(e){continue}
     if(isN)applyQuests(questsFromLog(text));
     else if(isB){D.beAt=Date.now();// which server the game talks to: gw-pve… is PvE (the 1.3 logs no longer say RaidMode)
       const hs=[...text.matchAll(/https?:\/\/([a-z0-9-]+)\.escapefromtarkov\.com/gi)],h=hs.length?hs[hs.length-1][1].toLowerCase():'';
       if(h){const want=/pve/.test(h)?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}
       // PMC or Scav: the logs look the same while loading, but after a Scav raid the game asks for a new Scav profile
+      raidEnds(cur,text);
       const ends=[...text.matchAll(/---> Request[^\n]*client\/match\/local\/end/g)],le=ends.length?ends[ends.length-1].index:-1;
       if(le>=0){const sc=text.indexOf('client/game/profile/savage/regenerate',le)>=0,k=cur+':'+le;D.lastSide=sc?'scav':'pmc';
         if(sc&&D.sideKey!==k){if(D.sideKey!=null&&D.logPrimed)S.note='That was a Scav raid: transfer what you want to keep, then screenshot your stash to sort it.';D.sideKey=k;render()}else if(D.sideKey==null)D.sideKey=sc?k:'';}}
@@ -1414,7 +1443,7 @@ async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b
   if(first||Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;
   const path=D.shotDir+'/'+b.n,map=D.raidMap||S.mapv.map;
   // in raid: show and share your position straight away, then check for an open inventory (the only menu you can have there)
-  if(D.inRaid){if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';readMenuShot(path,true).then(()=>{if(D.lastMenuKind!=='inventory'&&D.lastMenuKind!=='tasks'&&view()==='stash'){if(map)S.mapv.map=map;location.hash='#maps'}});readExtractsFrom(path,map);return}
+  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';readMenuShot(path,true).then(()=>{if(D.lastMenuKind!=='inventory'&&D.lastMenuKind!=='tasks'&&view()==='stash'){if(map)S.mapv.map=map;location.hash='#maps'}});readExtractsFrom(path,map);return}
   // out of raid, screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
   if(await readMenuShot(path))return;
   if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(path,map)}
