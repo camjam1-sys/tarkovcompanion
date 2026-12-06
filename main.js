@@ -308,9 +308,23 @@ app.whenReady().then(() => {
       autoUpdater.on('update-available', (i) => tell({ state: 'downloading', version: i && i.version }));
       autoUpdater.on('update-downloaded', (i) => { updReady = i && i.version; tell({ state: 'ready', version: updReady }); });
       autoUpdater.on('error', () => tell({ state: 'error' }));
-      const check = () => autoUpdater.checkForUpdates().catch(() => {});
-      check(); setInterval(check, 30 * 60000);
-      ipcMain.handle('update:install', () => { if (updReady) { quitting = true; autoUpdater.quitAndInstall(true, true); } });
+      const check = () => autoUpdater.checkForUpdates().catch(() => null);
+      check(); setInterval(check, 10 * 60000);
+      // newer than the one already downloaded? (several releases can come out while the app is open)
+      const newer = (a, b) => { const p = (v) => String(v || '0').split('.').map((n) => +n || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+      // Install: look once more first, and if an even newer version is out, download that one and install it instead,
+      // so one install always brings you fully up to date
+      let installing = false;
+      ipcMain.handle('update:install', async () => {
+        if (!updReady || installing) return;
+        installing = true;
+        try {
+          const r = await autoUpdater.checkForUpdates();
+          const latest = r && r.updateInfo && r.updateInfo.version;
+          if (latest && newer(latest, updReady)) { tell({ state: 'downloading', version: latest }); if (r.downloadPromise) await r.downloadPromise; updReady = latest; }
+        } catch { /* offline: install the one we have */ }
+        quitting = true; autoUpdater.quitAndInstall(true, true);
+      });
       ipcMain.handle('update:get', () => (updReady ? { state: 'ready', version: updReady } : null));
     } catch { /* updater missing */ }
   }

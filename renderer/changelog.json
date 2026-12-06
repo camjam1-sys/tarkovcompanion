@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06n",
+    "title": "One update, straight to the newest",
+    "items": [
+      "Updating no longer takes several rounds when a few versions came out in a row: before it installs, the app looks once more and gets the newest version first.",
+      "The app also looks for updates every 10 minutes instead of every 30."
+    ]
+  },
+  {
     "id": "2026-12-06m",
     "title": "Finished quests leave your raid plan",
     "items": [

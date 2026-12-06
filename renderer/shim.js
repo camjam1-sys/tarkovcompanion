@@ -83,8 +83,11 @@
   }
   /* updates: when a new version has downloaded, offer a restart next to the version */
   if (N && N.onUpdate) {
-    const show = (d) => { if (!d || d.state !== 'ready') return; const put = () => { const slot = document.querySelector('.me'); if (!slot) return setTimeout(put, 500);
-      let b = document.getElementById('tsbUpd'); if (!b) { b = document.createElement('button'); b.id = 'tsbUpd'; b.type = 'button'; b.className = 'btn sm pri'; b.onclick = () => N.updateInstall(); const v = document.getElementById('tsbVer'); slot.insertBefore(b, v || null); }
+    const show = (d) => {
+      // installing found an even newer version: the button says so while that one downloads, then the app restarts
+      if (d && d.state === 'downloading') { const b0 = document.getElementById('tsbUpd'); if (b0) { b0.disabled = true; b0.textContent = 'Getting v' + String(d.version || '').replace(/[^\w.-]/g, '') + '…'; b0.title = 'A newer version came out: downloading it first, then the app restarts.'; } return; }
+      if (!d || d.state !== 'ready') return; const put = () => { const slot = document.querySelector('.me'); if (!slot) return setTimeout(put, 500);
+      let b = document.getElementById('tsbUpd'); if (!b) { b = document.createElement('button'); b.id = 'tsbUpd'; b.type = 'button'; b.className = 'btn sm pri'; b.onclick = () => { b.disabled = true; b.textContent = 'Checking for a newer version…'; N.updateInstall(); }; const v = document.getElementById('tsbVer'); slot.insertBefore(b, v || null); }
       b.textContent = 'Update to v' + String(d.version || '').replace(/[^\w.-]/g, '') + ': restart'; b.title = 'The new version has downloaded. Restart the app to install it.'; }; put(); };
     N.onUpdate(show); if (N.updateGet) N.updateGet().then(show).catch(() => {});
   }
