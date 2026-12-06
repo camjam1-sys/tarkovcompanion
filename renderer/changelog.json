@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06v",
+    "title": "Desktop shortcut: your choice",
+    "items": [
+      "A fresh install asks whether to add a desktop shortcut. Updates don't ask and leave your shortcut as it is.",
+      "For someone not in a squad yet, the Squad tab's button says Join a squad."
+    ]
+  },
+  {
     "id": "2026-12-06u",
     "title": "Stash helper works offline from the start",
     "items": [

@@ -46,7 +46,8 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": false,
+      "include": "build/installer.nsh",
       "shortcutName": "Tarkov Buddi App"
     },
     "publish": [
