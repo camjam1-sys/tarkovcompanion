@@ -157,14 +157,21 @@
     overrides: { every: 60000, async load() {
       return fail(await sb.from('overrides').select('quest_id,markers,cameras')).map((r) => ({ id: r.quest_id, data: { ...(r.markers != null ? { mk: r.markers } : {}), ...(r.cameras != null ? { cam: r.cameras } : {}) } }));
     } },
+    // markers a squadmate dropped on the map for the squad (the squad being shown), from the last 6 hours
+    pings: { every: 5000, async load() {
+      const q = await squads(); if (q.off || !q.active) return [];
+      const r = await sb.from('pings').select('id,map,x,z,y,fl,label,created_by,created_at').eq('squad_id', q.active).gt('created_at', new Date(Date.now() - 6 * 3600e3).toISOString()).order('created_at', { ascending: false }).limit(200);
+      if (r.error) return [];
+      return r.data.map((p) => ({ id: p.id, data: { map: p.map, x: +p.x, z: +p.z, y: p.y == null ? null : +p.y, fl: p.fl || '', label: p.label || '', by: p.created_by, at: ts(p.created_at) } }));
+    } },
     pins: { every: 20000, async load() {
       return fail(await sb.from('notes').select('id,map,x,y,text,created_by,created_at')).map((r) => ({ id: r.id, data: { map: r.map, x: r.x, y: r.y, note: r.text, by: r.created_by || '', at: ts(r.created_at) } }));
     } },
     positions: { every: 4000, async load() {
-      const r = await sb.from('positions').select('user_id,map,x,y,z,fx,fz,name,updated_at');
+      const r = await sb.from('positions').select('user_id,map,x,y,z,fx,fz,name,updated_at,seen_by');
       if (r.error) { posMissing = true; return local.myPos && me ? [{ id: me, data: local.myPos }] : []; } // server not updated yet: keep your own dot
       posMissing = false;const only = await inActive();
-      return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at) } }));
+      return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at), seenBy: p.seen_by || '' } }));
     } },
     exlists: { every: 8000, async load() {
       const r = await sb.from('extract_lists').select('user_id,map,raid,exits,transits,name,updated_at');
@@ -240,13 +247,21 @@
       case 'overrides':
         fail(await sb.from('overrides').upsert({ quest_id: id, markers: d.mk != null ? +d.mk : null, cameras: d.cam != null ? +d.cam : null, updated_by: me, updated_at: now }));
         break;
+      case 'pings': {
+        if (op === 'delete') { fail(await sb.from('pings').delete().eq('id', id).eq('created_by', me)); break; }
+        const q = await squads(); if (q.off || !q.active) throw Object.assign(new Error('no squad'), { code: 'join a squad first' });
+        fail(await sb.from('pings').insert({ squad_id: q.active, map: String(d.map || '').slice(0, 40), x: +d.x || 0, z: +d.z || 0, y: d.y == null ? null : +d.y, fl: String(d.fl || '').slice(0, 40), label: String(d.label || '').slice(0, 60), created_by: me }));
+        break;
+      }
       case 'pins':
         if (op === 'delete') fail(await sb.from('notes').delete().eq('id', id));
         else fail(await sb.from('notes').insert({ map: d.map, x: +d.x, y: +d.y, text: String(d.note || 'Note').slice(0, 120), created_by: me }));
         break;
       case 'positions': {
+        // a squadmate you're spectating after you died: their position comes from your screenshot
+        if (id !== me && d.spectated) { const r = await sb.rpc('set_spectated_position', { p_user: id, p_map: d.map || '', p_x: +d.x || 0, p_y: +d.y || 0, p_z: +d.z || 0, p_fx: +d.fx || 0, p_fz: +d.fz || 0 }); if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code || 'error' }); refresh(c); break; }
         if (id !== me) throw Object.assign(new Error('not yours'), { code: 'permission_denied' });
-        const r = await sb.from('positions').upsert({ user_id: me, map: d.map || '', x: +d.x || 0, y: +d.y || 0, z: +d.z || 0, fx: +d.fx || 0, fz: +d.fz || 0, name: String(d.name || '').slice(0, 40), updated_at: new Date(+d.at || 0).toISOString() });
+        const r = await sb.from('positions').upsert({ user_id: me, map: d.map || '', x: +d.x || 0, y: +d.y || 0, z: +d.z || 0, fx: +d.fx || 0, fz: +d.fz || 0, name: String(d.name || '').slice(0, 40), updated_at: new Date(+d.at || 0).toISOString(), seen_by: null });
         if (r.error) {
           if (!posMissing) throw Object.assign(new Error(r.error.message), { code: r.error.code || 'error' });
           local.myPos = { map: d.map || '', x: +d.x || 0, y: +d.y || 0, z: +d.z || 0, fx: +d.fx || 0, fz: +d.fz || 0, name: String(d.name || ''), at: +d.at || 0 };

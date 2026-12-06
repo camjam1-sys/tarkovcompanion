@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-06zb",
+    "title": "Compass, squad markers, spectating and Reserve chess pieces",
+    "items": [
+      "Every map has a compass in the corner pointing north.",
+      "Drop a marker: click the map, add an optional note, and your squad sees it for 6 hours. Remove your own with ×.",
+      "Spectating a squadmate after you die: press Print Screen and their marker moves to where they are (their name is read from the bottom left). A player who isn't in the app gets a squad marker with their name. Keep your name in the app the same as your in-game name.",
+      "Reserve has a Chess pieces layer marking the White King, White Queen, White Rook, both Bishops, both Knights and both Pawns.",
+      "Position tracking only zooms in when the map has another floor for where you are."
+    ]
+  },
+  {
     "id": "2026-12-06za",
     "title": "Squad money; tidier map edges",
     "items": [

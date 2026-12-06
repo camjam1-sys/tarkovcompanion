@@ -31,6 +31,11 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Finished quests leave the raid plan by themselves; a planned quest's map marker also has **Remove from plan**.
 - Quest cards say **Unmarked** or **Partly marked** when the map doesn't show all of a quest's spots yet.
 - Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
+- **Compass** in the corner of every map, pointing north.
+- **Squad markers:** press **Drop a marker**, click the map and add a note (Loot, Danger, Meet here…). Your squad sees it for 6 hours; remove your own with ×.
+- **Spectating:** after you die in a squad, press Print Screen while watching a squadmate and their marker moves to where they are (the app reads their name, bottom left). Someone not in the app gets a squad marker with their name. Your name in the app should match your in-game name.
+- Tracking your position only zooms in where the map has another floor for that spot.
+- **Reserve chess pieces:** a toggleable layer marking the buildings named after chess pieces (king, queen, rook, and the white and black bishops, knights and pawns).
 - **Death markers:** press Print Screen as the screen fades when you die. If you weren't near an extract, the spot gets a red ✕ after the raid (with Undo; yours only, on this computer).
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)

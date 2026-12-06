@@ -215,6 +215,19 @@ async function readMoney(img) {
   }
   return null;
 }
+/* Spectating a squadmate after you died: the screen gets white corner brackets and their name sits bottom left next to
+   their portrait. A cheap pixel check for the brackets first, then read only the name. */
+function readSpectate(img) {
+  const { width: W, height: H } = img.getSize(), k = H / 1080, x0 = Math.max(0, Math.round((W - (16 / 9) * H) / 2));
+  const bmp = img.toBitmap(), px = (x, y) => { const i = (Math.round(y) * W + Math.round(x)) * 4; return 0.114 * bmp[i] + 0.587 * bmp[i + 1] + 0.299 * bmp[i + 2]; };
+  const lineH = (ya, yb, xa, xb) => { for (let y = ya; y <= yb; y++) { let n = 0, t = 0; for (let x = xa; x <= xb; x += 2) { t++; if (px(x, y) > 185) n++; } if (n / t > 0.8) return true; } return false; };
+  const lineV = (xa, xb, ya, yb) => { for (let x = xa; x <= xb; x++) { let n = 0, t = 0; for (let y = ya; y <= yb; y += 2) { t++; if (px(x, y) > 185) n++; } if (n / t > 0.8) return true; } return false; };
+  const X = (v) => Math.round(x0 + v * k), Y = (v) => Math.min(H - 1, Math.round(v * k));
+  // bottom-left bracket: a line along the bottom and one up the left side
+  if (!lineH(Y(1010), Y(1024), X(75), X(300))) return null;
+  if (!lineV(X(56), X(68), Y(780), Y(1005))) return null;
+  return { box: { x: X(126), y: Y(962), width: Math.round(330 * k), height: Math.round(42 * k) }, k };
+}
 function grayPng(crop, f, th) { // th: keep pixels brighter than th as black text; no th: inverted grey
   const s = crop.getSize();
   const big = crop.resize({ width: Math.round(s.width * f), height: Math.round(s.height * f), quality: 'best' });
@@ -936,6 +949,17 @@ function setup(boardGetter) {
     else if (src) img = nativeImage.createFromBuffer(Buffer.from(src));
     if (!img || img.isEmpty()) return null;
     return readExtracts(img);
+  });
+  ipcMain.handle('shot:spectate', async (_e, src) => {
+    if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
+    const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
+    if (!img || img.isEmpty()) return null;
+    const g = readSpectate(img); if (!g) return null;
+    try {
+      const lw = await lineReader();
+      for (const th of [150, 115]) { const t = ((await lw.recognize(grayPng(img.crop(g.box), 3 / g.k, th), {}, { text: true })).data.text || '').replace(/[\r\n]+/g, ' ').trim(); if (/[A-Za-z0-9]{3,}/.test(t)) return { name: t }; }
+    } catch (e) { ocrErr(e); }
+    return { name: '' };
   });
   ipcMain.handle('shot:menu', async (_e, src, opts) => {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
