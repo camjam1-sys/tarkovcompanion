@@ -622,7 +622,7 @@ const FLOORS={
   'customs':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'dorms-2f',n:'Dorms 2nd floor',s:'2F',only:true,box:[[167,127],[242,187]]},{k:'dorms-3f',n:'Dorms 3rd floor',s:'3F',only:true,box:[[167,127],[242,187]]}],
   // heights from Tarkov.dev's interactive map layers
   'ground-zero':[{k:'garage',n:'Underground',s:'B',only:true},{k:'',n:'Ground',s:'1F',h:[-1e9,28]},{k:'2f',n:'2nd floor',s:'2F',h:[28,32.3]},{k:'3f',n:'3rd floor',s:'3F',h:[32.3,1e9]}],
-  'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'resort-1f',n:'Resort ground floor',s:'1F',only:true,box:[[-364,-166],[-141,-72]]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-364,-166],[-141,-72]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-364,-166],[-141,-72]]}],
+  'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-364,-166],[-141,-72]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-364,-166],[-141,-72]]}],
   'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
 window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
 const floorsOf=map=>FLOORS[slug(map)]||null;
@@ -723,7 +723,7 @@ function imgOf(key){const u=S.imgs[key];if(u&&u.url&&/^https:\/\//.test(u.url))r
 function mapSrc(map,k){const s=slug(map);if(k===undefined)k=curFloor(map);if(k&&!placedOver(map,k)&&!(S.fp&&S.fp.k===k&&S.fp.map===map&&S.fp.w>0)){const f=imgOf(imgKey(map,k));if(f)return f}
   const u=imgOf(s)||(BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:'');return u&&S.imgBust&&!/^https:/.test(u)?u+(u.includes('?')?'&':'?')+'v='+S.imgBust:u}
 /* floor pictures shipped with the app (building floors cropped from Tarkov.dev's map): used once placed in Map Setup */
-const BUILTIN_FLOORS=new Set(['customs-fl-dorms-2f','customs-fl-dorms-3f','shoreline-fl-2f','shoreline-fl-3f','shoreline-fl-underground','shoreline-fl-resort-1f','ground-zero-fl-2f','ground-zero-fl-3f','ground-zero-fl-garage']);
+const BUILTIN_FLOORS=new Set(['customs-fl-dorms-2f','customs-fl-dorms-3f','shoreline-fl-2f','shoreline-fl-3f','shoreline-fl-underground','ground-zero-fl-2f','ground-zero-fl-3f','ground-zero-fl-garage']);
 const floorUrl=(map,k)=>{const key=imgKey(map,k);return imgOf(key)||(BUILTIN_FLOORS.has(key)?`maps/floors/${key}.png`:'')};
 const hasFloorImg=(map,k)=>!k||!!floorUrl(map,k);
 // a floor you can switch to outside Map Setup: its own uploaded picture, or a shipped one that has been placed
@@ -932,7 +932,7 @@ function vMaps(setup=false){
   const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
   const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image: the same canvas as the main picture, or just the building (then place it here).</span>`:''}</div>`:''}${setup&&fk?fpBar(map,fk):''}</div>${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg"${floorOver(map,fk,setup)?' class="dimmed"':''} src="${src}" alt="${esc(map)} map" draggable="false">${floorOver(map,fk,setup)}${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
-    <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${imgOf(imgKey(map))?`<button class="btn ghost" data-act="imgdel" title="Delete the uploaded picture for ${esc(curFloor(map)?((floorsOf(map)||[]).find(x=>x.k===curFloor(map))||{}).n||'this floor':map)}: the one before it (or the built-in one) comes back">Remove this picture</button>`:''}`:''}${setup&&S.assets&&src?'<button class="btn" data-act="lmedit" aria-pressed="'+!!S.lmEdit+'" title="Shows every key and boss spot: drag one that is off to where it really is">'+(S.lmEdit?'Done moving markers':'Move keys &amp; bosses')+'</button><button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
+    <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn" title="A saved Tarkov.dev map page (.html) holds every floor: make all of ${esc(map)}'s floor pictures from it at once">All floors from a page<input type="file" id="mapupall" accept=".html,.htm,.svg" hidden></label><label class="btn">Replace map image<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${imgOf(imgKey(map))?`<button class="btn ghost" data-act="imgdel" title="Delete the uploaded picture for ${esc(curFloor(map)?((floorsOf(map)||[]).find(x=>x.k===curFloor(map))||{}).n||'this floor':map)}: the one before it (or the built-in one) comes back">Remove this picture</button>`:''}`:''}${setup&&S.assets&&src?'<button class="btn" data-act="lmedit" aria-pressed="'+!!S.lmEdit+'" title="Shows every key and boss spot: drag one that is off to where it really is">'+(S.lmEdit?'Done moving markers':'Move keys &amp; bosses')+'</button><button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}${setup?allFloorsHTML(map):''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
     :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
@@ -1272,6 +1272,8 @@ main.addEventListener('input',e=>{if(e.target.id==='q'){S.f.q=e.target.value;S.f
 main.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ftrader'){S.f.trader=t.value;render()}else if(t.id==='fmap'){S.f.map=t.value;render()}else if(t.id==='fk'){S.f.kappa=t.checked;render()}
   else if(t.id==='fileIn'&&t.files.length){importText(await Promise.all([...t.files].map(f=>f.text())));t.value=''}
+  else if(t.id==='mapupall'&&t.files[0]&&S.assets){const f=t.files[0];t.value='';S.upMsg=`Reading the floors in ${f.name}…`;render();
+    try{await pageFloors(f,S.mapv.map);S.upMsg=''}catch(err){S.upMsg=`${f.name}: ${String(err&&err.message||err).slice(0,200)}.`}render()}
   else if(t.id==='mapup'&&t.files[0]&&S.assets){let f=t.files[0],how='',crop=null;const map=S.mapv.map;t.value='';const k0=curFloor(map),f0=k0&&(floorsOf(map)||[]).find(x=>x.k===k0);
     if(/\.(html?|svg)$/i.test(f.name)||/text\/html|svg/.test(f.type)){S.upMsg=`Reading the map out of ${f.name}…`;render();let r;
       try{r=await pageToMap(f)}catch(err){S.upMsg=`${f.name}: ${String(err&&err.message||err).slice(0,200)}.`;render();return}
@@ -1925,8 +1927,45 @@ document.addEventListener('click',e=>{if(view()!=='buildings'||!S.cb||S.cb.map!=
    styles it needs) and drawn as a sharp picture; a page whose map is made of tiles (Tarkov.dev's tiled maps) gets
    its tiles, saved in the page's "_files" folder, put back together. The result is uploaded like any picture. */
 const MAPPIX=4096;
+/* All floors from one saved page: Tarkov.dev's SVG map holds every floor as a layer. Each layer is matched to one of
+   the app's floors (by its number or name), shown for a check, then drawn, cropped, uploaded and placed one by one. */
+function svgLayersOf(doc){const svgs=[...doc.querySelectorAll('svg')].filter(x=>!x.parentElement||!x.parentElement.closest('svg'));
+  let best=null,size=0;svgs.forEach(x=>{const n=x.querySelectorAll('path,polygon,rect,polyline,use').length;if(n>size){size=n;best=x}});if(!best||size<50)return null;
+  const inner=[...best.children].find(c=>c.nodeName.toLowerCase()==='svg'&&c.querySelectorAll('path,polygon,rect').length>=size*.9)||best;
+  if(!inner.querySelector('style')){const css=[...doc.querySelectorAll('style')].map(x=>x.textContent).join('\n');if(css.trim()){const st=doc.createElementNS('http://www.w3.org/2000/svg','style');st.textContent=css;inner.insertBefore(st,inner.firstChild)}}
+  const layers=[...inner.querySelectorAll('g')].filter(g=>/\b(base|overlay)-layer\b/.test(g.getAttribute('class')||''));
+  return {inner,layers:layers.map((g,i)=>({i,id:g.id||'layer'+i,name:(g.id||'Layer '+(i+1)).replace(/_/g,' '),base:/\bbase-layer\b/.test(g.getAttribute('class')||'')}))}}
+function guessFloor(map,L){const fl=floorsOf(map)||[],n=L.name.toLowerCase();
+  const under=/under|basement|tunnel|garage|bunker|technical|lower/.test(n);
+  if(!under&&/^ground( level)?$|main level|surface/.test(n))return '';
+  const num=/second|2nd/.test(n)?'2F':/third|3rd/.test(n)?'3F':/fourth|4th/.test(n)?'4F':/first|1st/.test(n)?'1F':'';
+  const pick=fl.filter(f=>f.k&&(under?f.s==='B':num?f.s===num:false));
+  if(pick.length)return pick[0].k;
+  const byName=fl.find(f=>f.k&&f.n.toLowerCase().includes(n.replace(/ (level|floor)$/,'')));return byName?byName.k:null}
+async function pageFloors(f,map){const doc=new DOMParser().parseFromString(await f.text(),/\.svg$/i.test(f.name)?'image/svg+xml':'text/html');
+  const P=svgLayersOf(doc);if(!P||P.layers.length<2)throw new Error("that page has no SVG map with floors (tiled maps keep one floor per page: upload those one at a time)");
+  S.allfl={map,name:f.name,inner:P.inner,rows:P.layers.map(L=>{const k=guessFloor(map,L);return {...L,k:k==null?'skip':k,on:k!=null&&(k!==''||!imgOf(slug(map)))}})};render()}
+function allFloorsHTML(map){const A=S.allfl;if(!A||A.map!==map)return '';const fl=floorsOf(map)||[{k:'',n:'Main map'}];
+  const opt=(r)=>`<select data-afk="${r.i}"><option value="skip"${r.k==='skip'?' selected':''}>Don't use</option>${fl.map(f=>`<option value="${esc(f.k)}"${r.k===f.k?' selected':''}>${esc(f.k?f.n:'Main map (whole picture)')}</option>`).join('')}</select>`;
+  return `<div class="cbfl" style="margin:8px 0;flex-basis:100%"><h4>Floors in ${esc(A.name)}</h4><p class="muted" style="font-size:12px">Each layer of the page's map, matched to one of ${esc(map)}'s floors. Floors are cropped to what's drawn on them and placed over the main picture (if it came from the same map file). The main map is only replaced if you tick it.</p>
+    <table class="cbft"><thead><tr><th></th><th>Layer in the page</th><th>Use as</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td><input type="checkbox" data-afon="${r.i}"${r.on&&r.k!=='skip'?' checked':''}></td><td>${esc(r.name)}${r.base?' <span class="muted">(ground)</span>':''}</td><td>${opt(r)}</td></tr>`).join('')}</tbody></table>
+    <div class="bar" style="margin-top:6px"><button class="btn sm pri" data-act="afgo"${A.busy?' disabled':''}>${A.busy?'Working…':'Make these floors'}</button><button class="btn sm ghost" data-act="afx"${A.busy?' disabled':''}>Cancel</button></div>${A.msg?`<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(A.msg)}</p>`:''}</div>`}
+async function uploadPicture(map,k,file){const key=imgKey(map,k),r=await S.assets.upload(file);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()})}
+async function makeFloors(){const A=S.allfl;if(!A||A.busy)return;const map=A.map,todo=A.rows.filter(r=>r.on&&r.k!=='skip');if(!todo.length){A.msg='Tick at least one layer.';render();return}
+  const dup=todo.map(r=>r.k).find((k,i,a)=>a.indexOf(k)!==i);if(dup!=null){A.msg=`Two layers are set to the same floor (${dup||'main map'}): pick one.`;render();return}
+  A.busy=true;const done=[];let mainA=0;
+  // the main map first, so the floors can be placed over the new one
+  for(const r of todo.sort((a,b)=>(a.k===''?0:1)-(b.k===''?0:1))){const fname=(fl=>fl?fl.n:'main map')((floorsOf(map)||[]).find(f=>f.k===r.k&&r.k));A.msg=`Making ${fname} from ${r.name}…`;render();
+    try{const svg=A.inner.cloneNode(true),gs=[...svg.querySelectorAll('g')].filter(g=>/\b(base|overlay)-layer\b/.test(g.getAttribute('class')||''));
+      gs.forEach((g,i)=>{const keep=r.k===''?/\bbase-layer\b/.test(g.getAttribute('class')||''):i===r.i;if(!keep)g.remove();else g.setAttribute('class',(g.getAttribute('class')||'').replace(/\bhidden-layer\b/,''))});
+      const out=await svgToPng(new XMLSerializer().serializeToString(svg),A.name.replace(/\.[^.]+$/,'')+'-'+(r.k||'main'),{crop:r.k!==''});
+      await uploadPicture(map,r.k,out.file);if(r.k==='')mainA=out.crop?0:(A.inner.viewBox&&A.inner.viewBox.baseVal&&A.inner.viewBox.baseVal.height?A.inner.viewBox.baseVal.width/A.inner.viewBox.baseVal.height:0);let note=fname;if(r.k&&out.crop)note+=': '+(await placeCropped(map,r.k,out.crop,mainA)).replace(/\.$/,'').toLowerCase();done.push(note)}
+    catch(err){done.push(`${fname}: failed (${String(err&&err.message||err).slice(0,80)})`)}}
+  S.allfl=null;S.upMsg=`From ${A.name}: ${done.join(' · ')}.`;render()}
+document.addEventListener('change',e=>{const t=e.target,A=S.allfl;if(!A)return;if(t.dataset.afk!=null){const r=A.rows[+t.dataset.afk];if(r){r.k=t.value;r.on=t.value!=='skip'}render()}else if(t.dataset.afon!=null){const r=A.rows[+t.dataset.afon];if(r)r.on=t.checked}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="afgo"],[data-act="afx"]');if(!b)return;if(b.dataset.act==='afx'){S.allfl=null;render()}else makeFloors()});
 /* a floor cropped out of the same SVG map as the main picture: its place over the main picture is known exactly */
-async function placeCropped(map,k,c){let a=0;try{const im=await loadImg(mapSrc(map,''));a=im.naturalWidth/im.naturalHeight}catch(e){}
+async function placeCropped(map,k,c,known){let a=known||0;if(!a)try{const im=await loadImg(mapSrc(map,''));a=im.naturalWidth/im.naturalHeight}catch(e){}
   if(!a||Math.abs(a/(c.W/c.H)-1)>0.01)return 'Place it over the map with "Place picture / set heights" (the main picture isn\'t from the same map file, so its place can\'t be worked out).';
   const s=slug(map),id='fp-'+k,key=calKey(s,id),cur=placeOf(map,k),pts=[{x:+((c.x+c.w/2)/c.W).toFixed(5),y:+((c.y+c.h/2)/c.H).toFixed(5),r:+(c.w/c.W).toFixed(5)},{x:0,y:cur&&isFinite(cur.op)?+cur.op:1},...(cur&&cur.h?[{x:cur.h[0],y:cur.h[1]}]:[])];
   const doc={map:s,obj:'cal-'+id,task:'calibration',x:pts[0].x,y:pts[0].y,r:pts[0].r,pts,by:S.meId||'',at:Date.now()};S.markBy[key]=doc;S.marks=S.marks.filter(m=>m.id!==key).concat([{id:key,...doc}]);

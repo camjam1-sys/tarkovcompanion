@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06s",
+    "title": "Admin: every floor from one saved page",
+    "items": [
+      "Map Setup's All floors from a page button reads every floor layer in a saved Tarkov.dev map page, matches each to one of the map's floors (you can change it), then makes, crops, uploads and places them all in one go. The main map is only replaced if you tick it.",
+      "Shoreline's Resort ground floor is gone: the main map already shows it."
+    ]
+  },
+  {
     "id": "2026-12-06r",
     "title": "Admin: remove an uploaded map picture",
     "items": [
