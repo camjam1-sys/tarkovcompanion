@@ -1406,7 +1406,7 @@ async function logFolders(){return (await D.api.fs.readdir(D.logDir)).filter(e=>
 async function tickLogs(){
   if(!D.logDir||!D.sync.logs)return;const fl=await logFolders();const cur=fl[fl.length-1];if(!cur)return;const dir=D.logDir+'/'+cur;
   for(const f of await D.api.fs.readdir(dir)){if(!f.isFile)continue;const isN=/notifications/i.test(f.name),isA=/application/i.test(f.name),isB=/backend_\d/i.test(f.name);if(!isN&&!isA&&!isB)continue;
-    if(isA&&Date.now()-D.appAt<15000)continue;if(isB&&Date.now()-(D.beAt||0)<(D.inRaid?5000:30000))continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;D.logSize[p]=st.size;
+    if(isA&&Date.now()-D.appAt<15000)continue;if(isB&&Date.now()-(D.beAt||0)<30000)continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;D.logSize[p]=st.size;
     let text;try{text=await D.api.fs.readFile(p,'utf8')}catch(e){continue}
     if(isN)applyQuests(questsFromLog(text));
     else if(isB){D.beAt=Date.now();// which server the game talks to: gw-pve… is PvE (the 1.3 logs no longer say RaidMode)
@@ -2200,7 +2200,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     if(!it){S.note='No item matches "'+el.value+'".';render();return}c.items=c.items||{};c.items[it.id]=(c.items[it.id]||0)+1;S.note=`Added ${it.n} to ${c.tag}.`}
   else if(a==='cnew'){const t=String(($('#cnewtag')||{}).value||'').trim(),nm=String(($('#cnewname')||{}).value||'').trim();if(!t)return;if(C.some(x=>x.tag.toLowerCase()===t.toLowerCase())){S.note=t+' is already there.';render();return}C.push({tag:t,title:nm,at:0,items:{}})}
   saveContainers(C);render()});
-document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;if(SB.sub!=='items'&&IT.q.trim()){SB.sub='items';LS.set('tsb-sbsub','items')}render();const q=document.getElementById('itemQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ckind'))return;const C=containers(),c=C.find(x=>x.tag===t.dataset.tag);if(c){c.kind=t.value;saveContainers(C);render()}});
 /* a quest just completed that took items you stored: offer to take them out (one tap) */
 let doneSeen=null;
@@ -2273,10 +2273,22 @@ const KEEPCOL={q:'#7fa63b',h:'#a77be0'};
 function keepFor(j){const q=(j.lines||[]).some(l=>l.k==='Quest'),h=(j.lines||[]).some(l=>l.k==='Hideout');return q&&h?'qh':h?'h':'q'}
 function vStash(){
   if(!N2||!N2.stashScanShot)return '<section class="step"><h3>Stash <span class="beta">BETA</span></h3><p>The stash organiser is part of the desktop app.</p></section>';
-  const sub=SB.sub==='containers'?'containers':'sort',nC=containers().length;
-  const head=`<div class="bar stashtabs"><div class="seg" role="group" aria-label="Stash pages"><button data-act="sbsub" data-v="sort" aria-pressed="${sub==='sort'}">Sort stash</button><button data-act="sbsub" data-v="containers" aria-pressed="${sub==='containers'}">Containers${nC?' ('+nC+')':''}</button></div>
+  const sub=['containers','items'].includes(SB.sub)?SB.sub:'sort',nC=containers().length;
+  const head=`<div class="bar stashtabs"><div class="seg" role="group" aria-label="Stash pages"><button data-act="sbsub" data-v="sort" aria-pressed="${sub==='sort'}">Sort stash</button><button data-act="sbsub" data-v="containers" aria-pressed="${sub==='containers'}">Containers${nC?' ('+nC+')':''}</button><button data-act="sbsub" data-v="items" aria-pressed="${sub==='items'}">Item details</button></div>
     <div class="isearch"><input id="itemQ" type="search" placeholder="Look up an item…" value="${esc(IT.q||'')}" aria-label="Look up an item" autocomplete="off"></div></div>`;
-  return head+itemLookup()+(sub==='containers'?vContainers():vStashSort())}
+  return head+(sub==='items'?vItemDetails():sub==='containers'?vContainers():vStashSort())}
+/* Item details: the item you looked up, every Alt+Shift+I lookup, and what the last stash overlay read */
+function vItemDetails(){if(!ST.data)return `<p class="sum">${esc(ST.err||'Loading prices from Tarkov.dev…')}</p>`;
+  const L=LS.get('tsb-itemlog')||[],O=LS.get('tsb-overlaylast');
+  const empty=!L.length&&!(O&&O.items&&O.items.length)&&!(IT.open&&IT.sel)&&!(IT.q||'').trim();
+  return itemLookup()+(empty?`<section class="step"><h3>Item details</h3><p class="sum">Nothing looked up yet. In game, hover an item and press <b>${esc(ST.hotkey||'Alt+Shift+I')}</b>, or press <b>Alt+Shift+O</b> with your stash open, and the items show up here. You can also search above.</p></section>`:'')+overlayLog()}
+/* what the last stash overlay found, grouped by item, most valuable first */
+function overlayLog(){const O=LS.get('tsb-overlaylast');if(!O||!O.items||!O.items.length||!ST.data)return '';const byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
+  const rows=O.items.map(x=>({...x,i:byId.get(x.id)})).filter(x=>x.i).sort((a,b)=>b.v*b.n-a.v*a.n),tot=rows.reduce((s,x)=>s+(x.keep?0:x.v*x.n),0),open=!!S.ovOpen;
+  return `<details class="ilog" open><summary>Last stash overlay · ${rows.reduce((s,x)=>s+x.n,0)} items · ${rub(tot)} to sell · ${esc(when(O.at))}</summary><table class="ilogt"><tbody>${rows.slice(0,open?400:8).map(x=>{const sl=Math.max(1,x.i.w*x.i.h);
+    return `<tr data-act="itemsel" data-id="${esc(x.i.id)}"><td><span class="ldot" style="background:${esc(x.col||'#6b6f5d')}"></span></td><td>${esc(x.i.n)}${x.n>1?` <span class="muted">×${x.n}</span>`:''}</td><td class="num">${x.keep?'keep':x.v?rub(x.v*x.n):'—'}</td><td class="num muted">${!x.keep&&x.v?rub(x.v/sl)+'/slot':''}</td><td class="muted">${esc(x.by||'')}</td></tr>`}).join('')}</tbody></table>
+   <div class="bar" style="margin-top:6px"><button class="btn sm" data-act="ovmore">${open?'Show fewer':'Show all'}</button></div></details>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="ovmore"]')){e.preventDefault();S.ovOpen=!S.ovOpen;render()}});
 /* the item lookup that used to be its own tab: search by name, or press the item hotkey in game */
 function itemLookup(){if(!ST.data)return '';const q=StashMatch.norm(IT.q||'');let res='';
   if(q.length>=2){const it=ST.data.items.filter(i=>StashMatch.norm(i.n).includes(q)||StashMatch.norm(i.s).includes(q)).sort((a,b)=>(StashMatch.norm(a.s)===q?-1:0)-(StashMatch.norm(b.s)===q?-1:0)||a.n.length-b.n.length).slice(0,10);
@@ -2284,8 +2296,8 @@ function itemLookup(){if(!ST.data)return '';const q=StashMatch.norm(IT.q||'');le
   return res+(IT.open&&IT.sel?`<div class="itemcard">${vItem(true)}<p style="margin-top:6px"><button class="btn sm" data-act="itemclose">Close item</button></p></div>`:'')+lookupLog()}
 /* every item checked with the hotkey, newest first */
 function lookupLog(){const L=LS.get('tsb-itemlog')||[];if(!L.length||!ST.data)return '';const byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
-  const open=!!S.logOpen,rows=L.slice(0,open?100:6);
-  return `<details class="ilog"${open?' open':''}><summary>Lookup log · ${L.length} item${L.length===1?'':'s'} checked</summary><table class="ilogt"><tbody>${rows.map(x=>{const i=byId.get(x.id);if(!i)return '';const sl=Math.max(1,i.w*i.h);
+  const open=!!S.logOpen,rows=L.slice(0,open?100:10);
+  return `<details class="ilog" open><summary>Lookup log · ${L.length} item${L.length===1?'':'s'} checked</summary><table class="ilogt"><tbody>${rows.map(x=>{const i=byId.get(x.id);if(!i)return '';const sl=Math.max(1,i.w*i.h);
     return `<tr data-act="itemsel" data-id="${esc(i.id)}"><td><span class="ldot" style="background:${esc(x.col||'#6b6f5d')}"></span></td><td>${esc(i.n)}</td><td class="num">${x.v?rub(x.v):'—'}</td><td class="num muted">${x.v?rub(x.v/sl)+'/slot':''}</td><td class="muted">${esc(x.by||'')}</td><td class="muted">${esc(when(x.at))}</td></tr>`}).join('')}</tbody></table>
    <div class="bar" style="margin-top:6px"><button class="btn sm" data-act="ilogmore">${open?'Show fewer':'Show all'}</button><button class="btn sm ghost" data-act="ilogclear">Clear log</button></div></details>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ilogmore"],[data-act="ilogclear"]');if(!b)return;e.preventDefault();if(b.dataset.act==='ilogclear')LS.set('tsb-itemlog',[]);else S.logOpen=!S.logOpen;render()});
@@ -2389,7 +2401,7 @@ if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();con
   if(LS.get('tsb-cardoff')&&cf.state!=='result'){S.note=cf.title+(cf.note?': '+cf.note:'');if(view()!=='stash')location.hash='#stash';else render()}
   // every lookup goes in the log on the Stash page, which opens on the item (a location screenshot still takes you to the map)
   if(p&&p.items[0]){const c=cardFor(p,r),h=LS.get('tsb-itemlog')||[];h.unshift({id:p.items[0].id,at:Date.now(),v:c.best||0,by:c.bestBy||'',col:c.color||''});LS.set('tsb-itemlog',h.slice(0,100));
-    const h2=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h2.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h2.slice(0,20));IT.sel=p.items[0].id;IT.open=true;
+    const h2=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h2.unshift({id:p.items[0].id,at:Date.now()});SB.sub='items';LS.set('tsb-sbsub','items');LS.set('tsb-itemhist',h2.slice(0,20));IT.sel=p.items[0].id;IT.open=true;
     if(view()!=='stash')location.hash='#stash';else render()}});
 if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
@@ -2398,12 +2410,14 @@ var LIVE={on:false,busy:false};
 const kRub=v=>v>=1e6?'₽'+(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?'₽'+Math.round(v/1e3)+'k':'₽'+Math.round(v);
 if(N2&&N2.stashLive){loadStash().then(()=>{if(ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]})}).catch(()=>{})}
 if(N2&&N2.onStashLiveState)N2.onStashLiveState(v=>{LIVE.on=!!v;if(v&&ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]})});
-if(N2&&N2.onStashLive)N2.onStashLive(async r=>{let boxes=[];
+if(N2&&N2.onStashLive)N2.onStashLive(async r=>{let boxes=[];LIVE.last=[];
   try{if(!ST.data)await loadStash();if(ST.idx){const fs=await shotFinds(r),sc=r.sc||1;
     boxes=fs.map(f=>{const c=cardFor({items:[f.item]},r);if(!c||c.state!=='result')return null;const per=c.best?c.best/(c.slots||1):0;
+      (LIVE.last=LIVE.last||[]).push({id:f.item.id,v:c.best||0,col:c.color,by:c.bestBy==='keep'?'keep':c.bestBy||'',keep:c.bestBy==='keep'});
       return {x:Math.round(f.x0/sc),y:Math.round(f.y0/sc),w:Math.round((f.x1-f.x0)/sc),h:Math.round((f.y1-f.y0)/sc),color:c.color,keep:c.bestBy==='keep',label:c.bestBy==='keep'?'KEEP':per?kRub(per):'—'}}).filter(Boolean)}}
   catch(e){boxes=[]}
-  N2.stashLiveBoxes({seq:r.seq,boxes})});
+  N2.stashLiveBoxes({seq:r.seq,boxes});
+  if(LIVE.last&&LIVE.last.length){const g=new Map();LIVE.last.forEach(x=>{const o=g.get(x.id)||{id:x.id,n:0,v:x.v,col:x.col,by:x.by,keep:x.keep};o.n++;g.set(x.id,o)});LS.set('tsb-overlaylast',{at:Date.now(),items:[...g.values()]});if(view()==='stash')render()}});
 document.addEventListener('change',e=>{if(e.target.id!=='cardOffIn')return;LS.set('tsb-cardoff',e.target.checked);if(N2&&N2.stashCardOff)N2.stashCardOff(e.target.checked)});
 if(N2&&N2.stashCardOff&&LS.get('tsb-cardoff'))N2.stashCardOff(true).catch(()=>{});
 function vStashSettings(){
@@ -2470,7 +2484,7 @@ function vItem(embedded){
      <li><span>Can list it from</span><b>level ${minLvl}</b>${lvl<minLvl?' <span class="muted">(you\'re '+lvl+')</span>':''}</li></ul>`}
      <h3 style="margin-top:12px">Traders</h3><ul class="itrade">${traders}</ul></section>
    <section class="step"><h3>Still needed for</h3>${needs.length?`<ul class="ifacts">${needs.map(l=>`<li><span>${esc(l.k)}</span><b>${esc(l.v)}</b></li>`).join('')}</ul>`:'<p class="muted">No quest or hideout upgrade you still have needs it.</p>'}</section></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="itemsel"]');if(b){IT.sel=b.dataset.id;IT.open=true;const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==IT.sel);h.unshift({id:IT.sel,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));render();return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="itemsel"]');if(b){IT.sel=b.dataset.id;IT.open=true;SB.sub='items';LS.set('tsb-sbsub','items');const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==IT.sel);h.unshift({id:IT.sel,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));render();return}
   if(e.target.closest('[data-act="itemclose"]')){IT.open=false;render();return}
   const sb=e.target.closest('[data-act="sbsub"]');if(sb){SB.sub=sb.dataset.v;LS.set('tsb-sbsub',SB.sub);render();return}
   const a=e.target.closest('[data-act="itemammo"]');if(a){AM.cal=a.dataset.cal;AM.sel=a.dataset.id;location.hash='#ammo'}});

@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-06i",
+    "title": "Item details tab",
+    "items": [
+      "The Stash page has a new Item details tab: the item you looked up, the log of every Alt+Shift+I lookup, and everything the last stash overlay read (grouped, most valuable first, with the total to sell). Click any row for its full details.",
+      "A hotkey lookup or a search opens this tab.",
+      "The app checks the game's backend log less often again (every 30 seconds), which keeps it quicker to respond."
+    ]
+  },
+  {
     "id": "2026-12-06h",
     "title": "Stash overlay reads once",
     "items": [
