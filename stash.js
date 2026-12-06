@@ -466,7 +466,7 @@ async function readTraders(img) {
 function popWindows(img, cell) {
   const { width: W, height: H } = img.getSize(), b = img.toBitmap(), runs = [], out = [];
   const at = (x, y) => (y * W + x) * 4;
-  const line = (i) => { const B = b[i], G = b[i + 1], R = b[i + 2]; return (R > 180 && G > 150 && B > 60 && B < 140 && R - B > 90) || (R >= 75 && R <= 105 && G >= 80 && G <= 108 && B >= 84 && B <= 112 && Math.abs(B - R) < 14); };
+  const line = (i) => { const B = b[i], G = b[i + 1], R = b[i + 2]; return (R > 150 && G > 125 && B > 50 && B < 140 && R - B > 70) || (R >= 75 && R <= 105 && G >= 80 && G <= 108 && B >= 84 && B <= 112 && Math.abs(B - R) < 14); };
   const blk = (x, y) => { if (y < 0 || y >= H) return true; const i = at(x, y); return b[i] + b[i + 1] + b[i + 2] < 30; };
   const edge = (x, y) => line(at(x, y)) && (blk(x, y - 1) || blk(x, y + 1));
   for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) {
@@ -476,7 +476,8 @@ function popWindows(img, cell) {
   }
   for (const [y, a, c] of runs) {
     if (out.some((r) => Math.abs(r.y - y) < 4 && Math.abs(r.x - a) < 6)) continue;
-    const bot = runs.filter(([y2, a2, c2]) => y2 - y >= 2 * cell && Math.abs(a2 - a) <= 6 && Math.abs(c2 - c) <= 6);
+    // the bottom line can be broken at one end by an item's text drawn over it: one matching end is enough there
+    const bot = runs.filter(([y2, a2, c2]) => y2 - y >= 2 * cell && ((Math.abs(a2 - a) <= 6 && Math.abs(c2 - c) <= 6) || (Math.abs(c2 - c) <= 6 && a2 > a && a2 - a <= 2.5 * cell) || (Math.abs(a2 - a) <= 6 && c2 < c && c - c2 <= 2.5 * cell)));
     if (!bot.length) continue;
     let red = 0;
     for (let xx = Math.max(0, c - 30); xx < c - 2; xx++) for (let yy = y + 2; yy < Math.min(H, y + 0.45 * cell); yy++) { const i = at(xx, Math.round(yy)), B = b[i], G = b[i + 1], R = b[i + 2]; if (R > 40 && R > 2.5 * G && R > 2.5 * B) red++; }
@@ -506,6 +507,17 @@ function popWindows(img, cell) {
     if (top >= 0) { const y0 = Math.max(0, top - Math.round(4 * cell / 63)); o.height += o.y - y0; o.y = y0; }
   }
   return out.filter((o) => !out.some((p) => p !== o && p.x <= o.x + 2 && p.y <= o.y + 2 && p.x + p.width >= o.x + o.width - 2 && p.y + p.height >= o.y + o.height - 2));
+}
+
+/* where a window's grid rows sit: the horizontal grid lines repeat every cell, so the row offset with the most
+   edge contrast along it is the one */
+function gridPhase(img, w, cell) {
+  const { width: W, height: H } = img.getSize(), b = img.toBitmap(), P = Math.round(cell), sc = new Array(P).fill(0);
+  const g = (x, y) => { const i = (y * W + x) * 4; return 0.114 * b[i] + 0.587 * b[i + 1] + 0.299 * b[i + 2]; };
+  const x0 = Math.round(w.x + 10), x1 = Math.round(Math.min(W - 1, w.x + w.width - 10)), y0 = Math.round(w.y + 22 * cell / 63), y1 = Math.round(Math.min(H - 1, w.y + w.height - 10));
+  if (y1 - y0 < 2 * P || x1 - x0 < 2 * P) return null;
+  for (let y = y0; y < y1; y++) { let s = 0; for (let x = x0; x < x1; x += 2) s += Math.abs(g(x, y) - g(x, y - 1)); sc[y % P] += s; }
+  return sc.indexOf(Math.max(...sc));
 }
 
 /* One read for many label strips: each strip (the top of one grid cell) is enlarged 3x, turned to dark text on white
@@ -556,21 +568,37 @@ async function readStashShotNow(img, shorts) {
     // the title bar: item name on the left, your tag on the right, then the window's own buttons (read without the
     // usual confidence cut: a short tag like "TB1" often comes back with low confidence)
     const box = { x: w.x, y: w.y + 1, width: w.width, height: Math.round(23 * k) };
-    let ws = [];
-    try { const { data } = await P.pick().recognize(prep(img.crop(box), 3 / k, 'a')); ws = wordsOf(data).filter((x) => x && x.text && String(x.text).trim()).map((x) => ({ text: String(x.text).trim(), x0: box.x + x.bbox.x0 / (3 / k), x1: box.x + x.bbox.x1 / (3 / k) })); } catch { /* no title */ }
-    const keep = ws.filter((x) => x.x1 < w.x + w.width - 0.5 * cell && /[a-z0-9]/i.test(x.text) && !/^(TL|TI|T1|X+|\*X)$/i.test(x.text)).sort((a, b) => a.x0 - b.x0);
-    const ti = keep.findIndex((x) => /^TB\d/i.test(x.text.replace(/[^a-z0-9]/gi, '')));
+    const readTitle = async (bx, f, treat) => {
+      try { const { data } = await P.pick().recognize(prep(img.crop(bx), f, treat)); return wordsOf(data).filter((x) => x && x.text && String(x.text).trim()).map((x) => ({ text: String(x.text).trim(), x0: bx.x + x.bbox.x0 / f, x1: bx.x + x.bbox.x1 / f })); } catch { return []; }
+    };
+    // the tag as the reader may see it: T/I/l for T, B/8 for B, I/l/| for 1, O for 0
+    const tagOf = (list) => {
+      const keep = list.filter((x) => x.x1 < w.x + w.width - 0.5 * cell && /[a-z0-9]/i.test(x.text) && !/^(TL|TI|T1|X+|\*X)$/i.test(x.text)).sort((a, b) => a.x0 - b.x0);
+      const txt = keep.filter((x) => x.x0 > w.x + w.width / 3).map((x) => x.text).join(' ').replace(/\s+/g, ' ').trim();
+      const m = /(?:^|[^A-Za-z0-9])[TIl7]\s?[B8]\s?([0-9IlOo|]{1,2})(?![A-Za-z0-9])\W*(.*)$/.exec(' ' + txt);
+      return { keep, m };
+    };
+    let ws = await readTitle(box, 3 / k, 'a'), { keep, m } = tagOf(ws);
+    if (!m) { // a second, closer look at the right half, where the tag sits
+      const bx = { x: Math.round(w.x + w.width / 2), y: box.y, width: Math.round(w.width / 2), height: box.height };
+      const r2 = tagOf(await readTitle(bx, 4 / k, 'b'));
+      if (r2.m) m = r2.m;
+    }
     const left = keep.filter((x) => x.x0 < w.x + w.width / 2 && x.text.replace(/[^a-z0-9]/gi, '').length > 1);
     w.title = left.filter((x) => /[a-z]{3}/i.test(x.text)).map((x) => x.text).join(' ').trim();
-    if (ti >= 0) {
-      const m = /^TB\s*([0-9]+)[a-z|]?\W*(.*)$/i.exec(keep.slice(ti).map((x) => x.text).join(' ').replace(/\s+/g, ' ').trim());
-      if (m) { w.tag = 'TB' + m[1]; w.tagName = m[2].replace(/^[^A-Za-z0-9]+/, '').trim(); }
-    }
+    if (m) { w.tag = 'TB' + m[1].replace(/[Il|]/g, '1').replace(/[Oo]/g, '0'); w.tagName = m[2].replace(/^[^A-Za-z0-9]+/, '').trim(); }
   }));
   // items are read from below each window's title bar (its name and tag aren't items)
   const hdr = Math.round(25 * k);
   // a window's grid sits at a fixed place: item right edges 5px past whole cells from its left edge, item tops 26px below its top
-  const regions = wins.length ? wins.map((w) => ({ ...w, y: w.y + hdr, height: w.height - hdr, gx: w.x + 5 * k, gy: w.y + 26 * k })) : [{ x: 0, y: Math.round(0.07 * H), width: W, height: Math.round(0.89 * H), kind: 'screen' }];
+  const regions = wins.length ? wins.map((w) => {
+    // the grid usually starts right under the title bar; some windows add a search bar first. The grid lines show
+    // where the rows really are: if they disagree with the usual place by more than a few pixels, follow them
+    let gy = w.y + 26 * k, top = w.y + hdr;
+    const ph = gridPhase(img, w, cell);
+    if (ph != null) { const d = (((ph - gy) % cell) + cell) % cell; if (d > 6 * k && d < cell - 6 * k) { gy += d; top = Math.round(gy - 1 * k); } }
+    return { ...w, y: top, height: w.y + w.height - top, gx: w.x + 5 * k, gy };
+  }) : [{ x: 0, y: Math.round(0.07 * H), width: W, height: Math.round(0.89 * H), kind: 'screen' }];
   const strips = [];
   for (const R of regions) for (let y = R.y; y < R.y + R.height; y += 3 * cell) {
     const h = Math.round(Math.min(4 * cell, R.y + R.height - y)); if (h < 8) break;

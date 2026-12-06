@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-05zq",
+    "title": "Stash scans: fixes from your reports",
+    "items": [
+      "Items whose label is missed or misread are now also found by their picture: anything quests or the hideout still need, or that your containers hold, is compared with every unclaimed spot of a container window (SG-C10, NaCl, AESA, M.Cable and others).",
+      "A garbled label (\"eC)\" for LCD, \"MEDI\" for MFD) is checked against items with a close name, and the one whose picture fits is used. Finds whose picture clearly doesn't fit are dropped instead of kept.",
+      "A much better picture match replaces a weak one, so an AESA is no longer split into small wrong items.",
+      "Container windows with a search bar no longer throw the grid off, and a window with an item drawn over its bottom edge is no longer cut short.",
+      "The TB tag is read more reliably (a second, closer look when the first misses it), and a window whose tag still can't be read is recognised by what's in it, so items stored there aren't marked to sell."
+    ]
+  },
+  {
     "id": "2026-12-05zp",
     "title": "Report fix",
     "items": [

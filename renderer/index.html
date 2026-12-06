@@ -1738,11 +1738,19 @@ function patchSig(src,sx,sy,sw,sh,wc,hc,rot){const px=wc*hc>24?4:8,W=wc*px,H=hc*
     const i=(y*W+x)*4;v.push(.299*d[i]+.587*d[i+1]+.114*d[i+2]);col[0]+=d[i];col[1]+=d[i+1];col[2]+=d[i+2];n++}
   const m=v.reduce((a,b)=>a+b,0)/(v.length||1),sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length||1))||1;
   return {g:v.map(x=>(x-m)/sd),c:col.map(x=>x/(n||1))}}
+/* a finer look for the picture-only search: 16 pixels per square, in colour (the coarse one above can't tell two
+   small bright things on a dark square apart) */
+function fineSig(src,sx,sy,sw,sh,wc,hc,rot){const px=16,W=wc*px,H=hc*px,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+  g.imageSmoothingQuality='high';if(rot){g.translate(W,0);g.rotate(Math.PI/2);g.drawImage(src,sx,sy,sw,sh,0,0,H,W)}else g.drawImage(src,sx,sy,sw,sh,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data,v=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(y<px*.3)continue;const i=(y*W+x)*4;v.push(d[i],d[i+1],d[i+2])}
+  const m=[0,0,0];for(let i=0;i<v.length;i++)m[i%3]+=v[i];m.forEach((x,k)=>m[k]=x/(v.length/3));let ss=0;for(let i=0;i<v.length;i++){v[i]-=m[i%3];ss+=v[i]*v[i]}const sd=Math.sqrt(ss/v.length)||1;
+  return v.map(x=>x/sd)}
+const fineScore=(a,b)=>{if(!a||!b||a.length!==b.length)return -1;let t=0;for(let i=0;i<a.length;i++)t+=a[i]*b[i];return t/a.length};
 function sigScore(a,b){if(!a||!b||a.g.length!==b.g.length)return -1;let t=0;for(let i=0;i<a.g.length;i++)t+=a.g[i]*b.g[i];const ncc=t/a.g.length;
   const cd=Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1],a.c[2]-b.c[2])/441;return .75*ncc+.25*(1-cd)}
 async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)return found;
   try{const shot=await loadImg(r.image),cell=r.cell,norm=x=>StashMatch.norm(String(x));
-    const cands=f=>{const same=ST.idx.short.get(norm(f.text))||[];return [...new Map([f.item,...(f.alts||[]),...same].filter(Boolean).map(it=>[it.id,it])).values()].slice(0,6)};
+    const cands=f=>{const same=ST.idx.short.get(norm(f.text))||[];return [...new Map([f.item,...(f.alts||[]),...same,...nearNames(f.text)].filter(Boolean).map(it=>[it.id,it])).values()].slice(0,10)};
     const need=[...new Set(found.flatMap(f=>cands(f).map(it=>it.id)))].filter(id=>!ICONS.has(id));
     if(need.length){const got=await N2.iconsGet(need);await Promise.all(Object.entries(got||{}).map(async([id,url])=>{try{ICONS.set(id,url?await loadImg(url):null)}catch(e){ICONS.set(id,null)}}))}
     const out=[];
@@ -1761,21 +1769,90 @@ async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)
             const sc=sigScore(patchSig(shot,x0,ay,wc*cell,hc*cell,wc,hc,false),patchSig(ic,0,0,ic.naturalWidth,ic.naturalHeight,wc,hc,rot))-(dx?.15:0);
             const o={it,rot,wc,hc,sc,ax:axx};if(!best||sc>best.sc)best=o;if(!dx&&it===f.item&&!!rot===!!f.rotated)cur=o}}}
       if(!best){out.push(f);continue}
+      // no picture of the item read: other names' pictures can't overrule it unless one fits really well
+      if(!ICONS.get(f.item.id)&&best.sc<.8){out.push(f);continue}
       if(best.ax!==f.x1){ax=best.ax;Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y1:ay+best.hc*cell,iconFix:true,moved:true});cur=best}
       f.iconScore=+best.sc.toFixed(2);
       // a label whose item looks nothing like what's there was a misread ("SS" inside other text, "copy" from "CPU"):
-      // drop it and leave the cells for the picture match. Right matches score about .88-.97, wrong ones .4 or less
-      if(best.sc<(norm(f.text).length<=4||f.loose?.35:.22))continue;
+      // drop it and leave the cells for the picture match. Right matches score about .75-.97, wrong ones .6 or less
+      if(best.sc<(norm(f.text).length<=4||f.loose?.65:.5))continue;
       if(!f.sizeGuess&&(best.it!==f.item||!!best.rot!==!!f.rotated)&&(!cur||best.sc>cur.sc+.05)){
         Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y0:ay,y1:ay+best.hc*cell,iconFix:true})}
       out.push(f)}
-    return dedupe(recoverByPicture(out.filter(f=>!(f.loose&&f.iconScore!=null&&f.iconScore<.45)),r,shot),cell)}catch(e){return found}}
+    const kept=recoverByPicture(out.filter(f=>!(f.loose&&f.iconScore!=null&&f.iconScore<.45)),r,shot);
+    let more=kept;try{more=await pictureSearch(kept,r,shot)}catch(e){}
+    return dedupe(more,cell)}catch(e){return found}}
 /* last word on overlapping boxes: keep the one whose picture fits best (then the surer reading, then the bigger box) */
 function dedupe(list,cell){const q=f=>(f.iconScore!=null?f.iconScore:f.byPicture!=null?f.byPicture:.6)+(f.sim||0)*.1;
   const ov=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)),ar=a=>(a.x1-a.x0)*(a.y1-a.y0);
   const sorted=list.slice().sort((a,b)=>q(b)-q(a)||ar(b)-ar(a)),keep=[];
   for(const f of sorted)if(!keep.some(g=>ov(f,g)>.3*Math.min(ar(f),ar(g))))keep.push(f);
   return list.filter(f=>keep.includes(f))}
+/* short names a misread label could stand for: one or two letters off, or a letter lost at either end
+   ("eC)" for LCD, "MEDI" for MFD). Only ever used together with the picture check. */
+function nearNames(text){if(!ST.idx)return [];const t=StashMatch.norm(String(text||''));if(t.length<2)return [];const out=[];
+  for(const [k,items] of ST.idx.short){if(Math.abs(k.length-t.length)>2)continue;let d;
+    if(k.length>=3&&(k.endsWith(t)||k.startsWith(t))&&k.length-t.length<=1)d=1;else if(t.length>=3&&(t.includes(k)&&k.length>=3))d=1.5;else{d=StashMatch.lev(t,k);if(d>(t.length<=3?1:2))continue}
+    out.push([d,items])}
+  return out.sort((a,b)=>a[0]-b[0]).slice(0,8).flatMap(x=>x[1])}
+/* items worth looking for by picture alone: what quests and the hideout still need, and what your containers hold */
+function wantedIds(){const ids=new Set();if(!ST.data)return ids;
+  for(const q of ST.data.taskItems){if(q.items.length>6||meSets.done.has(q.t)||meSets.obj.has(q.o))continue;q.items.forEach(id=>ids.add(id))}
+  const hl=hideoutLevels();for(const st of ST.data.hideout)for(const L of st.levels){if(L.l<=(+hl[st.id]||0))continue;for(const [id] of L.req)ids.add(id)}
+  try{containers().forEach(c=>Object.keys(c.items||{}).forEach(id=>ids.add(id)))}catch(e){}
+  return ids}
+/* Labels the reader missed or garbled: every unclaimed, busy spot on a known grid is compared with Tarkov.dev's
+   picture of each wanted item that would fit there (and of items whose name is close to any unmatched text read
+   there). A very close picture is enough on its own; a good one is enough when the text there is close too. */
+async function pictureSearch(found,r,shot){if(!N2||!N2.iconsGet||!ST.data||!ST.idx)return found;
+  const cell=r.cell,out=found.slice(),byId=new Map(ST.data.items.map(it=>[it.id,it])),norm=x=>StashMatch.norm(String(x||''));
+  const words=(r.passes||[]).flat().filter(w=>w&&w.text&&norm(w.text).length>=2);
+  for(const R of (r.regions||[]).filter(R=>R.gx!=null)){
+    const inR=f=>{const cx=(f.x0+f.x1)/2,cy=(f.y0+f.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height};
+    const mod=v=>((v%cell)+cell)%cell,px=mod(R.gx),py=mod(R.gy);
+    const c0=Math.ceil((R.x-px)/cell),c1=Math.floor((R.x+R.width-px)/cell),r0=Math.ceil((R.y-py)/cell),r1=Math.floor((R.y+R.height-py)/cell);
+    const key=(c,rw)=>c+','+rw,used=new Set(),weakAt=new Map();
+    // a find whose picture fits only so-so (a short or garbled label) doesn't block the search: a much better
+    // picture over its cells replaces it ("ag" read off an AESA's bricks, a label pushed onto the next item)
+    const weak=f=>f.iconScore!=null&&f.iconScore<.8&&(f.byPicture==null||f.text!=='');
+    out.filter(inR).forEach(f=>{for(let x=f.x0+cell/2;x<f.x1;x+=cell)for(let y=f.y0+cell/2;y<f.y1;y+=cell){const k=key(Math.floor((x-px)/cell),Math.floor((y-py)/cell));if(weak(f)){if(!weakAt.has(k))weakAt.set(k,f)}else used.add(k)}});
+    const busy=(c,rw)=>{const g=document.createElement('canvas');g.width=g.height=12;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(shot,px+c*cell+3,py+rw*cell+3,cell-6,cell-6,0,0,12,12);
+      const d=x.getImageData(0,0,12,12).data;let s=0,s2=0;for(let i=0;i<d.length;i+=4){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];s+=v;s2+=v*v}const m=s/144;return Math.sqrt(Math.max(0,s2/144-m*m))};
+    // free: not taken by a sure find; busy: not an empty square (part of a dark item can look nearly empty, so an
+    // item needs only half its squares busy)
+    const freeSet=new Set(),busySet=new Set();for(let rw=r0;rw<r1;rw++)for(let c=c0;c<c1;c++)if(!used.has(key(c,rw))){freeSet.add(key(c,rw));if(busy(c,rw)>14)busySet.add(key(c,rw))}
+    if(!busySet.size)continue;
+    // text read on free cells that matched nothing: names close to it join the search
+    const loose=words.filter(w=>{const c=Math.floor(((w.x0+w.x1)/2-px)/cell),rw=Math.floor(((w.y0+w.y1)/2-py)/cell);return busySet.has(key(c,rw))});
+    const ids=wantedIds();loose.forEach(w=>nearNames(w.text).forEach(it=>ids.add(it.id)));
+    const pool=[...ids].map(id=>byId.get(id)).filter(it=>it&&it.w*it.h<=6).slice(0,400);
+    const need=pool.map(it=>it.id).filter(id=>!ICONS.has(id));
+    if(need.length){const got=await N2.iconsGet(need);await Promise.all(Object.entries(got||{}).map(async([id,url])=>{try{ICONS.set(id,url?await loadImg(url):null)}catch(e){ICONS.set(id,null)}}))}
+    // how close the text read on the item's label is to its name: -1 when nothing readable is there
+    const hint=(it,x0,y0,wc)=>{const k=norm(it.s);let b=-1;for(const w of words){const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;if(cx<x0+(wc-1)*cell-cell*.3||cx>x0+wc*cell||cy<y0||cy>y0+cell*.35)continue;const t=norm(w.text);if(t.length<3)continue;
+      const d=StashMatch.lev(t,k);b=Math.max(b,0,1-d/Math.max(t.length,k.length),k.includes(t)&&t.length>=2?.6:0)}return b};
+    const shotSig=new Map(),fineIcon=new Map(),hits=[];
+    for(const it of pool){const ic=ICONS.get(it.id);if(!ic)continue;
+      for(const rot of it.w!==it.h?[false,true]:[false]){const wc=rot?it.h:it.w,hc=rot?it.w:it.h,isig=patchSig(ic,0,0,ic.naturalWidth,ic.naturalHeight,wc,hc,rot);
+        for(const k0 of freeSet){const [c,rw]=k0.split(',').map(Number);let ok=true,nb=0;for(let i=0;i<wc&&ok;i++)for(let j=0;j<hc&&ok;j++){const kk=key(c+i,rw+j);if(!freeSet.has(kk))ok=false;else if(busySet.has(kk))nb++}if(!ok||nb<Math.max(1,Math.ceil(wc*hc/2)))continue;
+          const x0=px+c*cell,y0=py+rw*cell,sk=k0+'|'+wc+'x'+hc;let ps=shotSig.get(sk);if(!ps){ps=patchSig(shot,x0,y0,wc*cell,hc*cell,wc,hc,false);shotSig.set(sk,ps)}
+          const sc=sigScore(ps,isig);if(sc<.6)continue;const h=hint(it,x0,y0,wc);if(!(sc>=.82||(sc>=.68&&h>=.5)))continue;
+          if(h>=0&&h<.34)continue; // a label was read there and it's some other name
+          // and the finer look must agree (different small items on dark squares can look alike to the coarse one)
+          const fk=sk+'|f'+(rot?1:0);let fs=shotSig.get(fk);if(!fs){fs=fineSig(shot,x0,y0,wc*cell,hc*cell,wc,hc,false);shotSig.set(fk,fs)}
+          const ik=it.id+(rot?'r':'');let fi=fineIcon.get(ik);if(!fi){fi=fineSig(ic,0,0,ic.naturalWidth,ic.naturalHeight,wc,hc,rot);fineIcon.set(ik,fi)}
+          const fsc=fineScore(fs,fi);if(fsc<(h>=.5?.6:.78))continue;
+          hits.push({it,rot,wc,hc,c,rw,x0,y0,sc,h,rank:sc+fsc+.15*h+.01*wc*hc})}}}
+    hits.sort((a,b)=>b.rank-a.rank);
+    const gone=new Set();
+    for(const h of hits){const cs=[];for(let i=0;i<h.wc;i++)for(let j=0;j<h.hc;j++)cs.push(key(h.c+i,h.rw+j));if(cs.some(k=>!freeSet.has(k)))continue;
+      const under=[...new Set(cs.map(k=>weakAt.get(k)).filter(f=>f&&!gone.has(f)))];
+      if(under.some(f=>f.item===h.it&&!!f.rotated===!!h.rot))continue; // already that item there
+      if(under.length&&h.sc<Math.max(...under.map(f=>f.iconScore))+.08)continue;
+      // the weak finds it replaces give up all their cells
+      under.forEach(f=>{gone.add(f);f.__gone=true;for(const [k,g] of weakAt)if(g===f)freeSet.add(k)});cs.forEach(k=>freeSet.delete(k));
+      out.push({item:h.it,rotated:h.rot,text:'',sim:0,byPicture:+h.sc.toFixed(2),iconScore:+h.sc.toFixed(2),x0:h.x0,y0:h.y0,x1:h.x0+h.wc*cell,y1:h.y0+h.hc*cell})}}
+  return out.filter(f=>!(f.__gone))}
 /* Items whose label couldn't be read: an unclaimed spot on the grid that looks just like an item already found in the
    same screenshot (same picture, same size) is another one of it. Stashes are full of repeats, so this finds most misses. */
 function recoverByPicture(found,r,shot){const cell=r.cell,regs=(r.regions&&r.regions.length?r.regions:[{x:0,y:0,width:shot.naturalWidth,height:shot.naturalHeight}]);
