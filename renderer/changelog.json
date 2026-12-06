@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06za",
+    "title": "Squad money; tidier map edges",
+    "items": [
+      "The Squad page shows each squadmate's roubles, euros and dollars from their last stash screenshot, and when it was read.",
+      "Marker labels near the right edge of the map sit on the left of their icon, so they no longer run off the map."
+    ]
+  },
+  {
     "id": "2026-12-06z",
     "title": "Finds your Screenshots folder itself",
     "items": [

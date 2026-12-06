@@ -182,7 +182,7 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .achart{width:100%;height:auto}.achart text{font-size:11px;fill:var(--mut)}.achart .gl{stroke:var(--line)}.achart .ln{fill:none;stroke:color-mix(in srgb,var(--mut) 45%,transparent);stroke-width:1.5}.achart .ln.on{stroke:var(--acc);stroke-width:3}.achart .pt{fill:var(--acc)}
 .stk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.stk li{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:4px;padding:8px 10px}.stk b{font-size:18px}
 .layerbar{margin:0 0 8px;flex-wrap:wrap}
-.lym{position:absolute;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:3px;pointer-events:auto}.lym i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 2px #000a}
+.lym{position:absolute;transform:translate(-10px,-50%);z-index:3;display:flex;align-items:center;gap:3px;pointer-events:auto}.lym i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 2px #000a}
 .lym.bo{cursor:pointer}.lym b{font:600 11px var(--sans);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 .lym.tr i{background:#2c7fbf;color:#fff}.lym.bo i{background:#a3202a;color:#fff}.lym.sw i{background:#e7c35a;color:#111}.lym.hz i{background:#e1602f;color:#fff}.lym.ky i{background:#e7c35a;font-size:11px}
 .exm{cursor:pointer}.exm.route b{text-decoration:underline}.exm.tr{cursor:default}.exm.tr i{background:#2f6fb5;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:11px;box-shadow:0 0 0 2px #000a}.exm.tr b{color:#9cc8ff}
@@ -238,6 +238,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .wn-box{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px 24px;max-width:520px;max-height:80vh;overflow:auto}
 .wn-box h2{margin:0 0 6px}.wn-box h3{margin:14px 0 4px;font-size:17px}.wn-box ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .appver{margin-left:12px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.exm.rt,.lym.rt{flex-direction:row-reverse}.exm.rt{transform:translate(calc(-100% + 8px),-50%)}.lym.rt{transform:translate(calc(-100% + 10px),-50%)}
 .exm{position:absolute;transform:translate(-8px,-50%);z-index:3;pointer-events:auto;display:flex;align-items:center;gap:4px}
 .exm i{flex:none;width:16px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%238fe000'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%238fe000'/%3E%3Cg fill='none' stroke='%238fe000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000a)}
 .exm.scav i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%23f2c230'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%23f2c230'/%3E%3Cg fill='none' stroke='%23f2c230' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E")}
@@ -285,6 +286,7 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .floorpick{display:flex;align-items:center;gap:6px}.floorpick select{min-width:220px;font-size:15px;padding:6px 10px;border-radius:8px}
 .shotfinds{list-style:none;margin:4px 0 8px;padding:0}.shotfinds li{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:4px 0}.shotfinds li.on{border-color:var(--ok,#7fa63b)}
 .howto{margin:6px 0 10px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#ffffff05}.howto summary{cursor:pointer;font-weight:600}.howto ol{margin:8px 0 6px;padding-left:22px}.howto li{margin:5px 0;line-height:1.45}.howto code{background:#0006;padding:1px 5px;border-radius:4px;font-size:12px;user-select:all}
+.pmoney{display:flex;gap:10px;align-items:baseline;margin:6px 0 2px;font-size:13px}.pmoney b{font:700 15px var(--sans);color:#e7c35a}
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -393,7 +395,7 @@ const unresolved=tasks=>tasks.some(t=>HEX.test(t.t)||HEX.test(t.m)||t.o.some(o=>
 
 /* ---------- players & status ---------- */
 function players(){
-  const me={id:S.meId||'me',isMe:true,name:S.me.name,lvl:S.me.lvl,done:meSets.done,obj:meSets.obj,at:S.me.at};
+  const me={id:S.meId||'me',isMe:true,name:S.me.name,lvl:S.me.lvl,done:meSets.done,obj:meSets.obj,at:S.me.at,money:(typeof money==='function'&&money())||null};
   const rest=Object.values(S.others).sort((a,b)=>a.id<b.id?-1:1);
   rest.forEach(p=>{const d=ttFor(p.tt);if(d&&+d.at>(p.ttAt||0)){(d.done||[]).forEach(x=>p.done.add(x));(d.obj||[]).forEach(x=>p.obj.add(x));if(+d.lvl>p.lvl)p.lvl=+d.lvl;p.ttAt=+d.at}});
   const all=[me,...rest];all.forEach((p,i)=>p.color=COLORS[i%COLORS.length]);return all;
@@ -437,7 +439,7 @@ function allMaps(){const s=new Set();S.tasks.forEach(t=>{if(t.m)s.add(t.m);t.o.f
 
 /* ---------- saving my progress ---------- */
 let saveT=null,saving=false,again=false;
-function serialize(){return {name:S.me.name.slice(0,40),lvl:S.me.lvl,done:[...meSets.done],obj:[...meSets.obj],at:S.me.at,tt:String(S.me.tt||'').slice(0,60)}}
+function serialize(){const m=typeof money==='function'?money():null;return {name:S.me.name.slice(0,40),lvl:S.me.lvl,done:[...meSets.done],obj:[...meSets.obj],at:S.me.at,tt:String(S.me.tt||'').slice(0,60),...(m&&isFinite(+m.rub)?{money:{rub:+m.rub||0,eur:+m.eur||0,usd:+m.usd||0,at:+m.at||0}}:{})}}
 function changed(){S.me.at=Date.now();LS.set('tsb-me',serialize());render();if(S.db&&S.meId&&S.canWrite){clearTimeout(saveT);saveT=setTimeout(flush,700)}}
 async function flush(){
   if(saving){again=true;return}saving=true;
@@ -1046,6 +1048,7 @@ function vSquad(){
   const cards=ps.map(p=>{const done=S.tasks.filter(t=>p.done.has(t.id)).length,kd=kap.filter(t=>p.done.has(t.id)).length,av=S.tasks.filter(t=>status(t,p)==='avail').length;
     return `<div class="pc"><h3><span class="dot" style="background:${p.color}">${esc(pname(p).slice(0,1).toUpperCase())}</span>${esc(pname(p))}${p.isMe?' <span class="muted" style="font-size:16px">(you)</span>':''}</h3>
     <div class="meta" style="margin-top:4px"><span>Level ${p.lvl}</span><span>${av} available</span><span>updated ${ago(p.at)}</span></div>
+    ${p.money&&isFinite(+p.money.rub)?`<div class="pmoney" title="From ${p.isMe?'your':'their'} last stash screenshot, ${esc(ago(+p.money.at||0))}"><b>${rub(p.money.rub)}</b>${+p.money.eur?`<span>€${(+p.money.eur).toLocaleString('en-US')}</span>`:''}${+p.money.usd?`<span>$${(+p.money.usd).toLocaleString('en-US')}</span>`:''}<span class="muted">${esc(ago(+p.money.at||0))}</span></div>`:`<div class="pmoney muted">${p.isMe?'Screenshot your stash to show your money here':'No money read yet'}</div>`}
     <div class="row"><span>Quests</span><div class="track"><i style="width:${(done/tot*100).toFixed(1)}%"></i></div><span class="num">${done}/${S.tasks.length}</span></div>
     <div class="row"><span>Kappa</span><div class="track"><i style="width:${(kap.length?kd/kap.length*100:0).toFixed(1)}%;background:var(--ok)"></i></div><span class="num">${kd}/${kap.length}</span></div></div>`}).join('');
   let ov='';
@@ -1808,7 +1811,7 @@ const lmId=(t,o,extra)=>(t+'-'+extra+'-'+Math.round(o.x)+'-'+Math.round(o.z)).to
 const lmMoved=(s,id)=>S.marks.find(m=>m.map===s&&m.obj==='cal-lm-'+id&&isFinite(+m.x)&&isFinite(+m.y));
 function layerMarks(s,fit,edit){if(!fit.f)return '';const L=S.layers[s]||{};let h='';const on=k=>edit||S.lay[k];
   const put=(o,cls,ico,lab,tip,act,id)=>{const mv=id&&lmMoved(s,id);if(!mv&&!inPlay(s,o.x,o.z))return;const [u,v]=mv?[+mv.x,+mv.y]:fit.f(o.x,o.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;
-    h+=`<span class="lym ${cls}${edit?' lmedit':''}${mv?' moved':''}"${edit?` data-lm="${esc(id)}"`:act?` data-act="${act[0]}" data-v="${esc(act[1])}" role="button"`:''} style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(edit?tip+(mv?' · moved by hand (right-click to put it back)':' · drag to move'):tip)}"><i>${ico}</i>${lab?`<b>${esc(lab)}</b>`:''}</span>`};
+    h+=`<span class="lym ${cls}${u>.78?' rt':''}${edit?' lmedit':''}${mv?' moved':''}"${edit?` data-lm="${esc(id)}"`:act?` data-act="${act[0]}" data-v="${esc(act[1])}" role="button"`:''} style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(edit?tip+(mv?' · moved by hand (right-click to put it back)':' · drag to move'):tip)}"><i>${ico}</i>${lab?`<b>${esc(lab)}</b>`:''}</span>`};
   if(on('bosses')){const seen=new Set();(L.bosses||[]).forEach(b=>{const k=b.label+Math.round(b.x)+Math.round(b.z);if(seen.has(k))return;seen.add(k);put(b,'bo','☠',S.bossOpen&&S.bossOpen.has(k)?`${b.label} ${b.chance}%`:b.label,`${b.label}${b.where?' · '+b.where:''} · click for the spawn chance`,['bossinfo',k],lmId('bo',b,b.label))})}
   if(edit){keysEdit(s,put);return h}
   if(S.lay.switches)(L.switches||[]).forEach(w=>put(w,'sw','⚡','',`${w.label}${w.type?' · '+w.type:''}`));
@@ -1841,13 +1844,13 @@ function questExtracts(s,rows){const out=new Map(),ex=S.ext[s]||[],n=x=>String(x
   return out}
 function exMarks(s,fit,qx,all){if(!fit.f)return '';let h='';const grp=exGroup(s);qx=qx||new Map();
   if(all){const L=S.layers[s]||{};(L.transits||[]).forEach(t=>{if(!inPlay(s,t.x,t.z))return;const [u,v]=fit.f(t.x,t.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;
-    h+=`<span class="exm tr" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(t.label)}${t.cond?' · '+esc(t.cond):''} · transit to another map"><i>⇄</i><b>${esc(t.label.replace(/^Transit to /i,'→ '))}</b></span>`})}
+    h+=`<span class="exm tr${u>.78?' rt':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="${esc(t.label)}${t.cond?' · '+esc(t.cond):''} · transit to another map"><i>⇄</i><b>${esc(t.label.replace(/^Transit to /i,'→ '))}</b></span>`})}
   (S.ext[s]||[]).forEach(e=>{const q=qx.get(e.id);if(!all&&!q)return;const [u,v]=fit.f(e.x,e.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;let f=/scav/i.test(e.faction)?'scav':/pmc/i.test(e.faction)?'pmc':'shared',tip=`${e.label} · ${f==='shared'?'PMC and Scav':f.toUpperCase()} extract`,lab=e.label;
     if(grp){const who=grp.members.filter(m=>m.ids.has(e.id));if(!who.length)return;const all=who.length===grp.members.length;f=all?'pmc':'scav';
       tip=grp.members.length===1?`${e.label} · on your extract list`:all?`${e.label} · everyone in the raid has it`:`${e.label} · only ${who.map(m=>m.name).join(', ')}`;if(!all)lab+=` (${who.map(m=>m.name).join(', ')})`}
     const rq=exReqs(s,e);if(rq.length)tip+=' · '+rq.join(' · ');
     if(q)tip+=' · needed for '+q.map(x=>x.n+'. '+x.t).join(', ');
-    h+=`<span class="exm ${f}${q?' qx':''}${S.route&&S.route.id===e.id?' route':''}" data-act="exroute" data-id="${esc(e.id)}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;${q?'--qc:'+q[0].col:''}" title="${esc(tip)} · click for a line from you"><i></i><b>${q?q.map(x=>`<span class="qxn" style="--c:${x.col}">${x.n}</span>`).join(''):''}${esc(lab)}${rq.length?' <em class="exreq">!</em>':''}</b></span>`});
+    h+=`<span class="exm ${f}${u>.78?' rt':''}${q?' qx':''}${S.route&&S.route.id===e.id?' route':''}" data-act="exroute" data-id="${esc(e.id)}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;${q?'--qc:'+q[0].col:''}" title="${esc(tip)} · click for a line from you"><i></i><b>${q?q.map(x=>`<span class="qxn" style="--c:${x.col}">${x.n}</span>`).join(''):''}${esc(lab)}${rq.length?' <em class="exreq">!</em>':''}</b></span>`});
   return h}
 function calLabel(s,m){const id=String(m.obj).slice(4);if(id.startsWith('ed-'))return 'Map edge corner';if(id.startsWith('bc-')){const g=GEO[s.replace(/-fl-.*$/,'')],nm=g&&Object.keys(g.corners||{}).find(n=>id.startsWith('bc-'+cslug(n)+'-'));return (nm||'Building')+' corner'}if(id.startsWith('ex-')){const e=(S.ext[s.replace(/-fl-.*$/,'')]||[]).find(x=>'ex-'+x.id===id);return (e?e.label:'Extract')+' (extract)'}return 'Screenshot spot'+(m.at?' · '+new Date(+m.at).toLocaleDateString():'')}
 /* ---------- Tarkov.dev outlines: each map's edge and its buildings' wall corners, in game coordinates ---------- */
@@ -2329,7 +2332,7 @@ function applyQuestShot(q){const best=questByTitle(q.title);if(!best)return;
   else if(q.state==='started'){applyQuests([[best.id,'startedMessageText',Date.now()]],'ss')}}
 /* money totals read off the character or trader screen */
 const money=()=>LS.get('tsb-money')||null;
-function saveMoney(m,src){if(!m)return;const old=money();LS.set('tsb-money',{...m,at:Date.now(),src:src||''});if(!old||old.rub!==m.rub||old.eur!==m.eur||old.usd!==m.usd)render()}
+function saveMoney(m,src){if(!m)return;const old=money();LS.set('tsb-money',{...m,at:Date.now(),src:src||''});if(!old||old.rub!==m.rub||old.eur!==m.eur||old.usd!==m.usd){render();if(S.db&&S.meId&&S.canWrite){clearTimeout(saveT);saveT=setTimeout(flush,700)}}}
 const secs=ms=>ms==null?'':(ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s');
 async function readMenuShot(path,raid,quiet,questsOnly){if(!N2||!N2.shotMenu)return;
   try{const r=await N2.shotMenu(path,raid?{raid:true}:questsOnly?{quests:true}:undefined);D.lastMenuKind=r&&r.kind||'';if(r&&r.ms!=null)D.lastRead={ms:r.ms,kind:r.kind,at:Date.now()};if(r&&r.money)saveMoney(r.money,'screenshot');if(r&&r.kind==='money')return 1;
@@ -2987,7 +2990,7 @@ render();loadBuiltin();bootDesktop();
   db.collection('players').onSnapshot(snap=>{
     const o={};snap.docs.forEach(d=>{const x=d.data();if(!x)return;
       if(d.id===S.meId){if(first&&(+x.at||0)>(S.me.at||0))adopt(x);return}
-      o[d.id]={id:d.id,name:String(x.name||''),lvl:+x.lvl||1,done:new Set(Array.isArray(x.done)?x.done:[]),obj:new Set(Array.isArray(x.obj)?x.obj:[]),at:+x.at||0,tt:String(x.tt||'')}});
+      o[d.id]={id:d.id,name:String(x.name||''),lvl:+x.lvl||1,done:new Set(Array.isArray(x.done)?x.done:[]),obj:new Set(Array.isArray(x.obj)?x.obj:[]),at:+x.at||0,tt:String(x.tt||''),money:x.money&&isFinite(+x.money.rub)?x.money:null}});
     S.others=o;
     if(first&&!snap.metadata.fromCache){first=false;clearTimeout(timer);if(S.note.startsWith('Squad data'))S.note='';
       const mine=snap.docs.find(d=>d.id===S.meId);if(!mine||(+(mine.data()||{}).at||0)<S.me.at)flush()}

@@ -129,10 +129,10 @@
   const TABLES = {
     squads: { every: 15000, async load() { const q = await squads(true); return q.list.map((x) => ({ id: x.id, data: { ...x, active: x.id === q.active } })); } },
     players: { every: 10000, async load() {
-      const [p, g] = await Promise.all([sb.from('profiles').select('id,display_name,level'), sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at')]);
+      const [p, g] = await Promise.all([sb.from('profiles').select('id,display_name,level,money'), sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at')]);
       const prog = new Map(fail(g).map((r) => [r.user_id, r])), only = await inActive();
       return fail(p).filter((r) => !only || only.has(r.id)).map((r) => { const pr = prog.get(r.id) || {};
-        return { id: r.id, data: { name: r.display_name === 'Operator' ? '' : r.display_name, lvl: r.level, done: pr.completed_quests || [], obj: pr.completed_objectives || [], at: ts(pr.updated_at), ...(r.id === me ? { tt: LS.get('tsb-ttlink') || '' } : {}) } }; });
+        return { id: r.id, data: { name: r.display_name === 'Operator' ? '' : r.display_name, lvl: r.level, done: pr.completed_quests || [], obj: pr.completed_objectives || [], at: ts(pr.updated_at), ...(r.money && isFinite(+r.money.rub) ? { money: r.money } : {}), ...(r.id === me ? { tt: LS.get('tsb-ttlink') || '' } : {}) } }; });
     } },
     marks: { every: 30000, async load() {
       return fail(await sb.from('marks').select('map,objective_id,quest_id,points,confirmed,created_by,updated_at')).map((r) => {
@@ -199,6 +199,7 @@
         if (id !== me) throw Object.assign(new Error('not yours'), { code: 'permission_denied' });
         const prof = { level: Math.max(1, Math.min(79, Math.round(+d.lvl || 1))), updated_at: now };
         if (d.name) prof.display_name = String(d.name).slice(0, 40);
+        if (d.money && isFinite(+d.money.rub)) prof.money = { rub: Math.max(0, Math.round(+d.money.rub)), eur: Math.max(0, Math.round(+d.money.eur || 0)), usd: Math.max(0, Math.round(+d.money.usd || 0)), at: +d.money.at || Date.now() };
         fail(await sb.from('profiles').update(prof).eq('id', me));
         fail(await sb.from('progress').upsert({ user_id: me, completed_quests: d.done || [], completed_objectives: d.obj || [], updated_at: new Date(+d.at || Date.now()).toISOString() }));
         LS.set('tsb-ttlink', String(d.tt || ''));
