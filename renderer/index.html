@@ -254,6 +254,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
+.repbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px;background:#ffffff05}.repbox textarea{width:100%;min-height:70px;margin:6px 0}
 .stashtabs{align-items:center;gap:10px;flex-wrap:wrap}.isearch{flex:1 1 240px;max-width:420px}.isearch input{width:100%}.itemcard{margin:8px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#ffffff05}
 .moneyrow{display:flex;gap:18px;flex-wrap:wrap}.mcell{display:flex;flex-direction:column;gap:2px;min-width:160px}.mcell b{font-size:22px;font-variant-numeric:tabular-nums}.msym{font-weight:700;color:var(--acc)}
 .cbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.cbox>summary{cursor:pointer;font-size:15px}.cbox[open]>summary{margin-bottom:6px}.chead{display:flex;gap:8px;align-items:center}.clist{list-style:none;margin:6px 0 0;padding:0}.clist li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff08}.cnm{flex:1;min-width:0}.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}.tag.ok{background:#7fa63b33;color:#a9d36a}.tag.xs{background:#e0932b33;color:#f0b35a}.tag.mv{background:#3fa9f533;color:#8fcaf7}.clist li.cm .cnm,.mvtxt{color:#8fcaf7}.clist li{flex-wrap:wrap}.clist li.cx .cnm{color:#f0b35a}.xtxt{color:#f0b35a}.caddin{flex:1;max-width:320px}
@@ -1713,7 +1714,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="shotcleann
 const SB={res:null,busy:false,err:'',filter:'all',pick:null,from:''};
 async function newestAnyShot(){if(!D.shotDir)return null;const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&/\.(png|jpe?g|bmp)$/i.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
-async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;SB.t0=Date.now();render();
+async function scanStash(src,label){if(!N2||!N2.stashScanShot)return;SB.busy=true;SB.err='';SB.pick=null;SB.t0=Date.now();SB.file=typeof src==='string'?src:(label||'').split(' · ')[0];SB.rep=null;render();
   try{if(!ST.data)await loadStash();const r=await N2.stashScanShot(src,[...ST.idx.short.keys()]);SB.res=r;SB.from=label||'';if(r.money)saveMoney(r.money,'stash screenshot');const inside=x=>!r.regions||r.regions.some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height})&&!(r.skip||[]).some(R=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;return cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height});const snapped=StashMatch.scanAll(r.passes,r.cell,ST.idx).filter(inside);
     // inside a container window the grid is known: snap every box onto it
     snapped.forEach(f=>{const R=(r.regions||[]).find(R=>R.gx!=null&&(f.x0+f.x1)/2>=R.x&&(f.x0+f.x1)/2<=R.x+R.width&&(f.y0+f.y1)/2>=R.y-r.cell&&(f.y0+f.y1)/2<=R.y+R.height);if(!R)return;
@@ -1745,9 +1746,12 @@ async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)
     const need=[...new Set(found.flatMap(f=>cands(f).map(it=>it.id)))].filter(id=>!ICONS.has(id));
     if(need.length){const got=await N2.iconsGet(need);await Promise.all(Object.entries(got||{}).map(async([id,url])=>{try{ICONS.set(id,url?await loadImg(url):null)}catch(e){ICONS.set(id,null)}}))}
     const out=[];
+    // a box over empty grid squares is a stray reading: an empty square is nearly flat
+    const flat=(x0,y0,w,h)=>{let all=true;for(let i=0;i<w&&all;i++)for(let j=0;j<h&&all;j++){const g=document.createElement('canvas');g.width=g.height=12;const c=g.getContext('2d',{willReadFrequently:true});c.drawImage(shot,x0+i*cell+4,y0+j*cell+cell*.3,cell-8,cell*.6,0,0,12,12);
+      const d=c.getImageData(0,0,12,12).data;let s1=0,s2=0;for(let k=0;k<d.length;k+=4){const v=.299*d[k]+.587*d[k+1]+.114*d[k+2];s1+=v;s2+=v*v}const m=s1/144;if(Math.sqrt(Math.max(0,s2/144-m*m))>12)all=false}return all};
     // cells already claimed by another find (a label pushed a cell sideways must not land on one of them)
     const taken=(f,x0,y0,x1,y1)=>found.some(g=>g!==f&&Math.min(x1,g.x1)-Math.max(x0,g.x0)>cell*.3&&Math.min(y1,g.y1)-Math.max(y0,g.y0)>cell*.3);
-    for(const f of found){let ax=f.x1;const ay=f.y0;let best=null,cur=null;
+    for(const f of found){if(flat(f.x0,f.y0,Math.round((f.x1-f.x0)/cell),Math.round((f.y1-f.y0)/cell)))continue;let ax=f.x1;const ay=f.y0;let best=null,cur=null;
       // the label can be read with a stray mark from the next cell, putting the box one cell off: try the picture there too
       for(const dx of [0,-cell,cell]){const axx=f.x1+dx;
         for(const it of cands(f)){const ic=ICONS.get(it.id);if(!ic)continue;
@@ -1765,7 +1769,13 @@ async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)
       if(!f.sizeGuess&&(best.it!==f.item||!!best.rot!==!!f.rotated)&&(!cur||best.sc>cur.sc+.05)){
         Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y0:ay,y1:ay+best.hc*cell,iconFix:true})}
       out.push(f)}
-    return recoverByPicture(out.filter(f=>!(f.loose&&f.iconScore!=null&&f.iconScore<.45)),r,shot)}catch(e){return found}}
+    return dedupe(recoverByPicture(out.filter(f=>!(f.loose&&f.iconScore!=null&&f.iconScore<.45)),r,shot),cell)}catch(e){return found}}
+/* last word on overlapping boxes: keep the one whose picture fits best (then the surer reading, then the bigger box) */
+function dedupe(list,cell){const q=f=>(f.iconScore!=null?f.iconScore:f.byPicture!=null?f.byPicture:.6)+(f.sim||0)*.1;
+  const ov=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)),ar=a=>(a.x1-a.x0)*(a.y1-a.y0);
+  const sorted=list.slice().sort((a,b)=>q(b)-q(a)||ar(b)-ar(a)),keep=[];
+  for(const f of sorted)if(!keep.some(g=>ov(f,g)>.3*Math.min(ar(f),ar(g))))keep.push(f);
+  return list.filter(f=>keep.includes(f))}
 /* Items whose label couldn't be read: an unclaimed spot on the grid that looks just like an item already found in the
    same screenshot (same picture, same size) is another one of it. Stashes are full of repeats, so this finds most misses. */
 function recoverByPicture(found,r,shot){const cell=r.cell,regs=(r.regions&&r.regions.length?r.regions:[{x:0,y:0,width:shot.naturalWidth,height:shot.naturalHeight}]);
@@ -1933,6 +1943,7 @@ function vStashSort(){
    <div class="bar"><button class="btn pri" data-act="sblatest"${SB.busy?' disabled':''}>${SB.busy?'Reading…':'Read my latest screenshot'}</button><label class="btn">Pick a screenshot<input type="file" id="sbIn" accept="image/png,image/jpeg,image/bmp" hidden></label>
    ${r?`<div class="seg" role="group" aria-label="Show">${f('all','All')}${f('KEEP','Keep')}${f('FLEA','Flea')}${f('TRADER','Trader')}</div>`:''}${SB.from?`<span class="muted">${esc(SB.from)}${SB.ms?` · <span title="${esc(r&&r.timing?`${r.timing.n} readers · readers ready ${secs(r.timing.readers)} · first pass done ${secs(r.timing.coarse)} (${r.timing.strips} strips) · labels done ${secs(r.timing.labels)} (${r.timing.bands} rows, ${r.timing.sheets} cell sheets) · matching ${secs(SB.ms-(r.ms||0))}`:'')}">read in ${secs(SB.ms)}</span>`:''}</span>`:''}</div>
    ${SB.err?`<div class="note">${esc(SB.err)}</div>`:''}
+   ${r&&S.user&&S.user.report?(SB.rep&&SB.rep.open?`<div class="repbox"><b>Report wrong scan</b><textarea id="repNote" placeholder="What's wrong? e.g. the 2 LCDs under the M.parts are boxed as one item; the MFD at the bottom right is called a GPhone." aria-label="What's wrong with this scan"></textarea><div class="bar"><button class="btn pri" data-act="repsend"${SB.rep.busy?' disabled':''}>${SB.rep.busy?'Sending…':'Send report'}</button><button class="btn" data-act="repcancel">Cancel</button><span class="muted">Sends this screenshot, what was read and what was found, so it can be checked and fixed.</span></div></div>`:`<p style="margin:4px 0 8px"><button class="btn sm" data-act="repopen">Report wrong scan</button>${SB.rep&&SB.rep.sent?` <span class="muted">Report #${SB.rep.sent} sent. Thanks.</span>`:''}</p>`):''}
    ${SB.busy?'<p class="muted">Reading every label on the screenshot. This takes a few seconds.</p>':''}${r&&(r.regions||[]).some(R=>R.tag)?`<p class="sum">Saved to Containers: ${(r.regions||[]).filter(R=>R.tag).map(R=>`<b>${esc(R.tag)}</b>${R.tagName?' '+esc(R.tagName):''}`).join(', ')}.</p>`:''}${r&&(r.regions||[]).some(R=>R.tag)&&ST.data?(()=>{const C=containers(),byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),P=planContainers(C,byId),read=new Set((r.regions||[]).filter(R=>R.tag).map(R=>R.tag)),mv=[],ex=[];
       C.filter(c=>read.has(c.tag)).forEach(c=>Object.keys(c.items||{}).forEach(id=>{const p=P.rows.get(c.tag+'|'+id),nm=(byId.get(id)||{}).n||'item';if(!p)return;p.moves.forEach(m=>mv.push(`${esc(nm)} ×${m.n} <span class="muted">${esc(c.tag)} → ${esc(m.to)}</span>`));if(p.extra)ex.push(`${esc(nm)}${p.extra>1?' ×'+p.extra:''} <span class="muted">(${esc(c.tag)})</span>`)}));
       return (mv.length?`<p class="sum"><b class="mvtxt">Move</b>: ${mv.join(', ')}.</p>`:'')+(ex.length?(ex.length>8?`<details class="sum"><summary><b class="xtxt">${ex.length} kinds of item more than quests and the hideout need</b>, take out (outlined to sell)</summary>${ex.join(', ')}.</details>`:`<p class="sum"><b class="xtxt">More than quests and the hideout need</b>, take out (outlined to sell): ${ex.join(', ')}.</p>`):'')+(!mv.length&&!ex.length?'<p class="sum">Everything in these containers is where it belongs.</p>':'')})():''}
@@ -1942,6 +1953,13 @@ function vStashSort(){
      ${Object.keys(keepNames).length?`<p class="sum"><b>Keep:</b> ${Object.entries(keepNames).map(([n,c])=>`${esc(n)}${c>1?' ×'+c:''}`).join(', ')}</p>`:''}`:''}
   </section>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='repopen'){SB.rep={open:true};render();setTimeout(()=>{const t=$('#repNote');if(t)t.focus()},50);return}
+  if(a==='repcancel'){SB.rep=null;render();return}
+  if(a==='repsend'&&SB.res&&S.user&&S.user.report){const note=(($('#repNote')||{}).value||'').trim();SB.rep={open:true,busy:true};render();
+    try{const r=SB.res,{image,...rest}=r;
+      const found=(SB.items||[]).map(f=>({id:f.item.id,n:f.item.n,s:f.item.s,w:f.item.w,h:f.item.h,text:f.text,x0:Math.round(f.x0),y0:Math.round(f.y0),x1:Math.round(f.x1),y1:Math.round(f.y1),sim:f.sim,icon:f.iconScore,pic:f.byPicture,moved:!!f.moved,stored:f.stored||'',verdict:f.j&&f.j.verdict}));
+      const id=await S.user.report({note,file:(SB.file||'').split(/[\\/]/).pop(),version:(document.getElementById('tsbVer')||{}).textContent||'',image,data:{scan:rest,found,ms:SB.ms}});
+      SB.rep={sent:id};S.note=`Report #${id} sent.`}catch(err){SB.rep={open:true};S.note='The report could not be sent ('+String(err&&err.message||err).slice(0,100)+').'}render();return}
   if(a==='sblatest'){const nb=await newestAnyShot().catch(()=>null);if(!nb){SB.err='No screenshots found. Check the Screenshots folder in Settings → Desktop app.';render();return}
     const mins=Math.round((Date.now()-nb.t)/60000);scanStash(D.shotDir+'/'+nb.n,`${nb.n} · ${mins<1?'just now':mins+' min ago'}`)}
   else if(a==='sbfilter'){SB.filter=b.dataset.v;render()}

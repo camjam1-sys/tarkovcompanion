@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-05zo",
+    "title": "Report a wrong scan",
+    "items": [
+      "Stash: a Report wrong scan button under a read screenshot. Say what's wrong and send: the screenshot, what was read and what was found are saved privately so the scan can be checked and fixed.",
+      "A box over empty grid squares is dropped (a stray reading), and where boxes still overlap after the picture check, the one whose picture fits best is kept."
+    ]
+  },
+  {
     "id": "2026-12-05zn",
     "title": "Misreads checked against the picture",
     "items": [

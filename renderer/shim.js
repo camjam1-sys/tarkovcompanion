@@ -285,6 +285,19 @@
   const db = { collection, doc: (path) => { const [c, ...rest] = String(path).split('/'); return docRef(c, rest.join('/')); } };
   const user = {
     id: async () => { await ready; return me; },
+    /* a stash scan that came out wrong: the screenshot (as read) goes to a private folder, the rest to scan_reports */
+    async report(r) {
+      await ready; let image_path = '';
+      if (r.image && /^data:image\/(jpeg|png);base64,/.test(r.image)) {
+        const blob = await (await fetch(r.image)).blob();
+        image_path = `${me}/${Date.now()}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
+        const up = await sb.storage.from('scan-reports').upload(image_path, blob, { contentType: blob.type, upsert: false });
+        if (up.error) image_path = '';
+      }
+      const res = await sb.from('scan_reports').insert({ note: String(r.note || '').slice(0, 2000), file: String(r.file || '').slice(0, 300), app_version: String(r.version || '').slice(0, 40), image_path, data: r.data || {} }).select('id').single();
+      if (res.error) throw new Error(res.error.message || 'could not save the report');
+      return res.data.id;
+    },
     async profiles(ids) { const r = await sb.from('profiles').select('id,display_name').in('id', ids); const o = {}; (r.data || []).forEach((p) => { o[p.id] = { name: p.display_name === 'Operator' ? '' : p.display_name }; }); return o; },
   };
 
