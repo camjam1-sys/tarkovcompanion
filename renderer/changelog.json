@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-06a",
+    "title": "Ammo chart fix",
+    "items": [
+      "The ammo chart's header row sits at the top of the table again instead of covering the second row."
+    ]
+  },
+  {
     "id": "2026-12-05zu",
     "title": "Extract list fix",
     "items": [
