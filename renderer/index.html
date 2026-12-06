@@ -382,7 +382,12 @@ function status(t,P){
 }
 function missing(t,P){return t.rq.filter(([rid,st])=>S.byId.has(rid)&&st.includes('complete')&&!P.done.has(rid)).map(([rid])=>S.byId.get(rid))}
 function withPrereqs(id,acc=new Set()){if(acc.has(id))return acc;acc.add(id);const t=S.byId.get(id);if(t)t.rq.forEach(([rid,st])=>{if(st.includes('complete'))withPrereqs(rid,acc)});return acc}
-const onMap=(t,o,map)=>o.mp.length?o.mp.includes(map):t.m===map;
+/* "Eliminate Rogues" on a list of maps: only the maps where Tarkov.dev's boss data has that enemy spawning count
+   (Rogues don't spawn on Customs). Maps whose data hasn't loaded keep the objective. */
+const ENEMIES=[[/\brogues?\b/i,/rogue|exusec/i],[/\braiders?\b/i,/raider|pmcbot/i],[/\bcultists?\b/i,/cultist|sectant/i],[/\bgoons\b/i,/knight|big ?pipe|bird ?eye|goons/i]];
+function spawnsOn(o,map){if(!/^(eliminate|kill|neutralize|shoot|locate and (neutralize|eliminate|kill))\b/i.test(o.d))return true;const want=ENEMIES.filter(([re])=>re.test(o.d));if(!want.length)return true;
+  const L=S.layers&&S.layers[slug(map)];if(!L||!Array.isArray(L.bosses))return true;return want.some(([,b])=>L.bosses.some(x=>b.test(String(x.label||''))))}
+const onMap=(t,o,map)=>o.mp.length?o.mp.includes(map)&&spawnsOn(o,map):t.m===map;
 function allMaps(){const s=new Set();S.tasks.forEach(t=>{if(t.m)s.add(t.m);t.o.forEach(o=>o.mp.forEach(m=>s.add(m)))});
   // maps with no quests (Terminal, …) come from Tarkov.dev's map list
   const have=new Set([...s].map(slug));Object.keys(S.ext||{}).forEach(k=>{if(have.has(k)||!/^[a-z0-9-]+$/.test(k))return;have.add(k);s.add(k.split('-').map((w,i)=>i&&/^(of|the)$/.test(w)?w:w[0].toUpperCase()+w.slice(1)).join(' '))});
@@ -429,7 +434,7 @@ function vQuests(){
   if(!S.tasks.length)return emptyData();
   const ps=players(),me=ps[0],f=S.f,q=f.q.trim().toLowerCase();
   const traders=[...new Set(S.tasks.map(t=>t.t))].sort(),maps=allMaps();
-  let list=S.tasks.filter(t=>(!f.trader||t.t===f.trader)&&(!f.kappa||t.k)&&(!f.map||t.m===f.map||t.o.some(o=>o.mp.includes(f.map)))&&(!q||t.n.toLowerCase().includes(q)||t.o.some(o=>o.d.toLowerCase().includes(q))));
+  let list=S.tasks.filter(t=>(!f.trader||t.t===f.trader)&&(!f.kappa||t.k)&&(!f.map||t.m===f.map||t.o.some(o=>o.mp.includes(f.map)&&spawnsOn(o,f.map)))&&(!q||t.n.toLowerCase().includes(q)||t.o.some(o=>o.d.toLowerCase().includes(q))));
   const st=new Map(list.map(t=>[t.id,status(t,me)]));
   const nAvail=[...st.values()].filter(s=>s==='avail').length,nDone=[...st.values()].filter(s=>s==='done').length;
   const act=t=>{const q=qState(t);return !!(q&&q.active)};const nStarted=list.filter(act).length;

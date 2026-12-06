@@ -7,7 +7,8 @@
       "A floor picture can now be just the building: it's shown over the main map (dimmed around it) instead of needing a full-map picture. Admins place it in Map Setup (drag, size, turn) and set the heights the floor covers, from typed numbers or your last shared position.",
       "Once a floor's heights are set, the map switches to that floor by itself when your position is on it, and zooms in on the building like the other buildings.",
       "Terminal is listed in Map Setup so its map picture can be added.",
-      "Map Setup: Move keys & bosses shows every key and boss spot; drag one that's off to where it really is (right-click a moved one to put it back). Everyone sees the corrected spot."
+      "Map Setup: Move keys & bosses shows every key and boss spot; drag one that's off to where it really is (right-click a moved one to put it back). Everyone sees the corrected spot.",
+      "Eliminate objectives for Rogues, Raiders, Cultists or the Goons only show on maps where Tarkov.dev's boss data has them spawning (Stick to It no longer shows on Customs)."
     ]
   },
   {
