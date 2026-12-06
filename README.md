@@ -21,7 +21,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - **Your extracts only:** screenshot the in-raid extract list and the map shows just the ones you have. With squadmates in the same raid, **green** means everyone has it and **yellow** means only some of you do.
 - **Live positions:** press Print Screen in raid and your dot, with the direction you face, appears on the squad's map.
 - Full-screen map that always fits the screen, plus a floating map that stays on top of the game.
-- Floors for Factory, Labs, Interchange, Reserve, Shoreline and Icebreaker: the map follows the floor you're on.
+- Floors for Factory, Labs, Interchange, Reserve, Shoreline, Icebreaker and Streets: the map follows the floor you're on.
 - Click a quest marker for a pop-up with the objective, any key you need and a wiki link.
 - When a raid starts loading, the app opens that map full screen; when it ends, the Stash tab opens.
 - Map layers you can toggle: extracts and transits (together), boss spawns (click a boss for its spawn chance), power switches, hazards and the most valuable keys on the map.

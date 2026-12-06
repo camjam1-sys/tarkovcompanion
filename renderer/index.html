@@ -713,7 +713,10 @@ function syncCustom(){const all=S.marks.filter(m=>/^(bld|flr|flh)-/.test(String(
   [...new Set(all.map(m=>m.map))].forEach(s=>{const hid=new Set(hiddenFloors(s));
     if(hid.size){if(FLOORS[s])FLOORS[s]=FLOORS[s].filter(f=>!f.k||!hid.has(f.k));if(AREAS[s])AREAS[s]=AREAS[s].filter(a=>!a.k||!hid.has(a.k))}
     customFloors(s).forEach(f=>{if(!FLOORS[s])FLOORS[s]=[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]}];
-      FLOORS[s].push({k:f.k,n:f.n,s:f.s,...(f.h?{h:f.h}:{only:true}),custom:f.id});extra.push(s+'-fl-'+f.k)});
+      // no heights of its own: use Tarkov.dev's for the layer of the same name (its areas too, e.g. Streets' Concordia underground)
+      const td=!f.h?tdLayerFor(s,f.n):null,h=f.h||(td&&td.h)||null;
+      if(td&&td.a&&td.a.length){AREAS[s]=AREAS[s]||[];td.a.forEach(([ah,b])=>AREAS[s].push({k:f.k,h:ah,b}))}
+      FLOORS[s].push({k:f.k,n:f.n,s:f.s,...(h?{h}:{only:true}),custom:f.id});extra.push(s+'-fl-'+f.k)});
     customBlds(s).forEach(c=>{
     (BUILDINGS[s]=BUILDINGS[s]||[]).push({n:c.n,b:c.b,poly:c.poly,custom:c.id});
     if(!c.fl.length)return;
@@ -2067,6 +2070,11 @@ async function fitBlob(c,name){const LIM=18*1048576,to=(t,q)=>new Promise(ok=>c.
 /* Floors straight from Tarkov.dev's map tiles (its tiled maps: Icebreaker, Labs, Labyrinth, and every map's floors).
    The whole map sits in one square that doubles in tiles at each zoom, so a floor is every tile at one zoom,
    put together and cropped to what's drawn; the main map keeps the whole square so the floors can be placed on it. */
+/* Tarkov.dev's layer heights and areas for every map (name → {h, a:[[h,box]]}): a floor made in Map Setup without
+   heights takes them from the Tarkov.dev layer with the same name, so tracking can pick it (Streets' floors, say) */
+var TDLAYERS={};fetch('data/tdlayers.json').then(r=>r.json()).then(j=>{TDLAYERS=j||{};CUSTSIG='';render()},()=>{});
+const layerNameKey=n=>String(n||'').toLowerCase().replace(/\b(first|1st)\b/g,'1').replace(/\b(second|2nd)\b/g,'2').replace(/\b(third|3rd)\b/g,'3').replace(/\b(fourth|4th)\b/g,'4').replace(/\b(fifth|5th)\b/g,'5').replace(/\b(level|floor|layer)\b/g,'').replace(/[^a-z0-9]/g,'');
+function tdLayerFor(s,name){const L=(TDLAYERS||{})[s];if(!L)return null;const k=layerNameKey(name);if(!k)return null;const hit=Object.keys(L).find(n=>layerNameKey(n)===k);return hit?L[hit]:null}
 let TILESETS={};fetch('data/tilesets.json').then(r=>r.json()).then(j=>{TILESETS=j||{};render()},()=>{});
 function tileRows(map){const T=TILESETS[slug(map)];if(!T)return null;const used=new Set();
   return T.layers.map((L,i)=>{let k=L.n==='Main'?'':guessFloor(map,{name:L.n});if(k==null||used.has(k))k='skip';used.add(k);return {i,name:L.n,url:L.u,h:L.h||null,base:L.n==='Main',k,on:k!=='skip'&&(k!==''||!imgOf(slug(map)))}})}

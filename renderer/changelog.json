@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-06zc",
+    "title": "Streets follows your floor",
+    "items": [
+      "On Streets, a screenshot now switches the map to the floor you're on: underground (including Concordia's and the centre parking), and the 2nd to 5th floors, using Tarkov.dev's heights."
+    ]
+  },
+  {
     "id": "2026-12-06zb",
     "title": "Compass, squad markers, spectating and Reserve chess pieces",
     "items": [
