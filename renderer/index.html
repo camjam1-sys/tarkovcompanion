@@ -254,7 +254,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
-.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}
+.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.ilog{margin:6px 0 12px}.ilog summary{cursor:pointer;color:var(--mut)}.ilogt{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px}.ilogt td{padding:4px 8px;border-bottom:1px solid var(--line)}.ilogt tr{cursor:pointer}.ilogt tr:hover td{background:#ffffff08}.ldot{display:inline-block;width:10px;height:10px;border-radius:50%}
 .sqm{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);background:var(--c);opacity:.45;border:2px solid #fff;box-shadow:0 0 0 1px #000a;pointer-events:auto;cursor:help}
 .qlay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}.planpanel{position:sticky;top:calc(var(--navh,0px) + 10px);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-height:calc(100vh - var(--navh,0px) - 24px);overflow:auto}
 .planpanel h3{margin:0 0 8px}.planpanel select{width:100%}.planl{list-style:none;margin:8px 0 0;padding:0}.planl li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13.5px}.planl .qn{min-width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 11px var(--sans)}
@@ -2239,7 +2239,14 @@ function vStash(){
 function itemLookup(){if(!ST.data)return '';const q=StashMatch.norm(IT.q||'');let res='';
   if(q.length>=2){const it=ST.data.items.filter(i=>StashMatch.norm(i.n).includes(q)||StashMatch.norm(i.s).includes(q)).sort((a,b)=>(StashMatch.norm(a.s)===q?-1:0)-(StashMatch.norm(b.s)===q?-1:0)||a.n.length-b.n.length).slice(0,10);
     res=`<div class="ihist">${it.map(i=>`<button class="btn sm${IT.sel===i.id&&IT.open?' pri':''}" data-act="itemsel" data-id="${esc(i.id)}">${esc(i.n)}</button>`).join('')||'<span class="muted">No item by that name.</span>'}</div>`}
-  return res+(IT.open&&IT.sel?`<div class="itemcard">${vItem(true)}<p style="margin-top:6px"><button class="btn sm" data-act="itemclose">Close item</button></p></div>`:'')}
+  return res+(IT.open&&IT.sel?`<div class="itemcard">${vItem(true)}<p style="margin-top:6px"><button class="btn sm" data-act="itemclose">Close item</button></p></div>`:'')+lookupLog()}
+/* every item checked with the hotkey, newest first */
+function lookupLog(){const L=LS.get('tsb-itemlog')||[];if(!L.length||!ST.data)return '';const byId=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
+  const open=!!S.logOpen,rows=L.slice(0,open?100:6);
+  return `<details class="ilog"${open?' open':''}><summary>Lookup log · ${L.length} item${L.length===1?'':'s'} checked</summary><table class="ilogt"><tbody>${rows.map(x=>{const i=byId.get(x.id);if(!i)return '';const sl=Math.max(1,i.w*i.h);
+    return `<tr data-act="itemsel" data-id="${esc(i.id)}"><td><span class="ldot" style="background:${esc(x.col||'#6b6f5d')}"></span></td><td>${esc(i.n)}</td><td class="num">${x.v?rub(x.v):'—'}</td><td class="num muted">${x.v?rub(x.v/sl)+'/slot':''}</td><td class="muted">${esc(x.by||'')}</td><td class="muted">${esc(when(x.at))}</td></tr>`}).join('')}</tbody></table>
+   <div class="bar" style="margin-top:6px"><button class="btn sm" data-act="ilogmore">${open?'Show fewer':'Show all'}</button><button class="btn sm ghost" data-act="ilogclear">Clear log</button></div></details>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ilogmore"],[data-act="ilogclear"]');if(!b)return;e.preventDefault();if(b.dataset.act==='ilogclear')LS.set('tsb-itemlog',[]);else S.logOpen=!S.logOpen;render()});
 function vStashSort(){
   const it=SB.items||[],sum={KEEP:0,FLEA:0,TRADER:0,'NO BUYER':0},money={FLEA:0},byTr={};
   it.forEach(x=>{sum[x.j.verdict]++;if(x.j.verdict==='FLEA')money.FLEA+=x.j.fleaNet;if(x.j.verdict==='TRADER'&&x.j.trader){const t=x.j.trader[0];byTr[t]=byTr[t]||{n:0,rub:0,img:x.j.trader[2]};byTr[t].n++;byTr[t].rub+=x.j.trader[1]}});
@@ -2329,11 +2336,18 @@ function cardFor(p,r){
   const it=p.items[0],c=judgeItem(it);
   c.icons=[...(c.now?[{t:'now',tip:'Needed now for a quest or hideout upgrade'}]:[]),...(c.later?[{t:'later',tip:'Needed later, for a quest or upgrade not unlocked yet'}]:[])];
   if(c.tiers)c.tierCols=TIERCOL;
-  if(D.inRaid||LS.get('tsb-card-short')){c.big={price:c.best?rub(c.best):'No buyer',by:c.bestBy==='flea'?'flea':c.bestBy,per:c.best?rub(c.best/c.slots)+'/slot':''};c.lines=[];c.verdict=c.now?'KEEP':c.verdict}
+  // the floating card is short: the name, what it sells for and per slot; its colour says where (keep, flea, trader).
+  // Everything else is on the Stash page, which opens on the item.
+  const keep=c.now||c.later,needQ=c.lines.some(l=>l.k==='Quest'),needH=c.lines.some(l=>l.k==='Hideout');
+  return {state:'result',title:c.title,big:{price:c.best?rub(c.best):'No buyer',by:keep?(c.now?'keep · needed now':'keep · needed later'):c.bestBy==='flea'?'flea':c.bestBy||'',per:c.best?rub(c.best/c.slots)+'/slot':''},
+    color:keep?(needQ?KEEPCOL.q:needH?KEEPCOL.h:'#7fa63b'):c.bestBy==='flea'?'#5f93cf':c.bestBy?'#d6a21e':'#6b6f5d',best:c.best,bestBy:keep?'keep':c.bestBy,slots:c.slots};
   c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
   c.state='result';return c}
 if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();const p=ST.idx?StashMatch.pick(r.passes,r.cursor,r.cell,ST.idx):null;N2.stashShow(cardFor(p,r));
-  if(p&&p.items[0]){const h=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h.slice(0,20));IT.sel=p.items[0].id;IT.open=true;if(view()==='stash'||view()==='item')render()}});
+  // every lookup goes in the log on the Stash page, which opens on the item (a location screenshot still takes you to the map)
+  if(p&&p.items[0]){const c=cardFor(p,r),h=LS.get('tsb-itemlog')||[];h.unshift({id:p.items[0].id,at:Date.now(),v:c.best||0,by:c.bestBy||'',col:c.color||''});LS.set('tsb-itemlog',h.slice(0,100));
+    const h2=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h2.unshift({id:p.items[0].id,at:Date.now()});LS.set('tsb-itemhist',h2.slice(0,20));IT.sel=p.items[0].id;IT.open=true;
+    if(view()!=='stash')location.hash='#stash';else render()}});
 if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
 function vStashSettings(){

@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06e",
+    "title": "Faster-to-read item card",
+    "items": [
+      "The Alt+Shift+I card shows just the item's name, what it sells for and the price per slot. Its colour says where: green or purple to keep (quests or hideout), blue for the flea, yellow for a trader, grey for no buyer.",
+      "Each lookup opens the Stash page on that item, with the full details, and goes in a Lookup log there (name, value, per slot, where, when). A location screenshot still takes you back to the map."
+    ]
+  },
+  {
     "id": "2026-12-06d",
     "title": "Raid plan on the Quests tab",
     "items": [
