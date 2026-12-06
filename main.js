@@ -237,6 +237,25 @@ function tarkovMaps() {
   })().catch((e) => { mapDataP = null; throw e; });
   return mapDataP;
 }
+// A map saved from a web page (.html): its map tiles are image files in the page's own folder ("<name>_files").
+// Reads only image files inside the folder the page was saved in.
+ipcMain.handle('map:pageFiles', async (_e, htmlPath, srcs) => {
+  htmlPath = String(htmlPath || '');
+  if (!/\.html?$/i.test(htmlPath) || !Array.isArray(srcs)) return [];
+  const base = path.dirname(path.resolve(htmlPath)), out = [];
+  for (const src of srcs.slice(0, 4000)) {
+    try {
+      let rel = String(src || ''); if (/^[a-z]+:/i.test(rel)) continue; // only files saved next to the page
+      rel = decodeURIComponent(rel.split(/[?#]/)[0]).replace(/^\.\//, '');
+      const p = path.resolve(base, rel);
+      if (!p.startsWith(base + path.sep) || !/\.(png|jpe?g|webp)$/i.test(p)) continue;
+      const st = await fs.promises.stat(p); if (!st.isFile() || st.size > 8e6) continue;
+      const ext = path.extname(p).slice(1).toLowerCase().replace('jpg', 'jpeg');
+      out.push({ src, data: `data:image/${ext};base64,` + (await fs.promises.readFile(p)).toString('base64') });
+    } catch { /* missing tile: left blank */ }
+  }
+  return out;
+});
 ipcMain.handle('tarkovdev:extracts', async () => (await tarkovMaps()).ext);
 // Admin: forget the saved copy and download Tarkov.dev's map data again
 ipcMain.handle('tarkovdev:refresh', async () => {

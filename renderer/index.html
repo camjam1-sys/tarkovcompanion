@@ -932,9 +932,9 @@ function vMaps(setup=false){
   const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
   const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image: the same canvas as the main picture, or just the building (then place it here).</span>`:''}</div>`:''}${setup&&fk?fpBar(map,fk):''}</div>${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg"${floorOver(map,fk,setup)?' class="dimmed"':''} src="${src}" alt="${esc(map)} map" draggable="false">${floorOver(map,fk,setup)}${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
-    <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="lmedit" aria-pressed="'+!!S.lmEdit+'" title="Shows every key and boss spot: drag one that is off to where it really is">'+(S.lmEdit?'Done moving markers':'Move keys &amp; bosses')+'</button><button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
+    <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="lmedit" aria-pressed="'+!!S.lmEdit+'" title="Shows every key and boss spot: drag one that is off to where it really is">'+(S.lmEdit?'Done moving markers':'Move keys &amp; bosses')+'</button><button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
-    :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*" hidden></label>${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
+    :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
   if(setup&&src&&canMark)calib=calSection(map,imgKey(map),fit);
   if(false){const picks=calibrationPicks(map,s);
@@ -1272,8 +1272,11 @@ main.addEventListener('input',e=>{if(e.target.id==='q'){S.f.q=e.target.value;S.f
 main.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ftrader'){S.f.trader=t.value;render()}else if(t.id==='fmap'){S.f.map=t.value;render()}else if(t.id==='fk'){S.f.kappa=t.checked;render()}
   else if(t.id==='fileIn'&&t.files.length){importText(await Promise.all([...t.files].map(f=>f.text())));t.value=''}
-  else if(t.id==='mapup'&&t.files[0]&&S.assets){const f=t.files[0],map=S.mapv.map;t.value='';S.upMsg=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB) as the ${map} map…`;render();
-    try{const k=curFloor(map),key=imgKey(map,k);const r=await S.assets.upload(f);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()});S.upMsg=k?`New picture for ${map} · ${(floorsOf(map).find(x=>x.k===k)||{}).n} uploaded.`:`New ${map} map uploaded. Line it up again below.`}
+  else if(t.id==='mapup'&&t.files[0]&&S.assets){let f=t.files[0],how='';const map=S.mapv.map;t.value='';
+    if(/\.(html?|svg)$/i.test(f.name)||/text\/html|svg/.test(f.type)){S.upMsg=`Reading the map out of ${f.name}…`;render();
+      try{const r=await pageToMap(f);f=r.file;how=' ('+r.how+')'}catch(err){S.upMsg=`${f.name}: ${String(err&&err.message||err).slice(0,200)}.`;render();return}}
+    S.upMsg=`Uploading ${f.name} (${(f.size/1048576).toFixed(1)} MB) as the ${map} map${how}…`;render();
+    try{const k=curFloor(map),key=imgKey(map,k);const r=await S.assets.upload(f);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()});S.upMsg=(k?`New picture for ${map} · ${(floorsOf(map).find(x=>x.k===k)||{}).n} uploaded`:`New ${map} map uploaded`)+how+(k?'.':'. Line it up again below.')}
     catch(err){S.upMsg='Upload failed: '+String(err&&err.message||err&&err.code||err||'unknown error').slice(0,160)+(err&&err.code&&err.message&&err.code!==err.message?` (${String(err.code).slice(0,40)})`:'')}render()}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="floor"]');if(!b)return;S.floor=S.floor||{};S.floor[slug(S.mapv.map)]=b.dataset.v;S.zoomTo={map:S.mapv.map,k:b.dataset.v};render()});
@@ -1909,6 +1912,49 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.c
 document.addEventListener('click',e=>{if(view()!=='buildings'||!S.cb||S.cb.map!==S.bd.map)return;const im=e.target.closest('.bdimg');if(!im||e.target.closest('[data-act]'))return;
   const f=cbFit(S.bd.map);if(!f)return;const r=im.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;if(u<-.05||u>1.05||v<-.05||v>1.05)return;
   S.cb.pts.push(invFit(f,u,v));render()});
+/* Map pictures from a saved web page (.html) or an .svg: the map's SVG is taken out of the page (with the page's
+   styles it needs) and drawn as a sharp picture; a page whose map is made of tiles (Tarkov.dev's tiled maps) gets
+   its tiles, saved in the page's "_files" folder, put back together. The result is uploaded like any picture. */
+const MAPPIX=4096;
+async function svgToPng(svgText,name){
+  const doc=new DOMParser().parseFromString(svgText,'image/svg+xml'),svg=doc.documentElement;
+  if(!svg||svg.nodeName.toLowerCase()!=='svg'||doc.querySelector('parsererror'))throw new Error('the SVG could not be read');
+  svg.querySelectorAll('script,foreignObject').forEach(n=>n.remove());
+  [...svg.querySelectorAll('*')].forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))n.removeAttribute(a.name)}));
+  let vb=(svg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  if(vb.length!==4||!vb.every(isFinite)||vb[2]<=0||vb[3]<=0){const w=parseFloat(svg.getAttribute('width'))||1000,h=parseFloat(svg.getAttribute('height'))||1000;vb=[0,0,w,h];svg.setAttribute('viewBox',vb.join(' '))}
+  const sc=MAPPIX/Math.max(vb[2],vb[3]),W=Math.round(vb[2]*sc),H=Math.round(vb[3]*sc);
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.removeAttribute('style');
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  try{const im=await loadImg(url),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!b)throw new Error('the picture could not be made');
+    return {file:new File([b],name.replace(/\.[^.]+$/,'')+'.png',{type:'image/png'}),how:`made from the page's SVG map (${W}×${H})`}}
+  finally{URL.revokeObjectURL(url)}}
+async function pageToMap(f){
+  const text=await f.text();
+  if(/\.svg$/i.test(f.name)||/^\s*(<\?xml[^>]*>\s*)?<svg\b/i.test(text))return svgToPng(text,f.name);
+  const doc=new DOMParser().parseFromString(text,'text/html');
+  // 1) an SVG map: the biggest drawing on the page (a map layer can wrap the real SVG inside another one)
+  const svgs=[...doc.querySelectorAll('svg')].filter(x=>!x.parentElement||!x.parentElement.closest('svg'));
+  let best=null,size=0;svgs.forEach(x=>{const n=x.querySelectorAll('path,polygon,rect,polyline,use').length;if(n>size){size=n;best=x}});
+  if(best&&size>=50){const inner=[...best.children].find(c=>c.nodeName.toLowerCase()==='svg'&&c.querySelectorAll('path,polygon,rect').length>=size*.9)||best;
+    const own=inner.querySelector('style');
+    if(!own){const css=[...doc.querySelectorAll('style')].map(x=>x.textContent).join('\n');if(css.trim()){const st=doc.createElementNS('http://www.w3.org/2000/svg','style');st.textContent=css;inner.insertBefore(st,inner.firstChild)}}
+    return svgToPng(new XMLSerializer().serializeToString(inner),f.name)}
+  // 2) a tiled map: the tile layer with the most tiles, put back together where the page had them
+  const groups=new Map();doc.querySelectorAll('img.leaflet-tile').forEach(t=>{const g=t.parentElement;if(!groups.has(g))groups.set(g,[]);groups.get(g).push(t)});
+  const tiles=[...groups.values()].sort((a,b)=>b.length-a.length)[0];
+  if(!tiles||!tiles.length)throw new Error('no map was found in that page (no SVG map and no map tiles)');
+  const where=N2&&N2.filePath?N2.filePath(f):'';if(!where||!N2.mapPageFiles)throw new Error('the map tiles saved with the page could not be reached');
+  const pos=tiles.map(t=>{const st=t.getAttribute('style')||'',m=/translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(st)||/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(st);
+    return {src:t.getAttribute('src'),x:m?+m[1]:0,y:m?+m[2]:0,w:parseFloat((/width:\s*([\d.]+)px/.exec(st)||[])[1])||256,h:parseFloat((/height:\s*([\d.]+)px/.exec(st)||[])[1])||256}});
+  const got=new Map((await N2.mapPageFiles(where,[...new Set(pos.map(p=>p.src))])).map(x=>[x.src,x.data]));
+  if(!got.size)throw new Error(`the map tiles weren't found: keep the page's "_files" folder next to it`);
+  const x0=Math.min(...pos.map(p=>p.x)),y0=Math.min(...pos.map(p=>p.y)),W=Math.max(...pos.map(p=>p.x+p.w))-x0,H=Math.max(...pos.map(p=>p.y+p.h))-y0;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let n=0;
+  for(const p of pos){const d=got.get(p.src);if(!d)continue;try{g.drawImage(await loadImg(d),p.x-x0,p.y-y0,p.w,p.h);n++}catch(e){}}
+  const b=await new Promise(ok=>c.toBlob(ok,'image/png'));
+  return {file:new File([b],f.name.replace(/\.[^.]+$/,'')+'.png',{type:'image/png'}),how:`put together from ${n} of ${pos.length} map tiles (${W}×${H})${n<pos.length?': some tiles were missing':''}`}}
 async function bdSave(map,list,what){const s=slug(map),docs=list.map(({id,gx,gz,x,y})=>{const k=calKey(s,id),doc={map:s,obj:'cal-'+id,task:'calibration',x:+x.toFixed(4),y:+y.toFixed(4),gx:+gx,gz:+gz,by:S.meId||'',at:Date.now()};S.markBy[k]=doc;return [k,doc]});
   const ks=new Set(docs.map(d=>d[0]));S.marks=S.marks.filter(m=>!ks.has(m.id)).concat(docs.map(([k,doc])=>({id:k,...doc})));S.note=`Saved ${what}.`;render();
   for(const [k,doc] of docs){try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render();break}}}

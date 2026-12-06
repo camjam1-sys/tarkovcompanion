@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-06q",
+    "title": "Admin: map pictures from saved web pages",
+    "items": [
+      "Map Setup's picture upload takes a saved web page (.html) or an .svg too. An SVG map in the page (like Tarkov.dev's) is rebuilt with its colours and drawn as a sharp 4096-pixel picture; a tiled map is put back together from the tiles saved in the page's \"_files\" folder (keep that folder next to the page)."
+    ]
+  },
+  {
     "id": "2026-12-06p",
     "title": "Scroll to zoom the full-screen map",
     "items": [

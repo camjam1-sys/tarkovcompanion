@@ -1,6 +1,6 @@
 // The only bridge between the board page and this computer. Everything here is
 // read-only file access, the window and the hotkey: the page cannot run programs.
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const call = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
 
 contextBridge.exposeInMainWorld('squadNative', {
@@ -26,6 +26,9 @@ contextBridge.exposeInMainWorld('squadNative', {
   mapData: call('tarkovdev:mapdata'),
   stashData: call('stash:data'),
   stashRefresh: call('stash:refresh'),
+  // a map saved as a web page: where the chosen file is, and the tile pictures saved next to it
+  filePath: (f) => { try { return webUtils.getPathForFile(f) || ''; } catch { return ''; } },
+  mapPageFiles: call('map:pageFiles'),
   mapRefresh: call('tarkovdev:refresh'),
   stashShow: call('stash:show'),
   stashCardOff: call('stash:cardOff'),
