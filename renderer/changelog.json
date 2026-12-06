@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05zn",
+    "title": "Misreads checked against the picture",
+    "items": [
+      "Fixed: a label misread as another item's short name (\"copy\" for the CPU, matching Programmer's diary (Copy)) could box the wrong item over two cells. A find whose Tarkov.dev picture looks nothing like what's on screen is now dropped, leaving the cells to be matched by picture."
+    ]
+  },
+  {
     "id": "2026-12-05zm",
     "title": "Keep colours for quests and hideout; labels that land a cell off",
     "items": [

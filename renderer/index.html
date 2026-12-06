@@ -1759,8 +1759,9 @@ async function iconCheck(found,r){if(!N2||!N2.iconsGet||!found.length||!r.image)
       if(!best){out.push(f);continue}
       if(best.ax!==f.x1){ax=best.ax;Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y1:ay+best.hc*cell,iconFix:true,moved:true});cur=best}
       f.iconScore=+best.sc.toFixed(2);
-      // a short label whose picture looks nothing like the item was a misread ("SS" inside other text)
-      if(best.sc<.3&&norm(f.text).length<=3)continue;
+      // a label whose item looks nothing like what's there was a misread ("SS" inside other text, "copy" from "CPU"):
+      // drop it and leave the cells for the picture match. Right matches score about .88-.97, wrong ones .4 or less
+      if(best.sc<(norm(f.text).length<=4||f.loose?.35:.22))continue;
       if(!f.sizeGuess&&(best.it!==f.item||!!best.rot!==!!f.rotated)&&(!cur||best.sc>cur.sc+.05)){
         Object.assign(f,{item:best.it,rotated:best.rot,x0:ax-best.wc*cell,x1:ax,y0:ay,y1:ay+best.hc*cell,iconFix:true})}
       out.push(f)}
