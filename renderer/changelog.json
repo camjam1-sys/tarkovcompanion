@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06m",
+    "title": "Finished quests leave your raid plan",
+    "items": [
+      "When you complete a quest (or it fails), it comes off your raid plan by itself.",
+      "Clicking a planned quest's marker on the map now has a Remove from plan button."
+    ]
+  },
+  {
     "id": "2026-12-06l",
     "title": "Admin: Factory outline",
     "items": [

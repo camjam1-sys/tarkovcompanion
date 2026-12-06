@@ -28,6 +28,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Areas where a quest wants kills are outlined in red with stripes and say who to kill (PMC, Scav, Rogue…). Extracts a quest asks you to leave through are ringed and numbered.
 - Plan your raid on the **Quests** tab: press **Plan** on quests and they collect in the raid plan beside the list, with what to bring (items to plant or stash, markers and keys). The map shows your planned quests numbered, and your squad's planned quests as faint marks.
 - The raid plan also lists **equipment needed** for planned quests: the weapon or caliber, weapon parts and what to wear (or not wear).
+- Finished quests leave the raid plan by themselves; a planned quest's map marker also has **Remove from plan**.
 - Quest cards say **Unmarked** or **Partly marked** when the map doesn't show all of a quest's spots yet.
 - Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
 - **Death markers:** press Print Screen as the screen fades when you die. If you weren't near an extract, the spot gets a red ✕ after the raid (with Undo; yours only, on this computer).
