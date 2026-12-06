@@ -289,7 +289,9 @@
     async report(r) {
       await ready; let image_path = '';
       if (r.image && /^data:image\/(jpeg|png);base64,/.test(r.image)) {
-        const blob = await (await fetch(r.image)).blob();
+        const m = r.image.match(/^data:(image\/\w+);base64,(.*)$/), bin = atob(m[2]), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const blob = new Blob([u8], { type: m[1] });
         image_path = `${me}/${Date.now()}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
         const up = await sb.storage.from('scan-reports').upload(image_path, blob, { contentType: blob.type, upsert: false });
         if (up.error) image_path = '';

@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05zp",
+    "title": "Report fix",
+    "items": [
+      "Report wrong scan no longer fails with \"Failed to fetch\"."
+    ]
+  },
+  {
     "id": "2026-12-05zo",
     "title": "Report a wrong scan",
     "items": [
