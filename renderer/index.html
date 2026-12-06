@@ -2017,7 +2017,7 @@ async function markTileBuild(map){if(!S.db)return;const s=slug(map),key=s+'--tdf
 async function uploadPicture(map,k,file){const key=imgKey(map,k),r=await S.assets.upload(file);await S.db.doc('mapimg/'+key).set({id:r.id,map,at:Date.now()})}
 async function makeFloors(){const A=S.allfl;if(!A||A.busy)return;const map=A.map,todo=A.rows.filter(r=>r.on&&r.k!=='skip');if(!todo.length){A.msg='Tick at least one layer.';render();return}
   const dup=todo.map(r=>r.k).filter(k=>k!=='+new').find((k,i,a)=>a.indexOf(k)!==i);if(dup!=null){A.msg=`Two layers are set to the same floor (${dup||'main map'}): pick one.`;render();return}
-  A.busy=true;const done=[];let mainA=0;
+  A.busy=true;const done=[];let mainA=0;const t0=Date.now();
   // new floors first: each gets its own tab on the map (named after the layer, with Tarkov.dev's heights when it has them)
   for(const r of todo.filter(r=>r.k==='+new')){A.msg=`Adding the floor ${r.name}…`;render();const f=await newFloor(map,r.name,r.h);if(f)r.k=f;else{done.push(`${r.name}: the new floor could not be saved`);r.on=false}}
   // the main map first, so the floors can be placed over the new one
@@ -2029,7 +2029,7 @@ async function makeFloors(){const A=S.allfl;if(!A||A.busy)return;const map=A.map
       const out=await svgToPng(new XMLSerializer().serializeToString(svg),A.name.replace(/\.[^.]+$/,'')+'-'+(r.k||'main'),{crop:r.k!==''});
       await uploadPicture(map,r.k,out.file);if(r.k==='')mainA=out.crop?0:(A.inner.viewBox&&A.inner.viewBox.baseVal&&A.inner.viewBox.baseVal.height?A.inner.viewBox.baseVal.width/A.inner.viewBox.baseVal.height:0);let note=fname;if(r.k&&out.crop)note+=': '+(await placeCropped(map,r.k,out.crop,mainA)).replace(/\.$/,'').toLowerCase();done.push(note)}
     catch(err){done.push(`${fname}: failed (${String(err&&err.message||err).slice(0,80)})`)}}
-  let gone='';if(A.tiles)gone=await dropUnused(map,new Set(todo.map(r=>r.k).filter(k=>k&&k!=='skip'&&k!=='+new')));
+  let gone='';if(A.tiles){gone=await dropUnused(map,new Set(todo.map(r=>r.k).filter(k=>k&&k!=='skip'&&k!=='+new')));if(mainA===1)gone+=await dropManual(map,t0)}
   S.allfl=null;S.upMsg=`From ${A.name}: ${done.join(' · ')}.${gone}`;render()}
 /* floors of the map a tiles build didn't use: created ones are deleted, built-in ones hidden for this map (building floors stay) */
 async function dropUnused(map,used){const s=slug(map),fl=(floorsOf(map)||[]).filter(f=>f.k&&!used.has(f.k)&&!f.box&&!f.poly&&!/^cb/.test(f.k));if(!fl.length||!S.db)return '';
@@ -2039,6 +2039,17 @@ async function dropUnused(map,used){const s=slug(map),fl=(floorsOf(map)||[]).fil
   if(builtin.length)await setHidden(map,[...new Set(hiddenFloors(s).concat(builtin))]);
   syncCustom();if(!(floorsOf(map)||[]).some(f=>f.k===curFloor(map))){S.floor=S.floor||{};S.floor[s]=''}
   return ` Removed ${fl.length} unused floor${fl.length===1?'':'s'}.`}
+/* the main map was rebuilt from Tarkov.dev's tiles: marks placed by hand on the old picture (checkpoints, quest spots,
+   moved keys and bosses, building and floor placements) no longer fit it. Custom buildings and floors (in game
+   positions) and anything made during this build stay. */
+async function dropManual(map,t0){const s=slug(map);if(!S.db)return '';
+  const old=S.marks.filter(m=>(m.map===s||String(m.map||'').startsWith(s+'-fl-'))&&!/^(bld|flr|flh|tdf)-/.test(String(m.obj||''))&&!(+m.at>=t0));
+  if(!old.length)return '';
+  const cal=old.filter(m=>/^cal-/.test(m.obj)).length,q=old.length-cal;
+  if(!confirm(`Also remove ${old.length} mark${old.length===1?'':'s'} placed by hand on the old ${map} picture (${cal} checkpoint/placement${cal===1?'':'s'}, ${q} quest spot${q===1?'':'s'})? The new picture lines up from Tarkov.dev, so they no longer fit. This can't be undone.`))return '';
+  const ids=new Set(old.map(m=>m.id));S.marks=S.marks.filter(m=>!ids.has(m.id));ids.forEach(k=>delete S.markBy[k]);render();let bad=0;
+  for(const k of ids){try{await S.db.doc('marks/'+k).delete()}catch(e){bad++}}
+  return ` Removed ${old.length-bad} old hand-placed mark${old.length-bad===1?'':'s'}.`}
 async function setHidden(map,keys){const s=slug(map),key=s+'--flh-main',fl=JSON.stringify(keys),doc={map:s,obj:'flh-main',task:'floors',x:0,y:0,pts:[{x:0,y:0,fl}],by:S.meId||'',at:Date.now()};
   S.marks=S.marks.filter(m=>m.id!==key);delete S.markBy[key];
   if(keys.length){S.markBy[key]={...doc,fl};S.marks=S.marks.concat([{id:key,...doc,fl}]);try{await S.db.collection('marks').doc(key).set(doc)}catch(e){}}
