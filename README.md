@@ -35,6 +35,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - **In-raid mode:** the Stash tab marks what to take from a body or container and what to drop from your bags.
 - Screenshots with your inventory open go to the Stash tab automatically.
 - **Whole stash:** the **Stash** tab reads a screenshot of your stash or an open container and outlines every item: keep in green for quests or purple for the hideout (both when both need it), blue flea, yellow trader. Only as many as you still need are marked keep.
+- **Report wrong scan:** if a stash scan comes out wrong, say what's wrong and send it; the screenshot and what was read are saved privately so it can be fixed.
 - PvE or PvP prices from Tarkov.dev, refreshed every hour.
 - **Item lookup:** search any item on the Stash tab, or press Alt+Shift+I in game, for flea prices and fees, every trader's offer, what still needs it, and your recent checks.
 - **Containers:** tag a container in game TB1, TB2… with what it's for (TB2 - Quests, TB1 - Hideout) and screenshot it open; the app reads it even if the window covers the menu tabs. Each item is checked against what quests and the hideout still need: what belongs, what to move to the other container, and what's extra. Stored items count toward those needs, and when a quest is completed you're offered to take its items out.
