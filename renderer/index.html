@@ -1670,8 +1670,12 @@ async function readExtractsFrom(src,map,manual){
   try{const r=await N2.shotExtracts(src);if(!r){if(manual){S.note="That screenshot doesn't show the extract list. In raid, double-press O and take the screenshot while the list is on screen.";render()}return}
     if(!r.exits.length&&!r.transits.length){S.note='The extract list was on that screenshot, but its names could not be read. Try again with the list fully open.';render();return}
     map=map||D.raidMap||S.mapv.map;
+    // standing in an extract's zone, the game lists only that extract: keep the full list read earlier this raid
+    const prev=EXL.mine,nm=x=>StashMatch.norm(String(x)),same=prev&&exFresh(prev,map)&&(!prev.raid||!D.raidId||prev.raid===D.raidId);
+    if(same&&r.exits.length<prev.exits.length&&r.exits.every(x=>prev.exits.some(y=>nm(y)===nm(x)))){
+      S.note=`You're in the ${r.exits.join(', ')} extract zone, so the game lists only that one: your full list of ${prev.exits.length} extracts is kept.`;render();return}
     const doc={map,raid:D.raidId||'',exits:r.exits.slice(0,20),transits:r.transits.slice(0,10),at:Date.now(),name:S.me.name.slice(0,40)};
-    EXL.mine=doc;LS.set('tsb-myex',doc);S.note=`Read your extract list for ${map}: ${r.exits.length} extract${r.exits.length===1?'':'s'}${r.transits.length?` and ${r.transits.length} transit${r.transits.length===1?'':'s'}`:''}.`;render();
+    EXL.mine=doc;LS.set('tsb-myex',doc);S.note=`Read your extract list for ${map}: ${r.exits.length} extract${r.exits.length===1?'':'s'}${r.transits.length?` and ${r.transits.length} transit${r.transits.length===1?'':'s'}`:''}${r.exits.length===1&&!r.transits.length?' (if you were standing in that extract, the game only lists that one: open the list away from it to get them all)':''}.`;render();
     if(S.db&&S.meId){try{await S.db.doc('exlists/'+S.meId).set(doc)}catch(e){}}}
   catch(e){}}
 const exFresh=(d,map)=>d&&d.map===map&&Date.now()-(+d.at||0)<EX_TTL&&Array.isArray(d.exits);

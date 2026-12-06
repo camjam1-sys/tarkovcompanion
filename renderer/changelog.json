@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-05zu",
+    "title": "Extract list fix",
+    "items": [
+      "Opening the extract list while standing in an extract zone (where the game shows only that one) no longer replaces the full list read earlier in the raid."
+    ]
+  },
+  {
     "id": "2026-12-05zt",
     "title": "Floor pictures built in",
     "items": [
