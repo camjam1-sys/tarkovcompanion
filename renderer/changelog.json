@@ -1,13 +1,5 @@
 [
   {
-    "id": "2026-12-06w",
-    "title": "Admin: new floors from Tarkov.dev's",
-    "items": [
-      "When making floors from Tarkov.dev's tiles or a saved page, Use as has Create new floor: that layer becomes its own floor tab on the map, with Tarkov.dev's heights when it has them (Icebreaker's 16 decks all do).",
-      "A floor you created can be deleted from Map Setup (Delete this floor). When floors' heights overlap, the narrower one counts, so a specific deck wins over a broad one."
-    ]
-  },
-  {
     "id": "2026-12-06v",
     "title": "Desktop shortcut: your choice",
     "items": [
@@ -24,50 +16,17 @@
     ]
   },
   {
-    "id": "2026-12-06t",
-    "title": "Admin: floors straight from Tarkov.dev's tiles",
-    "items": [
-      "Map Setup has Build from Tarkov.dev tiles for maps Tarkov.dev draws from tiles (Icebreaker, Labs, Labyrinth, and every map's floors): pick which of its floors to use and where they go, and the app downloads the tiles, puts each floor together, crops it and places it over the map. Built with the main map in the same go, the floors land exactly in place."
-    ]
-  },
-  {
     "id": "2026-12-06s",
-    "title": "Admin: every floor from one saved page",
+    "title": "Shoreline's Resort ground floor removed",
     "items": [
-      "Map Setup's All floors from a page button reads every floor layer in a saved Tarkov.dev map page, matches each to one of the map's floors (you can change it), then makes, crops, uploads and places them all in one go. The main map is only replaced if you tick it.",
       "Shoreline's Resort ground floor is gone: the main map already shows it."
-    ]
-  },
-  {
-    "id": "2026-12-06r",
-    "title": "Admin: remove an uploaded map picture",
-    "items": [
-      "Map Setup has a Remove this picture button for an uploaded map or floor picture: the picture before it (or the built-in one) comes back. It asks first.",
-      "Uploading over a building floor (Dorms, Resort and the like) now warns that the picture should be just that floor, cropped to the building, since it's placed over the map.",
-      "A saved Tarkov.dev page showing one floor (2nd floor, underground…) becomes just that floor, cropped to it. Uploaded as that floor's picture, it's placed over the map automatically when the main picture came from the same map file."
-    ]
-  },
-  {
-    "id": "2026-12-06q",
-    "title": "Admin: map pictures from saved web pages",
-    "items": [
-      "Map Setup's picture upload takes a saved web page (.html) or an .svg too. An SVG map in the page (like Tarkov.dev's) is rebuilt with its colours and drawn as a sharp 4096-pixel picture; a tiled map is put back together from the tiles saved in the page's \"_files\" folder (keep that folder next to the page)."
     ]
   },
   {
     "id": "2026-12-06p",
     "title": "Scroll to zoom the full-screen map",
     "items": [
-      "On the full-screen map, the scroll wheel zooms in and out (toward where your cursor is) instead of scrolling.",
-      "Admin > Buildings has a Full screen button (the wheel zooms there too), and says when a map's Tarkov.dev buildings are waiting for it to be lined up: mark at least 3 checkpoints in Map Setup."
-    ]
-  },
-  {
-    "id": "2026-12-06o",
-    "title": "Admin: custom buildings",
-    "items": [
-      "On Admin > Buildings, any map with a picture can have custom buildings: click the corners (as many as the shape needs), name it and save. While a player is inside one, the map zooms to it.",
-      "Give a custom building floors (name, label, height from–to, or \"My height\"), then add each floor's plan picture in Map Setup: they switch like any other building's floors."
+      "On the full-screen map, the scroll wheel zooms in and out (toward where your cursor is) instead of scrolling."
     ]
   },
   {
@@ -84,20 +43,6 @@
     "items": [
       "When you complete a quest (or it fails), it comes off your raid plan by itself.",
       "Clicking a planned quest's marker on the map now has a Remove from plan button."
-    ]
-  },
-  {
-    "id": "2026-12-06l",
-    "title": "Admin: Factory outline",
-    "items": [
-      "Factory now has Tarkov.dev's outline on the Buildings page: its outer edge (8 corners to drag) plus the Pit and Platform. The other maps' outlines are unchanged, so your line-ups stay as they are."
-    ]
-  },
-  {
-    "id": "2026-12-06k",
-    "title": "Admin: recheck Tarkov.dev map data",
-    "items": [
-      "Admin pages have a Recheck Tarkov.dev map data button: it downloads the map data again (extracts, transits, bosses, switches, quest spots), reloads the building outlines and map pictures, and rebuilds the Buildings list."
     ]
   },
   {
@@ -179,12 +124,11 @@
       "The Quests tab shows only you; your squad's progress stays on the Squad page.",
       "Raid planning moved to the Squad page: pick a map, tick the quests to push (Plan all listed, Clear plan), and the map shows only those for the whole squad. Where to queue next's Plan raid opens it there.",
       "Quest markers on the map are easier to see: brighter colours, a white ring with a dark halo, shadowed numbers, and estimated spots filled in (still with a dashed edge) instead of see-through.",
-      "Map Setup: quests with objectives Tarkov.dev has no position for are outlined in amber with a No Tarkov.dev spot label and listed first; tick Only quests with no Tarkov.dev spot to see just those.",
       "Quests that need more than a level show a small lock with a count: earlier quests (finished or started), Fence standing, story progress, or a choice that fails other quests. Hover it for the list, with ✓ next to what you already have; it turns grey once everything is met.",
       "Clicking a quest marker zooms in on it and opens its details; clicking anywhere else on the map (or Esc) closes them and zooms back to where you were.",
       "Quest data from Tarkov.dev (loaded with item prices) now fills in spots for objectives the built-in list has no position for, adds the trader loyalty level or standing a quest needs to the lock indicator, and catches more choice quests that fail each other.",
-      "Customs Dorms and Ground Zero floors switch by themselves with the heights Tarkov.dev uses: Dorms 2nd floor from 2.7 m and 3rd from 5.7 m; Ground Zero's garage and underpass below 21 m, 2nd floor 28–32.3 m, 3rd above that. Heights set in Map Setup still take priority.",
-      "Quest markers know their floor: a mark placed while viewing a floor (in Map Setup or on the map) is saved on that floor, and Tarkov.dev spots use their height. Markers on another floor than the one you're viewing are faded and labelled 1F, 2F, 3F or B."
+      "Customs Dorms and Ground Zero floors switch by themselves with the heights Tarkov.dev uses: Dorms 2nd floor from 2.7 m and 3rd from 5.7 m; Ground Zero's garage and underpass below 21 m, 2nd floor 28–32.3 m, 3rd above that.",
+      "Quest markers know their floor: a mark placed while viewing a floor is saved on that floor, and Tarkov.dev spots use their height. Markers on another floor than the one you're viewing are faded and labelled 1F, 2F, 3F or B."
     ]
   },
   {
@@ -205,7 +149,7 @@
     "id": "2026-12-05zt",
     "title": "Floor pictures built in",
     "items": [
-      "The floor pictures for Customs Dorms (2nd, 3rd), Shoreline Resort (ground, 2nd, 3rd, basement) and Ground Zero (underground, 2nd, 3rd) now come with the app, cut out so only the floor shows. An admin places each one once in Map Setup (Place picture), and then everyone can switch to it.",
+      "The floor pictures for Customs Dorms (2nd, 3rd), Shoreline Resort (ground, 2nd, 3rd, basement) and Ground Zero (underground, 2nd, 3rd) now come with the app, cut out so only the floor shows. Each one shows once it has been placed over the map.",
       "Terminal has a built-in map picture."
     ]
   },
@@ -214,10 +158,8 @@
     "title": "Building floors",
     "items": [
       "New floors: Customs Dorms 2nd and 3rd floor, Shoreline Resort ground floor, and Ground Zero's underground, 2nd and 3rd floor (alongside the Resort's 2nd, 3rd and underground floors).",
-      "A floor picture can now be just the building: it's shown over the main map (dimmed around it) instead of needing a full-map picture. Admins place it in Map Setup (drag, size, turn) and set the heights the floor covers, from typed numbers or your last shared position.",
+      "A floor picture can now be just the building: it's shown over the main map (dimmed around it) instead of needing a full-map picture.",
       "Once a floor's heights are set, the map switches to that floor by itself when your position is on it, and zooms in on the building like the other buildings.",
-      "Terminal is listed in Map Setup so its map picture can be added.",
-      "Map Setup: Move keys & bosses shows every key and boss spot; drag one that's off to where it really is (right-click a moved one to put it back). Everyone sees the corrected spot.",
       "Eliminate objectives for Rogues, Raiders, Cultists or the Goons only show on maps where Tarkov.dev's boss data has them spawning (Stick to It no longer shows on Customs)."
     ]
   },
@@ -329,13 +271,6 @@
     ]
   },
   {
-    "id": "2026-12-05zg",
-    "title": "Map Setup shows buildings where you placed them",
-    "items": [
-      "Fixed: building outlines placed on Admin > Buildings showed up slightly elsewhere on Map Setup, because Map Setup drew them through the map's line-up. Placed corners now show exactly where you put them; buildings you haven't placed are still drawn through the line-up."
-    ]
-  },
-  {
     "id": "2026-12-05zf",
     "title": "Reserve's map edge includes the south hills",
     "items": [
@@ -347,7 +282,6 @@
     "id": "2026-12-05ze",
     "title": "Every map edge corner can be placed",
     "items": [
-      "Admin > Buildings: the map now has a margin around it, so map edge corners that sit just past your picture's edge show up and can be dragged. Corners further out are pinned to the margin with a dashed ring; leave those unplaced if your picture doesn't show them.",
       "Map edge corners can now be placed slightly outside the picture."
     ]
   },
@@ -369,20 +303,10 @@
     ]
   },
   {
-    "id": "2026-12-05zb",
-    "title": "One Admin tab",
-    "items": [
-      "Admin pages now live under a single Admin tab (marked with a shield), with sub tabs for Map Setup, Buildings and Quest data. It opens on the sub tab you used last.",
-      "Updating quest data by hand moved from Settings to Admin > Quest data; Settings still shows which quest data is in use."
-    ]
-  },
-  {
     "id": "2026-12-05za",
     "title": "Buildings page for admins",
     "items": [
-      "Admins get a new Buildings page just for lining up Tarkov.dev's building outlines and map edge with the map picture: drag an outline onto its building, click it to drag single corners, and drag the orange squares onto the corners of the map's outer edge. Every drop saves.",
-      "Each building shows how far off it is, measured only against the map edge and the other placed buildings, so extracts and screenshot spots don't skew it, and moving one building doesn't shift the others while you work. The worst ones sort to the top.",
-      "Map Setup still shows the outlines, but moving them is now done on the Buildings page."
+      "Each building shows how far off it is, measured only against the map edge and the other placed buildings, so extracts and screenshot spots don't skew it, and moving one building doesn't shift the others while you work. The worst ones sort to the top."
     ]
   },
   {
@@ -405,7 +329,6 @@
     "id": "2026-12-05x",
     "title": "Building outlines stay where you put them",
     "items": [
-      "Map Setup: a building outline you drag now stays exactly where you drop it (it used to slide part of the way back), and every line-up point is now met exactly.",
       "Every building outline is now a proper rectangle with 4 corners, fitted to the building's walls (some were triangles before).",
       "Fixed: dropdowns (like All traders on the Quests tab) no longer close by themselves while open."
     ]
@@ -414,9 +337,8 @@
     "id": "2026-12-05w",
     "title": "Tabs stay put, solid markers, safer map line-ups",
     "items": [
-      "Map Setup: drag a blue building outline onto its building in your picture, or click it and drag single corners. Letting go saves the corners as line-up points.",
       "The tabs stay at the top of the window while you scroll.",
-      "Player markers on the Maps tab are solid again (older or other-floor positions only fade a little); they're only see-through in Map Setup.",
+      "Player markers on the Maps tab are solid again (older or other-floor positions only fade a little).",
       "Map pictures now carry their upload time in their file name, so moving servers or restoring a backup can never hide your map line-up marks again."
     ]
   },
@@ -450,7 +372,6 @@
     "items": [
       "Your position shows up faster: in raid the app shares it as soon as a screenshot lands, and checks for new screenshots every 1.5 seconds instead of 4.",
       "Player markers: the tip of the arrow is now the exact spot (it used to be the middle of the circle).",
-      "Map Setup: your player marker is see-through and taps go through it, so you can fine-tune right where it sits. Fix my spot is now on the full-screen Map Setup bar too.",
       "Stash: the Aimpoint Standard Spacer (short name SS) no longer turns up wherever the text reader sees \"SS\" inside other labels."
     ]
   },
@@ -465,9 +386,7 @@
     "id": "2026-12-05q",
     "title": "Map outlines",
     "items": [
-      "Map Setup draws Tarkov.dev's map edge and building outlines on your map picture, through the current line-up, so you can see where it's off.",
       "Line up offers building corners and map edge corners as tap targets: sharp points that line a map up more exactly than extracts. A ring shows roughly where each one should be.",
-      "If the line-up pushes part of the map's edge off the picture, Map Setup says which side.",
       "Estimated quest spots, map layers and positions that fall outside the playable map are hidden instead of drawn in the wrong place."
     ]
   },
@@ -478,7 +397,6 @@
       "When extract marks disagree, the app now names the one most likely in the wrong spot, rings it in red on the map, and gives you a button to remove it.",
       "Under Line up, each mark shows how far it is from where the other marks put it, worst first.",
       "Building zoom: when your position is inside a building with upper floors, the map zooms to it and shows its name, and zooms back out when you leave. 63 buildings on Customs, Reserve, Interchange, Shoreline, Lighthouse, Streets and Ground Zero, measured from Tarkov.dev's floor plans.",
-      "Fix my spot (for whoever can use Map Setup): after a screenshot in raid, tap where you really are and the map lines up better around there. Screenshot spots now count toward lining up a map, alongside extracts.",
       "Fixed: the map now zooms in on Interchange's mall floors (the mall's outline is so big the zoom used to round down to none). Building zoom is at least 2x, centred on you, and follows you as you move.",
       "Fixed: text you were typing (like your TarkovTracker token) no longer disappears, and opened sections no longer close, when the app refreshes in the background."
     ]
@@ -548,17 +466,14 @@
     "items": [
       "Factory, Labs, Interchange, Reserve and Icebreaker know their floors (heights from Tarkov.dev). A floor switcher appears above the map once a map has more than one floor picture.",
       "Your map follows you: when your position updates, it switches to the floor you're on. Pick another floor any time.",
-      "Squadmates' dots show a floor tag (2F, B…) and are dimmed when they're on a different floor from the one shown.",
-      "Map Setup: choose a floor, then Replace map image to upload that floor's picture.",
-      "A floor picture drawn differently from the main one can be lined up on its own: pick the floor in Map Setup and tap 3 or more extracts."
+      "Squadmates' dots show a floor tag (2F, B…) and are dimmed when they're on a different floor from the one shown."
     ]
   },
   {
     "id": "2026-12-05h",
     "title": "More maps",
     "items": [
-      "Maps without quests, like Terminal, now get a map button too (from Tarkov.dev's map list).",
-      "Map Setup has a Rotate 90° button to turn a map picture (admins). Tap the extracts again afterwards to line it up."
+      "Maps without quests, like Terminal, now get a map button too (from Tarkov.dev's map list)."
     ]
   },
   {
@@ -635,7 +550,7 @@
       "Alt+Shift+I on a hovered item: keep, flea or trader, with PvE prices.",
       "Stash tab outlines every item on a stash screenshot.",
       "Screenshot your extract list (double-press O) and the map shows only your extracts, green and yellow with squadmates.",
-      "Quick mark extracts in Map Setup, and optional screenshot clean-up."
+      "Optional screenshot clean-up."
     ]
   }
 ]
