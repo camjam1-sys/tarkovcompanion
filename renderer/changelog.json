@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-05zs",
+    "title": "Building floors",
+    "items": [
+      "New floors: Customs Dorms 2nd and 3rd floor, Shoreline Resort ground floor, and Ground Zero's underground, 2nd and 3rd floor (alongside the Resort's 2nd, 3rd and underground floors).",
+      "A floor picture can now be just the building: it's shown over the main map (dimmed around it) instead of needing a full-map picture. Admins place it in Map Setup (drag, size, turn) and set the heights the floor covers, from typed numbers or your last shared position.",
+      "Once a floor's heights are set, the map switches to that floor by itself when your position is on it, and zooms in on the building like the other buildings.",
+      "Terminal is listed in Map Setup so its map picture can be added."
+    ]
+  },
+  {
     "id": "2026-12-05zr",
     "title": "Quests and screenshots",
     "items": [

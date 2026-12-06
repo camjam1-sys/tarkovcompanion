@@ -254,7 +254,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
-.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.repbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px;background:#ffffff05}.repbox textarea{width:100%;min-height:70px;margin:6px 0}
+.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}#mapimg.dimmed{filter:brightness(.4) saturate(.5)}.flover{position:absolute;pointer-events:none;mix-blend-mode:lighten;max-width:none;transform-origin:50% 50%}.flover.edit{pointer-events:auto;cursor:move;outline:2px dashed #ffd400}.fpbar{flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.repbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px;background:#ffffff05}.repbox textarea{width:100%;min-height:70px;margin:6px 0}
 .stashtabs{align-items:center;gap:10px;flex-wrap:wrap}.isearch{flex:1 1 240px;max-width:420px}.isearch input{width:100%}.itemcard{margin:8px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#ffffff05}
 .moneyrow{display:flex;gap:18px;flex-wrap:wrap}.mcell{display:flex;flex-direction:column;gap:2px;min-width:160px}.mcell b{font-size:22px;font-variant-numeric:tabular-nums}.msym{font-weight:700;color:var(--acc)}
 .cbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.cbox>summary{cursor:pointer;font-size:15px}.cbox[open]>summary{margin-bottom:6px}.chead{display:flex;gap:8px;align-items:center}.clist{list-style:none;margin:6px 0 0;padding:0}.clist li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff08}.cnm{flex:1;min-width:0}.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}.tag.ok{background:#7fa63b33;color:#a9d36a}.tag.xs{background:#e0932b33;color:#f0b35a}.tag.mv{background:#3fa9f533;color:#8fcaf7}.clist li.cm .cnm,.mvtxt{color:#8fcaf7}.clist li{flex-wrap:wrap}.clist li.cx .cnm{color:#f0b35a}.xtxt{color:#f0b35a}.caddin{flex:1;max-width:320px}
@@ -505,10 +505,20 @@ const FLOORS={
   'the-lab':[{k:'technical',n:'Technical',s:'B',h:[-1e9,-0.9]},{k:'',n:'Main level',s:'1F',h:[-0.9,3]},{k:'2f',n:'2nd level',s:'2F',h:[3,1e9]}],
   'interchange':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'Mall 2nd floor',s:'2F',only:true,box:[[120,218],[-222,-327]]},{k:'3f',n:'Mall 3rd floor',s:'3F',only:true,box:[[120,218],[-222,-327]]}],
   'reserve':[{k:'bunkers',n:'Bunkers',s:'B',h:[-1e9,-7.27]},{k:'',n:'Surface',s:'1F',h:[-7.27,1e9]}],
-  'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-364,-166],[-141,-72]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-364,-166],[-141,-72]]}],
+  // building floors cropped from Tarkov.dev's map and placed over the main picture (Map Setup); heights set there too
+  'customs':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'dorms-2f',n:'Dorms 2nd floor',s:'2F',only:true,box:[[167,127],[242,187]]},{k:'dorms-3f',n:'Dorms 3rd floor',s:'3F',only:true,box:[[167,127],[242,187]]}],
+  'ground-zero':[{k:'garage',n:'Underground',s:'B',only:true},{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'2nd floor',s:'2F',only:true},{k:'3f',n:'3rd floor',s:'3F',only:true}],
+  'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'resort-1f',n:'Resort ground floor',s:'1F',only:true,box:[[-364,-166],[-141,-72]]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-364,-166],[-141,-72]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-364,-166],[-141,-72]]}],
   'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
 window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
 const floorsOf=map=>FLOORS[slug(map)]||null;
+/* A floor picture can cover the whole map (same canvas as the main picture) or only part of it (a building's floor
+   cropped from Tarkov.dev's map): an admin places that one over the main picture (centre, width, turn) in Map Setup,
+   and can set the heights the floor covers. Stored as a calibration mark: pts [{x:cx,y:cy,r:width},{x:turn,y:opacity},{x:h0,y:h1}]. */
+function placeOf(map,k){if(!k)return null;const m=S.marks.find(x=>x.map===slug(map)&&x.obj==='cal-fp-'+k);if(!m)return null;
+  const p=m.pts||[{x:m.x,y:m.y,r:m.r}],a=p[0]||{},b=p[1]||{},c=p[2];
+  return {cx:+a.x||.5,cy:+a.y||.5,w:+a.r||0,rot:+b.x||0,op:b.y!=null&&isFinite(+b.y)?+b.y:1,h:c&&isFinite(+c.x)&&isFinite(+c.y)&&+c.y>+c.x?[+c.x,+c.y]:null}}
+const placedOver=(map,k)=>{const p=placeOf(map,k);return p&&p.w>0&&!!imgOf(imgKey(map,k))?p:null};
 /* Areas: a height band that only counts inside a box of game (x, z) corners, from Tarkov.dev. They pick the floor
    (the mall's upper floors, Reserve's bunkers) or just label it (t: a building floor with no picture of its own). */
 const AREA=(k,h,b,t)=>({k,h,b,t});
@@ -557,12 +567,14 @@ function buildingAt(map,x,z){if(x==null||z==null||!isFinite(+x)||!isFinite(+z))r
   return (BUILDINGS[slug(map)]||[]).filter(d=>inBox(+x,+z,padBox(d.b))).sort((p,q)=>boxArea(p.b)-boxArea(q.b))[0]||null}
 const inBox=(x,z,b)=>x>=Math.min(b[0][0],b[1][0])&&x<=Math.max(b[0][0],b[1][0])&&z>=Math.min(b[0][1],b[1][1])&&z<=Math.max(b[0][1],b[1][1]);
 function floorAt(map,y,x,z){const fl=floorsOf(map);if(!fl||y==null||!isFinite(+y))return null;y=+y;
+  // heights set in Map Setup for a floor (inside its box, if it has one) come first
+  for(const f of fl){if(!f.k)continue;const p=placeOf(map,f.k);if(!p||!p.h||y<p.h[0]||y>=p.h[1])continue;if(f.box&&!(x!=null&&z!=null&&inBox(+x,+z,f.box)))continue;return f}
   if(x!=null&&z!=null&&isFinite(+x)&&isFinite(+z))for(const a of AREAS[slug(map)]||[]){if(y>=a.h[0]&&y<a.h[1]&&inBox(+x,+z,a.b)){const f=fl.find(q=>q.k===a.k);if(f)return a.t?{...f,s:a.t,n:a.t}:f}}
   return fl.find(f=>!f.only&&f.h&&y>=f.h[0]&&y<f.h[1])||null}
 const curFloor=map=>{const fl=floorsOf(map);if(!fl)return '';const k=(S.floor||{})[slug(map)];return fl.some(f=>f.k===k)?k:''};
 const imgKey=(map,k=curFloor(map))=>slug(map)+(k?'-fl-'+k:'');
 function imgOf(key){const u=S.imgs[key];if(u&&u.url&&/^https:\/\//.test(u.url))return u.url;if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return ''}
-function mapSrc(map,k){const s=slug(map);if(k===undefined)k=curFloor(map);if(k){const f=imgOf(imgKey(map,k));if(f)return f}
+function mapSrc(map,k){const s=slug(map);if(k===undefined)k=curFloor(map);if(k&&!placedOver(map,k)&&!(S.fp&&S.fp.k===k&&S.fp.map===map&&S.fp.w>0)){const f=imgOf(imgKey(map,k));if(f)return f}
   return imgOf(s)||(BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:'')}
 const hasFloorImg=(map,k)=>!k||!!imgOf(imgKey(map,k));
 function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
@@ -638,6 +650,34 @@ function calibrationPicks(map,s){
   return pick;
 }
 /* Floors that cover a small part of the map (Interchange's mall floors): zoom in on that part; zoom back out for the rest */
+/* the placed floor picture over the (dimmed) main one; in Map Setup the one being placed */
+function floorOver(map,k,setup){if(!k)return '';const ed=setup&&S.fp&&S.fp.map===map&&S.fp.k===k?S.fp:null,p=ed||placedOver(map,k),u=imgOf(imgKey(map,k));if(!p||!(p.w>0)||!u)return '';
+  return `<img class="flover${ed?' edit':''}" src="${esc(u)}" alt="" draggable="false" style="left:${(p.cx*100).toFixed(3)}%;top:${(p.cy*100).toFixed(3)}%;width:${(p.w*100).toFixed(3)}%;transform:translate(-50%,-50%) rotate(${(+p.rot).toFixed(2)}deg);opacity:${(+p.op).toFixed(2)}">`}
+function fpBar(map,k){if(!hasFloorImg(map,k))return '';const f=(floorsOf(map)||[]).find(x=>x.k===k)||{},cur=placeOf(map,k),ed=S.fp&&S.fp.map===map&&S.fp.k===k?S.fp:null,me=S.positions&&S.meId&&S.positions[S.meId],my=me&&me.map===map&&isFinite(+me.y)?+me.y:null;
+  if(!ed)return `<div class="bar fpbar"><span class="muted">${esc(f.n||k)}: ${cur&&cur.w>0?'placed over part of the map':'covers the whole map'}${cur&&cur.h?` · heights ${cur.h[0]} to ${cur.h[1]}`:''}</span><button class="btn sm" data-act="fpedit">Place picture / set heights</button></div>`;
+  return `<div class="bar fpbar"><b>${esc(f.n||k)}</b><label class="chk"><input type="checkbox" id="fpPart"${ed.w>0?' checked':''}> Only part of the map (drag it into place)</label>
+    ${ed.w>0?`<span class="seg"><button data-act="fpn" data-v="w-" title="Smaller">−</button><button data-act="fpn" data-v="w+" title="Bigger">+</button></span><span class="seg"><button data-act="fpn" data-v="r-" title="Turn left">⟲</button><button data-act="fpn" data-v="r+" title="Turn right">⟳</button></span><span class="seg"><button data-act="fpn" data-v="x-">←</button><button data-act="fpn" data-v="y-">↑</button><button data-act="fpn" data-v="y+">↓</button><button data-act="fpn" data-v="x+">→</button></span><label>See-through <input type="range" id="fpOp" min="0.3" max="1" step="0.05" value="${ed.op}"></label><span class="muted">width ${(ed.w*100).toFixed(1)}% · turn ${(+ed.rot).toFixed(1)}°</span>`:''}
+    <label>Heights <input type="number" step="0.1" id="fpH0" value="${ed.h0!=null?ed.h0:''}" placeholder="from" style="width:70px"> to <input type="number" step="0.1" id="fpH1" value="${ed.h1!=null?ed.h1:''}" placeholder="to" style="width:70px"></label>${my!=null?`<button class="btn sm" data-act="fpmy" title="Sets the heights around your last shared position (height ${my.toFixed(2)})">Use my height (${my.toFixed(1)})</button>`:'<span class="muted">Share a position on this floor to set its height from it.</span>'}
+    <button class="btn sm pri" data-act="fpsave">Save</button><button class="btn sm" data-act="fpcancel">Cancel</button></div>`}
+function fpStart(map,k){const cur=placeOf(map,k),f=(floorsOf(map)||[]).find(x=>x.k===k)||{},fit=fitFor(map);let cx=.5,cy=.5,w=.3;
+  if(f.box&&fit.f){const c=[[f.box[0][0],f.box[0][1]],[f.box[1][0],f.box[1][1]]].map(([x,z])=>fit.f(x,z));cx=(c[0][0]+c[1][0])/2;cy=(c[0][1]+c[1][1])/2;w=Math.min(.9,Math.max(.05,Math.abs(c[0][0]-c[1][0])*1.6))}
+  S.fp=cur?{map,k,cx:cur.w>0?cur.cx:cx,cy:cur.w>0?cur.cy:cy,w:cur.w>0?cur.w:(f.box?w:0),rot:cur.rot,op:cur.op,h0:cur.h?cur.h[0]:null,h1:cur.h?cur.h[1]:null}:{map,k,cx,cy,w:f.box?w:0,rot:0,op:1,h0:null,h1:null}}
+async function fpSave(){const e=S.fp;if(!e||!S.db)return;const s=slug(e.map),id='fp-'+e.k,key=calKey(s,id),h0=parseFloat(e.h0),h1=parseFloat(e.h1),hs=isFinite(h0)&&isFinite(h1)&&h1>h0;
+  const pts=[{x:+e.cx.toFixed(5),y:+e.cy.toFixed(5),r:+(+e.w).toFixed(5)},{x:+(+e.rot).toFixed(2),y:+(+e.op).toFixed(2)},...(hs?[{x:h0,y:h1}]:[])];
+  const doc={map:s,obj:'cal-'+id,task:'calibration',x:pts[0].x,y:pts[0].y,r:pts[0].r,pts,by:S.meId||'',at:Date.now()};S.markBy[key]=doc;S.marks=S.marks.filter(m=>m.id!==key).concat([{id:key,...doc}]);S.fp=null;S.note='Saved the floor picture\'s place and heights.';render();
+  try{await S.db.collection('marks').doc(key).set(doc)}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fpedit"],[data-act="fpn"],[data-act="fpsave"],[data-act="fpcancel"],[data-act="fpmy"]');if(!b)return;const a=b.dataset.act,map=S.mapv.map,k=curFloor(map);
+  if(a==='fpedit'){fpStart(map,k);render();return}const ed=S.fp;if(!ed)return;
+  if(a==='fpcancel'){S.fp=null;render();return}if(a==='fpsave'){fpSave();return}
+  if(a==='fpmy'){const me=S.positions&&S.positions[S.meId];if(me&&isFinite(+me.y)){ed.h0=+(+me.y-1.5).toFixed(1);ed.h1=+(+me.y+1.5).toFixed(1)}render();return}
+  const v=b.dataset.v,st=e.shiftKey?5:1;if(v==='w-')ed.w=Math.max(.01,ed.w*(1-.02*st));else if(v==='w+')ed.w=Math.min(1.5,ed.w*(1+.02*st));else if(v==='r-')ed.rot-=.5*st;else if(v==='r+')ed.rot+=.5*st;
+  else if(v==='x-')ed.cx-=.001*st;else if(v==='x+')ed.cx+=.001*st;else if(v==='y-')ed.cy-=.001*st;else if(v==='y+')ed.cy+=.001*st;render()});
+document.addEventListener('input',e=>{const ed=S.fp;if(!ed)return;const t=e.target;if(t.id==='fpOp'){ed.op=+t.value;const o=$('.flover');if(o)o.style.opacity=t.value}else if(t.id==='fpH0')ed.h0=t.value;else if(t.id==='fpH1')ed.h1=t.value});
+document.addEventListener('change',e=>{const ed=S.fp;if(!ed||e.target.id!=='fpPart')return;if(e.target.checked){const f=(floorsOf(ed.map)||[]).find(x=>x.k===ed.k)||{};const t={...ed};fpStart(ed.map,ed.k);if(!(S.fp.w>0))S.fp.w=.3;Object.assign(S.fp,{h0:t.h0,h1:t.h1,op:t.op})}else ed.w=0;render()});
+// drag the picture being placed
+document.addEventListener('pointerdown',e=>{const o=e.target.closest('.flover.edit');const ed=S.fp;if(!o||!ed)return;e.preventDefault();e.stopPropagation();const box=o.parentElement.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,c0=[ed.cx,ed.cy];
+  const mv=ev=>{ed.cx=c0[0]+(ev.clientX-x0)/box.width;ed.cy=c0[1]+(ev.clientY-y0)/box.height;o.style.left=(ed.cx*100)+'%';o.style.top=(ed.cy*100)+'%'};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);render()};addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
 function zoomFloor(map,k,bd){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('.mapscroll'),fit=fitFor(map),im=$('#mapimg');if(!sc)return;
   if(bd===undefined){const n=(S.inBld||{})[slug(map)];bd=n?(BUILDINGS[slug(map)]||[]).find(d=>d.n===n)||null:null}
   if(im&&!(im.complete&&im.naturalWidth)){im.addEventListener('load',()=>zoomFloor(map,k,bd),{once:true});return}
@@ -721,7 +761,7 @@ function vMaps(setup=false){
   const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||hasFloorImg(map,f.k)||f.k===fk):[],fsw=fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!hasFloorImg(map,f.k)?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
   const layerHTML=!setup&&src?layerBar(s):'';
   const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
-  const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image (same canvas as the main picture).</span>`:''}</div>`:''}</div>${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg" src="${src}" alt="${esc(map)} map" draggable="false">${marks}${objPop(map)}</div></div>
+  const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image: the same canvas as the main picture, or just the building (then place it here).</span>`:''}</div>`:''}${setup&&fk?fpBar(map,fk):''}</div>${armBar}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg"${floorOver(map,fk,setup)?' class="dimmed"':''} src="${src}" alt="${esc(map)} map" draggable="false">${floorOver(map,fk,setup)}${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn" data-act="fs">Fullscreen</button>${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets?`<label class="btn">Replace map image<input type="file" id="mapup" accept="image/*" hidden></label>`:''}${setup&&S.assets&&src?'<button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
