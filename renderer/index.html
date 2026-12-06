@@ -1985,6 +1985,12 @@ document.addEventListener('click',e=>{if(view()!=='buildings'||!S.cb||S.cb.map!=
    styles it needs) and drawn as a sharp picture; a page whose map is made of tiles (Tarkov.dev's tiled maps) gets
    its tiles, saved in the page's "_files" folder, put back together. The result is uploaded like any picture. */
 const MAPPIX=4096;
+/* a picture under the upload limit (20 MB): PNG when it fits, otherwise WebP (keeps see-through parts, much smaller),
+   stepping the quality down until it fits */
+async function fitBlob(c,name){const LIM=18*1048576,to=(t,q)=>new Promise(ok=>c.toBlob(ok,t,q));
+  let b=await to('image/png');if(b&&b.size<=LIM)return new File([b],name+'.png',{type:'image/png'});
+  for(const q of [.92,.85,.75,.6]){b=await to('image/webp',q);if(b&&b.size<=LIM)return new File([b],name+'.webp',{type:'image/webp'})}
+  throw new Error('the picture is too big even compressed')}
 /* Floors straight from Tarkov.dev's map tiles (its tiled maps: Icebreaker, Labs, Labyrinth, and every map's floors).
    The whole map sits in one square that doubles in tiles at each zoom, so a floor is every tile at one zoom,
    put together and cropped to what's drawn; the main map keeps the whole square so the floors can be placed on it. */
@@ -2003,8 +2009,7 @@ async function tilesToPng(T,r,whole,progress){const size=T.size||256,z=Math.max(
     if(x1<0)throw new Error('that floor has nothing drawn on it');
     const m=Math.max(4,.02*Math.max(x1-x0,y1-y0));x0=Math.max(0,Math.floor(x0-m));y0=Math.max(0,Math.floor(y0-m));x1=Math.min(W,Math.ceil(x1+2+m));y1=Math.min(W,Math.ceil(y1+2+m));
     out=document.createElement('canvas');out.width=x1-x0;out.height=y1-y0;out.getContext('2d').drawImage(c,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0);crop={x:x0,y:y0,w:x1-x0,h:y1-y0,W,H:W}}
-  const b=await new Promise(ok=>out.toBlob(ok,'image/png'));
-  return {file:new File([b],`${slug(r.name)||'floor'}.png`,{type:'image/png'}),crop,how:`${drawn} tiles`}}
+  return {file:await fitBlob(out,slug(r.name)||'floor'),crop,how:`${drawn} tiles`}}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tdtiles"]'))return;const map=S.mapv.map,rows=tileRows(map);if(!rows)return;
   S.allfl={map,name:'Tarkov.dev tiles',tiles:TILESETS[slug(map)],rows};render()});
 /* All floors from one saved page: Tarkov.dev's SVG map holds every floor as a layer. Each layer is matched to one of
@@ -2106,8 +2111,8 @@ async function svgToPng(svgText,name,opt={}){
     const m=Math.max(2,0.02*Math.max(x1-x0,y1-y0));x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w1,x1+1+m);y1=Math.min(h1,y1+1+m);
     vb=[full[0]+x0/s1,full[1]+y0/s1,(x1-x0)/s1,(y1-y0)/s1];crop={x:vb[0]-full[0],y:vb[1]-full[1],w:vb[2],h:vb[3],W:full[2],H:full[3]}}
   const sc=MAPPIX/Math.max(vb[2],vb[3]),W=Math.round(vb[2]*sc),H=Math.round(vb[3]*sc),c=await svgDraw(svg,vb,W,H);
-  const b=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!b)throw new Error('the picture could not be made');
-  return {file:new File([b],name.replace(/\.[^.]+$/,'')+'.png',{type:'image/png'}),crop,how:crop?`cropped to the floor (${W}×${H})`:`made from the page's SVG map (${W}×${H})`}}
+  const file=await fitBlob(c,name.replace(/\.[^.]+$/,''));
+  return {file,crop,how:crop?`cropped to the floor (${W}×${H})`:`made from the page's SVG map (${W}×${H})`}}
 async function pageToMap(f){
   const text=await f.text();
   if(/\.svg$/i.test(f.name)||/^\s*(<\?xml[^>]*>\s*)?<svg\b/i.test(text))return svgToPng(text,f.name);
@@ -2137,8 +2142,7 @@ async function pageToMap(f){
   const x0=Math.min(...pos.map(p=>p.x)),y0=Math.min(...pos.map(p=>p.y)),W=Math.max(...pos.map(p=>p.x+p.w))-x0,H=Math.max(...pos.map(p=>p.y+p.h))-y0;
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let n=0;
   for(const p of pos){const d=got.get(p.src);if(!d)continue;try{g.drawImage(await loadImg(d),p.x-x0,p.y-y0,p.w,p.h);n++}catch(e){}}
-  const b=await new Promise(ok=>c.toBlob(ok,'image/png'));
-  return {file:new File([b],f.name.replace(/\.[^.]+$/,'')+'.png',{type:'image/png'}),how:`put together from ${n} of ${pos.length} map tiles (${W}×${H})${n<pos.length?': some tiles were missing':''}`}}
+  return {file:await fitBlob(c,f.name.replace(/\.[^.]+$/,'')),how:`put together from ${n} of ${pos.length} map tiles (${W}×${H})${n<pos.length?': some tiles were missing':''}`}}
 async function bdSave(map,list,what){const s=slug(map),docs=list.map(({id,gx,gz,x,y})=>{const k=calKey(s,id),doc={map:s,obj:'cal-'+id,task:'calibration',x:+x.toFixed(4),y:+y.toFixed(4),gx:+gx,gz:+gz,by:S.meId||'',at:Date.now()};S.markBy[k]=doc;return [k,doc]});
   const ks=new Set(docs.map(d=>d[0]));S.marks=S.marks.filter(m=>!ks.has(m.id)).concat(docs.map(([k,doc])=>({id:k,...doc})));S.note=`Saved ${what}.`;render();
   for(const [k,doc] of docs){try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render();break}}}
