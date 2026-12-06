@@ -254,7 +254,14 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
-.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.tav.sm{width:22px;height:22px;margin:0 6px}.planlst li{display:flex;align-items:center;gap:8px}
+.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
+/* quest markers stand out on light and dark maps: bigger bright triangles, a white then dark outline, shadowed
+   numbers; estimated spots are striped instead of faded */
+.mk:not(.exit){width:30px;height:27px;font-size:13px;text-shadow:0 0 3px #000,0 0 2px #000;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.5px #000) drop-shadow(0 2px 3px #000a)}
+.mk.sm:not(.exit){width:22px;height:20px;font-size:11px}
+.mk.on:not(.exit){width:38px;height:34px;font-size:15px}
+.mk.est:not(.exit)::before{opacity:1;background:repeating-linear-gradient(135deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 55%,#000) 5px 8px)}
+.area{border-width:3px;background:color-mix(in srgb,var(--c,#fff) 24%,transparent);filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000)}.tav.sm{width:22px;height:22px;margin:0 6px}.planlst li{display:flex;align-items:center;gap:8px}
 .qcard .qrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:start}.qcard .qmain h3{margin:0 0 4px}
 .tav{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:700;color:var(--mut);border:1px solid var(--line)}
 .qcard .meta .tr{color:var(--ink);font-weight:600}.qcard .side{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;align-items:center}.qcard .objs{margin-left:58px}.qcard .need{margin-left:58px}
@@ -414,7 +421,7 @@ async function flush(){
 function adopt(d){S.me={name:String(d.name||''),lvl:+d.lvl||1,done:d.done||[],obj:d.obj||[],at:+d.at||0,tt:String(d.tt||'')};meSets={done:new Set(S.me.done),obj:new Set(S.me.obj)}}
 
 /* ---------- views ---------- */
-const ICON={key:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.8 12H22M18.5 12v4M21.5 12v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+const ICON={lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',key:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.8 12H22M18.5 12v4M21.5 12v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
  marker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2.5h5v4l2.5 3.5v11.5h-10V10l2.5-3.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/></svg>',
  exfil:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4.5L12 3v18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 5h4v4M12 19h4v-4M14 12h7M18.5 9.5L21 12l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="12.5" r="1.2" fill="currentColor"/></svg>',
  cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 11l5-2.5v7l-5-2.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'};
@@ -476,6 +483,15 @@ function vQuests(){if(!ST.data&&!ST.loading&&N2&&N2.stashData)loadStash();
   ${shown.map(t=>card(t,st.get(t.id),me)).join('')||'<div class="empty">Nothing matches. Try another filter.</div>'}
   ${list.length>shown.length?`<button class="btn" data-act="more">Show ${Math.min(120,list.length-shown.length)} more of ${list.length-shown.length}</button>`:''}`;
 }
+/* a small marker on quests that need more than a level: earlier quests, a trader standing, story progress, or a
+   choice that fails other quests. Hover (or tap) for the list, with what you already have ticked */
+function reqTag(t,me){const out=[];
+  t.rq.forEach(([rid,st])=>{const q=S.byId.get(rid);if(!q)return;const done=me.done.has(rid),need=st.includes('complete')?'finished':st.includes('active')?'started':'finished';out.push(`${done?'✓':'•'} ${q.n} ${need}`)});
+  if(t.t==='Fence'&&/^Compensation for Damage/i.test(t.n))out.push('• Fence standing −1 or lower');
+  if(STORY_GATE[t.n])out.push(`${storyDone()[STORY_GATE[t.n]]?'✓':'•'} Story: ${STORY_GATE[t.n]}`);
+  const g=ALT_GROUPS.find(g=>g.includes(t.id));if(g)out.push('• Choice: finishing it fails '+g.filter(x=>x!==t.id).map(x=>(S.byId.get(x)||{n:'?'}).n).join(' and '));
+  if(!out.length)return '';const open=out.filter(x=>x.startsWith('•')).length;
+  return `<span class="rqtag${open?'':' met'}" tabindex="0" title="${esc('Needs:\n'+out.join('\n'))}">${ICON.lock||'⛓'}${out.length}</span>`}
 function card(t,st,me){
   const head=/^https:\/\//.test(t.w)?`<a href="${esc(t.w)}" target="_blank" rel="noopener">${esc(t.n)}</a>`:esc(t.n);
   const objs=t.o.map(o=>{const got=me.obj.has(o.id)||st==='done';
@@ -486,7 +502,7 @@ function card(t,st,me){
   return `<article class="card qcard${st==='done'||st==='failed'?' done':''}${qs&&qs.active?' started':''}"><div class="qrow">
   ${pic?`<img class="tav" src="${esc(pic)}" alt="${esc(t.t)}" title="${esc(t.t)}" loading="lazy">`:`<span class="tav" title="${esc(t.t)}">${esc(t.t.slice(0,1))}</span>`}
   <div class="qmain"><h3>${head}${reqs(t)}</h3>${reqEdit(t)}
-   <div class="meta"><span class="tr">${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span>${t.l>0?`<span>Lv ${t.l}</span>`:''}${statusPill(t,st)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}${gateTag(t,st,me)}</div></div>
+   <div class="meta"><span class="tr">${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span>${t.l>0?`<span>Lv ${t.l}</span>`:''}${reqTag(t,me)}${statusPill(t,st)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}${gateTag(t,st,me)}</div></div>
   <div class="side">${acts}</div></div>
   ${miss.length?`<div class="need">Needs ${miss.map(m=>esc(m.n)).join(', ')} · <button class="btn sm" data-act="chain" data-id="${esc(t.id)}">I've done those</button></div>`:''}
   <ul class="objs">${objs}</ul></article>`;
@@ -509,7 +525,7 @@ function emptyData(){return `<div class="empty"><h2>No quest data yet</h2><p>Loa
 
 const ZOOMS=[1,1.5,2,3,4];
 const BUILTIN_MAPS=['customs','ground-zero','the-lab','streets-of-tarkov','woods','shoreline','lighthouse','reserve','terminal'];
-const QCOL=['#e1602f','#3f8fd8','#d6a21e','#7fa63b','#b267cf','#2fb0a0','#de5a8a','#9a8460','#5ec4e6','#e88a2f'];
+const QCOL=['#ff5a1f','#2f9bff','#ffc61a','#5fd35a','#c46bff','#14e0c0','#ff3d8b','#ff9500','#5ad1ff','#e8ff3a'];
 let OBJ=new Map(),ANY=new Map(),SAME=new Map();
 const anyOf=(o,map)=>ANY.get(o.id+'|'+map);
 const sameAs=(o,map)=>SAME.get(o.id+'|'+map);
@@ -764,7 +780,10 @@ function vMaps(setup=false){
   if(!S.mapv.map||!maps.includes(S.mapv.map))S.mapv.map=maps.includes('Customs')?'Customs':maps[0]||'';
   const map=S.mapv.map,s=slug(map),src=mapSrc(map),fit=fitFor(map),canW=!!(S.db&&S.canWrite),canMark=setup&&canW;
   const allRows=mapRows(map,ps,true);
-  const listed=setup?setupRows(map,allRows):mapRows(map,ps,S.mapv.all);
+  // Map Setup: objectives Tarkov.dev has no position for can only be placed by hand, so they're flagged (and can be listed alone)
+  const noData=r=>r.objs.filter(o=>onMap(r.t,o,map)&&!hasZ(o,map)&&!noMark(o,map)&&!anyOf(o,map)&&!markOf(s,o,map)&&!sameAs(o,map)).length;
+  let listed=setup?setupRows(map,allRows):mapRows(map,ps,S.mapv.all);
+  if(setup){listed=listed.slice().sort((a,b)=>(noData(b)?1:0)-(noData(a)?1:0));if(S.setupNoData)listed=listed.filter(noData)}
   const plan=setup?new Set():new Set((S.plans[s]&&S.plans[s].tasks)||[]);
   const shown=plan.size?allRows.filter(r=>plan.has(r.t.id)):listed;
   const num=new Map(shown.map((r,i)=>[r.t.id,i]));
@@ -816,7 +835,8 @@ function vMaps(setup=false){
   const who=ps.map(p=>`<label class="chk"><input type="checkbox" data-act="who" data-id="${esc(p.id)}"${S.mapv.off[p.id]?'':' checked'}>${dotOf(p)}${esc(pname(p))}</label>`).join('');
   const list=listed.map(r=>{const sel=plan.has(r.t.id),i=num.get(r.t.id),col=i!=null?QCOL[i%QCOL.length]:'var(--line)';
     const objs=setup?r.objs:(sel||!plan.size?(allRows.find(x=>x.t.id===r.t.id)||r).objs:r.objs);
-    return `<article class="card${S.focus===r.t.id?' hl':''}" id="q-${esc(r.t.id)}"><div><div class="qhead"><h3><span class="qn" style="background:${col}">${i!=null?i+1:'·'}</span>${esc(r.t.n)}${reqs(r.t)}</h3><div class="dots">${[...r.who].map(dotOf).join('')}</div></div>
+    const nd=setup?noData(r):0;
+    return `<article class="card${S.focus===r.t.id?' hl':''}${nd?' nodata':''}" id="q-${esc(r.t.id)}"><div><div class="qhead"><h3><span class="qn" style="background:${col}">${i!=null?i+1:'·'}</span>${esc(r.t.n)}${reqs(r.t)}${nd?` <span class="tag ndtag" title="Tarkov.dev has no position for ${nd===1?'this objective':'these objectives'}: mark ${nd===1?'it':'them'} by hand">No Tarkov.dev spot${nd>1?` ×${nd}`:''}</span>`:''}</h3><div class="dots">${[...r.who].map(dotOf).join('')}</div></div>
      ${reqEdit(r.t)}<div class="meta"><span>${esc(r.t.t)}</span><span>Lv ${r.t.l}</span>${r.t.k?'<span class="tag">Kappa</span>':''}</div></div>
      <div class="side">${setup&&canW?`<button class="btn sm" data-act="skipq" data-id="${esc(r.t.id)}">No marker needed</button>`:''}</div>
      ${objs.filter(o=>onMap(r.t,o,map)&&anyOf(o,map)).map(o=>`<p class="anynote">${esc(o.d)}: use any of the spots below.</p>`).join('')}
@@ -834,7 +854,7 @@ function vMaps(setup=false){
   ${pinList.length?`<ul class="lst" style="margin-bottom:14px">${pinList.map(p=>{const pl=ps.find(x=>x.id===p.by);return `<li><span class="dot" style="background:${pl?pl.color:'#888'}"></span><span style="flex:1">${esc(p.note||'Note')}</span>${p.by===S.meId?`<button class="btn sm" data-act="pindel" data-id="${esc(p.id)}">Remove</button>`:''}</li>`}).join('')}</ul>`:''}
   ${setup?'':posBar(map,fit,ps)}</div><div class="listcol" id="listcol">
   ${setup?`<h2>${listed.length} quest${listed.length===1?'':'s'} need markers on ${esc(map)}</h2>
-  <div class="bar"><label class="chk"><input type="checkbox" data-act="setupest"${S.setupHideEst?' checked':''}> Hide estimated spots</label>${fit.f&&canMark?'<button class="btn" data-act="confirmall">Confirm all estimates on this map</button>':''}</div>
+  <div class="bar"><label class="chk"><input type="checkbox" data-act="setupest"${S.setupHideEst?' checked':''}> Hide estimated spots</label><label class="chk"><input type="checkbox" data-act="setupnd"${S.setupNoData?' checked':''}> Only quests with no Tarkov.dev spot</label>${fit.f&&canMark?'<button class="btn" data-act="confirmall">Confirm all estimates on this map</button>':''}</div>
   <p class="sum">Every objective without a squad marker is listed. Dashed markers on the map are estimates from Tarkov.dev: tap <b>Confirm</b> if one is right, or <b>Mark</b> to place it yourself. Confirmed and marked objectives drop off this list.${fit.f?'':' Line up the map first and the board estimates every known position for you.'}</p>`
   :`  <h2>${plan.size?`${plan.size} quest${plan.size===1?'':'s'} on the map`:`${listed.length} quest${listed.length===1?'':'s'} on ${esc(map)}`}</h2>
   <div class="bar">${who}</div>
@@ -1047,6 +1067,7 @@ main.addEventListener('click',async e=>{
     if(a==='skipo')cur.add(id);else{const t=S.byId.get(id);if(t)t.o.forEach(o=>{if(onMap(t,o,map))a==='skipq'?cur.add(o.id):cur.delete(o.id)})}
     S.skips[s2]=cur;render();try{await S.db.doc('skips/'+s2).set({objs:[...cur],by:S.meId||'',at:Date.now()})}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render()}}
   else if(a==='setupest'){S.setupHideEst=b.checked;render()}
+  else if(a==='setupnd'){S.setupNoData=b.checked;render()}
   else if(a==='confirm'||a==='confirmall'){const map=S.mapv.map,s2=slug(map),fit=fitFor(map);if(!fit.f)return;
     const ids=a==='confirm'?[id]:setupRows(map,mapRows(map,players(),true)).flatMap(r=>r.objs.filter(o=>hasZ(o,map)).map(o=>o.id));
     for(const oid of ids){const e=OBJ.get(oid);if(!e||!hasZ(e.o,map))continue;const area=isArea(e.o,map);
