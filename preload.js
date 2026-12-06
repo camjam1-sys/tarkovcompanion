@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   filePath: (f) => { try { return webUtils.getPathForFile(f) || ''; } catch { return ''; } },
   mapPageFiles: call('map:pageFiles'),
   tilesGet: call('tiles:get'),
+  shotsFind: call('shots:find'),
   mapRefresh: call('tarkovdev:refresh'),
   stashShow: call('stash:show'),
   stashCardOff: call('stash:cardOff'),

@@ -144,6 +144,30 @@ const expand = (p) => {
   return path.normalize(p);
 };
 const MAX_READ = 40 * 1024 * 1024;
+// Where Tarkov's Screenshots folders are: Windows' own Documents folder (it follows OneDrive and moved folders),
+// every OneDrive folder's Documents, then a short search of your home folder. Only folder names and dates are read.
+ipcMain.handle('shots:find', async () => {
+  const home = os.homedir(), seen = new Map(), add = async (dir, how) => {
+    const p = path.join(dir, 'Escape from Tarkov', 'Screenshots'), k = p.toLowerCase(); if (seen.has(k)) return;
+    try { const st = await fs.promises.stat(p); if (!st.isDirectory()) return; } catch { return; }
+    let n = 0, newest = 0;
+    try { for (const d of await fs.promises.readdir(p, { withFileTypes: true })) { if (!d.isFile() || !/\.(png|jpe?g|bmp)$/i.test(d.name)) continue; n++; if (n <= 4000) { try { const t = (await fs.promises.stat(path.join(p, d.name))).mtimeMs; if (t > newest) newest = t; } catch { /* gone */ } } } } catch { /* unreadable */ }
+    seen.set(k, { path: p.replace(/\\/g, '/'), how, n, newest });
+  };
+  try { await add(app.getPath('documents'), 'Your Documents folder'); } catch { /* no Documents */ }
+  await add(path.join(home, 'Documents'), 'Documents');
+  try { for (const d of await fs.promises.readdir(home, { withFileTypes: true })) if (d.isDirectory() && /^onedrive/i.test(d.name)) { for (const sub of ['Documents', 'Dokumente', 'Documentos', 'Documenti', 'Mes documents']) await add(path.join(home, d.name, sub), d.name + ' Documents'); } } catch { /* no home */ }
+  // a short search of the home folder (3 levels), for Documents folders moved somewhere else
+  const skip = /^(appdata|\.|node_modules|application data|local settings|music|videos|pictures|downloads|saved games|3d objects|contacts|favorites|links|searches)$/i;
+  const walk = async (dir, depth) => {
+    if (depth > 3 || seen.size >= 6) return; let list; try { list = await fs.promises.readdir(dir, { withFileTypes: true }); } catch { return; }
+    for (const d of list) { if (!d.isDirectory() || skip.test(d.name)) continue; const p = path.join(dir, d.name);
+      if (d.name.toLowerCase() === 'escape from tarkov') await add(dir, 'Found in ' + path.relative(home, dir).replace(/\\/g, '/'));
+      else await walk(p, depth + 1); }
+  };
+  await walk(home, 0);
+  return [...seen.values()].sort((a, b) => b.newest - a.newest || b.n - a.n);
+});
 ipcMain.handle('fs:readdir', async (_e, p) => (await fs.promises.readdir(expand(p), { withFileTypes: true }))
   .map((d) => ({ name: d.name, isFile: d.isFile(), isDirectory: d.isDirectory(), isSymbolicLink: d.isSymbolicLink() })));
 ipcMain.handle('fs:stat', async (_e, p) => { const s = await fs.promises.stat(expand(p)); return { size: s.size, mtimeMs: s.mtimeMs, ctimeMs: s.ctimeMs, birthtimeMs: s.birthtimeMs, isFile: s.isFile(), isDirectory: s.isDirectory(), isSymbolicLink: false }; });

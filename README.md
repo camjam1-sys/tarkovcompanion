@@ -82,7 +82,9 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 **Startup:** turn on *Start with Windows, in the tray* and *Open the board when Tarkov starts*, and the app waits in the tray and opens as soon as the game starts. Closing the window then keeps it in the tray; use the tray icon's **Quit** to close it fully.
 
 ## Setting up your Screenshots folder
-The app reads your position, extracts, quests and stash from the screenshots Tarkov saves. It looks in the usual places by itself; if Settings says **Screenshots folder not found**, set it up like this (the same steps are in **Settings → Game folders**):
+The app reads your position, extracts, quests and stash from the screenshots Tarkov saves. It finds the folder by itself: it asks Windows where your Documents really are (OneDrive included) and looks around your user folder, then uses the one with the newest screenshots. To pick a different one, press **Find it for me** in **Settings → Game folders**: it lists every Screenshots folder it finds (how many screenshots, newest one) with **Use this** to switch.
+
+If it finds none, set it up like this (the same steps are in Settings):
 
 1. **Check Tarkov's screenshot key.** In Tarkov, open **Settings → Controls** and find **Screenshot**. It's **Print Screen** unless you changed it; any key works.
 2. **Take one screenshot in game** (in a raid or on any menu). Tarkov only makes the Screenshots folder after your first screenshot.

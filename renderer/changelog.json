@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06z",
+    "title": "Finds your Screenshots folder itself",
+    "items": [
+      "The app now asks Windows where your Documents really are (so a Documents folder moved by OneDrive is found) and looks around your user folder, then uses the Screenshots folder with the newest screenshots.",
+      "Settings → Game folders has Find it for me: every Screenshots folder found, with how many screenshots and the newest one, and Use this to switch between them."
+    ]
+  },
+  {
     "id": "2026-12-06y",
     "title": "Screenshots folder guide",
     "items": [
