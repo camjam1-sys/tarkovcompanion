@@ -776,8 +776,8 @@ async function stashData(mode) {
       // where each objective is (map id -> [x, z] spots), for objectives the built-in quest list has no position for
       for (const o of t.objectives) {
         const z = {};
-        for (const zn of o.zones || []) { const m = zn && ((zn.map && (zn.map.id || zn.map)) || ''); const pz = zn && zn.position; if (m && pz && isFinite(pz.x) && isFinite(pz.z)) (z[m] ||= []).push([+(+pz.x).toFixed(1), +(+pz.z).toFixed(1)]); }
-        for (const pl of o.possibleLocations || []) { const m = pl && ((pl.map && (pl.map.id || pl.map)) || ''); for (const pz of (pl && pl.positions) || []) if (m && pz && isFinite(pz.x) && isFinite(pz.z)) (z[m] ||= []).push([+(+pz.x).toFixed(1), +(+pz.z).toFixed(1)]); }
+        for (const zn of o.zones || []) { const m = zn && ((zn.map && (zn.map.id || zn.map)) || ''); const pz = zn && zn.position; if (m && pz && isFinite(pz.x) && isFinite(pz.z)) (z[m] ||= []).push([+(+pz.x).toFixed(1), +(+pz.z).toFixed(1), ...(isFinite(pz.y) ? [+(+pz.y).toFixed(1)] : [])]); }
+        for (const pl of o.possibleLocations || []) { const m = pl && ((pl.map && (pl.map.id || pl.map)) || ''); for (const pz of (pl && pl.positions) || []) if (m && pz && isFinite(pz.x) && isFinite(pz.z)) (z[m] ||= []).push([+(+pz.x).toFixed(1), +(+pz.z).toFixed(1), ...(isFinite(pz.y) ? [+(+pz.y).toFixed(1)] : [])]); }
         if (Object.keys(z).length && o.id) out.objZones[o.id] = z;
       }
     }

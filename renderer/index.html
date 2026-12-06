@@ -254,7 +254,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
-.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
+.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.mk.ofl,.area.ofl{opacity:.38}.mk.ofl:hover{opacity:.85}.mk .flb{position:absolute;top:-11px;right:-14px;font:700 9px/13px var(--sans);font-style:normal;background:#111;color:#fff;border:1px solid #fff8;border-radius:6px;padding:0 3px;text-shadow:none}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
 /* quest markers stand out on light and dark maps: bigger bright triangles, a white then dark outline, shadowed
    numbers; estimated spots are striped instead of faded */
 .mk:not(.exit){width:30px;height:27px;font-size:13px;text-shadow:0 0 3px #000,0 0 2px #000;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.5px #000) drop-shadow(0 2px 3px #000a)}
@@ -557,6 +557,11 @@ const HANDOVER=/^hand over\b/i;
 const SURVIVE=/^survive and extract\b/i;
 const isSkipped=(o,map)=>!!(S.skips[slug(map)]&&S.skips[slug(map)].has(o.id));
 const noMark=(o,map)=>isSkipped(o,map)||!!o.opt||HANDOVER.test(o.d)||SURVIVE.test(o.d)||KILL.test(o.d)&&!hasZ(o,map)&&GENERIC.test(o.d);
+/* which floor a marker is on: the floor it was placed on, or (for Tarkov.dev spots with a height) the floor at that
+   height. Markers on another floor than the one you're viewing are faded and labelled with their floor */
+function flOf(map,k){const f=(floorsOf(map)||[]).find(x=>x.k===k);return f?f.s||f.n:''}
+function flMark(map,pfl){if(pfl==null||!floorsOf(map))return {c:'',b:''};const fk=curFloor(map);if(String(pfl)===fk)return {c:'',b:''};return {c:' ofl',b:`<i class="flb">${esc(flOf(map,String(pfl))||'1F')}</i>`}}
+const estFl=(map,X,Z,Y)=>{if(Y==null||!isFinite(Y)||!floorsOf(map))return null;const f=floorAt(map,Y,X,Z);return f?f.k:''};
 const areasOf=m=>Array.isArray(m.pts)&&m.pts.length?m.pts:[{x:+m.x,y:+m.y,...(m.r!=null?{r:+m.r}:{})}];
 const markOf=(s,o,map)=>S.markBy[s+'--'+o.id]||(sameAs(o,map)?S.markBy[s+'--'+sameAs(o,map)]:null);
 /* Floors: heights (game y) from Tarkov.dev's interactive maps. The floor with k:'' is the map's main picture;
@@ -568,7 +573,8 @@ const FLOORS={
   'reserve':[{k:'bunkers',n:'Bunkers',s:'B',h:[-1e9,-7.27]},{k:'',n:'Surface',s:'1F',h:[-7.27,1e9]}],
   // building floors cropped from Tarkov.dev's map and placed over the main picture (Map Setup); heights set there too
   'customs':[{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'dorms-2f',n:'Dorms 2nd floor',s:'2F',only:true,box:[[167,127],[242,187]]},{k:'dorms-3f',n:'Dorms 3rd floor',s:'3F',only:true,box:[[167,127],[242,187]]}],
-  'ground-zero':[{k:'garage',n:'Underground',s:'B',only:true},{k:'',n:'Ground',s:'1F',h:[-1e9,1e9]},{k:'2f',n:'2nd floor',s:'2F',only:true},{k:'3f',n:'3rd floor',s:'3F',only:true}],
+  // heights from Tarkov.dev's interactive map layers
+  'ground-zero':[{k:'garage',n:'Underground',s:'B',only:true},{k:'',n:'Ground',s:'1F',h:[-1e9,28]},{k:'2f',n:'2nd floor',s:'2F',h:[28,32.3]},{k:'3f',n:'3rd floor',s:'3F',h:[32.3,1e9]}],
   'shoreline':[{k:'underground',n:'Underground',s:'B',only:true},{k:'',n:'Ground floor',s:'1F',h:[-1e9,-1]},{k:'resort-1f',n:'Resort ground floor',s:'1F',only:true,box:[[-364,-166],[-141,-72]]},{k:'2f',n:'Resort 2nd floor',s:'2F',h:[-1,2],box:[[-364,-166],[-141,-72]]},{k:'3f',n:'Resort 3rd floor',s:'3F',h:[2,1e9],box:[[-364,-166],[-141,-72]]}],
   'icebreaker':[{k:'lower',n:'Lower decks',s:'LD',h:[-1e9,18.93]},{k:'',n:'Main deck',s:'MD',h:[18.93,22.2]},{k:'gym',n:'Gym and canteen',s:'GC',h:[22.2,25.3]},{k:'accom',n:'Accommodation',s:'AC',h:[25.3,34.5]},{k:'bridge',n:'Officers and bridge',s:'BR',h:[34.5,1e9]}]};
 window.squadExtraMaps=Object.entries(FLOORS).flatMap(([s,fl])=>fl.filter(f=>f.k).map(f=>`${s}-fl-${f.k}`));
@@ -587,6 +593,9 @@ const MALL=[[120,218],[-222,-327]];
 const AREAS={
   'shoreline':[AREA('underground',[-1e9,-5],[[-137,-68],[-237,-104]]),AREA('underground',[-1e9,-5],[[-234,-134],[-268,-163]])],
   'interchange':[AREA('2f',[25,34],MALL),AREA('3f',[34,1e9],MALL)],
+  // Tarkov.dev's layers: Dorms 2nd floor from 2.7 m, 3rd from 5.7 m; Ground Zero's garage and underpass below 21 m, the showroom's upper floor
+  'customs':[AREA('dorms-2f',[2.7,5.7],[[165,125],[243,190]]),AREA('dorms-3f',[5.7,1e9],[[165,125],[243,190]])],
+  'ground-zero':[AREA('garage',[-1e9,21],[[43,-100],[117,190]]),AREA('garage',[-1e9,21],[[117,49],[143,80]]),AREA('2f',[26,31],[[91,216],[98,228]])],
   'reserve':[
     AREA('bunkers',[-1e9,-7.27],[[128,-208],[18,-33]]),AREA('bunkers',[-1e9,-7.27],[[-46,-42],[-176,127]]),AREA('bunkers',[-1e9,-12],[[-40,124],[-124,189]]),
     AREA('bunkers',[-1e9,18],[[23,173],[-65,189]]),AREA('bunkers',[-7.27,-3.2],[[74,-196],[19,-149]]),AREA('bunkers',[-11,-4.6],[[-246,-79],[-274,-53]]),AREA('bunkers',[-11,-4.6],[[238,-26],[126,45]]),
@@ -804,14 +813,14 @@ function vMaps(setup=false){
       const on=S.focus===r.t.id?' on':'';
       if(!m&&anyOf(o,map))return;
       if(isArea(o,map)||zoneMark(m)){const kt=killWho(o.d),kc=kt?' kill':'',kb=(x,y)=>kt?`<span class="kbadge" style="left:${x}%;top:calc(${y}% - 20px)">${esc(kt)}</span>`:'';
-        if(m)areasOf(m).forEach(a=>{const w=Math.max(.006,+a.r||.05)*200;marks+=`<span class="area${kc}${on}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${w.toFixed(2)}%;--c:${col}"></span>${kb((a.x*100).toFixed(2),(a.y*100).toFixed(2),0)}<button class="mk sm${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}</button>`});
-        else if(fit.f&&hasZ(o,map))o.z[map].forEach(([X,Z])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
-          marks+=`<span class="area est${kc}${on}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span>${kb((u*100).toFixed(2),(v*100).toFixed(2),0)}<button class="mk sm est${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}</button>`});
+        if(m)areasOf(m).forEach(a=>{const w=Math.max(.006,+a.r||.05)*200,F=flMark(map,a.fl!=null?a.fl:m.fl);marks+=`<span class="area${kc}${on}${F.c}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${w.toFixed(2)}%;--c:${col}"></span>${kb((a.x*100).toFixed(2),(a.y*100).toFixed(2),0)}<button class="mk sm${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}${F.b}</button>`});
+        else if(fit.f&&hasZ(o,map))o.z[map].forEach(([X,Z,Y])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;const F=flMark(map,estFl(map,X,Z,Y));
+          marks+=`<span class="area est${kc}${on}${F.c}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span>${kb((u*100).toFixed(2),(v*100).toFixed(2),0)}<button class="mk sm est${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}${F.b}</button>`});
         return}
       const ex=EXITRX.test(o.d),xc=ex?' exit':'',lbl=ex?`${ICON.exfil}<b>${i+1}</b>`:`${i+1}`;
-      if(m)areasOf(m).forEach(p=>{marks+=`<button class="mk${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}</button>`});
-      else if(fit.f&&o.z&&o.z[map])o.z[map].forEach(([X,Z])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;
-        marks+=`<button class="mk est${xc}${on}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated)">${lbl}</button>`})})});
+      if(m)areasOf(m).forEach(p=>{const F=flMark(map,p.fl!=null?p.fl:m.fl);marks+=`<button class="mk${xc}${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}${F.b}</button>`});
+      else if(fit.f&&o.z&&o.z[map])o.z[map].forEach(([X,Z,Y])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;const F=flMark(map,estFl(map,X,Z,Y));
+        marks+=`<button class="mk est${xc}${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated)">${lbl}${F.b}</button>`})})});
     if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)).forEach(m=>areasOf(m).forEach(p=>{
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
@@ -1040,11 +1049,12 @@ main.addEventListener('click',async e=>{
     S.marking=null;
     if(arm.note){S.pending={map,x,y};render();const n=$('#pinNote');if(n)n.focus();return}
     if(arm.cal){await saveCal(map,arm.cal,x,y);return}
-    let doc={map:s,obj:arm.obj,task:arm.task,x,y,by:S.meId||'',at:Date.now()};
-    if(!arm.area){const e3=OBJ.get(arm.obj),prev=S.markBy[s+'--'+arm.obj];if(e3&&e3.o.z&&e3.o.z[map]&&e3.o.z[map].length>1&&prev){const pts=areasOf(prev).map(p=>({x:+p.x,y:+p.y})).concat([{x,y}]).slice(-30);doc={...doc,x:pts[0].x,y:pts[0].y,pts}}}
+    const fl0=floorsOf(map)?curFloor(map):undefined;
+    let doc={map:s,obj:arm.obj,task:arm.task,x,y,...(fl0!=null?{fl:fl0}:{}),by:S.meId||'',at:Date.now()};
+    if(!arm.area){const e3=OBJ.get(arm.obj),prev=S.markBy[s+'--'+arm.obj];if(e3&&e3.o.z&&e3.o.z[map]&&e3.o.z[map].length>1&&prev){const pts=areasOf(prev).map(p=>({x:+p.x,y:+p.y,...(p.fl!=null?{fl:p.fl}:prev.fl!=null?{fl:prev.fl}:{})})).concat([{x,y,...(fl0!=null?{fl:fl0}:{})}]).slice(-30);doc={...doc,x:pts[0].x,y:pts[0].y,pts}}}
     if(arm.area){const c=arm.center,rad=+Math.min(.5,Math.max(.006,Math.hypot(x-c.x,(y-c.y)*r.height/r.width))).toFixed(4);
       const e2=OBJ.get(arm.obj),multi=e2&&(arm.zone?hasZ(e2.o,map)&&e2.o.z[map].length>1:(!hasZ(e2.o,map)||e2.o.z[map].length>1)),prev=S.markBy[s+'--'+arm.obj];
-      const pts=(multi&&prev?areasOf(prev):[]).concat([{x:c.x,y:c.y,r:rad}]).slice(-12);doc={...doc,x:pts[0].x,y:pts[0].y,r:pts[0].r,pts}}S.markBy[s+'--'+arm.obj]=doc;S.marks=S.marks.filter(m=>m.id!==s+'--'+arm.obj).concat([{id:s+'--'+arm.obj,...doc}]);
+      const pts=(multi&&prev?areasOf(prev).map(p=>({...p,...(p.fl==null&&prev.fl!=null?{fl:prev.fl}:{})})):[]).concat([{x:c.x,y:c.y,r:rad,...(fl0!=null?{fl:fl0}:{})}]).slice(-12);doc={...doc,x:pts[0].x,y:pts[0].y,r:pts[0].r,pts}}S.markBy[s+'--'+arm.obj]=doc;S.marks=S.marks.filter(m=>m.id!==s+'--'+arm.obj).concat([{id:s+'--'+arm.obj,...doc}]);
     if(arm.quick&&S.quick){S.quick.i++;armQuick()}render();
     try{await S.db.collection('marks').doc(s+'--'+arm.obj).set(doc)}catch(err){S.note='That mark could not be saved ('+(err&&err.code||'error')+').';render()}
     return}

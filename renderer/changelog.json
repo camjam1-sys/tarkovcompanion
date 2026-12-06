@@ -10,7 +10,9 @@
       "Map Setup: quests with objectives Tarkov.dev has no position for are outlined in amber with a No Tarkov.dev spot label and listed first; tick Only quests with no Tarkov.dev spot to see just those.",
       "Quests that need more than a level show a small lock with a count: earlier quests (finished or started), Fence standing, story progress, or a choice that fails other quests. Hover it for the list, with ✓ next to what you already have; it turns grey once everything is met.",
       "Clicking a quest marker zooms in on it and opens its details; clicking anywhere else on the map (or Esc) closes them and zooms back to where you were.",
-      "Quest data from Tarkov.dev (loaded with item prices) now fills in spots for objectives the built-in list has no position for, adds the trader loyalty level or standing a quest needs to the lock indicator, and catches more choice quests that fail each other."
+      "Quest data from Tarkov.dev (loaded with item prices) now fills in spots for objectives the built-in list has no position for, adds the trader loyalty level or standing a quest needs to the lock indicator, and catches more choice quests that fail each other.",
+      "Customs Dorms and Ground Zero floors switch by themselves with the heights Tarkov.dev uses: Dorms 2nd floor from 2.7 m and 3rd from 5.7 m; Ground Zero's garage and underpass below 21 m, 2nd floor 28–32.3 m, 3rd above that. Heights set in Map Setup still take priority.",
+      "Quest markers know their floor: a mark placed while viewing a floor (in Map Setup or on the map) is saved on that floor, and Tarkov.dev spots use their height. Markers on another floor than the one you're viewing are faded and labelled 1F, 2F, 3F or B."
     ]
   },
   {

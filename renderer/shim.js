@@ -115,7 +115,7 @@
     marks: { every: 30000, async load() {
       return fail(await sb.from('marks').select('map,objective_id,quest_id,points,confirmed,created_by,updated_at')).map((r) => {
         const pts = (Array.isArray(r.points) ? r.points : []).filter((p) => p && isFinite(p.x) && isFinite(p.y)); const p0 = pts[0] || { x: 0, y: 0 };
-        return { id: slug(r.map) + '--' + r.objective_id, data: { map: slug(r.map), obj: r.objective_id, task: r.quest_id, x: +p0.x, y: +p0.y, ...(p0.r != null ? { r: +p0.r } : {}), ...(pts.length > 1 ? { pts } : {}), ...(p0.gx != null ? { gx: +p0.gx, gz: +p0.gz } : {}), by: r.created_by || '', confirmed: r.confirmed !== false, at: ts(r.updated_at) } };
+        return { id: slug(r.map) + '--' + r.objective_id, data: { map: slug(r.map), obj: r.objective_id, task: r.quest_id, x: +p0.x, y: +p0.y, ...(p0.r != null ? { r: +p0.r } : {}), ...(pts.length > 1 ? { pts } : {}), ...(p0.gx != null ? { gx: +p0.gx, gz: +p0.gz } : {}), ...(p0.fl != null ? { fl: String(p0.fl) } : {}), by: r.created_by || '', confirmed: r.confirmed !== false, at: ts(r.updated_at) } };
       });
     } },
     plans: { every: 15000, async load() {
@@ -182,7 +182,7 @@
         const i = id.indexOf('--'); const map = mapName(id.slice(0, i)), obj = id.slice(i + 2);
         if (op === 'delete') { fail(await sb.from('marks').delete().eq('map', map).eq('objective_id', obj)); break; }
         const src = Array.isArray(d.pts) && d.pts.length ? d.pts : [{ x: d.x, y: d.y, ...(d.r != null ? { r: d.r } : {}) }];
-        const points = src.map((p) => ({ x: +p.x, y: +p.y, ...(p.r != null ? { r: +p.r } : (d.r != null ? { r: +d.r } : {})), ...(d.gx != null && src.length === 1 ? { gx: +d.gx, gz: +d.gz } : {}) }));
+        const points = src.map((p) => ({ x: +p.x, y: +p.y, ...(p.r != null ? { r: +p.r } : (d.r != null ? { r: +d.r } : {})), ...(d.gx != null && src.length === 1 ? { gx: +d.gx, gz: +d.gz } : {}), ...(p.fl != null ? { fl: String(p.fl) } : (d.fl != null ? { fl: String(d.fl) } : {})) }));
         fail(await sb.from('marks').upsert({ map, objective_id: obj, quest_id: d.task || objQuest.get(obj) || '', points, confirmed: d.confirmed !== false, created_by: me, updated_at: now }, { onConflict: 'map,objective_id' }));
         break;
       }
