@@ -8,6 +8,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Every quest with its trader, level, keys, markers and cameras, plus Kappa and Lightkeeper tags.
 - Squad progress side by side: see who can do what, and what you can queue together.
 - Quests you start and finish tick themselves from the game logs, with a **Started** tag and filter.
+- Each quest card shows the trader's picture and a status pill saying what last set it: game **Log**, a screenshot (**SS**), **Manual** or TarkovTracker.
 - Fence's Compensation for Damage quests and story-gated quests stay locked until you qualify.
 - PvP and PvE quest data.
 
@@ -24,7 +25,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - When a raid starts loading, the app opens that map full screen; when it ends, the Stash tab opens.
 - Map layers you can toggle: extracts and transits (together), boss spawns (click a boss for its spawn chance), power switches, hazards and the most valuable keys on the map.
 - Areas where a quest wants kills are outlined in red with stripes and say who to kill (PMC, Scav, Rogue…). Extracts a quest asks you to leave through are ringed and numbered.
-- Planning a raid lists what to bring: items to plant or stash, markers and keys.
+- Plan a raid on the **Squad** page: pick a map and tick the quests to push. The whole squad sees the plan on the map, along with what to bring: items to plant or stash, markers and keys.
 - Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
