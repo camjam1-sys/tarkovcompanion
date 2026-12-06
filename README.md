@@ -36,7 +36,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 
 Stash reading is in beta: it doesn't catch every item correctly yet, so check what it finds.
 - **Single item:** hover an item and press **Alt+Shift+I**. A small card shows its name, what it sells for and the price per slot, coloured by where: green or purple to keep, blue for the flea, yellow for a trader. The Stash tab opens on the item with the full details, and every check goes in its Lookup log. On a second monitor? Turn the card off in Settings → Stash helper and just look at the app.
-- **Live overlay (BETA):** press **Alt+Shift+O** with your stash open and every item gets a coloured box with its value per slot, updated every second or two as you scroll and move things. Press it again to turn it off. Needs borderless windowed mode.
+- **Stash overlay (BETA):** press **Alt+Shift+O** with your stash open: it reads the screen once and every item gets a coloured box with its value per slot. Press **O** to hide it. Needs borderless windowed mode.
 - **In raid:** the card shows just the best price and price per slot, with a star when something needs the item now and an hourglass when something will later. Ammo shows its tier per armor class.
 - **In-raid mode:** the Stash tab marks what to take from a body or container and what to drop from your bags.
 - Screenshots with your inventory open go to the Stash tab automatically.
@@ -86,7 +86,7 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | --- | --- |
 | **Alt+Shift+M** | Show or hide the board |
 | **Alt+Shift+I** | Stash helper card for the item under the cursor |
-| **Alt+Shift+O** | Live stash overlay on or off (beta) |
+| **Alt+Shift+O** | Stash overlay: read the stash once and colour every item (beta); **O** hides it |
 | **F11** | Full screen on or off (the app opens full screen) |
 
 ### In game (the app watches your Screenshots folder)

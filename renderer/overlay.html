@@ -25,11 +25,10 @@
   function draw(d) {
     const chip = document.getElementById('chip'), msg = document.getElementById('msg');
     chip.className = d.state === 'reading' ? 'reading' : d.state === 'error' ? 'error' : '';
-    const key = 'Alt+Shift+O to turn off';
-    if (d.state === 'closed') { document.getElementById('boxes').textContent = ''; return; }
-    if (d.state === 'reading') { msg.textContent = 'Stash overlay · reading…'; return; }
-    if (d.state === 'hello') msg.textContent = 'Stash overlay on · open your stash · Alt+Shift+O to turn off';
-    else if (d.state === 'error') msg.textContent = 'Stash overlay · couldn’t read the screen · ' + key;
+    const key = 'O to hide';
+    if (d.state === 'closed') { document.getElementById('boxes').textContent = ''; msg.textContent = 'Stash overlay · no stash on screen'; chip.className = 'error'; return; }
+    if (d.state === 'reading') { document.getElementById('boxes').textContent = ''; msg.textContent = 'Stash overlay · reading… · O to cancel'; return; }
+    if (d.state === 'error') msg.textContent = 'Stash overlay · couldn’t read the screen · ' + key;
     else if (d.state === 'none') msg.textContent = 'Stash overlay · no items found · ' + key;
     else msg.textContent = 'Stash overlay · ' + (d.boxes || []).length + ' items · ' + key;
     if (!Array.isArray(d.boxes)) return;

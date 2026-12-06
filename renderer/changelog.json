@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06h",
+    "title": "Stash overlay reads once",
+    "items": [
+      "Alt+Shift+O now reads your stash once and leaves the coloured boxes up. Press O to hide them (or Alt+Shift+O again).",
+      "O only goes to the overlay while the boxes are showing; once they're hidden it's the game's key again. Nothing runs in the background any more, so the reading-speed setting is gone."
+    ]
+  },
+  {
     "id": "2026-12-06g",
     "title": "Mark where you died",
     "items": [

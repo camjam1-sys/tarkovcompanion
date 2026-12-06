@@ -2395,18 +2395,15 @@ if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&
 function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
 /* live stash overlay: each read from the main process is matched and priced here, and the boxes go back to the overlay */
 var LIVE={on:false,busy:false};
-const liveEvery=()=>({fast:1000,normal:2000,slow:4000})[LS.get('tsb-livespeed')||'normal']||2000;
 const kRub=v=>v>=1e6?'₽'+(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?'₽'+Math.round(v/1e3)+'k':'₽'+Math.round(v);
-async function liveSync(on){if(!N2||!N2.stashLive)return;if(!ST.data)await loadStash();LIVE.on=!!(await N2.stashLive(on,{shorts:ST.idx?[...ST.idx.short.keys()]:[],every:liveEvery()}));render()}
-if(N2&&N2.stashLive){N2.stashLive(null,{every:liveEvery()}).then(v=>{LIVE.on=!!v},()=>{});loadStash().then(()=>{if(ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]})}).catch(()=>{})}
-if(N2&&N2.onStashLiveState)N2.onStashLiveState(v=>{LIVE.on=!!v;if(v&&ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]});render()});
+if(N2&&N2.stashLive){loadStash().then(()=>{if(ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]})}).catch(()=>{})}
+if(N2&&N2.onStashLiveState)N2.onStashLiveState(v=>{LIVE.on=!!v;if(v&&ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]})});
 if(N2&&N2.onStashLive)N2.onStashLive(async r=>{let boxes=[];
   try{if(!ST.data)await loadStash();if(ST.idx){const fs=await shotFinds(r),sc=r.sc||1;
     boxes=fs.map(f=>{const c=cardFor({items:[f.item]},r);if(!c||c.state!=='result')return null;const per=c.best?c.best/(c.slots||1):0;
       return {x:Math.round(f.x0/sc),y:Math.round(f.y0/sc),w:Math.round((f.x1-f.x0)/sc),h:Math.round((f.y1-f.y0)/sc),color:c.color,keep:c.bestBy==='keep',label:c.bestBy==='keep'?'KEEP':per?kRub(per):'—'}}).filter(Boolean)}}
   catch(e){boxes=[]}
   N2.stashLiveBoxes({seq:r.seq,boxes})});
-document.addEventListener('change',e=>{if(e.target.id==='liveIn')liveSync(e.target.checked);else if(e.target.id==='liveSpeedIn'){LS.set('tsb-livespeed',e.target.value);if(N2&&N2.stashLive)N2.stashLive(null,{every:liveEvery()})}});
 document.addEventListener('change',e=>{if(e.target.id!=='cardOffIn')return;LS.set('tsb-cardoff',e.target.checked);if(N2&&N2.stashCardOff)N2.stashCardOff(e.target.checked)});
 if(N2&&N2.stashCardOff&&LS.get('tsb-cardoff'))N2.stashCardOff(true).catch(()=>{});
 function vStashSettings(){
@@ -2416,8 +2413,7 @@ function vStashSettings(){
    <p>In your stash, hover an item until its name pops up, then press <b>${esc(ST.hotkey||'Alt+Shift+I')}</b>. A card shows whether to <b>keep</b> it (quests or hideout still need it), sell it on the <b>flea</b>, or sell it to a <b>trader</b>.</p>
    <p class="sum">${d?`${d.items.length.toLocaleString()} items · ${d.mode==='pve'?'PvE':'PvP'} prices from Tarkov.dev, updated ${esc(new Date(d.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}${d.stale?' (offline copy)':''}.`:esc(ST.err||'Loading prices from Tarkov.dev…')} Hideout needs use your levels on the <a href="#hideout">Hideout</a> page. ${ST.hotkey?'':'<b>The hotkey could not be registered</b>: another app may be using Alt+Shift+I.'}</p>
    <label class="chk"><input type="checkbox" id="cardOffIn"${LS.get('tsb-cardoff')?' checked':''}> Don't show the floating card: the item opens in this app instead (handy on a second monitor)</label>
-   <label class="chk"><input type="checkbox" id="liveIn"${LIVE.on?' checked':''}> Live stash overlay <span class="beta">BETA</span>: colours every item in your stash by where to sell it, with its value per slot. Toggle in game with <b>Alt+Shift+O</b></label>
-   <p class="sum" style="margin:2px 0 0 26px">Blue = flea, gold = trader, green/purple = keep for a quest or the hideout, grey = no buyer. Run Tarkov in <b>borderless windowed</b> mode: Windows can't draw over true fullscreen. Reading updates: <select id="liveSpeedIn">${[['fast','fast (1s, more CPU)'],['normal','normal (2s)'],['slow','slow (4s, least CPU)']].map(([v,t])=>`<option value="${v}"${(LS.get('tsb-livespeed')||'normal')===v?' selected':''}>${t}</option>`).join('')}</select></p>
+   <p class="sum"><b>Stash overlay</b> <span class="beta">BETA</span>: with your stash open in game, press <b>Alt+Shift+O</b>. It reads the screen once and colours every item by where to sell it, with its value per slot: blue = flea, gold = trader, green/purple = keep for a quest or the hideout, grey = no buyer. Press <b>O</b> to hide it (O goes back to the game once it's hidden). Run Tarkov in <b>borderless windowed</b> mode: Windows can't draw over true fullscreen.</p>
    <div class="bar"><button class="btn sm" data-act="stashreload">Refresh prices</button><label class="btn sm">Try it on a screenshot<input type="file" id="stashTestIn" accept="image/png,image/jpeg,image/bmp" hidden></label></div>
    ${ST.testImg?`<p class="sum">Click the item in the picture, where your cursor would be.</p><div class="sttest"><img id="stashTestImg" src="${ST.testImg}" alt="Stash screenshot to test">${ST.test?`<span class="stdot" style="left:${ST.test.px}%;top:${ST.test.py}%"></span>`:''}</div>${ST.testRes?cardHTML(ST.testRes):''}`:''}
   </section>`}
