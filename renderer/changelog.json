@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-06f",
+    "title": "Live stash overlay (BETA)",
+    "items": [
+      "Press Alt+Shift+O in game (or turn it on in Settings → Stash helper) and every item in your stash gets a coloured box drawn over it: blue for the flea, yellow for a trader, green or purple to keep, grey for no buyer, with its value per slot.",
+      "It re-reads the screen every 1, 2 or 4 seconds (your choice) and only when something changed, and only while your inventory or stash is open. In raid it stays out of the way.",
+      "It looks at the screen the way screen sharing does: no keys are pressed, nothing is saved to your Screenshots folder, and the game's files and memory aren't touched. The game must run in borderless windowed mode."
+    ]
+  },
+  {
     "id": "2026-12-06e",
     "title": "Faster-to-read item card",
     "items": [

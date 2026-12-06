@@ -721,6 +721,84 @@ async function onHotkey() {
   } finally { busy = false; }
 }
 
+/* ---------- live stash overlay: while it's on, the screen is read about every second or two and each item gets a
+   coloured box drawn over it in a see-through, click-through window. The board page matches and prices the items.
+   The overlay window is left out of screen captures, so it never reads its own boxes. ---------- */
+const LIVE_KEY = 'Alt+Shift+O';
+let overlay = null, liveOn = false, liveTimer = null, liveBusy = false, liveLast = null, liveEvery = 2000, liveSeq = 0, liveShorts = [], liveDisp = null, liveQuiet = 0;
+async function grab(d) {
+  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) } });
+  const src = sources.find((s) => String(s.display_id) === String(d.id)) || sources[0];
+  if (!src) throw new Error('the screen could not be captured');
+  return src.thumbnail;
+}
+function ensureOverlay(d) {
+  if (!overlay || overlay.isDestroyed()) {
+    overlay = new BrowserWindow({ ...d.bounds, frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false,
+      alwaysOnTop: true, skipTaskbar: true, focusable: false, show: false, hasShadow: false,
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    overlay.setIgnoreMouseEvents(true);
+    overlay.setContentProtection(true); // keeps the boxes out of our own screen reads
+    overlay.loadURL('app://board/overlay.html');
+  }
+  const b = overlay.getBounds();
+  if (b.x !== d.bounds.x || b.y !== d.bounds.y || b.width !== d.bounds.width || b.height !== d.bounds.height) overlay.setBounds(d.bounds);
+  overlay.setAlwaysOnTop(true, 'screen-saver');
+  return overlay;
+}
+function toOverlay(data) {
+  if (!overlay || overlay.isDestroyed()) return;
+  const send = () => overlay.webContents.send('overlay:data', data);
+  if (overlay.webContents.isLoading()) overlay.webContents.once('did-finish-load', send); else send();
+}
+// a cheap look at whether anything on screen changed since the last read (a small grey copy of the screen)
+function changed(img, d) {
+  const sm = img.resize({ width: 192, quality: 'good' }).toBitmap(), g = new Uint8Array(sm.length / 4);
+  for (let i = 0; i < g.length; i++) g[i] = (sm[i * 4] + 2 * sm[i * 4 + 1] + sm[i * 4 + 2]) >> 2;
+  const was = liveLast; liveLast = { d: d.id, g };
+  if (!was || was.d !== d.id || was.g.length !== g.length) return true;
+  let s = 0; for (let i = 0; i < g.length; i++) s += Math.abs(g[i] - was.g[i]);
+  return s / g.length > 0.8;
+}
+async function liveTick() {
+  liveTimer = null;
+  if (!liveOn) return;
+  const board = getBoard();
+  if (!board || liveBusy) { liveTimer = setTimeout(liveTick, liveEvery); return; }
+  liveBusy = true;
+  try {
+    const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    ensureOverlay(d);
+    const img = await grab(d);
+    if (!changed(img, d) && liveDisp && liveDisp.id === d.id) return;
+    liveDisp = d;
+    // only read when the inventory or stash is open (one small read of the tab bar); otherwise stay out of the way
+    if (!(await readInventoryOpen(img).catch(() => null))) {
+      toOverlay({ state: 'closed', boxes: [] });
+      if (Date.now() - liveQuiet > 3000) overlay.hide();
+      return;
+    }
+    overlay.showInactive();
+    toOverlay({ state: 'reading' });
+    const r = await readStashShot(img, liveShorts);
+    r.seq = ++liveSeq; r.sc = img.getSize().width / d.bounds.width; r.live = true;
+    board.webContents.send('stash:live', r);
+  } catch (e) {
+    toOverlay({ state: 'error', note: String(e && e.message || e).slice(0, 120) });
+  } finally {
+    liveBusy = false;
+    if (liveOn && !liveTimer) liveTimer = setTimeout(liveTick, liveEvery);
+  }
+}
+function setLive(on) {
+  liveOn = !!on; liveLast = null; liveDisp = null; liveSeq++;
+  clearTimeout(liveTimer); liveTimer = null;
+  if (liveOn) { const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()); ensureOverlay(d).showInactive(); toOverlay({ state: 'hello', boxes: [] }); liveQuiet = Date.now(); liveTick(); }
+  else if (overlay && !overlay.isDestroyed()) { toOverlay({ state: 'off', boxes: [] }); overlay.hide(); }
+  const board = getBoard(); if (board) board.webContents.send('stash:liveState', liveOn);
+  return liveOn;
+}
+
 /* ---------- Tarkov.dev data, cached for an hour ---------- */
 const mem = {};
 const prettify = (s) => String(s || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -869,9 +947,20 @@ function setup(boardGetter) {
     if (hotkey && hotkey !== accel) { try { globalShortcut.unregister(hotkey); } catch { /* gone */ } }
     hotkey = accel; return { ok: true, key: hotkey };
   });
+  ipcMain.handle('stash:live', (_e, on, opts) => {
+    if (opts && Array.isArray(opts.shorts)) liveShorts = opts.shorts.slice(0, 20000);
+    if (opts && opts.every) liveEvery = Math.max(800, Math.min(10000, +opts.every || 2000));
+    return on == null ? liveOn : setLive(on);
+  });
+  ipcMain.handle('stash:liveBoxes', (_e, d) => {
+    if (!liveOn || !d || d.seq !== liveSeq) return; // a newer read is on its way, or the overlay was turned off
+    const boxes = (Array.isArray(d.boxes) ? d.boxes : []).slice(0, 400);
+    toOverlay({ state: boxes.length ? 'on' : 'none', boxes });
+  });
   ipcMain.handle('card:size', (_e, h) => placeCard(h));
   try { globalShortcut.register(HOTKEY, onHotkey); } catch { /* taken by another app */ }
+  try { globalShortcut.register(LIVE_KEY, () => setLive(!liveOn)); } catch { /* taken by another app */ }
 }
-function shutdown() { [...new Set([ocrWorker, lineWorker, digitWorker, ...(stashPool ? stashPool.all : [])])].forEach((w) => w && w.terminate().catch(() => {})); ocrWorker = lineWorker = digitWorker = null; stashPool = null; }
+function shutdown() { liveOn = false; clearTimeout(liveTimer); [...new Set([ocrWorker, lineWorker, digitWorker, ...(stashPool ? stashPool.all : [])])].forEach((w) => w && w.terminate().catch(() => {})); ocrWorker = lineWorker = digitWorker = null; stashPool = null; }
 
-module.exports = { setup, shutdown, setLowUse, HOTKEY };
+module.exports = { setup, shutdown, setLowUse, HOTKEY, LIVE_KEY };

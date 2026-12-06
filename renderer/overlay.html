@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+<title>Stash overlay</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;font:600 12px "Segoe UI Variable Text","Segoe UI",sans-serif}
+  .b{position:absolute;box-sizing:border-box;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:3px;transition:opacity .2s}
+  .b span{position:absolute;right:2px;bottom:2px;padding:0 4px;border-radius:3px;background:#101213e6;color:var(--c);font:800 12px Bahnschrift,"Segoe UI",sans-serif;line-height:16px;white-space:nowrap}
+  .b.keep span{color:#fff;background:var(--c)}
+  #chip{position:absolute;bottom:46px;right:12px;padding:3px 10px;border-radius:12px;background:#101213d9;border:1px solid #30353a;color:#c9c5b9;display:flex;gap:6px;align-items:center;white-space:nowrap}
+  #chip i{width:8px;height:8px;border-radius:50%;background:#7fa63b;display:inline-block}
+  #chip.reading i{background:#e7c35a}
+  #chip.error i{background:#c8553d}
+</style>
+</head>
+<body>
+<div id="chip"><i></i><span id="msg">Stash overlay on</span></div>
+<div id="boxes"></div>
+<script>
+  // Draws the boxes it is sent: plain numbers and text only.
+  const col = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#6b6f5d');
+  const n = (v) => (Number.isFinite(+v) ? +v : 0);
+  function draw(d) {
+    const chip = document.getElementById('chip'), msg = document.getElementById('msg');
+    chip.className = d.state === 'reading' ? 'reading' : d.state === 'error' ? 'error' : '';
+    const key = 'Alt+Shift+O to turn off';
+    if (d.state === 'closed') { document.getElementById('boxes').textContent = ''; return; }
+    if (d.state === 'reading') { msg.textContent = 'Stash overlay · reading…'; return; }
+    if (d.state === 'hello') msg.textContent = 'Stash overlay on · open your stash · Alt+Shift+O to turn off';
+    else if (d.state === 'error') msg.textContent = 'Stash overlay · couldn’t read the screen · ' + key;
+    else if (d.state === 'none') msg.textContent = 'Stash overlay · no items found · ' + key;
+    else msg.textContent = 'Stash overlay · ' + (d.boxes || []).length + ' items · ' + key;
+    if (!Array.isArray(d.boxes)) return;
+    const box = document.getElementById('boxes'); box.textContent = '';
+    d.boxes.forEach((b) => {
+      const e = document.createElement('div'); e.className = 'b' + (b.keep ? ' keep' : '');
+      e.style.left = n(b.x) + 'px'; e.style.top = n(b.y) + 'px'; e.style.width = Math.max(8, n(b.w)) + 'px'; e.style.height = Math.max(8, n(b.h)) + 'px';
+      e.style.setProperty('--c', col(b.color));
+      if (b.label) { const s = document.createElement('span'); s.textContent = String(b.label).slice(0, 14); e.appendChild(s); }
+      box.appendChild(e);
+    });
+  }
+  if (window.squadNative && window.squadNative.onOverlay) window.squadNative.onOverlay((d) => draw(d || {}));
+</script>
+</body>
+</html>

@@ -37,6 +37,12 @@ contextBridge.exposeInMainWorld('squadNative', {
   stashScanShot: call('stash:scanShot'),
   iconsGet: call('icons:get'),
   onStashScan: (cb) => ipcRenderer.on('stash:scan', (_e, d) => cb(d)),
+  // the live stash overlay
+  stashLive: call('stash:live'),
+  stashLiveBoxes: call('stash:liveBoxes'),
+  onStashLive: (cb) => ipcRenderer.on('stash:live', (_e, d) => cb(d)),
+  onStashLiveState: (cb) => ipcRenderer.on('stash:liveState', (_e, d) => cb(d)),
+  onOverlay: (cb) => ipcRenderer.on('overlay:data', (_e, d) => cb(d)),
   // the pop-up card window
   onUpdate: (cb) => ipcRenderer.on('update:state', (_e, d) => cb(d)),
   updateGet: call('update:get'),
