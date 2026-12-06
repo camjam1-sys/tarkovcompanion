@@ -239,6 +239,28 @@ function tarkovMaps() {
 }
 // A map saved from a web page (.html): its map tiles are image files in the page's own folder ("<name>_files").
 // Reads only image files inside the folder the page was saved in.
+// Admin: one floor's map tiles from Tarkov.dev's image server (only its maps folder), a few at a time;
+// tiles that don't exist come back empty
+ipcMain.handle('tiles:get', async (_e, tpl, z, cells) => {
+  tpl = String(tpl || '');
+  if (!/^https:\/\/assets\.tarkov\.dev\/maps\/[\w./-]+\{z\}\/\{x\}\/\{y\}\.(png|jpg|webp)$/.test(tpl) || !Array.isArray(cells)) return [];
+  z = Math.max(0, Math.min(7, Math.round(+z || 0)));
+  const list = cells.slice(0, 1200).map((c) => [Math.round(+c[0]), Math.round(+c[1])]), out = new Array(list.length).fill(null);
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const i = next++, [x, y] = list[i];
+      try {
+        const r = await net.fetch(tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y));
+        if (!r.ok) continue;
+        const b = Buffer.from(await r.arrayBuffer()); if (b.length > 4e6) continue;
+        out[i] = `data:${r.headers.get('content-type') || 'image/png'};base64,` + b.toString('base64');
+      } catch { /* missing tile: left empty */ }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return out;
+});
 ipcMain.handle('map:pageFiles', async (_e, htmlPath, srcs) => {
   htmlPath = String(htmlPath || '');
   if (!/\.html?$/i.test(htmlPath) || !Array.isArray(srcs)) return [];

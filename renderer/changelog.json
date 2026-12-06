@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-06t",
+    "title": "Admin: floors straight from Tarkov.dev's tiles",
+    "items": [
+      "Map Setup has Build from Tarkov.dev tiles for maps Tarkov.dev draws from tiles (Icebreaker, Labs, Labyrinth, and every map's floors): pick which of its floors to use and where they go, and the app downloads the tiles, puts each floor together, crops it and places it over the map. Built with the main map in the same go, the floors land exactly in place."
+    ]
+  },
+  {
     "id": "2026-12-06s",
     "title": "Admin: every floor from one saved page",
     "items": [
