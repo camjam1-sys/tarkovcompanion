@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-06r",
+    "title": "Admin: remove an uploaded map picture",
+    "items": [
+      "Map Setup has a Remove this picture button for an uploaded map or floor picture: the picture before it (or the built-in one) comes back. It asks first.",
+      "Uploading over a building floor (Dorms, Resort and the like) now warns that the picture should be just that floor, cropped to the building, since it's placed over the map."
+    ]
+  },
+  {
     "id": "2026-12-06q",
     "title": "Admin: map pictures from saved web pages",
     "items": [

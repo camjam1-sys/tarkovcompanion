@@ -263,6 +263,13 @@
       }
       case 'tt': local.tt = { ...(local.tt || {}), [id]: d }; break;
       case 'mapimg': {
+        // admins: remove the picture in use (the newest in maps/<key>/); the one before it, or the built-in one, comes back
+        if (op === 'delete') {
+          const r = await sb.storage.from('maps').list(id, { limit: 1, sortBy: { column: 'name', order: 'desc' } });
+          const f = r.data && r.data.find((x) => x && x.name && !x.name.startsWith('.'));
+          if (f) { const del = await sb.storage.from('maps').remove([id + '/' + f.name]); if (del.error) throw del.error; delete signed[id + '/' + f.name]; }
+          break;
+        }
         const blob = pending.get(d && d.id); if (!blob) throw Object.assign(new Error('no file'), { code: 'pick the file again' });
         if (!/^image\//.test(blob.type)) throw Object.assign(new Error('not an image'), { code: 'that file is not an image' });
         if (blob.size > 20 * 1024 * 1024) throw Object.assign(new Error('too big'), { code: 'images must be under 20 MB' });
