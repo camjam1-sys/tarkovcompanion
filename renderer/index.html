@@ -677,7 +677,7 @@ const curFloor=map=>{const fl=floorsOf(map);if(!fl)return '';const k=(S.floor||{
 const imgKey=(map,k=curFloor(map))=>slug(map)+(k?'-fl-'+k:'');
 function imgOf(key){const u=S.imgs[key];if(u&&u.url&&/^https:\/\//.test(u.url))return u.url;if(u&&/^[\w-]+$/.test(String(u.id||'')))return '/_blob/'+u.id;return ''}
 function mapSrc(map,k){const s=slug(map);if(k===undefined)k=curFloor(map);if(k&&!placedOver(map,k)&&!(S.fp&&S.fp.k===k&&S.fp.map===map&&S.fp.w>0)){const f=imgOf(imgKey(map,k));if(f)return f}
-  return imgOf(s)||(BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:'')}
+  const u=imgOf(s)||(BUILTIN_MAPS.includes(s)?`maps/${s}.jpg`:'');return u&&S.imgBust&&!/^https:/.test(u)?u+(u.includes('?')?'&':'?')+'v='+S.imgBust:u}
 /* floor pictures shipped with the app (building floors cropped from Tarkov.dev's map): used once placed in Map Setup */
 const BUILTIN_FLOORS=new Set(['customs-fl-dorms-2f','customs-fl-dorms-3f','shoreline-fl-2f','shoreline-fl-3f','shoreline-fl-underground','shoreline-fl-resort-1f','ground-zero-fl-2f','ground-zero-fl-3f','ground-zero-fl-garage']);
 const floorUrl=(map,k)=>{const key=imgKey(map,k);return imgOf(key)||(BUILTIN_FLOORS.has(key)?`maps/floors/${key}.png`:'')};
@@ -1047,7 +1047,19 @@ const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
 const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
-function admTabs(cur){LS.set('tsb-admtab',cur);return `<nav class="subtabs" aria-label="Admin">${ADMTABS.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}</nav>`}
+function admTabs(cur){LS.set('tsb-admtab',cur);return `<nav class="subtabs" aria-label="Admin">${ADMTABS.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}${N2&&N2.mapRefresh?`<button class="btn sm" data-act="tdrefresh" style="margin-left:auto"${S.tdBusy?' disabled':''} title="Download Tarkov.dev's map data again (extracts, transits, bosses, switches, quest spots), reload the building outlines and the map pictures, and list the buildings again">${S.tdBusy?'Checking Tarkov.dev…':'Recheck Tarkov.dev map data'}</button>`:''}</nav>${S.tdMsg?`<p class="note" role="status" style="margin:6px 0 10px">${esc(S.tdMsg)}</p>`:''}`}
+/* Admin: a hard recheck of everything map-related from Tarkov.dev, so a changed map picture or new Tarkov.dev data shows up */
+async function tdRefresh(){if(S.tdBusy||!N2||!N2.mapRefresh)return;S.tdBusy=true;S.tdMsg='';render();const out=[];
+  try{const x=await N2.mapRefresh();S.ext=(x&&x.ext)||{};S.layers=(x&&x.layers)||{};S.extErr='';const ne=Object.values(S.ext).reduce((a,l)=>a+l.length,0);out.push(`${ne} extracts on ${Object.keys(S.ext).length} maps`)}
+  catch(e){out.push('map data failed ('+String(e&&e.message||e).slice(0,80)+')')}
+  try{const j=await fetch('data/mapgeo.json',{cache:'no-store'}).then(r=>r.json());GEO=j||{};out.push(`building outlines for ${Object.keys(GEO).length} maps`)}catch(e){out.push('building outlines failed')}
+  PLAY.clear();FITC.clear();S.ar={};
+  // map pictures: drop the browser's copy so a changed file is loaded again
+  try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
+  S.imgBust=Date.now();
+  if(N2.stashRefresh){try{const d=await N2.stashRefresh(stashMode());ST.data=d;ST.mode=stashMode();ST.idx=StashMatch.buildIndex(d.items);ST.byId=null;if(S.tasks.length&&d.objZones)setTasks(S.tasks);out.push(`quest spots for ${Object.keys(d.objZones||{}).length} objectives`)}catch(e){out.push('quest data failed')}}
+  S.tdBusy=false;S.tdMsg='Rechecked Tarkov.dev: '+out.join(' · ')+'. The Buildings list is rebuilt from these.';render()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="tdrefresh"]')){e.preventDefault();tdRefresh()}});
 function view(){const h=location.hash.slice(1);return VIEWS[h]?h:(S.tasks.length?'quests':'setup')}
 const NOTE={t:'',v:'',h:0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-notex]')){S.note='';NOTE.t='';render()}});

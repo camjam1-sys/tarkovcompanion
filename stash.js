@@ -894,6 +894,12 @@ async function itemIcons(ids) {
 function setup(boardGetter) {
   getBoard = boardGetter;
   ipcMain.handle('stash:data', (_e, mode) => stashData(mode));
+  // Admin: forget the saved Tarkov.dev items and quest data (quest spots, requirements) and download them again
+  ipcMain.handle('stash:refresh', async (_e, mode) => {
+    mode = mode === 'pve' ? 'pve' : 'regular'; delete mem[mode];
+    try { await fs.promises.unlink(path.join(app.getPath('userData'), `stash-${mode}.json`)); } catch { /* none saved */ }
+    return stashData(mode);
+  });
   ipcMain.handle('icons:get', (_e, ids) => itemIcons(ids));
   ipcMain.handle('stash:show', (_e, data) => showCard(data));
   ipcMain.handle('stash:cardOff', (_e, off) => { cardOff = !!off; if (off && card && !card.isDestroyed()) card.hide(); return cardOff; });

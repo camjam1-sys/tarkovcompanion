@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-06k",
+    "title": "Admin: recheck Tarkov.dev map data",
+    "items": [
+      "Admin pages have a Recheck Tarkov.dev map data button: it downloads the map data again (extracts, transits, bosses, switches, quest spots), reloads the building outlines and map pictures, and rebuilds the Buildings list."
+    ]
+  },
+  {
     "id": "2026-12-06j",
     "title": "Equipment for planned quests, marker status, map dropdowns",
     "items": [

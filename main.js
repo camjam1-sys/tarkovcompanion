@@ -238,6 +238,13 @@ function tarkovMaps() {
   return mapDataP;
 }
 ipcMain.handle('tarkovdev:extracts', async () => (await tarkovMaps()).ext);
+// Admin: forget the saved copy and download Tarkov.dev's map data again
+ipcMain.handle('tarkovdev:refresh', async () => {
+  mapDataP = null;
+  try { await fs.promises.unlink(path.join(app.getPath('userData'), 'mapdata.json')); } catch { /* none saved */ }
+  const d = await tarkovMaps();
+  return { ext: d.ext, layers: d.layers, at: d.at };
+});
 ipcMain.handle('tarkovdev:mapdata', async () => (await tarkovMaps()).layers);
 
 // ---------- window, hotkey, notifications, icon ----------
