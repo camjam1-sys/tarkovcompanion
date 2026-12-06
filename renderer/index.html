@@ -254,7 +254,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .upmsg{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .calh{font-size:16px;margin:12px 0 4px}
 .bring{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px;background:#ffffff05}.bring h4{margin:0 0 6px}.bring ul{list-style:none;margin:0;padding:0}.bring li{display:flex;gap:8px;align-items:baseline;padding:3px 0;flex-wrap:wrap}
-.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.repbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px;background:#ffffff05}.repbox textarea{width:100%;min-height:70px;margin:6px 0}
+.beta{font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:#c9a227;color:#111;vertical-align:middle;margin-left:3px}.btn.ghost{opacity:.7}.repbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px;background:#ffffff05}.repbox textarea{width:100%;min-height:70px;margin:6px 0}
 .stashtabs{align-items:center;gap:10px;flex-wrap:wrap}.isearch{flex:1 1 240px;max-width:420px}.isearch input{width:100%}.itemcard{margin:8px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#ffffff05}
 .moneyrow{display:flex;gap:18px;flex-wrap:wrap}.mcell{display:flex;flex-direction:column;gap:2px;min-width:160px}.mcell b{font-size:22px;font-variant-numeric:tabular-nums}.msym{font-weight:700;color:var(--acc)}
 .cbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.cbox>summary{cursor:pointer;font-size:15px}.cbox[open]>summary{margin-bottom:6px}.chead{display:flex;gap:8px;align-items:center}.clist{list-style:none;margin:6px 0 0;padding:0}.clist li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff08}.cnm{flex:1;min-width:0}.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:#ffffff12;color:var(--mut,#999)}.tag.ok{background:#7fa63b33;color:#a9d36a}.tag.xs{background:#e0932b33;color:#f0b35a}.tag.mv{background:#3fa9f533;color:#8fcaf7}.clist li.cm .cnm,.mvtxt{color:#8fcaf7}.clist li{flex-wrap:wrap}.clist li.cx .cnm{color:#f0b35a}.xtxt{color:#f0b35a}.caddin{flex:1;max-width:320px}
@@ -366,8 +366,16 @@ const storyDone=()=>LS.get('tsb-story')||{};
 function gate(t,P){if(!P||!P.isMe)return null;const qs=D.app&&typeof qState==='function'?qState(t):null;if(qs)return null;
   if(t.t==='Fence'&&/^Compensation for Damage/i.test(t.n)){const f=(LS.get('tsb-traders')||{}).Fence,rep=f&&f.rep!=null?+f.rep:null;if(rep==null||rep>-1)return {kind:'rep',rep}}
   const ch=STORY_GATE[t.n];if(ch&&!storyDone()[ch])return {kind:'story',ch};return null}
+/* quests you choose between: finishing one fails the others (the game fails them for good) */
+const ALT_GROUPS=[['597a0f5686f774273b74f676','597a160786f77477531d39d2','597a171586f77405ba6887d3']]; // Chemical - Part 4 / Out of Curiosity / Big Customer
+const markedFailed=()=>LS.get('tsb-failed')||{};
+function failedWhy(t,P){if(P&&P.isMe&&markedFailed()[t.id])return 'marked';
+  for(const g of ALT_GROUPS)if(g.includes(t.id)){const o=g.find(id=>id!==t.id&&P&&P.done.has(id));if(o)return 'alt:'+o}
+  if(P&&P.isMe&&D.app&&typeof qlog==='function'){const e=qlog()[t.id];if(e&&e.failed&&(!e.started||e.failed>=e.started))return 'log'}
+  return null}
 function status(t,P){
   if(P.done.has(t.id))return 'done';
+  if(failedWhy(t,P))return 'failed';
   if(gate(t,P))return 'gated';
   for(const [rid,st] of t.rq){if(!S.byId.has(rid))continue;const ok=st.includes('complete')?P.done.has(rid):(P.done.has(rid)||unlockedBy(rid,P));if(!ok)return 'locked'}
   return P.lvl<t.l?'level':'avail';
@@ -426,7 +434,7 @@ function vQuests(){
   const nAvail=[...st.values()].filter(s=>s==='avail').length,nDone=[...st.values()].filter(s=>s==='done').length;
   const act=t=>{const q=qState(t);return !!(q&&q.active)};const nStarted=list.filter(act).length;
   if(f.status==='started')list=list.filter(act);
-  else if(f.status!=='all')list=list.filter(t=>f.status==='locked'?['locked','level','gated'].includes(st.get(t.id)):st.get(t.id)===f.status);
+  else if(f.status!=='all')list=list.filter(t=>f.status==='locked'?['locked','level','gated'].includes(st.get(t.id)):(st.get(t.id)===f.status||(f.status==='done'&&st.get(t.id)==='failed')));
   list.sort((a,b)=>(act(b)?1:0)-(act(a)?1:0)||a.l-b.l||a.t.localeCompare(b.t)||a.n.localeCompare(b.n));
   const shown=list.slice(0,f.limit);
   const seg=[...(D.app?[['started','Started']]:[]),['avail','Available'],['locked','Locked'],['done','Done'],['all','All']].map(([k,l])=>`<button data-act="status" data-v="${k}" aria-pressed="${f.status===k}">${l}</button>`).join('');
@@ -445,8 +453,8 @@ function card(t,st,me,ps){
     return `<li class="${got?'got':''}"><input type="checkbox" data-act="obj" data-id="${esc(o.id)}" aria-label="Objective done"${got?' checked':''}${st==='done'?' disabled':''}><span>${esc(o.d)}${okey(o)}${o.f?' <em class="fir">FIR</em>':''}${o.mp.length?` <span class="muted">· ${esc(o.mp.join(', '))}</span>`:''}</span></li>`}).join('');
   const miss=st==='locked'?missing(t,me):[];
   const qs=D.app?qState(t):null;
-  return `<article class="card${st==='done'?' done':''}${qs&&qs.active?' started':''}"><div><h3>${head}${reqs(t)}</h3>${reqEdit(t)}<div class="meta"><span>${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span><span>Lv ${t.l}</span>${logTags(t,st)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}${gateTag(t,st,me)}</div></div>
-  <div class="side">${dotsFor(t,ps)}${st==='done'?`<button class="btn sm" data-act="undo" data-id="${esc(t.id)}">Undo</button>`:`<button class="btn sm" data-act="done" data-id="${esc(t.id)}">Complete</button>`}</div>
+  return `<article class="card${st==='done'||st==='failed'?' done':''}${qs&&qs.active?' started':''}"><div><h3>${head}${reqs(t)}</h3>${reqEdit(t)}<div class="meta"><span>${esc(t.t)}</span><span>${esc(t.m||'Any map')}</span><span>Lv ${t.l}</span>${st==='failed'?failTag(t,me):logTags(t,st)}${t.k?'<span class="tag">Kappa</span>':''}${t.lk?'<span class="tag">Lightkeeper</span>':''}${st==='level'?`<span class="tag">Needs Lv ${t.l}</span>`:''}${gateTag(t,st,me)}</div></div>
+  <div class="side">${dotsFor(t,ps)}${st==='done'?`<button class="btn sm" data-act="undo" data-id="${esc(t.id)}">Undo</button>`:st==='failed'?(failedWhy(t,me)==='marked'?`<button class="btn sm" data-act="unfail" data-id="${esc(t.id)}">Not failed</button>`:''):`<button class="btn sm" data-act="done" data-id="${esc(t.id)}">Complete</button><button class="btn sm ghost" data-act="fail" data-id="${esc(t.id)}" title="You chose another ending, or the quest failed">Failed</button>`}</div>
   ${miss.length?`<div class="need">Needs ${miss.map(m=>esc(m.n)).join(', ')} · <button class="btn sm" data-act="chain" data-id="${esc(t.id)}">I've done those</button></div>`:''}
   <ul class="objs">${objs}</ul></article>`;
 }
@@ -455,6 +463,9 @@ function gateTag(t,st,me){if(st!=='gated')return '';const g=gate(t,me);if(!g)ret
   if(g.kind==='rep')return `<span class="tag">Needs Fence standing −1 or lower${g.rep!=null?` (yours: ${g.rep})`:' (screenshot the Traders screen)'}</span>`;
   return `<span class="tag">Needs story: ${esc(g.ch)}</span><button class="btn sm" data-act="storyok" data-v="${esc(g.ch)}">I've reached it</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="storyok"]');if(!b)return;const d=storyDone();d[b.dataset.v]=true;LS.set('tsb-story',d);render()});
+function failTag(t,P){const w=failedWhy(t,P)||'';const o=w.startsWith('alt:')&&S.byId.get(w.slice(4));
+  return `<span class="tag qfail">Failed${o?` · you did ${esc(o.n)}`:w==='marked'?' · marked by you':''}</span>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fail"],[data-act="unfail"]');if(!b)return;const m=markedFailed();if(b.dataset.act==='fail')m[b.dataset.id]=Date.now();else delete m[b.dataset.id];LS.set('tsb-failed',m);render()});
 function logTags(t,st){if(!D.app)return '';const q=qState(t);
   if(!q)return st==='avail'&&Object.keys(qlog()).length?'<span class="tag qnot" title="No start found in your game logs">Not started</span>':'';
   if(q.active){const pr=qprog()[t.id];return `<span class="tag qon" title="From your game log and Tasks screenshots">Started ${esc(when(q.e.started))}${pr?` · ${pr.approx?'~':''}${pr.p}% done`:''}</span>`}
@@ -1039,8 +1050,8 @@ function questsFromLog(text){const out=[],stamps=[];let m;const TS=/(\d{4}-\d{2}
   return out}
 /* what the game log says about each quest: { started, failed, done } times */
 const qlog=()=>LS.get('tsb-qlog')||{};
-function qState(t){const e=qlog()[t.id];if(!e)return null;const done=meSets.done.has(t.id);
-  return {e,active:!done&&!!e.started&&!(e.failed&&e.failed>=e.started),failed:!done&&!!e.failed&&(!e.started||e.failed>=e.started),done}}
+function qState(t){const e=qlog()[t.id];if(!e)return null;const done=meSets.done.has(t.id),alt=failedWhy(t,{isMe:true,done:meSets.done});
+  return {e,active:!done&&!alt&&!!e.started&&!(e.failed&&e.failed>=e.started),failed:!done&&!!e.failed&&(!e.started||e.failed>=e.started),done}}
 function applyQuests(list){const added=[],ql=qlog();let ch=false;
   list.forEach(([id,kind,ts])=>{if(!S.byId.has(id))return;const e=ql[id]||(ql[id]={}),t=ts||Date.now(),k=kind==='startedMessageText'||kind==='description'?'started':kind==='failMessageText'?'failed':kind==='successMessageText'?'done':'';
     if(k&&(!e[k]||t>e[k])){e[k]=t;ch=true}});
@@ -1273,7 +1284,7 @@ function vDesk(){
   const fa=D.perm['full-access'];
   const files=fa==='granted'?`<div class="bar"><label class="chk"><input type="checkbox" id="syncLogs"${D.sync.logs?' checked':''}> Tick quests from game logs</label><label class="chk"><input type="checkbox" id="syncPos"${D.sync.pos?' checked':''}> Share my position from screenshots</label><label class="chk"><input type="checkbox" id="autoRaid"${LS.get('tsb-autoraid')!==false?' checked':''}> Open the raid's map full screen when a raid loads</label><label class="chk"><input type="checkbox" id="autoStash"${LS.get('tsb-autostash')!==false?' checked':''}> Open the Stash tab when a raid ends</label><label class="chk"><input type="checkbox" id="autoInv"${LS.get('tsb-autoinv')!==false?' checked':''}> Screenshots with your inventory open go to the Stash tab</label></div>
      <div class="bar"><input id="logDir" value="${esc(D.logDir)}" placeholder="EFT Logs folder" style="flex:1 1 320px" aria-label="EFT Logs folder"><button class="btn sm" data-act="savelogdir">Save</button><button class="btn sm" data-act="scanlogs">Read past logs</button></div>
-     <div class="bar"><input id="shotDir" value="${esc(D.shotDir)}" placeholder="EFT Screenshots folder" style="flex:1 1 320px" aria-label="EFT Screenshots folder"><button class="btn sm" data-act="saveshotdir">Save</button>${D.shotDir?`<button class="btn sm" data-act="readpast"${D.pastShots?' disabled':''} title="Reads every Tasks, trader, Hideout and character screenshot from the last 7 days, oldest first">${D.pastShots?`Reading ${D.pastShots.i}/${D.pastShots.n}…`:'Read past screenshots'}</button>`:''}</div>${D.lastRead?`<p class="muted" style="margin:2px 0 6px;font-size:12px">Last screenshot read took ${secs(D.lastRead.ms)}.</p>`:''}
+     <div class="bar"><input id="shotDir" value="${esc(D.shotDir)}" placeholder="EFT Screenshots folder" style="flex:1 1 320px" aria-label="EFT Screenshots folder"><button class="btn sm" data-act="saveshotdir">Save</button>${D.shotDir?`<button class="btn sm" data-act="readpast"${D.pastShots?' disabled':''} title="Reads quest data (trader quest pages and the Tasks tab) from your screenshots of the last 7 days, oldest first; location and stash screenshots are skipped">${D.pastShots?`Reading ${D.pastShots.i}/${D.pastShots.n}…`:'Read past screenshots'}</button>`:''}</div>${D.lastRead?`<p class="muted" style="margin:2px 0 6px;font-size:12px">Last screenshot read took ${secs(D.lastRead.ms)}.</p>`:''}
      ${D.shotDir&&N2&&N2.shotsClean?`<div class="bar"><span>Screenshot clean-up:</span><select id="shotClean" aria-label="Delete old screenshots">${[['0','Off'],['1','Delete screenshots older than 1 day'],['3','older than 3 days'],['7','older than 7 days']].map(([v,l])=>`<option value="${v}"${String(LS.get('tsb-shotclean')||0)===v?' selected':''}>${l}</option>`).join('')}</select>
        <button class="btn sm" data-act="shotcleannow"${LS.get('tsb-shotclean')?'':' disabled'}>Delete now</button><span class="muted">${D.shotInfo?`${D.shotInfo.n} screenshots, ${(D.shotInfo.bytes/1048576).toFixed(0)} MB`:''} · deleted for good (not to the Recycle Bin)</span></div>`:''}
      <p class="sum">${D.logDir?'Watching the newest log.':'<b>Logs folder not found.</b> Paste its path above.'} ${D.raidMap?`Last raid map: <b>${esc(D.raidMap)}</b>.`:''} ${D.shotDir?'Take a screenshot in raid and your dot appears on the map for the squad.':'<b>Screenshots folder not found.</b> Paste its path above.'}</p>`
@@ -1663,8 +1674,8 @@ function applyQuestShot(q){const best=questByTitle(q.title);if(!best)return;
 const money=()=>LS.get('tsb-money')||null;
 function saveMoney(m,src){if(!m)return;const old=money();LS.set('tsb-money',{...m,at:Date.now(),src:src||''});if(!old||old.rub!==m.rub||old.eur!==m.eur||old.usd!==m.usd)render()}
 const secs=ms=>ms==null?'':(ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s');
-async function readMenuShot(path,raid,quiet){if(!N2||!N2.shotMenu)return;
-  try{const r=await N2.shotMenu(path,raid?{raid:true}:undefined);D.lastMenuKind=r&&r.kind||'';if(r&&r.ms!=null)D.lastRead={ms:r.ms,kind:r.kind,at:Date.now()};if(r&&r.money)saveMoney(r.money,'screenshot');if(r&&r.kind==='money')return 1;
+async function readMenuShot(path,raid,quiet,questsOnly){if(!N2||!N2.shotMenu)return;
+  try{const r=await N2.shotMenu(path,raid?{raid:true}:questsOnly?{quests:true}:undefined);D.lastMenuKind=r&&r.kind||'';if(r&&r.ms!=null)D.lastRead={ms:r.ms,kind:r.kind,at:Date.now()};if(r&&r.money)saveMoney(r.money,'screenshot');if(r&&r.kind==='money')return 1;
     if(r&&r.kind==='hideout')return (await applyHideoutShot(r))||1;
     // Character > Tasks: update quest status and progress; not a position, not a stash
     if(r&&r.kind==='tasks'){applyTaskList(r.tasks||[]);return 1}
@@ -1677,15 +1688,19 @@ async function menuShotsNewest(n){const out=[];for(const e of (await D.api.fs.re
 async function tickMenuShots(){if(!D.shotDir||D.menuBusy)return;D.menuBusy=true;
   try{const list=await menuShotsNewest(30);if(!list.length)return;
     if(D.lastMenuAt===undefined){D.lastMenuAt=list[list.length-1].t;return}
-    const fresh=list.filter(x=>x.t>D.lastMenuAt&&Date.now()-x.t<3*60000);if(list.length)D.lastMenuAt=Math.max(D.lastMenuAt,list[list.length-1].t);
-    for(const x of fresh)await readMenuShot(D.shotDir+'/'+x.n)}catch(e){}finally{D.menuBusy=false}}
-/* Settings: read every menu screenshot from the last few days, oldest first, for quests, traders, hideout and money */
+    // one at a time, oldest first; a file saved in the last second may still be being written, so it waits for the
+    // next look, and a read that fails gets one more try (rapid screenshots used to be skipped)
+    const now=Date.now(),fresh=list.filter(x=>x.t>D.lastMenuAt&&now-x.t<10*60000);
+    for(const x of fresh){if(now-x.t<1200)break;D.lastMenuAt=Math.max(D.lastMenuAt,x.t);
+      const got=await readMenuShot(D.shotDir+'/'+x.n);if(got===0&&!(D.menuRetry||(D.menuRetry=new Set())).has(x.n)){D.menuRetry.add(x.n);D.lastMenuAt=x.t-1;break}}}catch(e){}finally{D.menuBusy=false}}
+/* Settings: read every screenshot from the last few days, oldest first, for quest data only (location screenshots are
+   skipped by name, and stash, hideout and money pictures are passed over) */
 async function readPastShots(days){if(!D.shotDir||!N2||!N2.shotMenu){S.note='Set your Screenshots folder first.';render();return}
   const since=Date.now()-days*864e5,list=(await menuShotsNewest(2000)).filter(x=>x.t>=since);if(!list.length){S.note='No screenshots from the last '+days+' days.';render();return}
   D.pastShots={i:0,n:list.length,hit:0,t0:Date.now()};render();
-  for(const x of list){D.pastShots.i++;const got=await readMenuShot(D.shotDir+'/'+x.n,false,true).catch(()=>0);if(got)D.pastShots.hit++;if(D.pastShots.i%5===0)render()}
-  const p=D.pastShots;D.pastShots=null;S.note=`Read ${p.n} screenshot${p.n===1?'':'s'} in ${secs(Date.now()-p.t0)}: ${p.hit} had quest, trader, hideout or money info.`;render()}
-setInterval(()=>{if(D.on)tickMenuShots().catch(()=>{})},5000);
+  for(const x of list){D.pastShots.i++;const got=await readMenuShot(D.shotDir+'/'+x.n,false,true,true).catch(()=>0);if(got)D.pastShots.hit++;if(D.pastShots.i%5===0)render()}
+  const p=D.pastShots;D.pastShots=null;S.note=`Read ${p.n} screenshot${p.n===1?'':'s'} in ${secs(Date.now()-p.t0)}: ${p.hit} had quest info.`;render()}
+setInterval(()=>{if(D.on)tickMenuShots().catch(()=>{})},2500);
 function vTraders(){const saved=tradersSaved(),list=(ST.data&&ST.data.traders||[]).filter(t=>t.levels.length>1&&(saved[t.name]||['Prapor','Therapist','Fence','Skier','Peacekeeper','Mechanic','Ragman','Jaeger','Ref'].includes(t.name)));
   return `<section class="step"><h3>Traders</h3><p class="sum">Take a screenshot of the in-game <b>Traders</b> screen: the app picks it up within a few seconds and fills in each standing and loyalty level (from the crown or I / II / III badge). A level marked "est." is worked out from standing and player level instead. Fix any number by typing it in.</p><div class="bar"><button class="btn sm" data-act="trlatest">Read my latest screenshot</button></div>
    <ul class="lst">${list.map(t=>{const sv=saved[t.name];const est=sv&&sv.rep!=null?loyaltyOf(t.name,sv.rep):null;const ll=sv&&sv.ll?{l:sv.ll,max:est?est.max:4,read:true}:est;return `<li>${t.img?`<img class="trimg" src="${esc(t.img)}" alt="">`:''}<span style="flex:1">${esc(t.name)}</span><input type="number" step="0.01" data-trep="${esc(t.name)}" value="${sv?esc(sv.rep):''}" placeholder="standing" style="width:90px" aria-label="${esc(t.name)} standing"><span class="tag" title="${ll&&ll.read?'Read from the badge':'Worked out from standing and level'}">${ll?`LL ${ll.l}${ll.l===ll.max?' (max)':''}${ll.read?'':' (est.)'}`:'not read yet'}</span></li>`}).join('')||'<li class="muted">Loading traders…</li>'}</ul></section>`}

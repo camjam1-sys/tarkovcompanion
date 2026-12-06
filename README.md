@@ -58,7 +58,7 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 - Hideout station levels fill in from screenshots of the Hideout screen (or set them by hand), so "keep" only counts upgrades you still need.
 - Pick your game edition in Settings for your starting stash level.
 - Screenshot the Traders screen and your standing and loyalty level fill in for each trader. On a trader's Tasks tab the list's colours mark quests started (yellow) or completed (blue).
-- **Read past screenshots** in Settings goes back through the last 7 days of screenshots for quests, traders, hideout and money.
+- **Read past screenshots** in Settings goes back through the last 7 days of screenshots for quest progress only (location and stash screenshots are skipped).
 
 ![Hideout tab with station cards and requirements](docs/screenshots/hideout.jpg)
 

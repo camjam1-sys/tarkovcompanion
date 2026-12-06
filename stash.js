@@ -816,6 +816,14 @@ function setup(boardGetter) {
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return null;
     if (opts && opts.raid) return (await readTaskList(img)) || readInventoryOpen(img); // in raid only the inventory (or its Tasks tab) can be open
+    if (opts && opts.quests) { // reading old screenshots: quest data only (a trader's quest page and task list, the Tasks tab)
+      const t0 = Date.now(), tr = await readTraders(img);
+      let res = null;
+      if (tr) { const [q, list] = await Promise.all([readQuestPage(img).catch(() => null), readTraderTasks(img).catch(() => null)]); if (q || (list && list.length)) res = { kind: 'traders', traders: [], quest: q || undefined, taskList: list && list.length ? list : undefined }; }
+      else res = await readTaskList(img);
+      if (res) res.ms = Date.now() - t0;
+      return res;
+    }
     const t0 = Date.now(), money = readMoney(img).catch(() => null);
     const tr = await readTraders(img);
     let res;

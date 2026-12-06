@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-05zr",
+    "title": "Quests and screenshots",
+    "items": [
+      "Quests you choose between (Chemical - Part 4, Out of Curiosity, Big Customer) now show as failed once you've done one of the others, and no longer show as available or started.",
+      "A Failed button on each quest marks one failed yourself (another ending you chose, or a quest the game failed); Not failed undoes it. Failed quests are listed under Done.",
+      "Screenshots taken in quick succession are all read now, one after another (a picture still being saved is read a moment later, and a failed read is tried again).",
+      "Read past screenshots in Settings reads quest data only: location and stash screenshots are skipped."
+    ]
+  },
+  {
     "id": "2026-12-05zq",
     "title": "Stash scans: fixes from your reports",
     "items": [
