@@ -29,7 +29,9 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
 
-### Stash helper
+### Stash helper (beta)
+
+Stash reading is in beta: it doesn't catch every item correctly yet, so check what it finds.
 - **Single item:** hover an item and press **Alt+Shift+I**. A card says **KEEP** (a quest or hideout upgrade still needs it), **FLEA** or **TRADER**, with prices after fees, price per slot, and which trader pays most.
 - **In raid:** the card shows just the best price and price per slot, with a star when something needs the item now and an hourglass when something will later. Ammo shows its tier per armor class.
 - **In-raid mode:** the Stash tab marks what to take from a body or container and what to drop from your bags.
