@@ -26,7 +26,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - When a raid starts loading, the app opens that map full screen; when it ends, the Stash tab opens.
 - Map layers you can toggle: extracts and transits (together), boss spawns (click a boss for its spawn chance), power switches, hazards and the most valuable keys on the map.
 - Areas where a quest wants kills are outlined in red with stripes and say who to kill (PMC, Scav, Rogue…). Extracts a quest asks you to leave through are ringed and numbered.
-- Plan a raid on the **Squad** page: pick a map and tick the quests to push. The whole squad sees the plan on the map, along with what to bring: items to plant or stash, markers and keys.
+- Plan your raid on the **Quests** tab: press **Plan** on quests and they collect in the raid plan beside the list, with what to bring (items to plant or stash, markers and keys). The map shows your planned quests numbered, and your squad's planned quests as faint marks.
 - Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)

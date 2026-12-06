@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-06d",
+    "title": "Raid plan on the Quests tab",
+    "items": [
+      "Plan your raid from the Quests tab: press Plan on a quest and it goes on the raid plan panel beside the list (for the quest's map, or the map picked there), with what to bring. Planned quests show Planned; × takes one off.",
+      "Each player has their own raid plan. The map shows yours numbered, and quests your squad planned as faint diamonds in their colour (hover for who and what). The panel lists your squad's planned quests too, with Plan too.",
+      "Planning lives in one place now: the Squad page's Plan raid and the Maps tab both take you to the Quests tab."
+    ]
+  },
+  {
     "id": "2026-12-06c",
     "title": "Squads",
     "items": [

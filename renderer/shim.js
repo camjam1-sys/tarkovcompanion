@@ -138,9 +138,11 @@
       });
     } },
     plans: { every: 15000, async load() {
-      const q = await squads(), by = {};
-      fail(await sb.from('plans').select(q.off ? 'map,quest_id' : 'map,quest_id,squad_id')).forEach((r) => { if (!q.off && q.active && r.squad_id !== q.active) return; (by[slug(r.map)] ||= []).push(r.quest_id); });
-      return Object.entries(by).map(([id, tasks]) => ({ id, data: { tasks } }));
+      // each player plans their own raid; squadmates' plans come along so the map can hint at them
+      const q = await squads(), by = {}, at = (m) => (by[slug(m)] ||= { tasks: [], squad: [] });
+      fail(await sb.from('plans').select(q.off ? 'map,quest_id,created_by' : 'map,quest_id,created_by,squad_id')).forEach((r) => { if (!q.off && q.active && r.squad_id !== q.active) return;
+        if (r.created_by === me || !r.created_by) at(r.map).tasks.push(r.quest_id); else at(r.map).squad.push({ q: r.quest_id, by: r.created_by }); });
+      return Object.entries(by).map(([id, data]) => ({ id, data }));
     } },
     skips: { every: 30000, async load() {
       const by = {}; fail(await sb.from('skips').select('map,quest_id,objective_id')).forEach((r) => {
@@ -209,7 +211,7 @@
       }
       case 'plans': {
         const map = mapName(id), want = new Set((d && d.tasks) || []);
-        const sq = await squads(), sid = !sq.off && sq.active ? sq.active : null, scope = (qr) => (sid ? qr.eq('squad_id', sid) : qr);
+        const sq = await squads(), sid = !sq.off && sq.active ? sq.active : null, scope = (qr) => (sid ? qr.eq('squad_id', sid) : qr).eq('created_by', me);
         const cur = new Set(fail(await scope(sb.from('plans').select('quest_id').eq('map', map))).map((r) => r.quest_id));
         const gone = [...cur].filter((q) => !want.has(q)), add = [...want].filter((q) => !cur.has(q));
         if (gone.length) fail(await scope(sb.from('plans').delete().eq('map', map).in('quest_id', gone)));
