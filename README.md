@@ -67,6 +67,12 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 
 ![Ammo tab with tiers, damage chart and shots to kill](docs/screenshots/ammo.jpg)
 
+### Cultist Circle and Junk box
+- Every Cultist Circle value tier with its timer and rewards, from under ₽25,000 (2 h) up to ₽400,000+ (25% chance of an item you still need, done in 6 h).
+- **Sacrifice calculator:** add up to 5 items and see their total base value, which tier and timer you hit, what they cost on the flea, and the cheapest single item that gets you to 400,000. It warns you if an item is still needed for a quest or the hideout. There's a Sacred Amulet (+15%) switch too.
+- **Cheapest ways to reach 400,000:** stacks of one item ranked by flea cost, leaving out anything you still need.
+- **Lucky Scav Junk box:** what it holds, where to get it, and a list of the items you still need that are worth keeping in it.
+
 ### Hideout and traders
 - Hideout station levels fill in from screenshots of the Hideout screen (or set them by hand), so "keep" only counts upgrades you still need.
 - Pick your game edition in Settings for your starting stash level.

@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-07a",
+    "title": "Cultist Circle and Junk box tab",
+    "items": [
+      "New Cultist tab: every Cultist Circle value tier with its timer and rewards.",
+      "Sacrifice calculator: add up to 5 items to see their base value, the tier and timer you hit, the flea cost, and the cheapest item that gets you to 400,000. It warns you before you sacrifice something you still need.",
+      "Cheapest ways to reach 400,000, using live Tarkov.dev prices.",
+      "Lucky Scav Junk box guide, with the items you still need that are worth keeping in it."
+    ]
+  },
+  {
     "id": "2026-12-06zd",
     "title": "Keycard colours and floor-aware markers",
     "items": [
