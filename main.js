@@ -219,7 +219,7 @@ function tarkovMaps() {
   if (mapDataP) return mapDataP;
   mapDataP = (async () => {
     const file = path.join(app.getPath('userData'), 'mapdata.json');
-    try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (c.v === 3 && Date.now() - c.at < 7 * 864e5 && c.ext) return c; } catch { /* none cached */ }
+    try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (c.v === 4 && Date.now() - c.at < 7 * 864e5 && c.ext) return c; } catch { /* none cached */ }
     const get = async (u) => { const r = await net.fetch(u); if (!r.ok) throw new Error('Tarkov.dev answered ' + r.status); return r.json(); };
     const [mj, lj] = await Promise.all([get('https://json.tarkov.dev/regular/maps'), get('https://json.tarkov.dev/regular/maps_en').catch(() => ({}))]);
     const L = (lj && (lj.data || lj)) || {};
@@ -238,7 +238,7 @@ function tarkovMaps() {
         const p = pos(e); if (!p) continue;
         const label = T(e.name, prettyExtract(e.name)).slice(0, 60);
         const key = label.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
-        list.push({ id: String(e.id || e.name).replace(/[^\w-]/g, '').slice(0, 48), label, x: p.x, z: p.z, faction: String(e.faction || '') });
+        list.push({ id: String(e.id || e.name).replace(/[^\w-]/g, '').slice(0, 48), label, x: p.x, y: p.y, z: p.z, faction: String(e.faction || '') });
       }
       ext[slug] = list;
       const ly = { transits: [], switches: [], locks: [], bosses: [], hazards: [] };
@@ -262,7 +262,7 @@ function tarkovMaps() {
       for (const hz of Array.isArray(m.hazards) ? m.hazards : []) { const p = pos(hz); if (p) ly.hazards.push({ ...p, label: T(hz.name, hz.hazardType || 'Hazard'), type: String(hz.hazardType || '') }); }
       layers[slug] = ly;
     }
-    const out = { v: 3, at: Date.now(), ext, layers };
+    const out = { v: 4, at: Date.now(), ext, layers };
     try { await fs.promises.writeFile(file, JSON.stringify(out)); } catch { /* not fatal */ }
     return out;
   })().catch((e) => { mapDataP = null; throw e; });
