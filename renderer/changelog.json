@@ -6,7 +6,8 @@
       "On maps with floors, every marker (keys, bosses, switches, hazards, extracts, transits, quest markers, squadmates, deaths and squad markers) is see-through when it's on a different floor than the one showing. Hover it to see it clearly; a key's tooltip says which floor its door is on.",
       "Labs keycards on the Best keys layer are coloured like the card (Red, Blue, Green, Yellow, Violet, Black).",
       "Key markers are a little smaller.",
-      "Switches show as a lightning bolt without a circle."
+      "Switches show as a lightning bolt without a circle.",
+      "Transits use the extract symbol in pink, and show alongside your extracts too, not only with Extracts & transits turned on."
     ]
   },
   {
