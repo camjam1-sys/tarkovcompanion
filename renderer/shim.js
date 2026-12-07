@@ -125,12 +125,17 @@
     SQ = { at: Date.now(), list, active };
     return SQ;
   }
+  // no squad, or a squad of one: other people's positions and lists can't exist, so skip the server
+  const solo = async () => { const q = await squads(); if (q.off) return false; const a = q.list.find((x) => x.id === q.active); return !a || a.members.filter((u) => u !== me).length === 0; };
   const inActive = async () => { const q = await squads(); if (q.off) return null; const a = q.list.find((x) => x.id === q.active); return new Set(a ? a.members : [me]); };
   const TABLES = {
-    squads: { every: 15000, async load() { const q = await squads(true); return q.list.map((x) => ({ id: x.id, data: { ...x, active: x.id === q.active } })); } },
-    players: { every: 10000, async load() {
-      const [p, g] = await Promise.all([sb.from('profiles').select('id,display_name,level,money'), sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at')]);
-      const prog = new Map(fail(g).map((r) => [r.user_id, r])), only = await inActive();
+    squads: { every: 30000, async load() { const q = await squads(true); return q.list.map((x) => ({ id: x.id, data: { ...x, active: x.id === q.active } })); } },
+    players: { every: 20000, async load() {
+      const only = await inActive(), ids = only ? [...only].filter(Boolean) : null;
+      let pq = sb.from('profiles').select('id,display_name,level,money'), gq = sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at');
+      if (ids) { pq = pq.in('id', ids); gq = gq.in('user_id', ids); }
+      const [p, g] = await Promise.all([pq, gq]);
+      const prog = new Map(fail(g).map((r) => [r.user_id, r]));
       return fail(p).filter((r) => !only || only.has(r.id)).map((r) => { const pr = prog.get(r.id) || {};
         return { id: r.id, data: { name: r.display_name === 'Operator' ? '' : r.display_name, lvl: r.level, done: pr.completed_quests || [], obj: pr.completed_objectives || [], at: ts(pr.updated_at), ...(r.money && isFinite(+r.money.rub) ? { money: r.money } : {}), ...(r.id === me ? { tt: LS.get('tsb-ttlink') || '' } : {}) } }; });
     } },
@@ -140,7 +145,7 @@
         return { id: slug(r.map) + '--' + r.objective_id, data: { map: slug(r.map), obj: r.objective_id, task: r.quest_id, x: +p0.x, y: +p0.y, ...(p0.r != null ? { r: +p0.r } : {}), ...(pts.length > 1 ? { pts } : {}), ...(p0.gx != null ? { gx: +p0.gx, gz: +p0.gz } : {}), ...(p0.fl != null ? { fl: String(p0.fl) } : {}), by: r.created_by || '', confirmed: r.confirmed !== false, at: ts(r.updated_at) } };
       });
     } },
-    plans: { every: 15000, async load() {
+    plans: { every: 30000, async load() {
       // each player plans their own raid; squadmates' plans come along so the map can hint at them
       const q = await squads(), by = {}, at = (m) => (by[slug(m)] ||= { tasks: [], squad: [] });
       fail(await sb.from('plans').select(q.off ? 'map,quest_id,created_by' : 'map,quest_id,created_by,squad_id')).forEach((r) => { if (!q.off && q.active && r.squad_id !== q.active) return;
@@ -158,7 +163,7 @@
       return fail(await sb.from('overrides').select('quest_id,markers,cameras')).map((r) => ({ id: r.quest_id, data: { ...(r.markers != null ? { mk: r.markers } : {}), ...(r.cameras != null ? { cam: r.cameras } : {}) } }));
     } },
     // markers a squadmate dropped on the map for the squad (the squad being shown), from the last 6 hours
-    pings: { every: 5000, async load() {
+    pings: { every: 10000, async load() {
       const q = await squads(); if (q.off || !q.active) return [];
       const r = await sb.from('pings').select('id,map,x,z,y,fl,label,created_by,created_at').eq('squad_id', q.active).gt('created_at', new Date(Date.now() - 6 * 3600e3).toISOString()).order('created_at', { ascending: false }).limit(200);
       if (r.error) return [];
@@ -167,23 +172,36 @@
     pins: { every: 20000, async load() {
       return fail(await sb.from('notes').select('id,map,x,y,text,created_by,created_at')).map((r) => ({ id: r.id, data: { map: r.map, x: r.x, y: r.y, note: r.text, by: r.created_by || '', at: ts(r.created_at) } }));
     } },
-    positions: { every: 4000, async load() {
+    positions: { every: 5000, async load() {
+      if (await solo()) return local.myPos && me ? [{ id: me, data: local.myPos }] : [];
       const r = await sb.from('positions').select('user_id,map,x,y,z,fx,fz,name,updated_at,seen_by');
       if (r.error) { posMissing = true; return local.myPos && me ? [{ id: me, data: local.myPos }] : []; } // server not updated yet: keep your own dot
       posMissing = false;const only = await inActive();
       return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at), seenBy: p.seen_by || '' } }));
     } },
-    exlists: { every: 8000, async load() {
+    exlists: { every: 15000, async load() {
+      if (await solo()) return local.myEx && me ? [{ id: me, data: local.myEx }] : [];
       const r = await sb.from('extract_lists').select('user_id,map,raid,exits,transits,name,updated_at');
       if (r.error) return local.myEx && me ? [{ id: me, data: local.myEx }] : []; // squad server not updated yet: keep your own list
       const only = await inActive();
       return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, raid: p.raid, exits: p.exits || [], transits: p.transits || [], name: p.name, at: ts(p.updated_at) } }));
     } },
     tt: { every: 0, async load() { return Object.entries(local.tt || {}).map(([id, data]) => ({ id, data })); } },
-    mapimg: { every: 60000, async load() { // newest image in maps/<slug>/ for each map
+    mapimg: { every: 300000, async load() { // newest image in maps/<slug>/ for each map
       const out = [];
       const extra = Array.isArray(window.squadExtraMaps) ? window.squadExtraMaps.filter((x) => /^[a-z0-9-]{2,60}$/.test(x)) : []; // floor pictures and maps added later
-      await Promise.all([...new Set([...MAPS, ...extra])].map(async (name) => {
+      const names = [...new Set([...MAPS, ...extra])];
+      const all = await sb.rpc('latest_map_images');
+      if (!all.error && Array.isArray(all.data)) {
+        const by = new Map(all.data.map((r) => [r.folder, r])), want = names.map((name) => [name, by.get(slug(name))]).filter(([, r]) => r);
+        const need = want.map(([, r]) => r.folder + '/' + r.name).filter((p) => !signed[p]);
+        if (need.length) { const u = await sb.storage.from('maps').createSignedUrls(need, 7 * 86400); (u.data || []).forEach((x) => { if (x && x.signedUrl && x.path) signed[x.path] = x.signedUrl; }); }
+        await Promise.all(need.filter((p) => !signed[p]).map(async (p) => { const u = await sb.storage.from('maps').createSignedUrl(p, 7 * 86400); if (!u.error && u.data) signed[p] = u.data.signedUrl; }));
+        want.forEach(([name, r]) => { const path = r.folder + '/' + r.name; if (!signed[path]) return; const fromName = /^\d{13}\./.test(r.name) ? +r.name.slice(0, 13) : 0;
+          out.push({ id: r.folder, data: { id: path, url: signed[path], map: name, at: fromName || ts(r.created_at) } }); });
+        return out;
+      }
+      await Promise.all(names.map(async (name) => { // older server without latest_map_images: list each folder
         const s = slug(name);
         const r = await sb.storage.from('maps').list(s, { limit: 1, sortBy: { column: 'name', order: 'desc' } });
         const f = r.data && r.data.find((x) => x && x.name && !x.name.startsWith('.'));
@@ -315,7 +333,7 @@
       onSnapshot(cb, err) {
         const s = (subs[c] ||= { cbs: [], docs: null, ok: false, timer: null });
         s.cbs.push([cb, err]);
-        if (!s.timer) { ready.then(() => { refresh(c); const every = TABLES[c] && TABLES[c].every; if (every) s.timer = setInterval(() => { if (!document.hidden || c === 'positions') refresh(c); }, every); }); }
+        if (!s.timer) { ready.then(() => { refresh(c); const every = TABLES[c] && TABLES[c].every; if (every) { let n = 0; s.timer = setInterval(() => { n++; const away = document.hidden || !document.hasFocus(); if (!away || n % 3 === 0) refresh(c); }, every); } }); }
         else if (s.docs) refresh(c);
         return () => { s.cbs = s.cbs.filter((x) => x[0] !== cb); };
       },
