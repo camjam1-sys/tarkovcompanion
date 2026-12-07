@@ -1,12 +1,12 @@
 [
   {
     "id": "2026-12-07a",
-    "title": "Cultist Circle and Junk box tab",
+    "title": "Cultist Circle and Scav Case tab",
     "items": [
       "New Cultist tab: every Cultist Circle value tier with its timer and rewards.",
       "Sacrifice calculator: add up to 5 items to see their base value, the tier and timer you hit, the flea cost, and the cheapest item that gets you to 400,000. It warns you before you sacrifice something you still need.",
       "Cheapest ways to reach 400,000, using live Tarkov.dev prices.",
-      "Lucky Scav Junk box guide, with the items you still need that are worth keeping in it."
+      "Scav Case guide: what each option (roubles, moonshine, Intelligence folder) costs right now, how long it takes, how many items come back and the kind of loot it leans towards."
     ]
   },
   {

@@ -298,9 +298,9 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .compass .needle b{position:absolute;top:1px;font:800 12px var(--sans);color:#e0533f}.compass .needle i{position:absolute;left:50%;top:15px;transform:translateX(-50%);border:6px solid transparent;border-bottom:16px solid #e0533f;border-top:0}
 .compass .needle i::after{content:'';position:absolute;left:-6px;top:16px;border:6px solid transparent;border-top:13px solid #c9c5b9;border-bottom:0}.compass .comptn{pointer-events:auto;font-size:11px;padding:2px 6px}
 .cult table{border-collapse:collapse;width:100%;margin:6px 0 10px}.cult td,.cult th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}.cult th{color:var(--muted,#9aa);font-weight:600}
-.cctiers tr.on td{background:#3b2a52;color:#fff}.ccstack tr[data-act]{cursor:pointer}.ccstack tr[data-act]:hover td{background:#ffffff0d}.cchits{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cctiers tr.on td{background:#3b2a52;color:#fff}.scase td:nth-child(2),.scase td:nth-child(3),.scase th{white-space:nowrap}.ccstack tr[data-act]{cursor:pointer}.ccstack tr[data-act]:hover td{background:#ffffff0d}.cchits{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .ccwarn{color:#ffb347;font-size:12px}.cctotal{display:flex;flex-wrap:wrap;gap:16px;padding:8px 10px;background:#ffffff08;border-radius:6px;margin:6px 0}.ccok{color:#8fe000}
-.cckeep{display:flex;flex-wrap:wrap;gap:6px}.cckeep span{background:#ffffff0a;border-radius:4px;padding:3px 7px;font-size:12px}.cckeep em{color:var(--muted,#9aa);font-style:normal}
+
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -2995,7 +2995,7 @@ function ammoChart(list,sel){const W=560,H=220,L=40,B=28,T=10,R=26,max=Math.max(
   const lines=list.map((a,i)=>{const pts=[0,1,2,3,4,5,6].map(c=>[X(c),Y(Ballistics.hitDamage(a,c,AM.dur)*(a.pc||1))]);const on=a.id===sel;
     return `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="ln${on?' on':''}" style="--c:hsl(${(i*47)%360} 60% 55%)"><title>${esc(a.n)}</title></polyline>${on?pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" class="pt"/>`).join(''):''}`}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" class="achart" role="img" aria-label="Damage per hit against each armor class">${g}${lines}</svg>`}
-/* ---------- Cultist Circle & Junk box: guide plus a live sacrifice calculator (base values and flea prices from Tarkov.dev) ---------- */
+/* ---------- Cultist Circle & Scav Case: guide plus a live sacrifice calculator (base values and flea prices from Tarkov.dev) ---------- */
 const CC=Object.assign({slots:[],q:'',amulet:false},(()=>{const v=LS.get('tsb-cc');return v&&Array.isArray(v.slots)?{slots:v.slots.slice(0,5),amulet:!!v.amulet}:{}})());
 const ccSave=()=>LS.set('tsb-cc',{slots:CC.slots,amulet:CC.amulet});
 const CC_TIERS=[[0,'2 h','Basic, low-value items'],[25000,'3 h','Slightly better items'],[100000,'5 h','Mid-tier items'],[200000,'8 h','Better mid-tier items'],[300000,'12 h','Normal high-value loot'],
@@ -3005,10 +3005,16 @@ function allNeeds(){const m=new Map();if(!ST.data)return m;const add=(id,k,n)=>{
   for(const q of ST.data.taskItems||[]){if(q.items.length>6||meSets.done.has(q.t)||meSets.obj.has(q.o))continue;q.items.forEach(id=>add(id,'q',+q.n||1))}
   const hl=hideoutLevels();for(const st of ST.data.hideout||[])for(const L of st.levels){if(L.l<=(+hl[st.id]||0))continue;for(const [id,n] of L.req)add(id,'h',+n||1)}
   return m}
+/* Scav Case inputs: timers, item counts and loot focus as reported by community guides (no official odds) */
+const SCASE=[{n:'2,500 ₽',rub:2500,t:'42 min',k:'1–2',loot:'Food and ammo',best:'Cheap filler, not much profit'},
+  {n:'15,000 ₽',rub:15000,t:'2 h 8 min',k:'2–4',loot:'Barter items, weapon attachments',best:'Early wipe, or when 95,000 ₽ is too much'},
+  {n:'95,000 ₽',rub:95000,t:'2 h 15 min',k:'2–5',loot:'Keys, attachments, barter items, ammo, containers',best:'Steady rouble profit'},
+  {n:'Fierce Hatchling moonshine',find:/fierce hatchling moonshine/i,t:'4 h 40 min',k:'4–6',loot:'Weapons, armor, valuable barter items, streamer items, rare quest items',best:'Best overall value; Collector (Kappa) items'},
+  {n:'Intelligence folder',find:/^intelligence folder$/i,t:'5 h 20 min',k:'4–7',loot:'Keys (some worth millions), intelligence items, rarer tech barter items',best:'Keys; folders you can\'t sell on the flea'}];
 const needTxt=o=>o?[o.q?`${o.q} for quests`:'',o.h?`${o.h} for hideout`:''].filter(Boolean).join(', '):'';
 function vCultist(){
-  if(!N2||!N2.stashData)return '<section class="step"><h3>Cultist Circle &amp; Junk box</h3><p>This guide comes with the desktop app.</p></section>';
-  if(!ST.data){loadStash();return `<section class="step"><h3>Cultist Circle &amp; Junk box</h3><p>${esc(ST.err||'Loading prices from Tarkov.dev…')}</p></section>`}
+  if(!N2||!N2.stashData)return '<section class="step"><h3>Cultist Circle &amp; Scav Case</h3><p>This guide comes with the desktop app.</p></section>';
+  if(!ST.data){loadStash();return `<section class="step"><h3>Cultist Circle &amp; Scav Case</h3><p>${esc(ST.err||'Loading prices from Tarkov.dev…')}</p></section>`}
   const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),need=allNeeds(),d=ST.data;
   const slots=CC.slots.map(id=>by.get(id)).filter(Boolean),raw=slots.reduce((a,i)=>a+(+i.base||0),0),total=Math.round(raw*(CC.amulet?1.15:1)),tier=ccTier(total);
   const flea=i=>!i.noFlea&&+i.low>0?+i.low:0,cost=slots.reduce((a,i)=>a+flea(i),0);
@@ -3019,7 +3025,6 @@ function vCultist(){
   const stacks=d.items.filter(i=>flea(i)&&+i.base>=80000&&!need.has(i.id)).map(i=>{const n=Math.ceil(400000/+i.base);return {i,n,c:n*flea(i)}}).filter(x=>x.n<=5).sort((a,b)=>a.c-b.c).slice(0,12);
   const q=CC.q.trim().toLowerCase(),hits=q.length>=2?d.items.filter(i=>(i.n+' '+i.s).toLowerCase().includes(q)).sort((a,b)=>(+b.base||0)-(+a.base||0)).slice(0,8):[];
   const nm=i=>`<b>${esc(i.s||i.n)}</b> <span class="muted">${esc(i.n!==i.s?i.n:'')}</span>`;
-  const keep=[...need.entries()].map(([id,o])=>({i:by.get(id),o})).filter(x=>x.i).sort((a,b)=>(b.o.h+b.o.q)-(a.o.h+a.o.q)||a.i.n.localeCompare(b.i.n));
   const upd=d.at?new Date(d.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   return `<section class="step cult"><h3>Cultist Circle</h3>
   <p>Put up to 5 items in the circle. What you get back depends on their combined <b>base value</b>, not what they sell for on the flea. Base value is the trader sell price divided by that trader's multiplier, which is the base price Tarkov.dev lists. The best sacrifices have a high base value but are cheap on the flea.</p>
@@ -3037,12 +3042,12 @@ function vCultist(){
   <table class="ccstack"><tr><th>Items</th><th>Base value</th><th>Flea cost</th></tr>${stacks.map(x=>`<tr data-act="ccstack" data-id="${esc(x.i.id)}" data-n="${x.n}"><td>${x.n}× ${nm(x.i)}</td><td>${rub(x.n*x.i.base)}</td><td>${rub(x.c)}</td></tr>`).join('')}</table>
   <p class="muted">Prices are from Tarkov.dev (${d.mode==='pve'?'PvE':'PvP'}), updated ${esc(upd)}. Flea prices move fast, so check the live listing before you buy anything to sacrifice.</p>
   </section>
-  <section class="step cult"><h3>Lucky Scav Junk box</h3>
-  <p>A 4×4 case that holds 196 slots of barter items, which are the loot quests and hideout upgrades ask for. Therapist sells it at loyalty level 1, and it isn't on the flea. You also need one to build the <b>Scav Case</b> in your hideout.</p>
-  <p>Its own base value is over a million roubles, so it reaches the top Cultist tier on its own. Don't drop it into the circle by mistake.</p>
-  <h4>Worth keeping in it</h4>
-  <p class="muted">Items you still need, going by your quests and the hideout levels on the <a href="#hideout">Hideout</a> page. ${keep.length} item${keep.length===1?'':'s'}.</p>
-  <div class="cckeep">${keep.slice(0,80).map(x=>`<span title="${esc(x.i.n)}">${esc(x.i.s||x.i.n)} <em>${esc(needTxt(x.o))}</em></span>`).join('')}${keep.length>80?`<span class="muted">…and ${keep.length-80} more</span>`:''}</div>
+  <section class="step cult"><h3>Scav Case</h3>
+  <p>Put in roubles, an Intelligence folder or a bottle of moonshine, and Scavs bring back loot after a timer. What you put in decides how many items come back and what kind. Everything you get is found in raid. A better Fence reputation shortens the timers.</p>
+  <table class="scase"><tr><th>Put in</th><th>Costs now</th><th>Timer</th><th>Items</th><th>Loot it leans towards</th><th>Best for</th></tr>${SCASE.map(o=>{const it=o.find?d.items.find(i=>o.find.test(i.n)):null,c=o.rub||(it?flea(it):0);
+    return `<tr><td><b>${esc(o.n)}</b></td><td>${c?rub(c):'<span class="muted">not on flea</span>'}${it&&need.has(it.id)?`<div class="ccwarn">You still need: ${esc(needTxt(need.get(it.id)))}</div>`:''}</td><td>${o.t}</td><td>${o.k}</td><td>${o.loot}</td><td>${o.best}</td></tr>`}).join('')}</table>
+  <p><b>Which to run:</b> moonshine or an Intelligence folder if you can spare them, then 95,000 ₽, then 15,000 ₽, then 2,500 ₽. Go for <b>moonshine</b> when you want gear, valuables, streamer items for Collector or rare quest items. Go for the <b>Intelligence folder</b> when you're after keys. Go for <b>95,000 ₽</b> when you just want steady profit. Run a long one (moonshine or a folder) before bed or work.</p>
+  <p class="muted">Battlestate doesn't publish the exact odds for each option, so this goes by what the community has seen come back. Costs are live from Tarkov.dev (${d.mode==='pve'?'PvE':'PvP'}). Building the Scav Case itself takes 3 bottles of moonshine and a Lucky Scav Junk box, among other items.</p>
   </section>`}
 document.addEventListener('input',e=>{if(e.target.id!=='ccq')return;CC.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#ccq');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(err){}}});
 document.addEventListener('change',e=>{if(e.target.id==='ccam'){CC.amulet=e.target.checked;ccSave();render()}});
