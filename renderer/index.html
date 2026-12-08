@@ -185,7 +185,8 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .lym{position:absolute;transform:translate(-10px,-50%);z-index:3;display:flex;align-items:center;gap:3px;pointer-events:auto}.lym i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 2px #000a}
 .lym.bo{cursor:pointer}.lym b{font:600 11px var(--sans);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 .lym.tr i{background:#2c7fbf;color:#fff}.lym.bo i{background:#a3202a;color:#fff}.lym.sw i{background:none;box-shadow:none;color:#ffd84a;font-size:16px;text-shadow:0 0 2px #000,0 0 3px #000,0 0 1px #000}.lym.hz i{background:#e1602f;color:#fff}.lym.offfloor,.exm.offfloor,.dth.offfloor,.ping.offfloor,.sqpos.offfloor,.mk.ofl,.area.ofl{opacity:.35}.lym.offfloor:hover,.exm.offfloor:hover,.dth.offfloor:hover,.ping.offfloor:hover,.sqpos.offfloor:hover,.mk.ofl:hover{opacity:.9}
-.lym.ky i{background:#e7c35a;font-size:9px;width:16px;height:16px}
+.lym.ky i{background:#e7c35a;font-size:9px;width:16px;height:16px}.lym.ky.mine i{background:#4cc96a;box-shadow:0 0 0 2px #0f7a2c}
+.kpick{border:1px solid var(--line,#2a2d31);border-radius:8px;padding:8px 10px;margin:0 0 8px}.kplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 12px;max-height:260px;overflow:auto}.kplist label.on{color:#8fe08f}
 .lym.ky.kc-red i{background:#e0443a}.lym.ky.kc-blue i{background:#3d7fe0}.lym.ky.kc-green i{background:#3fae4f}.lym.ky.kc-yellow i{background:#f0d23c}.lym.ky.kc-violet i{background:#9a5ad8}.lym.ky.kc-black i{background:#141516;box-shadow:0 0 0 2px #ddd}
 .exm{cursor:pointer}.exm.route b{text-decoration:underline}.exm.tr{cursor:default}.exm.tr i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Crect width='20' height='26' rx='1.5' fill='%23ff5fb8'/%3E%3Crect x='2.2' y='2.2' width='15.6' height='21.6' fill='%23000'/%3E%3Ccircle cx='11.4' cy='6.2' r='2.3' fill='%23ff5fb8'/%3E%3Cg fill='none' stroke='%23ff5fb8' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 9.4 9.2 15.4'/%3E%3Cpath d='M10.8 9.4 7.4 10.6 5.9 13.4'/%3E%3Cpath d='M10.8 9.4 13.2 11.6 16.4 11.9'/%3E%3Cpath d='M9.2 15.4 12.2 18.4 13.4 23'/%3E%3Cpath d='M9.2 15.4 7.8 19.6 3.6 20.4'/%3E%3C/g%3E%3C/svg%3E")}.exm.tr b{color:#ff9fd4}
 .exm.qx i{outline:3px solid var(--qc,#ffd23f);outline-offset:3px;border-radius:3px;box-shadow:0 0 0 7px color-mix(in srgb,var(--qc,#ffd23f) 35%,transparent)}.exm.qx b{font-size:12px}.qxn{display:inline-block;min-width:15px;padding:0 4px;margin-right:4px;border-radius:8px;background:var(--c);color:#000;font-weight:800;text-shadow:none;text-align:center}.exm .exreq{font-style:normal;background:#e1602f;color:#fff;border-radius:50%;padding:0 4px;margin-left:3px;font-size:10px}
@@ -304,7 +305,7 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .kpbar{height:8px;border-radius:4px;background:#ffffff12;overflow:hidden;margin:8px 0}.kpfill{height:100%;background:linear-gradient(90deg,#6a4fd8,#e7c35a)}
 .kpsum{display:flex;flex-wrap:wrap;gap:16px;margin:6px 0 10px}.kpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .kpi{border:1px solid var(--line,#2a2d31);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.kpi.found{border-color:#e7c35a88;background:#e7c35a0d}.kpi.done{opacity:.6}
-.kpn{font-weight:600}.kpsq{font-size:12px;color:var(--muted,#9aa)}.kpb{display:flex;gap:6px;align-items:center;margin-top:auto}
+.kpn{font-weight:600}.kph{display:flex;gap:10px;align-items:center}.kpimg{width:64px;height:64px;object-fit:contain;flex:none;background:#0000002e;border-radius:6px;padding:3px}.kpsq{font-size:12px;color:var(--muted,#9aa)}.kpb{display:flex;gap:6px;align-items:center;margin-top:auto}
 header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;font-size:14px}}@media (max-width:1250px){nav a{padding:0 6px;font-size:13px}}
 .acb{font-size:12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.aget{width:100%;border-collapse:collapse}.aget td,.aget th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}
 .gkinds{flex-wrap:wrap;margin-bottom:8px}.gtiers{display:flex;flex-direction:column;gap:6px;margin:10px 0}.gtier{display:flex;gap:10px;align-items:flex-start}
@@ -1892,10 +1893,26 @@ S.lay=Object.assign({transits:true,bosses:true,keys:false,switches:true,hazards:
 const CHESS={reserve:[{n:'White Queen',g:'♕',w:1,x:-25,z:180},{n:'White King',g:'♔',w:1,x:-49.5,z:15.5},{n:'White Rook',g:'♖',w:1,x:149,z:-124},{n:'White Knight',g:'♘',w:1,x:82.2,z:-30.2},{n:'Black Knight',g:'♞',w:0,x:14.5,z:-10.8},
   {n:'White Bishop',g:'♗',w:1,x:-67,z:-30},{n:'Black Bishop',g:'♝',w:0,x:-140,z:-14.5},{n:'White Pawn',g:'♙',w:1,x:-104,z:93},{n:'Black Pawn',g:'♟',w:0,x:-165,z:57}]};
 if(window.squadNative&&window.squadNative.mapData)window.squadNative.mapData().then(x=>{S.layers=x||{};render()},()=>{});
+/* My keys: tick the keys you have, and their doors show on the map (saved on this computer, for every map) */
+let MYK=new Set(LS.get('tsb-mykeys')||[]);const mykSave=()=>LS.set('tsb-mykeys',[...MYK]);
+function mapKeys(s){const L=S.layers[s]||{};if(!ST.data)return [];const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),m=new Map();
+  for(const l of L.locks||[]){const it=by.get(l.key);if(!it)continue;const e=m.get(it.id)||{it,n:0,power:false};e.n++;e.power=e.power||l.power;m.set(it.id,e)}
+  return [...m.values()].sort((a,b)=>a.it.n.localeCompare(b.it.n,undefined,{numeric:true}))}
+function keyPicker(s){if(!S.keyPick)return '';
+  if(!ST.data)return `<div class="kpick"><p class="muted">Key names come with the item data from Tarkov.dev, which hasn't loaded yet.</p></div>`;
+  const K=mapKeys(s),q=(S.keyQ||'').trim().toLowerCase(),show=K.filter(k=>!q||(k.it.n+' '+k.it.s).toLowerCase().includes(q)),mine=K.filter(k=>MYK.has(k.it.id)).length;
+  return `<div class="kpick"><div class="bar"><b>Keys on this map</b><span class="muted">${mine} of ${K.length} ticked</span><input id="keyQ" placeholder="Search keys" value="${esc(S.keyQ||'')}" style="flex:1 1 180px"><button class="btn sm" data-act="keypick">Done</button></div>
+    <div class="kplist">${show.map(k=>`<label class="chk${MYK.has(k.it.id)?' on':''}"><input type="checkbox" data-mykey="${esc(k.it.id)}"${MYK.has(k.it.id)?' checked':''}> ${esc(k.it.n)} <span class="muted">${k.n} door${k.n===1?'':'s'}${k.power?' · needs power':''}</span></label>`).join('')||'<span class="muted">No keys match.</span>'}</div></div>`}
 function layerBar(s){const L=S.layers[s]||{};const have=LAYERS.filter(([k])=>k==='keys'?(L.locks||[]).length:(L[k]||[]).length);if(CHESS[s])have.push(['chess','Chess pieces']);
+  if((L.locks||[]).length){const n=mapKeys(s).filter(k=>MYK.has(k.it.id)).length;have.push(['mykeys',`My keys${n?` (${n})`:''}`])}
+
   const ex=(S.ext[s]||[]).length||(L.transits||[]).length?`<button data-act="layer" data-v="ex" aria-pressed="${!!S.showEx}">Extracts &amp; transits</button>`:'';
   if(!have.length&&!ex)return '';
-  return `<div class="bar layerbar"><div class="seg" role="group" aria-label="Show on the map">${ex}${have.map(([k,n])=>`<button data-act="layer" data-v="${k}" aria-pressed="${!!S.lay[k]}">${n}</button>`).join('')}</div>${S.route?`<span class="muted">${esc(S.routeMsg||'')}</span><button class="btn sm" data-act="routex">Clear line</button>`:''}</div>`}
+  return `<div class="bar layerbar"><div class="seg" role="group" aria-label="Show on the map">${ex}${have.map(([k,n])=>`<button data-act="layer" data-v="${k}" aria-pressed="${!!S.lay[k]}">${n}</button>`).join('')}</div>${(L.locks||[]).length?`<button class="btn sm${S.keyPick?' pri':''}" data-act="keypick" title="Tick the keys you have; their doors show on the map">Pick my keys</button>`:''}${S.route?`<span class="muted">${esc(S.routeMsg||'')}</span><button class="btn sm" data-act="routex">Clear line</button>`:''}</div>${keyPicker(s)}`}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="keypick"]'))return;S.keyPick=!S.keyPick;if(S.keyPick&&!S.lay.mykeys){S.lay.mykeys=true;LS.set('tsb-layers',S.lay)}render()});
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.mykey;if(!id)return;e.target.checked?MYK.add(id):MYK.delete(id);mykSave();render()});
+document.addEventListener('input',e=>{if(e.target.id!=='keyQ')return;S.keyQ=e.target.value;const p=e.target.selectionStart;render();const i=$('#keyQ');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
+
 document.addEventListener('click',e=>{const bi=e.target.closest('[data-act="bossinfo"]');if(bi){S.bossOpen=S.bossOpen||new Set();const k=bi.dataset.v;S.bossOpen.has(k)?S.bossOpen.delete(k):S.bossOpen.add(k);render();return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="layer"]');if(b){const k=b.dataset.v;if(k==='ex'){S.showEx=!S.showEx;LS.set('tsb-showex',S.showEx)}else{S.lay[k]=!S.lay[k];LS.set('tsb-layers',S.lay)}render();return}
   if(e.target.closest('[data-act="routex"]')){S.route=null;render();return}
@@ -1920,7 +1937,11 @@ function layerMarks(s,fit,edit){if(!fit.f)return '';const L=S.layers[s]||{};let 
   // a key's door on another floor than the one showing: see-through
   const curK=floorsOf(s)?curFloor(s):null;
   const kFl=k=>{if(curK==null||k.y==null||!isFinite(+k.y))return '';const f=floorAt(s,+k.y,k.x,k.z);return f?' · '+f.n:''};
-  if(S.lay.keys)bestKeys(s).forEach((k,i)=>put(k,'ky'+kcol(k.it.n),'🔑',`${k.it.s||k.it.n}`,`${k.it.n} · ${rub(k.v)}${k.power?' · needs power':''}${kFl(k)} · #${i+1} most valuable key on this map`,null,lmId('ky',k,k.it.id)));
+  // your keys' doors (every door each key opens), in green
+  const mineOn=S.lay.mykeys&&MYK.size&&ST.data;if(mineOn){const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
+    (L.locks||[]).forEach(l=>{if(!MYK.has(l.key))return;const it=by.get(l.key);if(!it)return;const k={...l,it};put(k,'ky mine'+kcol(it.n),'🔑',`${it.s||it.n}`,`Your key: ${it.n}${l.power?' · needs power':''}${kFl(k)}`,null,lmId('ky',k,it.id))})}
+  if(S.lay.keys)bestKeys(s).filter(k=>!(mineOn&&MYK.has(k.it.id))).forEach((k,i)=>put(k,'ky'+kcol(k.it.n),'🔑',
+`${k.it.s||k.it.n}`,`${k.it.n} · ${rub(k.v)}${k.power?' · needs power':''}${kFl(k)} · #${i+1} most valuable key on this map`,null,lmId('ky',k,k.it.id)));
   return h}
 function keysEdit(s,put){bestKeys(s).forEach(k=>put(k,'ky','🔑',`${k.it.s||k.it.n}`,k.it.n,null,lmId('ky',k,k.it.id)));return ''}
 async function lmSave(s,id,u,v){const key=calKey(s,'lm-'+id);if(!S.db)return;
@@ -3141,7 +3162,7 @@ function vKappa(){const C=collector();
   if(!C)return `<section class="step"><h3>Kappa items</h3><p>${(S.tasks||[]).length?"The Collector quest isn't in the quest list yet.":'Loading quests…'}</p></section>`;
   const ps=players(),mates=ps.filter(p=>!p.isMe),by=ST.data&&(ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))),ti=new Map(((ST.data&&ST.data.taskItems)||[]).filter(x=>x.t===C.id).map(x=>[x.o,x]));
   const rows=C.o.map(o=>{const m=/:\s*(.+)$/.exec(o.d),it=ti.get(o.id),item=it&&by&&by.get(it.items[0]);
-    return {o,name:(item&&item.n)||(m?m[1]:o.d),short:item&&item.s,done:meSets.obj.has(o.id),found:KPF.has(o.id),need:mates.filter(p=>!p.obj.has(o.id)&&!p.done.has(C.id))}});
+    return {o,img:it&&/^[0-9a-f]{24}$/.test(it.items[0])?`https://assets.tarkov.dev/${it.items[0]}-grid-image.webp`:'',name:(item&&item.n)||(m?m[1]:o.d),short:item&&item.s,done:meSets.obj.has(o.id),found:KPF.has(o.id),need:mates.filter(p=>!p.obj.has(o.id)&&!p.done.has(C.id))}});
   const allDone=meSets.done.has(C.id);if(allDone)rows.forEach(r=>r.done=true);
   const nDone=rows.filter(r=>r.done).length,nFound=rows.filter(r=>!r.done&&r.found).length,q=KP.q.trim().toLowerCase();
   const show=rows.filter(r=>(KP.f==='all'||(KP.f==='need'&&!r.done&&!r.found)||(KP.f==='found'&&!r.done&&r.found)||(KP.f==='done'&&r.done))&&(!q||(r.name+' '+(r.short||'')).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
@@ -3152,7 +3173,7 @@ function vKappa(){const C=collector();
   <div class="kpbar"><div class="kpfill" style="width:${pc}%"></div></div>
   <div class="kpsum"><span><b>${nDone}</b> of ${rows.length} handed in</span><span><b>${nFound}</b> found, waiting to hand in</span><span><b>${rows.length-nDone-nFound}</b> still to find</span><span>Kappa quests done: <b>${kd}</b> of ${kq.length} <a href="#quests" data-act="kpquests">(show them)</a></span>${allDone?'<span class="ccok">Collector is done: you have Kappa.</span>':''}</div>
   <div class="bar"><div class="seg" role="group" aria-label="Show">${seg}</div><input id="kpq" placeholder="Search items" value="${esc(KP.q)}" style="flex:1 1 200px"></div>
-  <div class="kpgrid">${show.map(r=>`<div class="kpi${r.done?' done':r.found?' found':''}"><div class="kpn" title="${esc(r.o.d)}">${esc(r.name)}${r.short&&r.short!==r.name?` <span class="muted">${esc(r.short)}</span>`:''}</div>
+  <div class="kpgrid">${show.map(r=>`<div class="kpi${r.done?' done':r.found?' found':''}"><div class="kph">${r.img?`<img class="kpimg" src="${r.img}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="kpn" title="${esc(r.o.d)}">${esc(r.name)}${r.short&&r.short!==r.name?` <span class="muted">${esc(r.short)}</span>`:''}</div></div>
     ${r.need.length&&!r.done?`<div class="kpsq">Squad still needs it: ${r.need.map(p=>`<b style="color:${p.color||'inherit'}">${esc(pname(p))}</b>`).join(', ')}</div>`:''}
     <div class="kpb">${r.done?`<span class="ccok">Handed in</span><button class="btn sm ghost" data-act="obj" data-id="${esc(r.o.id)}" title="Undo">Undo</button>`:`<button class="btn sm${r.found?' pri':''}" data-act="kpfound" data-v="${esc(r.o.id)}" aria-pressed="${r.found}">${r.found?'✓ Found':'Found'}</button><button class="btn sm" data-act="obj" data-id="${esc(r.o.id)}">Hand in</button>`}</div></div>`).join('')||'<p class="muted">Nothing here.</p>'}</div>
   <p class="muted">Every item must be found in raid. Many are only in Scav or loose loot spawns, and a few come from other quests or the Scav Case (moonshine runs bring back streamer items).</p></section>`}

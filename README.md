@@ -35,6 +35,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - **Squad markers:** press **Drop a marker**, click the map and add a note (Loot, Danger, Meet here…). Your squad sees it for 6 hours; remove your own with ×.
 - **Spectating:** after you die in a squad, press Print Screen while watching a squadmate and their marker moves to where they are (the app reads their name, bottom left). Someone not in the app gets a squad marker with their name. Your name in the app should match your in-game name.
 - Tracking your position only zooms in where the map has another floor for that spot.
+- **My keys:** press **Pick my keys**, tick the keys you have, and every door they open shows on the map in green (keycards keep their colour with a green ring). Your keys are remembered for every map.
 - **Reserve chess pieces:** a toggleable layer marking the buildings named after chess pieces (king, queen, rook, and the white and black bishops, knights and pawns).
 - **Death markers:** press Print Screen as the screen fades when you die. If you weren't near an extract, the spot gets a red ✕ after the raid (with Undo; yours only, on this computer).
 
@@ -76,7 +77,7 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 - Worked out from Tarkov.dev's stats, so it keeps up with every patch.
 
 ### Kappa items
-- Every item the Collector quest asks for, with a progress bar and counts of handed in, found and still to find, plus how many Kappa-required quests you've done.
+- Every item the Collector quest asks for, with its picture and a progress bar and counts of handed in, found and still to find, plus how many Kappa-required quests you've done.
 - Mark an item **Found** when it's in your stash, and **Hand in** when you give it to Fence. Handing in ticks the quest objective, the same as on the Quests page, so your squad sees it.
 - Each item shows which squadmates still need it, so you know who to pass spare finds to. Filter by still to find, found, handed in or all, and search by name.
 
