@@ -272,6 +272,21 @@ function tarkovMaps() {
 // Reads only image files inside the folder the page was saved in.
 // Admin: one floor's map tiles from Tarkov.dev's image server (only its maps folder), a few at a time;
 // tiles that don't exist come back empty
+// a quest's page on the Escape from Tarkov wiki (Fandom), as the article's HTML from the wiki's own API: only that wiki
+const wikiCache = new Map();
+ipcMain.handle('wiki:page', async (_e, url) => {
+  url = String(url || '');
+  const m = /^https:\/\/escapefromtarkov\.fandom\.com\/wiki\/([^?#]+)$/.exec(url); if (!m) return null;
+  if (wikiCache.has(url)) return wikiCache.get(url);
+  const title = decodeURIComponent(m[1]);
+  try {
+    const r = await net.fetch('https://escapefromtarkov.fandom.com/api.php?action=parse&format=json&formatversion=2&redirects=1&prop=text&disableeditsection=1&page=' + encodeURIComponent(title), { headers: { 'User-Agent': 'TarkovBuddi/' + app.getVersion() + ' (desktop app; quest pictures)' } });
+    if (!r.ok) return null;
+    const j = await r.json(), html = j && j.parse && j.parse.text;
+    if (typeof html !== 'string' || html.length > 8e6) return null;
+    if (wikiCache.size > 60) wikiCache.clear(); wikiCache.set(url, html); return html;
+  } catch { return null; }
+});
 // Tarkov.dev's abstract (SVG) map for a map: only its own map files, as text
 ipcMain.handle('tdsvg:get', async (_e, url) => {
   url = String(url || '');

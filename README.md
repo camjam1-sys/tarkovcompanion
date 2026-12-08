@@ -32,6 +32,8 @@ A desktop companion for Escape from Tarkov squads. Sign in once, and your squad 
 - Quest cards say **Unmarked** or **Partly marked** when the map doesn't show all of a quest's spots yet.
 - Click an extract for a line from your last position, its distance and what it needs (power, a key, paying…).
 - **Compass** in the corner of every map, pointing north.
+- **Wiki pictures in quest markers:** click a quest marker and its pictures from the wiki's guide show right in the popup (the ones matching that objective first). Click one to see it full size.
+- Following your position zooms right in on the building you're in, so it fills the map.
 - **Squad markers:** press **Drop a marker**, click the map and add a note (Loot, Danger, Meet here…). Your squad sees it for 6 hours; remove your own with ×.
 - **Spectating:** after you die in a squad, press Print Screen while watching a squadmate and their marker moves to where they are (the app reads their name, bottom left). Someone not in the app gets a squad marker with their name. Your name in the app should match your in-game name.
 - Tracking your position only zooms in where the map has another floor for that spot.

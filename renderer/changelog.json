@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-07i",
+    "title": "Wiki pictures, closer building zoom",
+    "items": [
+      "Click a quest marker and the quest's pictures from the wiki show right in the popup, with the ones for that objective first. Click a picture to see it full size.",
+      "When the map follows you into a building, it now zooms in until the building almost fills the map.",
+      "Shoreline only switches to an upper floor (and zooms in) when you're inside a building, not just because you're standing on high ground."
+    ]
+  },
+  {
     "id": "2026-12-07h",
     "title": "Map on screenshot",
     "items": [
