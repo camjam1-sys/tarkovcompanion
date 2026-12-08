@@ -308,6 +308,7 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .kpn{font-weight:600}.kph{display:flex;gap:10px;align-items:center}.kpimg{width:64px;height:64px;object-fit:contain;flex:none;background:#0000002e;border-radius:6px;padding:3px}.kpsq{font-size:12px;color:var(--muted,#9aa)}.kpb{display:flex;gap:6px;align-items:center;margin-top:auto}
 header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;font-size:14px}}@media (max-width:1250px){nav a{padding:0 6px;font-size:13px}}
 .acb{font-size:12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.aget{width:100%;border-collapse:collapse}.aget td,.aget th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}
+.gsub{margin-bottom:10px}.gbstats{display:flex;flex-wrap:wrap;gap:18px;padding:8px 10px;background:#ffffff08;border-radius:6px;margin:8px 0}.gbt{width:100%;border-collapse:collapse}.gbt td,.gbt th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}.gbsv{display:inline-flex;gap:2px}
 .gkinds{flex-wrap:wrap;margin-bottom:8px}.gtiers{display:flex;flex-direction:column;gap:6px;margin:10px 0}.gtier{display:flex;gap:10px;align-items:flex-start}
 .gt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:4px;font:800 13px var(--sans);color:#111;padding:0 4px}.gtier>.gt{min-width:38px;height:38px;font-size:18px;flex:none}
 .gtS{background:#ff7f7f}.gtA{background:#ffbf7f}.gtB{background:#ffdf7f}.gtC{background:#bfff7f}.gtD{background:#7fbfff}
@@ -3226,7 +3227,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="kpf"]
 document.addEventListener('input',e=>{if(e.target.id!=='kpq')return;KP.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#kpq');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
 /* ---------- Guns: a tier list for each type of gun, worked out from Tarkov.dev's stats. Each gun is compared with the
    others of its type on its best ammo, the recoil and ergonomics of its default build, and its fire rate. ---------- */
-const GN={kind:LS.get('tsb-gun-kind')||'Assault rifles',sel:'',sort:'score'};
+const GN={kind:LS.get('tsb-gun-kind')||'Assault rifles',sel:'',sort:'score',sub:LS.get('tsb-gun-sub')||'tiers'};
 const GUN_W={'Bolt-action rifles':{ammo:.6,ergo:.25,recoil:.15,rate:0},'Marksman rifles':{ammo:.5,ergo:.2,recoil:.2,rate:.1},'Shotguns':{ammo:.45,ergo:.2,recoil:.2,rate:.15},
   'Pistols':{ammo:.4,ergo:.25,recoil:.2,rate:.15},'Revolvers':{ammo:.45,ergo:.3,recoil:.25,rate:0},_:{ammo:.4,ergo:.2,recoil:.25,rate:.15}};
 const GUN_ORDER=['Assault rifles','Assault carbines','SMGs','Machine guns','Marksman rifles','Bolt-action rifles','Shotguns','Pistols','Revolvers'];
@@ -3241,10 +3242,50 @@ function gunScores(kind){if(GN.cache&&GN.src===ST.data&&GN.cache[kind])return GN
   list.sort((a,b)=>b.score-a.score||a.g.n.localeCompare(b.g.n));
   // tiers by place in the list (top 10% S, then 20% A, 35% B, 20% C, 15% D); equal scores share a tier
   list.forEach((x,i)=>{const f=list.findIndex(y=>y.score===x.score)/Math.max(1,list.length);x.tier=f<.1?'S':f<.3?'A':f<.65?'B':f<.85?'C':'D'});return (GN.cache[kind]=list)}
+/* ---------- Gun builds: a gun and its attachments (added by hand or read from a screenshot), the stats they make
+   (worked out the way the game does: ergonomics add up, recoil is the gun's times the attachments' percentages),
+   and a shopping list with the cheapest place to buy each part. ---------- */
+const GB=Object.assign({gun:'',parts:[],q:'',gq:'',saved:[]},LS.get('tsb-gb')||{});const gbSave=()=>LS.set('tsb-gb',{gun:GB.gun,parts:GB.parts,saved:GB.saved});
+function buildStats(gun,parts){const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));let e=gun.be,r=0;
+  parts.forEach(id=>{const m=(by.get(id)||{}).mod;if(m){e+=m.e;r+=m.r}});
+  return {ergo:Math.round(e),rv:Math.round(gun.brv*(1+r)),rh:Math.round(gun.brh*(1+r)),r}}
+// the cheapest way to buy an item: the flea, or a trader whose loyalty level you have (when the app knows your levels)
+function buyOptions(it){const tr=tradersSaved(),lvl=+S.me.lvl||0,out=[];
+  if(it.low>0&&!it.noFlea)out.push({w:'Flea',p:it.low,ok:lvl>=((ST.data.flea||{}).min||15),why:lvl>=((ST.data.flea||{}).min||15)?'':`flea opens at level ${(ST.data.flea||{}).min||15}`});
+  (it.buy||[]).forEach(([t,ll,p,task])=>{const have=tr[t]&&tr[t].ll!=null?+tr[t].ll:null;out.push({w:`${t} LL${ll}`,p,ok:have==null||have>=ll,why:have!=null&&have<ll?`you're LL${have}`:'',task})});
+  return out.sort((a,b)=>(b.ok-a.ok)||a.p-b.p)}
+function vBuilds(){const guns=(ST.data.guns||[]).slice().sort((a,b)=>a.n.localeCompare(b.n)),gun=guns.find(g=>g.id===GB.gun),by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
+  const gq=GB.gq.trim().toLowerCase(),gHits=gq.length>=2?guns.filter(g=>(g.n+' '+g.s).toLowerCase().includes(gq)).slice(0,10):[];
+  const q=GB.q.trim().toLowerCase(),hits=gun&&q.length>=2?ST.data.items.filter(i=>i.mod&&(i.n+' '+i.s).toLowerCase().includes(q)).slice(0,12):[];
+  const parts=GB.parts.map(id=>by.get(id)).filter(Boolean),st=gun?buildStats(gun,GB.parts):null;
+  const rows=parts.map((it,k)=>{const o=buyOptions(it),best=o.find(x=>x.ok)||o[0];return {it,k,o,best}}),total=rows.reduce((a,r)=>a+(r.best&&r.best.ok?r.best.p:0),0),missing=rows.filter(r=>!r.best||!r.best.ok).length;
+  const sgn=v=>(v>0?'+':'')+v;
+  return `<section class="step guns"><h3>Gun builds</h3>
+  <p class="sum">Pick a gun and add its attachments, ${N2&&N2.shotBuild?'or read them from a screenshot of the Modding screen, ':''}to see the build's stats and a shopping list with the cheapest place to buy each part.</p>
+  <div class="bar"><input id="gbgq" placeholder="${gun?'Change gun: type its name':'Pick a gun: type its name'}" value="${esc(GB.gq)}" style="flex:1 1 240px">${gun?`<b>${esc(gun.n)}</b>`:''}${GB.parts.length?'<button class="btn sm" data-act="gbclear">Clear attachments</button>':''}</div>
+  ${gHits.length?`<div class="cchits">${gHits.map(g=>`<button class="btn sm" data-act="gbgun" data-id="${esc(g.id)}">${esc(g.n)}</button>`).join('')}</div>`:''}
+  ${gun?`<div class="gbstats"><span>Ergonomics <b>${st.ergo}</b> <span class="muted">(gun ${gun.be}, ${sgn(st.ergo-gun.be)})</span></span><span>Vertical recoil <b>${st.rv}</b> <span class="muted">(${sgn(Math.round(st.r*100))}%)</span></span><span>Horizontal recoil <b>${st.rh}</b></span></div>
+  <div class="bar"><input id="gbq" placeholder="Add an attachment: type its name" value="${esc(GB.q)}" style="flex:1 1 280px"></div>
+  ${hits.length?`<div class="cchits">${hits.map(i=>`<button class="btn sm" data-act="gbadd" data-id="${esc(i.id)}">${esc(i.s||i.n)} <span class="muted">${i.mod.e?sgn(i.mod.e)+' ergo':''}${i.mod.r?' '+sgn(Math.round(i.mod.r*100))+'% recoil':''}</span></button>`).join('')}</div>`:''}
+  <h4>Shopping list</h4>
+  <table class="gbt"><tr><th>Part</th><th>Ergo</th><th>Recoil</th><th>Cheapest</th><th>Other places</th><th></th></tr>${rows.map(r=>`<tr><td><b>${esc(r.it.s||r.it.n)}</b> <span class="muted">${esc(r.it.n!==r.it.s?r.it.n:'')}</span></td><td>${r.it.mod?sgn(r.it.mod.e):''}</td><td>${r.it.mod&&r.it.mod.r?sgn(Math.round(r.it.mod.r*100))+'%':''}</td>
+    <td>${r.best?`${r.best.ok?'':'<span class="ccwarn">'}${esc(r.best.w)} · ${rub(r.best.p)}${r.best.task?' <span class="muted">(after a quest)</span>':''}${r.best.ok?'':` (${esc(r.best.why)})</span>`}`:'<span class="ccwarn">not sold anywhere: barter, craft or find it</span>'}</td>
+    <td class="muted">${r.o.filter(x=>x!==r.best).slice(0,3).map(x=>`${esc(x.w)} ${rub(x.p)}${x.ok?'':' ✕'}`).join(' · ')}</td><td><button class="btn sm" data-act="gbdel" data-v="${r.k}" title="Remove">×</button></td></tr>`).join('')||'<tr><td class="muted" colspan="6">No attachments yet.</td></tr>'}</table>
+  ${rows.length?`<div class="cctotal"><span>Total <b>${rub(total)}</b></span>${missing?`<span class="ccwarn">${missing} part${missing===1?'':'s'} you can't buy right now</span>`:''}<span class="muted">Gun not included. Trader prices go by the loyalty levels on the Hideout page.</span></div>`:''}
+  <div class="bar"><input id="gbname" placeholder="Name this build" style="flex:0 1 220px"><button class="btn sm" data-act="gbsave">Save build</button></div>`:''}
+  ${GB.saved.length?`<h4>Saved builds</h4><div class="cchits">${GB.saved.map((b,k)=>`<span class="gbsv"><button class="btn sm" data-act="gbload" data-v="${k}">${esc(b.name)} <span class="muted">${esc(((guns.find(g=>g.id===b.gun)||{}).s)||'')}</span></button><button class="btn sm ghost" data-act="gbdrop" data-v="${k}" title="Delete this saved build">×</button></span>`).join('')}</div>`:''}
+  </section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="gb"]');if(!b)return;const a=b.dataset.act;
+  if(a==='gbgun'){GB.gun=b.dataset.id;GB.gq=''}else if(a==='gbadd'){GB.parts.push(b.dataset.id);GB.q=''}else if(a==='gbdel')GB.parts.splice(+b.dataset.v,1);else if(a==='gbclear')GB.parts=[];
+  else if(a==='gbsave'){const n=(($('#gbname')||{}).value||'').trim()||((ST.data.guns||[]).find(g=>g.id===GB.gun)||{}).s||'Build';GB.saved.push({name:n.slice(0,40),gun:GB.gun,parts:GB.parts.slice()})}
+  else if(a==='gbload'){const s=GB.saved[+b.dataset.v];if(s){GB.gun=s.gun;GB.parts=s.parts.slice()}}else if(a==='gbdrop'){const s=GB.saved[+b.dataset.v];if(s&&confirm(`Delete the saved build "${s.name}"?`))GB.saved.splice(+b.dataset.v,1)}else return;gbSave();render()});
+document.addEventListener('input',e=>{const id=e.target.id;if(id!=='gbq'&&id!=='gbgq')return;GB[id==='gbq'?'q':'gq']=e.target.value;const p=e.target.selectionStart;render();const i=$('#'+id);if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
 function vGuns(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Guns</h3><p>The gun tier lists come with the desktop app.</p></section>';
   if(!ST.data){loadStash();return `<section class="step"><h3>Guns</h3><p>${esc(ST.err||'Loading guns from Tarkov.dev…')}</p></section>`}
   if(!(ST.data.guns||[]).length)return '<section class="step"><h3>Guns</h3><p>Updating the item data from Tarkov.dev… <button class="btn sm" data-act="stashreload">Refresh now</button></p></section>';
+  const sub=`<div class="seg gsub" role="tablist"><button data-act="gunsub" data-v="tiers" aria-pressed="${GN.sub!=='builds'}">Tier lists</button><button data-act="gunsub" data-v="builds" aria-pressed="${GN.sub==='builds'}">Builds</button></div>`;
+  if(GN.sub==='builds')return sub+vBuilds();
   const kinds=GUN_ORDER.filter(k=>ST.data.guns.some(g=>g.kind===k));if(!kinds.includes(GN.kind))GN.kind=kinds[0];
   const L=gunScores(GN.kind),W=GUN_W[GN.kind]||GUN_W._,sel=L.find(x=>x.g.id===GN.sel);
   const chip=x=>`<button class="gchip${sel===x?' on':''}" data-act="gunsel" data-id="${esc(x.g.id)}" title="${esc(x.g.n)} · score ${x.score}">${esc(x.g.s||x.g.n)} <b>${x.score}</b></button>`;
@@ -3252,7 +3293,7 @@ function vGuns(){
   const sorters={score:(a,b)=>b.score-a.score,name:(a,b)=>a.g.n.localeCompare(b.g.n),pen:(a,b)=>b.pen-a.pen,rate:(a,b)=>b.g.rate-a.g.rate,recoil:(a,b)=>(a.g.rv+a.g.rh*.3)-(b.g.rv+b.g.rh*.3),ergo:(a,b)=>b.g.ergo-a.g.ergo,price:(a,b)=>(a.g.price||9e9)-(b.g.price||9e9)};
   const rows=[...L].sort(sorters[GN.sort]||sorters.score),th=(k,l,t)=>`<th data-act="gunsort" data-v="${k}" class="${GN.sort===k?'on':''}"${t?` title="${t}"`:''}>${l}</th>`;
   const weights=Object.entries(W).filter(([,v])=>v>0).map(([k,v])=>`${({ammo:'best ammo',ergo:'ergonomics',recoil:'recoil',rate:'fire rate'})[k]} ${Math.round(v*100)}%`).join(', ');
-  return `<section class="step guns"><h3>Gun tier lists</h3>
+  return sub+`<section class="step guns"><h3>Gun tier lists</h3>
   <div class="seg gkinds" role="group" aria-label="Type of gun">${kinds.map(k=>`<button data-act="gunkind" data-v="${esc(k)}" aria-pressed="${GN.kind===k}">${esc(k)} <span class="muted">${ST.data.guns.filter(g=>g.kind===k).length}</span></button>`).join('')}</div>
   <p class="sum">Each ${esc(GN.kind.toLowerCase().replace(/s$/,''))} is scored 0–100 against the others of its type: ${weights}. Tiers follow the ranking: the top 10% are S, then A, B, C and D. Best ammo is the strongest round its caliber can fire (penetration first, then damage). Recoil and ergonomics are for its default build, so a well-modded gun can do better. Worked out from Tarkov.dev's stats, so it keeps up with every patch.</p>
   <div class="gtiers">${['S','A','B','C','D'].map(t=>{const xs=L.filter(x=>x.tier===t);return `<div class="gtier"><span class="gt gt${t}">${t}</span><div class="gchips">${xs.map(chip).join('')||'<span class="muted">—</span>'}</div></div>`}).join('')}</div>
@@ -3265,7 +3306,8 @@ function vGuns(){
   <div class="atable"><table class="gtab"><thead><tr>${th('name','Gun')}${th('score','Tier','Score 0–100 among its type')}<th>Caliber</th>${th('pen','Best ammo','Strongest round for its caliber')}${th('rate','Rate','Rounds per minute')}${th('recoil','Recoil','Vertical / horizontal, default build')}${th('ergo','Ergo','Default build')}${th('price','Flea')}</tr></thead><tbody>
   ${rows.map(x=>`<tr class="${sel===x?'on':''}" data-act="gunsel" data-id="${esc(x.g.id)}"><td><b>${esc(x.g.s||x.g.n)}</b> <span class="muted">${esc(x.g.n!==x.g.s?x.g.n:'')}</span></td><td><span class="gt gt${x.tier}">${x.tier}</span> ${x.score}</td><td>${esc(x.label)}</td><td>${x.best?`${esc(x.best.s||x.best.n)} <span class="muted">${x.best.pen} pen</span>`:'<span class="muted">—</span>'}</td><td>${x.g.rate||''}</td><td>${x.g.rv} / ${x.g.rh}</td><td>${x.g.ergo}</td><td class="muted">${x.g.price?rub(x.g.price):x.g.noFlea?'not on flea':''}</td></tr>`).join('')}</tbody></table></div>
   </section>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gunkind"],[data-act="gunsel"],[data-act="gunsort"]');if(!b)return;const a=b.dataset.act;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gunkind"],[data-act="gunsel"],[data-act="gunsort"],[data-act="gunsub"]');if(!b)return;const a=b.dataset.act;
+  if(a==='gunsub'){GN.sub=b.dataset.v;LS.set('tsb-gun-sub',GN.sub);render();return}
   if(a==='gunkind'){GN.kind=b.dataset.v;GN.sel='';LS.set('tsb-gun-kind',GN.kind)}else if(a==='gunsel'){GN.sel=GN.sel===b.dataset.id?'':b.dataset.id}else GN.sort=b.dataset.v;render()});
 function vAmmo(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Ammo</h3><p>The ammo charts come with the desktop app.</p></section>';

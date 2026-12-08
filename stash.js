@@ -840,12 +840,12 @@ async function stashData(mode) {
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
   if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 8 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 9 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
     const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders, maps, barters, crafts] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders', 'maps', 'barters', 'crafts'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' || f === 'maps' || f === 'barters' || f === 'crafts' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 8, guns: [], taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 9, guns: [], taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -860,7 +860,11 @@ async function stashData(mode) {
       const n = T(it.id + ' Name') || '', s = T(it.id + ' ShortName') || '';
       if (!n && !s) continue;
       const sell = (it.sellToTrader || []).filter((x) => x && x.trader && +x.priceRUB > 0).map((x) => [TR(x.trader) || 'Trader', Math.round(+x.priceRUB), img[x.trader] || '']).sort((a, b) => b[1] - a[1]);
-      out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), minFlea: +it.minLevelForFlea || 0, sell });
+      // where traders sell it (cheapest offer per trader): [trader, loyalty level, roubles, needs a quest]
+      const buy = []; for (const o of it.buyFromTrader || []) { if (!o || !o.trader || !(+o.priceRUB > 0)) continue; const tn = TR(o.trader) || 'Trader', had = buy.find((b) => b[0] === tn);
+        if (!had) buy.push([tn, +o.minTraderLevel || 1, Math.round(+o.priceRUB), !!o.taskUnlock]); else if (+o.priceRUB < had[2]) { had[1] = +o.minTraderLevel || 1; had[2] = Math.round(+o.priceRUB); had[3] = !!o.taskUnlock; } }
+      const prm = it.properties, mod = prm && /^ItemProperties(WeaponMod|Scope|Magazine|Barrel)$/.test(prm.propertiesType || '') ? { e: +prm.ergonomics || 0, r: +prm.recoilModifier || 0, a: +prm.accuracyModifier || 0 } : null;
+      out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), minFlea: +it.minLevelForFlea || 0, sell, ...(buy.length ? { buy } : {}), ...(mod ? { mod } : {}) });
       const pr = it.properties;
       if (pr && pr.caliber && (types.includes('gun') || types.includes('weapon'))) out.items[out.items.length - 1].cal = String(pr.caliber);
       // guns, for the Guns tab: their stock (default build) handling and what they fire
@@ -868,6 +872,7 @@ async function stashData(mode) {
         const cats = it.categories || [], kind = Object.entries(GUN_KINDS).find(([cid]) => cats.includes(cid) || it.bsgCategoryId === cid);
         if (kind) out.guns.push({ id: it.id, n, s, kind: kind[1], cal: String(pr.caliber), rate: +pr.fireRate || 0, ergo: +(pr.defaultErgonomics ?? pr.ergonomics) || 0,
           rv: +(pr.defaultRecoilVertical ?? pr.recoilVertical) || 0, rh: +(pr.defaultRecoilHorizontal ?? pr.recoilHorizontal) || 0, modes: (pr.fireModes || []).map(String),
+          be: +pr.ergonomics || 0, brv: +pr.recoilVertical || 0, brh: +pr.recoilHorizontal || 0,
           dist: +pr.effectiveDistance || 0, price: types.includes('noFlea') ? 0 : Math.round(+it.lastLowPrice || +it.avg24hPrice || 0), noFlea: types.includes('noFlea') });
       }
       if (types.includes('ammo') && pr && pr.caliber && +pr.damage > 0 && pr.ammoType !== 'grenade') out.ammo.push({ id: it.id, n, s, cal: String(pr.caliber), dmg: +pr.damage, pen: +pr.penetrationPower || 0, ad: +pr.armorDamage || 0, pc: +pr.projectileCount || 1, frag: +pr.fragmentationChance || 0, speed: +pr.initialSpeed || 0, tracer: !!pr.tracer, price: types.includes('noFlea') ? 0 : Math.round(+it.lastLowPrice || +it.avg24hPrice || 0), noFlea: types.includes('noFlea') });
