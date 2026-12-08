@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-07c",
+    "title": "Fix",
+    "items": [
+      "Pages no longer jump back to the top while you're scrolling when new squad or price data arrives."
+    ]
+  },
+  {
     "id": "2026-12-07b",
     "title": "Kappa item tracker",
     "items": [

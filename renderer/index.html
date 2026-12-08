@@ -1208,7 +1208,9 @@ function render(){if(S.geoDrag||S.bdDrag){S.geoDragPending=true;return}try{syncC
   $('#lvNum').textContent='Lv '+S.me.lvl;{const g=$('#navSet');if(g)g.classList.toggle('on',v==='setup')}$('#meName').textContent=S.me.name||S.names[S.meId]||'You';appSlot();
   const keepV=['reqMk','reqCam','pinNote'].map(i=>{const el=document.getElementById(i);return el?[i,el.value]:null}).filter(Boolean);
   // the page is rebuilt from scratch, so carry over what you're typing and which sections you opened
-  const ui=v===UI.v?uiGrab():null;UI.v=v;
+  const same=v===UI.v,ui=same?uiGrab():null;UI.v=v;
+  // the page itself keeps its scroll on a redraw of the same page: hold its height until pictures load, then put the scroll back
+  const M0=$('#main'),sy=window.scrollY;if(same&&M0){M0.style.minHeight=M0.offsetHeight+'px';clearTimeout(RS.t);RS.t=setTimeout(()=>{const m=$('#main');if(m)m.style.minHeight=''},1500)}else if(M0){M0.style.minHeight=''}
   const ms=$('.mapscroll'),sl=ms?[ms.scrollLeft,ms.scrollTop]:null,lc=$('#listcol'),lt=lc?lc.scrollTop:null;
   $('#main').classList.toggle('wide',v==='maps'||v==='mapsetup'||v==='buildings');
   if(S.note){if(!NOTE.t||NOTE.t!==S.note){NOTE.t=S.note;NOTE.v=v;clearTimeout(NOTE.h);NOTE.h=setTimeout(()=>{if(S.note===NOTE.t){S.note='';NOTE.t='';render()}},12000)}else if(NOTE.v!==v){S.note='';NOTE.t=''}}else NOTE.t='';
@@ -1220,11 +1222,12 @@ function render(){if(S.geoDrag||S.bdDrag){S.geoDragPending=true;return}try{syncC
   const ms2=$('.mapscroll');if(ms2&&sl){ms2.scrollLeft=sl[0];ms2.scrollTop=sl[1]}
   if(S.zoomTo&&(v==='maps'||v==='mapsetup')){const z=S.zoomTo;S.zoomTo=null;if(z.map===S.mapv.map)requestAnimationFrame(()=>zoomFloor(z.map,z.k,z.b))}
   const lc2=$('#listcol');if(lc2&&lt!=null)lc2.scrollTop=lt;
-  if(!keep&&ui&&ui.focus){const el=uiFind(ui.focus);if(el){el.focus();try{if(ui.pos!=null)el.setSelectionRange(ui.pos,ui.pos)}catch(e){}}}
-  if(keep&&keep!=='paste'){const el=document.getElementById(keep);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
+  if(same&&Math.abs(window.scrollY-sy)>1)window.scrollTo(0,sy);
+  if(!keep&&ui&&ui.focus){const el=uiFind(ui.focus);if(el){el.focus({preventScroll:true});try{if(ui.pos!=null)el.setSelectionRange(ui.pos,ui.pos)}catch(e){}}}
+  if(keep&&keep!=='paste'){const el=document.getElementById(keep);if(el){el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
   if(S.others&&S.user)resolveNames();
 }
-let nameReq=0;
+var RS={t:0};let nameReq=0;
 async function resolveNames(){const ids=[S.meId,...Object.keys(S.others)].filter(id=>id&&!(id in S.names));if(!ids.length||nameReq)return;nameReq=1;
   try{const ps=await S.user.profiles(ids);ids.forEach(id=>S.names[id]=ps&&ps[id]&&ps[id].name||'')}catch(e){ids.forEach(id=>S.names[id]='')}nameReq=0;render()}
 
@@ -2734,7 +2737,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='cnew'){const t=String(($('#cnewtag')||{}).value||'').trim(),nm=String(($('#cnewname')||{}).value||'').trim();if(!t)return;if(C.some(x=>x.tag.toLowerCase()===t.toLowerCase())){S.note=t+' is already there.';render();return}C.push({tag:t,title:nm,at:0,items:{}})}
   saveContainers(C);render()});
 document.addEventListener('change',e=>{if(e.target.id!=='mapPick')return;S.mapv.map=e.target.value;S.marking=null;S.quick=null;S.pending=null;S.focus=null;S.pop=null;render()});
-document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;if(SB.sub!=='items'&&IT.q.trim()){SB.sub='items';LS.set('tsb-sbsub','items')}render();const q=document.getElementById('itemQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
+document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;if(SB.sub!=='items'&&IT.q.trim()){SB.sub='items';LS.set('tsb-sbsub','items')}render();const q=document.getElementById('itemQ');if(q){q.focus({preventScroll:true});q.setSelectionRange(q.value.length,q.value.length)}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ckind'))return;const C=containers(),c=C.find(x=>x.tag===t.dataset.tag);if(c){c.kind=t.value;saveContainers(C);render()}});
 /* a quest just completed that took items you stored: offer to take them out (one tap) */
 let doneSeen=null;
@@ -3090,7 +3093,7 @@ function vCultist(){
   <p><b>Which to run:</b> moonshine or an Intelligence folder if you can spare them, then 95,000 ₽, then 15,000 ₽, then 2,500 ₽. Go for <b>moonshine</b> when you want gear, valuables, streamer items for Collector or rare quest items. Go for the <b>Intelligence folder</b> when you're after keys. Go for <b>95,000 ₽</b> when you just want steady profit. Run a long one (moonshine or a folder) before bed or work.</p>
   <p class="muted">Battlestate doesn't publish the exact odds for each option, so this goes by what the community has seen come back. Costs are live from Tarkov.dev (${d.mode==='pve'?'PvE':'PvP'}). Building the Scav Case itself takes 3 bottles of moonshine and a Lucky Scav Junk box, among other items.</p>
   </section>`}
-document.addEventListener('input',e=>{if(e.target.id!=='ccq')return;CC.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#ccq');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(err){}}});
+document.addEventListener('input',e=>{if(e.target.id!=='ccq')return;CC.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#ccq');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
 document.addEventListener('change',e=>{if(e.target.id==='ccam'){CC.amulet=e.target.checked;ccSave();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="cc"]');if(!b)return;const a=b.dataset.act;
   if(a==='ccadd'&&CC.slots.length<5){CC.slots.push(b.dataset.id);CC.q=''}
@@ -3124,7 +3127,7 @@ function vKappa(){const C=collector();
   <p class="muted">Every item must be found in raid. Many are only in Scav or loose loot spawns, and a few come from other quests or the Scav Case (moonshine runs bring back streamer items).</p></section>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="kpf"],[data-act="kpfound"],[data-act="kpquests"]');if(!b)return;const a=b.dataset.act;
   if(a==='kpf'){KP.f=b.dataset.v;LS.set('tsb-kp-f',KP.f)}else if(a==='kpfound'){const id=b.dataset.v;KPF.has(id)?KPF.delete(id):KPF.add(id);kpSave()}else if(a==='kpquests'){S.f.kappa=true;S.f.status='all';return}render()});
-document.addEventListener('input',e=>{if(e.target.id!=='kpq')return;KP.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#kpq');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(err){}}});
+document.addEventListener('input',e=>{if(e.target.id!=='kpq')return;KP.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#kpq');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
 function vAmmo(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Ammo</h3><p>The ammo charts come with the desktop app.</p></section>';
   if(!ST.data){loadStash();return `<section class="step"><h3>Ammo</h3><p>${esc(ST.err||'Loading ammo from Tarkov.dev…')}</p></section>`}
