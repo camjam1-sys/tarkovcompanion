@@ -103,6 +103,7 @@ Stash reading is still in beta and misses some items, so give it a quick check.
 ### Housekeeping
 - Optional clean-up of old Tarkov screenshots (1, 3 or 7 days).
 - Updates download on their own. Press **Update** by the version number to restart into the new one.
+- Click the version number for the patch notes.
 - The app only reads the screen, screenshots and logs. It never touches the game's files or memory.
 
 ## Settings

@@ -6,7 +6,8 @@
       "Buried and hidden stashes on the map, in one Stashes layer.",
       "Gun builds find the gun's name on full-screen screenshots too.",
       "Menus are grouped so pages are easier to find.",
-      "The app does less work in the background."
+      "The app does less work in the background.",
+      "Click the version number for every patch note."
     ]
   },
   {
@@ -28,7 +29,7 @@
     "id": "2026-12-07j",
     "title": "Gun builds",
     "items": [
-      "New Builds tab under Guns. Screenshot a modded gun's inspect window (right-click → Inspect) and the app reads every part.",
+      "New Builds tab: screenshot a modded gun's inspect window and the app reads every part.",
       "Parts are checked against the screenshot's ergonomics and recoil, so look-alikes don't get mixed up.",
       "Each build gets a shopping list with the cheapest place to buy every part. Save builds or make your own."
     ]
@@ -62,7 +63,7 @@
     "title": "Gun tier lists",
     "items": [
       "New Guns tab with an S to D tier list for every type of gun.",
-      "Ranked on best ammo, recoil, ergonomics and fire rate, from live Tarkov.dev stats. Click a gun for the breakdown."
+      "Ranked on ammo, recoil, ergonomics and fire rate. Click a gun for the breakdown."
     ]
   },
   {
@@ -80,7 +81,7 @@
     "items": [
       "Pick the tier you're aiming for and the calculator works towards it.",
       "+ and − to change how many of an item you're putting in.",
-      "Every unique sacrifice (figurines, LEDX, Bitcoin, Kappa and more) with its reward and timer. Load one into the calculator.",
+      "Every unique sacrifice with its reward and timer. Load one into the calculator.",
       "The calculator spots when your items make a unique sacrifice."
     ]
   },
@@ -105,7 +106,7 @@
     "title": "Cultist Circle and Scav Case",
     "items": [
       "New Cultist tab with every Cultist Circle tier and timer.",
-      "Sacrifice calculator: add up to 5 items to see the value, tier and timer, and the cheapest way to hit 400,000. It warns you before you burn something you need.",
+      "Sacrifice calculator: see the value, tier and timer, and the cheapest way to hit 400,000.",
       "Scav Case guide: what each option costs today, how long it takes and what it tends to bring back."
     ]
   },
@@ -139,587 +140,498 @@
   },
   {
     "id": "2026-12-06za",
-    "title": "Squad money; tidier map edges",
+    "title": "Squad money",
     "items": [
-      "The Squad page shows each squadmate's roubles, euros and dollars from their last stash screenshot, and when it was read.",
-      "Marker labels near the right edge of the map sit on the left of their icon, so they no longer run off the map."
+      "See your squadmates' roubles, euros and dollars on the Squad page.",
+      "Marker labels no longer run off the edge of the map."
     ]
   },
   {
     "id": "2026-12-06z",
-    "title": "Finds your Screenshots folder itself",
+    "title": "Finds your Screenshots folder",
     "items": [
-      "The app now asks Windows where your Documents really are (so a Documents folder moved by OneDrive is found) and looks around your user folder, then uses the Screenshots folder with the newest screenshots.",
-      "Settings → Game folders has Find it for me: every Screenshots folder found, with how many screenshots and the newest one, and Use this to switch between them."
+      "The app finds your Screenshots folder itself, even if OneDrive moved your Documents.",
+      "Find it for me in Settings lists every one it finds."
     ]
   },
   {
     "id": "2026-12-06y",
     "title": "Screenshots folder guide",
     "items": [
-      "Settings → Game folders has a step-by-step guide to setting up and finding your Screenshots folder (including when OneDrive has moved your Documents). It opens by itself if the folder hasn't been found yet."
+      "A step-by-step guide to finding your Screenshots folder, in Settings."
     ]
   },
   {
     "id": "2026-12-06x",
-    "title": "Item lookup fixed; tidier floor picker",
+    "title": "Item lookup fix",
     "items": [
-      "Fixed: Alt+Shift+I (and other screen reads) could get stuck on \"getting the text reader ready\". The reader now starts from the files that come with the app, and gives up with a message instead of waiting forever.",
-      "Maps with lots of floors, like Icebreaker's decks, pick the floor from one dropdown (top deck first) with ▲ ▼ to step a floor at a time, instead of a row of squashed buttons."
+      "Alt+Shift+I no longer gets stuck on \"getting the text reader ready\".",
+      "Maps with lots of floors use a dropdown with ▲ ▼."
     ]
   },
   {
     "id": "2026-12-06v",
-    "title": "Desktop shortcut: your choice",
+    "title": "Desktop shortcut",
     "items": [
-      "A fresh install asks whether to add a desktop shortcut. Updates don't ask and leave your shortcut as it is.",
-      "For someone not in a squad yet, the Squad tab's button says Join a squad."
+      "New installs ask whether you want a desktop shortcut."
     ]
   },
   {
     "id": "2026-12-06u",
-    "title": "Stash helper works offline from the start",
+    "title": "Stash helper works offline",
     "items": [
-      "The text reader's English files now come with the app, so the stash helper no longer downloads them the first time (a dropped download showed a JavaScript error box on some PCs).",
-      "If the text reader ever fails, the app carries on: the stash helper says it couldn't read, instead of an error box."
+      "The stash helper's text reader comes with the app, so there's no first-time download.",
+      "If reading fails you get a message, not an error box."
     ]
   },
   {
     "id": "2026-12-06s",
-    "title": "Shoreline's Resort ground floor removed",
+    "title": "Shoreline tidy-up",
     "items": [
-      "Shoreline's Resort ground floor is gone: the main map already shows it."
+      "Removed Shoreline's extra Resort ground floor."
     ]
   },
   {
     "id": "2026-12-06p",
-    "title": "Scroll to zoom the full-screen map",
+    "title": "Scroll to zoom",
     "items": [
-      "On the full-screen map, the scroll wheel zooms in and out (toward where your cursor is) instead of scrolling."
+      "The scroll wheel zooms the full-screen map."
     ]
   },
   {
     "id": "2026-12-06n",
-    "title": "One update, straight to the newest",
+    "title": "Updates in one go",
     "items": [
-      "Updating no longer takes several rounds when a few versions came out in a row: before it installs, the app looks once more and gets the newest version first.",
-      "The app also looks for updates every 10 minutes instead of every 30."
+      "Updating goes straight to the newest version.",
+      "Checks for updates every 10 minutes."
     ]
   },
   {
     "id": "2026-12-06m",
-    "title": "Finished quests leave your raid plan",
+    "title": "Tidier raid plans",
     "items": [
-      "When you complete a quest (or it fails), it comes off your raid plan by itself.",
-      "Clicking a planned quest's marker on the map now has a Remove from plan button."
+      "Finished quests leave your raid plan by themselves.",
+      "Remove from plan on a planned quest's marker."
     ]
   },
   {
     "id": "2026-12-06j",
-    "title": "Equipment for planned quests, marker status, map dropdowns",
+    "title": "Gear for planned quests",
     "items": [
-      "The raid plan lists the equipment your planned quests want on that map: the weapon (or \"any 5.56x45mm weapon\" when it's a whole caliber, with the list one click away), weapon parts, what to wear and what not to wear, from Tarkov.dev. Where Tarkov.dev has no list, the quest's own words are shown (\"Using UNTAR helmet and armor, and 5.56x45 UN weapons\").",
-      "Quest cards show an Unmarked or Partly marked pill when the map doesn't have a spot yet for some of the quest's objectives.",
-      "The Maps tab and the raid plan pick the map from a dropdown instead of a row of buttons."
+      "The raid plan lists the gun, ammo and gear your quests need.",
+      "Quest cards say Unmarked when the map is missing their spots.",
+      "Pick maps from a dropdown."
     ]
   },
   {
     "id": "2026-12-06i",
-    "title": "Item details tab",
+    "title": "Item details",
     "items": [
-      "The Stash page has a new Item details tab: the item you looked up, the log of every Alt+Shift+I lookup, and everything the last stash overlay read (grouped, most valuable first, with the total to sell). Click any row for its full details.",
-      "A hotkey lookup or a search opens this tab.",
-      "The app checks the game's backend log less often again (every 30 seconds), which keeps it quicker to respond."
+      "New Item details tab: your lookups and everything the last overlay read."
     ]
   },
   {
     "id": "2026-12-06h",
     "title": "Stash overlay reads once",
     "items": [
-      "Alt+Shift+O now reads your stash once and leaves the coloured boxes up. Press O to hide them (or Alt+Shift+O again).",
-      "O only goes to the overlay while the boxes are showing; once they're hidden it's the game's key again. Nothing runs in the background any more, so the reading-speed setting is gone."
+      "Alt+Shift+O reads your stash once. Press O to hide it."
     ]
   },
   {
     "id": "2026-12-06g",
-    "title": "Mark where you died",
+    "title": "Death markers",
     "items": [
-      "When you die, press your Tarkov screenshot key as the screen fades. If that screenshot was taken in the last 45 seconds before the raid ended, the app decides how it ended from where you were:",
-      "Within 40 m of an extract or transit: you got out, nothing is marked. Anywhere else: a red ✕ marks where you died, with an Undo button in case you extracted somewhere odd. (On a map without extract data, it asks instead.)",
-      "Your deaths stay on this computer. Show or hide them, or clear them for a map, from the bar under the map."
+      "Press Print Screen as you die and you get a red ✕ where it happened.",
+      "Near an extract? Nothing is marked."
     ]
   },
   {
     "id": "2026-12-06f",
-    "title": "Live stash overlay (BETA)",
+    "title": "Stash overlay (beta)",
     "items": [
-      "Press Alt+Shift+O in game (or turn it on in Settings → Stash helper) and every item in your stash gets a coloured box drawn over it: blue for the flea, yellow for a trader, green or purple to keep, grey for no buyer, with its value per slot.",
-      "It re-reads the screen every 1, 2 or 4 seconds (your choice) and only when something changed, and only while your inventory or stash is open. In raid it stays out of the way.",
-      "It looks at the screen the way screen sharing does: no keys are pressed, nothing is saved to your Screenshots folder, and the game's files and memory aren't touched. The game must run in borderless windowed mode."
+      "Alt+Shift+O colours every item in your stash by what to do with it.",
+      "Needs borderless windowed mode. Nothing is pressed or saved."
     ]
   },
   {
     "id": "2026-12-06e",
-    "title": "Faster-to-read item card",
+    "title": "Quicker item card",
     "items": [
-      "The Alt+Shift+I card shows just the item's name, what it sells for and the price per slot. Its colour says where: green or purple to keep (quests or hideout), blue for the flea, yellow for a trader, grey for no buyer.",
-      "Each lookup opens the Stash page on that item, with the full details, and goes in a Lookup log there (name, value, per slot, where, when). A location screenshot still takes you back to the map.",
-      "New setting (Settings → Stash helper): Don't show the floating card. The hotkey then only opens the item on the Stash page, for keeping the app on a second monitor."
+      "The Alt+Shift+I card shows just the name, price and price per slot.",
+      "Every lookup is logged on the Stash tab.",
+      "You can turn the floating card off."
     ]
   },
   {
     "id": "2026-12-06d",
-    "title": "Raid plan on the Quests tab",
+    "title": "Raid plans",
     "items": [
-      "Plan your raid from the Quests tab: press Plan on a quest and it goes on the raid plan panel beside the list (for the quest's map, or the map picked there), with what to bring. Planned quests show Planned; × takes one off.",
-      "Each player has their own raid plan. The map shows only the quests on your plan, numbered (nothing until you plan some), and quests your squad planned as faint diamonds in their colour (hover for who and what). The panel lists your squad's planned quests too, with Plan too.",
-      "Planning lives in one place now: the Squad page's Plan raid and the Maps tab both take you to the Quests tab."
+      "Press Plan on quests and they collect in a raid plan.",
+      "The map numbers your planned quests and shows your squad's faintly."
     ]
   },
   {
     "id": "2026-12-06c",
     "title": "Squads",
     "items": [
-      "Squads: everyone is in one squad with a name and a 6-letter code (the Squad page shows it, with Copy and Rename). You see the progress, positions and extract lists of people in your squad only.",
-      "Join a squad for a raid: enter another squad's code and you're in it for 4 hours while staying in your own. The Squad page, map and plans switch to that squad; buttons switch back to yours, or Leave.",
-      "Switch squad or Create a squad to move for good. Raid plans belong to a squad, so a squad you visit doesn't see yours."
+      "Squads have a name and a 6-letter code.",
+      "Join another squad for a raid with their code; you're back in yours after 4 hours."
     ]
   },
   {
     "id": "2026-12-06b",
     "title": "Cleaner quest list",
     "items": [
-      "Quest cards show the trader's picture, and one status pill says where the quest stands and what set it: your game log, a screenshot (SS), by hand (Manual) or TarkovTracker, each with its own icon. Hover it for when.",
-      "The Quests tab shows only you; your squad's progress stays on the Squad page.",
-      "Raid planning moved to the Squad page: pick a map, tick the quests to push (Plan all listed, Clear plan), and the map shows only those for the whole squad. Where to queue next's Plan raid opens it there.",
-      "Quest markers on the map are easier to see: brighter colours, a white ring with a dark halo, shadowed numbers, and estimated spots filled in (still with a dashed edge) instead of see-through.",
-      "Quests that need more than a level show a small lock with a count: earlier quests (finished or started), Fence standing, story progress, or a choice that fails other quests. Hover it for the list, with ✓ next to what you already have; it turns grey once everything is met.",
-      "Clicking a quest marker zooms in on it and opens its details; clicking anywhere else on the map (or Esc) closes them and zooms back to where you were.",
-      "Quest data from Tarkov.dev (loaded with item prices) now fills in spots for objectives the built-in list has no position for, adds the trader loyalty level or standing a quest needs to the lock indicator, and catches more choice quests that fail each other.",
-      "Customs Dorms and Ground Zero floors switch by themselves with the heights Tarkov.dev uses: Dorms 2nd floor from 2.7 m and 3rd from 5.7 m; Ground Zero's garage and underpass below 21 m, 2nd floor 28–32.3 m, 3rd above that.",
-      "Quest markers know their floor: a mark placed while viewing a floor is saved on that floor, and Tarkov.dev spots use their height. Markers on another floor than the one you're viewing are faded and labelled 1F, 2F, 3F or B."
+      "Quest cards show the trader and one status pill.",
+      "Clearer quest markers that know their floor.",
+      "Click a marker to zoom in; click away or Esc to go back.",
+      "Dorms and Ground Zero floors switch by themselves."
     ]
   },
   {
     "id": "2026-12-06a",
     "title": "Ammo chart fix",
     "items": [
-      "The ammo chart's header row sits at the top of the table again instead of covering the second row."
+      "The ammo table's header row is back where it belongs."
     ]
   },
   {
     "id": "2026-12-05zu",
     "title": "Extract list fix",
     "items": [
-      "Opening the extract list while standing in an extract zone (where the game shows only that one) no longer replaces the full list read earlier in the raid."
+      "Reading extracts while standing in one no longer wipes the full list."
     ]
   },
   {
     "id": "2026-12-05zt",
-    "title": "Floor pictures built in",
+    "title": "Floor pictures",
     "items": [
-      "The floor pictures for Customs Dorms (2nd, 3rd), Shoreline Resort (ground, 2nd, 3rd, basement) and Ground Zero (underground, 2nd, 3rd) now come with the app, cut out so only the floor shows. Each one shows once it has been placed over the map.",
-      "Terminal has a built-in map picture."
+      "Customs Dorms, Shoreline Resort and Ground Zero floors come with the app.",
+      "Terminal has a map."
     ]
   },
   {
     "id": "2026-12-05zs",
     "title": "Building floors",
     "items": [
-      "New floors: Customs Dorms 2nd and 3rd floor, Shoreline Resort ground floor, and Ground Zero's underground, 2nd and 3rd floor (alongside the Resort's 2nd, 3rd and underground floors).",
-      "A floor picture can now be just the building: it's shown over the main map (dimmed around it) instead of needing a full-map picture.",
-      "Once a floor's heights are set, the map switches to that floor by itself when your position is on it, and zooms in on the building like the other buildings.",
-      "Eliminate objectives for Rogues, Raiders, Cultists or the Goons only show on maps where Tarkov.dev's boss data has them spawning (Stick to It no longer shows on Customs)."
+      "New floors for Customs Dorms, Shoreline Resort and Ground Zero.",
+      "Boss kill objectives only show on maps where they spawn."
     ]
   },
   {
     "id": "2026-12-05zr",
     "title": "Quests and screenshots",
     "items": [
-      "Quests you choose between (Chemical - Part 4, Out of Curiosity, Big Customer) now show as failed once you've done one of the others, and no longer show as available or started.",
-      "A Failed button on each quest marks one failed yourself (another ending you chose, or a quest the game failed); Not failed undoes it. Failed quests are listed under Done.",
-      "Screenshots taken in quick succession are all read now, one after another (a picture still being saved is read a moment later, and a failed read is tried again).",
-      "Read past screenshots in Settings reads quest data only: location and stash screenshots are skipped."
+      "Quests you chose against now show as failed.",
+      "Mark a quest failed yourself.",
+      "Screenshots taken quickly are all read."
     ]
   },
   {
     "id": "2026-12-05zq",
-    "title": "Stash scans: fixes from your reports",
+    "title": "Better stash scans",
     "items": [
-      "Items whose label is missed or misread are now also found by their picture: anything quests or the hideout still need, or that your containers hold, is compared with every unclaimed spot of a container window (SG-C10, NaCl, AESA, M.Cable and others).",
-      "A garbled label (\"eC)\" for LCD, \"MEDI\" for MFD) is checked against items with a close name, and the one whose picture fits is used. Finds whose picture clearly doesn't fit are dropped instead of kept.",
-      "A much better picture match replaces a weak one, so an AESA is no longer split into small wrong items.",
-      "Container windows with a search bar no longer throw the grid off, and a window with an item drawn over its bottom edge is no longer cut short.",
-      "The TB tag is read more reliably (a second, closer look when the first misses it), and a window whose tag still can't be read is recognised by what's in it, so items stored there aren't marked to sell."
+      "Items with unreadable labels are found by their picture.",
+      "Fewer wrong and split items."
     ]
   },
   {
     "id": "2026-12-05zp",
     "title": "Report fix",
     "items": [
-      "Report wrong scan no longer fails with \"Failed to fetch\"."
+      "Report wrong scan works again."
     ]
   },
   {
     "id": "2026-12-05zo",
     "title": "Report a wrong scan",
     "items": [
-      "Stash: a Report wrong scan button under a read screenshot. Say what's wrong and send: the screenshot, what was read and what was found are saved privately so the scan can be checked and fixed.",
-      "A box over empty grid squares is dropped (a stray reading), and where boxes still overlap after the picture check, the one whose picture fits best is kept.",
-      "The Stash tab is marked BETA: scans are not yet 100% reliable, so check what it finds and report wrong scans."
+      "Report wrong scan sends the screenshot so it can be fixed.",
+      "Stash reading is marked beta."
     ]
   },
   {
     "id": "2026-12-05zn",
-    "title": "Misreads checked against the picture",
+    "title": "Stash fix",
     "items": [
-      "Fixed: a label misread as another item's short name (\"copy\" for the CPU, matching Programmer's diary (Copy)) could box the wrong item over two cells. A find whose Tarkov.dev picture looks nothing like what's on screen is now dropped, leaving the cells to be matched by picture."
+      "Fewer items mistaken for others with a similar name."
     ]
   },
   {
     "id": "2026-12-05zm",
-    "title": "Keep colours for quests and hideout; labels that land a cell off",
+    "title": "Keep colours",
     "items": [
-      "Stash outlines for keep are now split: green for a quest, purple for the hideout, and both colours when both need the item. The summary counts each.",
-      "Fixed: a label read with a stray mark from the next cell could put its item one cell over (a GPhone shown on top of the MFD beside it). Each find is now also checked against its picture one cell left and right, and moved where it clearly fits, leaving its old spot to be filled by the right item.",
-      "Fixed: the SG-C10 wasn't found, by screenshot or by the item hotkey. The reader often sees a hyphen as a 5 (\"SG5C10\"), so names with a hyphen now match that spelling too (SG-C10, WD-40, TP-200…).",
-      "Fixed: a label read with its box stretched into the next cell (\"KEK]\" three times its real width) put a phantom copy of the item there, pushing out the real one. Word boxes are now capped at what their letters can take up."
+      "Keep is green for quests, purple for the hideout.",
+      "Fixed items landing one cell over."
     ]
   },
   {
     "id": "2026-12-05zl",
     "title": "Empty a container",
     "items": [
-      "Containers have an Empty button: it takes every item out but keeps the container, its name and what it holds, ready to be filled again from a screenshot."
+      "Empty clears a container but keeps its name and setup."
     ]
   },
   {
     "id": "2026-12-05zk",
-    "title": "Right sizes and fewer false matches",
+    "title": "Right-sized items",
     "items": [
-      "Items are outlined at their real size (or turned). An outline used to be cut down when it covered a stray reading, which made 2-cell items show as 1 cell; only built weapons and other big items are still fitted to the space they have.",
-      "Fixed false matches like an AESA being called a CQCM mask: a misread label (\"SMT[ te\") was close enough to \"Smile\" because letters that look alike were treated as nearly the same. Only digit/letter mix-ups (0/O, 1/l, 5/S…) are forgiven now, which also stops a bad reading from crowding out the real ones (the SMTs next to it)."
+      "Items are outlined at their real size.",
+      "Fewer false matches."
     ]
   },
   {
     "id": "2026-12-05zj",
-    "title": "Containers read on their own grid",
+    "title": "Container fixes",
     "items": [
-      "Fixed: a container window's title (\"TB1 - Hideout\") was read as items, e.g. TB1 became a tactical laser. Items are now read from below the title bar.",
-      "Fixed: in a container with only a few items, outlines landed half a cell off. A container window's grid always sits at the same place inside the window, so every cell is now read and every outline snapped onto that grid, however few items there are.",
-      "Fixed: changing a quantity on the Containers page closed the container. Open containers now stay open, and are remembered the next time you visit."
+      "Container titles are no longer read as items.",
+      "Outlines line up in small containers."
     ]
   },
   {
     "id": "2026-12-05zi",
-    "title": "Faster stash reading, container windows at the top of the screen, extras in containers",
+    "title": "Faster stash reading",
     "items": [
-      "Stash reading is faster: it uses Tesseract's \"fast\" English model (2-3x quicker on item labels), runs up to 8 readers at once (one fewer than your CPU's cores), starts them side by side, and reads row labels and cell labels at the same time instead of one after the other. Hover \"read in\" to see how long each step took.",
-      "Fixed: container windows pushed against the top of the screen weren't recognised, so the whole screen was read: items outside the containers (the quick-use bar, the stash behind) got outlined, and the TB tags weren't picked up. They're now found from the window's bottom edge and its close button.",
-      "Fewer double outlines: a short name inside a longer label (\"Blue\" in \"Blue Folders\") and boxes half on top of another are dropped.",
-      "Containers: items you have more of than your quests and hideout still need are flagged in orange, with how many can come out. The Sort page lists them right after you read a TB container, and outlines them for selling.",
-      "Containers can be for quests or the hideout: a TB container named with \"Quest\" or \"Hideout\" (or set under Holds) is checked against just those needs. Each item shows what stays, what to move to the other container (\"move 2 → TB1 Hideout\"), and what's extra. The Sort page lists the moves right after you read a container.",
-      "A screenshot with a container window open is now read automatically even when the window covers the menu tabs at the top, so container contents update as soon as you take it."
+      "Stash reading is 2 to 3 times faster.",
+      "Containers flag items you have too many of."
     ]
   },
   {
     "id": "2026-12-05zh",
-    "title": "Containers, money, better stash reading, and map updates",
+    "title": "Containers and money",
     "items": [
-      "Stash reading finds far more items: every grid cell's label is now read on its own (no more pictures bleeding into the text), labels cut short or slightly misread are matched (\"Flash driv\", \"WD-48\"), and unlabelled repeats are found by their picture. On a test screenshot of two full containers it went from about 80 to over 160 items found.",
-      "Containers: tag a container in game TB1, TB2… and screenshot it open. The Stash tab's new Containers page keeps what's inside, counts it toward quest and hideout needs, and lets you add or remove items and containers. When a quest that used stored items is done, one tap takes them out.",
-      "Money: roubles, euros and dollars are read from any character or trader screenshot and shown on Containers, with how they compare to what your quests and next hideout levels need.",
-      "The Item tab now lives in the Stash tab: search any item by name, or use the item hotkey in game.",
-      "Every screenshot read shows how long it took.",
-      "Trader Tasks screenshots read the list's colours: yellow rows are started, blue are completed (operational tasks with stripes are skipped). Settings has Read past screenshots to go back through the last 7 days, and a burst of screenshots is no longer cut down to the newest one.",
-      "Map: boss spawn chances show when you click a boss. Kill areas are red with stripes and say who to kill. Extracts a shown quest asks you to leave through are ringed and numbered. Transits now show with extracts, under one toggle.",
-      "Planning a raid lists what to bring: items to plant or stash, markers and keys.",
-      "In raid, a plain position screenshot takes you back to the map if you were on the Stash tab.",
-      "Ammo: one armor class picker, used for helmet and body armor in shots to kill.",
-      "Settings is now a gear icon at the far right of the top bar."
+      "Tag containers TB1, TB2… and the app keeps track of what's inside.",
+      "Your money is read from character and trader screenshots.",
+      "Item lookup moved into the Stash tab.",
+      "Boss spawn chances, kill zones and quest extracts on the map."
     ]
   },
   {
     "id": "2026-12-05zf",
-    "title": "Reserve's map edge includes the south hills",
+    "title": "Reserve fix",
     "items": [
-      "Fixed: Reserve's map edge followed the base's outer fence, so it cut straight across the south hills, the dome and the extracts down there. It now follows the edge of the land itself.",
-      "Positions in the south hills no longer count as off the map."
-    ]
-  },
-  {
-    "id": "2026-12-05ze",
-    "title": "Every map edge corner can be placed",
-    "items": [
-      "Map edge corners can now be placed slightly outside the picture."
-    ]
-  },
-  {
-    "id": "2026-12-05zd",
-    "title": "Map edge no longer bends out of shape",
-    "items": [
-      "Fixed: after placing building corners, the map edge (and anything far from your marks) could be thrown across the picture. The local corrections around marks are now smoothed and can never be bigger than the biggest gap at any mark.",
-      "Marks far out of line with the others (over 6%) are now left out of the line-up instead of bending it, and a building's corners are checked together so one misplaced building can't hide behind its own other corners."
+      "Reserve's south hills are on the map again."
     ]
   },
   {
     "id": "2026-12-05zc",
-    "title": "Lighter in raid, quicker stash scans out of raid",
+    "title": "Lighter in raid",
     "items": [
-      "When a raid starts, the app drops to below-normal priority so Windows gives the game the CPU first, and it closes its extra screenshot readers to hand memory back. Your map position still updates as usual.",
-      "While the game is running, the app checks for it every 30 seconds instead of every 8.",
-      "Out of raid the app keeps up to 6 screenshot readers ready (depending on your CPU), so a stash scan starts at once and reads faster. They're set up again a few seconds after each raid ends."
-    ]
-  },
-  {
-    "id": "2026-12-05za",
-    "title": "Buildings page for admins",
-    "items": [
-      "Each building shows how far off it is, measured only against the map edge and the other placed buildings, so extracts and screenshot spots don't skew it, and moving one building doesn't shift the others while you work. The worst ones sort to the top."
+      "The app steps back in raid so the game gets your CPU.",
+      "Stash scans start faster out of raid."
     ]
   },
   {
     "id": "2026-12-05z",
-    "title": "Stash: items checked by picture, and faster reading",
+    "title": "Stash: checked by picture",
     "items": [
-      "Each item the Stash tab finds is now compared with its real picture from Tarkov.dev, not just its label. Items with look-alike short names are told apart by how they look, rotated items get the right shape, and a short label that doesn't match the picture under it is dropped.",
-      "Item pictures are downloaded once and kept on your computer, so later scans don't wait for them.",
-      "Screenshots are read with several readers side by side, so a full stash reads roughly 2–3 times faster on most computers."
+      "Items are checked against their picture, so look-alikes are told apart.",
+      "Scans read 2 to 3 times faster."
     ]
   },
   {
     "id": "2026-12-05y",
     "title": "Read your Tasks screen",
     "items": [
-      "A screenshot of Character > Tasks now updates your quests: every row's status (active, completed or failed) and how far along it is. Progress shows on the quest's Started tag, like \"Started 2h ago · 45% done\"."
+      "A screenshot of Character → Tasks updates your quests."
     ]
   },
   {
     "id": "2026-12-05x",
-    "title": "Building outlines stay where you put them",
+    "title": "Dropdown fix",
     "items": [
-      "Every building outline is now a proper rectangle with 4 corners, fitted to the building's walls (some were triangles before).",
-      "Fixed: dropdowns (like All traders on the Quests tab) no longer close by themselves while open."
+      "Dropdowns no longer close by themselves."
     ]
   },
   {
     "id": "2026-12-05w",
-    "title": "Tabs stay put, solid markers, safer map line-ups",
+    "title": "Tabs stay put",
     "items": [
-      "The tabs stay at the top of the window while you scroll.",
-      "Player markers on the Maps tab are solid again (older or other-floor positions only fade a little).",
-      "Map pictures now carry their upload time in their file name, so moving servers or restoring a backup can never hide your map line-up marks again."
+      "The tabs stay at the top while you scroll.",
+      "Player markers are solid again."
     ]
   },
   {
     "id": "2026-12-05v",
     "title": "A cleaner look",
     "items": [
-      "New dark look, closer to the game's own screens: gunmetal background, bone text and one brass accent. Keep, flea and trader colours are unchanged.",
-      "The header is one slim bar with the tabs and your level, so lists start higher on the screen.",
-      "Headings and tabs use Bahnschrift, a font that comes with Windows, so the app no longer downloads fonts when it starts."
+      "A new dark look, closer to the game's.",
+      "A slimmer header, so more fits on screen."
     ]
   },
   {
     "id": "2026-12-05u",
     "title": "New server",
     "items": [
-      "The app now uses its own server. Sign in once with your usual email and password: your quests, map line-ups and map pictures came along.",
-      "Sharing your position on the map now works for the whole squad."
+      "The app runs on its own server. Sign in once and everything comes with you."
     ]
   },
   {
     "id": "2026-12-05t",
     "title": "More room for the map",
     "items": [
-      "Full-screen map: the map name, floors, layers, zoom and buttons now share one slim row at the top instead of three, so the map gets more of the screen."
+      "The full-screen map's controls fit on one slim row."
     ]
   },
   {
     "id": "2026-12-05s",
     "title": "Faster map updates",
     "items": [
-      "Your position shows up faster: in raid the app shares it as soon as a screenshot lands, and checks for new screenshots every 1.5 seconds instead of 4.",
-      "Player markers: the tip of the arrow is now the exact spot (it used to be the middle of the circle).",
-      "Stash: the Aimpoint Standard Spacer (short name SS) no longer turns up wherever the text reader sees \"SS\" inside other labels."
+      "Your position shows up faster.",
+      "The marker's arrow tip is your exact spot."
     ]
   },
   {
     "id": "2026-12-05r",
     "title": "Opens with Tarkov",
     "items": [
-      "Settings → Startup: start with Windows in the tray, and open the board when Tarkov starts. With both on, closing the window keeps the app in the tray (Quit from the tray icon to close it fully)."
+      "Start with Windows in the tray and open when Tarkov starts."
     ]
   },
   {
     "id": "2026-12-05q",
-    "title": "Map outlines",
+    "title": "Off-map spots hidden",
     "items": [
-      "Line up offers building corners and map edge corners as tap targets: sharp points that line a map up more exactly than extracts. A ring shows roughly where each one should be.",
-      "Estimated quest spots, map layers and positions that fall outside the playable map are hidden instead of drawn in the wrong place."
+      "Spots outside the playable map are hidden, not drawn in the wrong place."
     ]
   },
   {
     "id": "2026-12-05p",
-    "title": "Building zoom, lining up maps, and typing in Settings",
+    "title": "Building zoom",
     "items": [
-      "When extract marks disagree, the app now names the one most likely in the wrong spot, rings it in red on the map, and gives you a button to remove it.",
-      "Under Line up, each mark shows how far it is from where the other marks put it, worst first.",
-      "Building zoom: when your position is inside a building with upper floors, the map zooms to it and shows its name, and zooms back out when you leave. 63 buildings on Customs, Reserve, Interchange, Shoreline, Lighthouse, Streets and Ground Zero, measured from Tarkov.dev's floor plans.",
-      "Fixed: the map now zooms in on Interchange's mall floors (the mall's outline is so big the zoom used to round down to none). Building zoom is at least 2x, centred on you, and follows you as you move.",
-      "Fixed: text you were typing (like your TarkovTracker token) no longer disappears, and opened sections no longer close, when the app refreshes in the background."
+      "The map zooms in on the building you're in and back out when you leave.",
+      "Text you're typing no longer vanishes when the app refreshes."
     ]
   },
   {
     "id": "2026-12-05o",
     "title": "Tarkov Buddi App",
     "items": [
-      "New name: Tarkov Buddi App. Your sign-in and settings carry over.",
-      "Map layers from Tarkov.dev, each with its own toggle above the map: transits, boss spawns (with chance), power switches, hazards and the most valuable keys for locked doors on the map.",
-      "Click an extract for a dotted line from your last position, the distance, and what the extract needs (power, a key, paying, a flare…). Extracts that need something show a \"!\".",
-      "Item card in raid: just the best price (flea or trader) and price per slot, with a star if a quest or hideout upgrade needs it now and an hourglass if one needs it later. Ammo shows its tier for each armor class as coloured squares.",
-      "Stash tab: a new In raid mode marks what to take from a body or container and what to drop from your bags, with a ₽/slot slider.",
-      "Screenshots with your inventory open go straight to the Stash tab instead of sharing your position.",
-      "When a raid ends, the app opens the Stash tab. After a Scav raid it reminds you to transfer your loot, and it picks PvE or PvP from the game's server.",
-      "The stash reader now handles rotated items and gives built weapons a best-guess size.",
-      "Your level moved from the header to Settings."
+      "New name: Tarkov Buddi App.",
+      "Map layers: transits, bosses, switches, hazards and keys.",
+      "Click an extract for the distance and what it needs.",
+      "In-raid item card and loot mode.",
+      "The Stash tab opens after a raid."
     ]
   },
   {
     "id": "2026-12-05n",
-    "title": "Keybinds and ammo cards",
+    "title": "Keybinds",
     "items": [
-      "Change the show/hide and stash card keys in Settings → Keybinds. Use Ctrl or Alt plus another key.",
-      "Checking ammo with the stash card shows how it does against armor: damage, penetration, the highest class it's good against, and its tier for each class 1–6."
+      "Change the app's hotkeys in Settings.",
+      "Ammo checks show how it does against armor."
     ]
   },
   {
     "id": "2026-12-05m",
-    "title": "Item tab and a fix",
+    "title": "Item tab",
     "items": [
-      "Fixed: v1.0.26 had an error that stopped the board from loading.",
-      "New Item tab: the item you last checked with Alt+Shift+I in full (flea prices and fee, every trader's offer, what still needs it), plus your last 20 checks. Ammo links straight to the Ammo tab."
+      "Fixed the board not loading in v1.0.26.",
+      "New Item tab with full prices and what needs it."
     ]
   },
   {
     "id": "2026-12-05l",
     "title": "Raid start",
     "items": [
-      "When a raid starts loading, the app opens that map full screen (turn it off in Settings → Game folders).",
-      "Fixed: the app couldn't tell which map you were on with the current game version (its log format changed), so the extract list, the map switch and squad raid matching now work again.",
-      "Shoreline knows its floors: the resort's 2nd and 3rd floors (the map zooms in on the resort) and its underground."
+      "The map opens full screen when a raid loads.",
+      "Works with the current game's logs again.",
+      "Shoreline knows its floors."
     ]
   },
   {
     "id": "2026-12-05k",
     "title": "Ammo tiers",
     "items": [
-      "New Ammo tab: pick a caliber to see every round's tier (0–6) against armor classes 1–6, with damage, penetration, armor damage, fragmentation, speed and price.",
-      "Click a round for a chart of its damage per hit against each armor class, and shots to kill on the head (with and without a helmet), chest and stomach (with and without armor), legs and arms.",
-      "Set the armor class, helmet class and armor condition to match what you're facing.",
-      "Interchange: when the map switches to the mall's 2nd or 3rd floor, it zooms in on the mall; back on the ground floor it zooms out again."
+      "New Ammo tab: every round's tier against armor classes 1–6.",
+      "Damage chart and shots to kill."
     ]
   },
   {
     "id": "2026-12-05j",
-    "title": "Map tidy-ups",
+    "title": "Quest marker pop-ups",
     "items": [
-      "Click a quest marker on the map to see a pop-up: the quest, its trader, what to do there, any key you need, and a wiki link. Click elsewhere or press Esc to close it.",
-      "Infected and Lab Dark map variants are no longer listed.",
-      "Floors now check where you are, not just your height: Interchange's upper floors count only inside the mall, Reserve's bunkers are found in every bunker area, and Reserve building floors show as tags like \"Pawn 3F\" or \"Dome 2F\"."
+      "Click a quest marker for the objective, key and wiki link.",
+      "Floors check where you are, not just your height."
     ]
   },
   {
     "id": "2026-12-05i",
     "title": "Floors",
     "items": [
-      "Factory, Labs, Interchange, Reserve and Icebreaker know their floors (heights from Tarkov.dev). A floor switcher appears above the map once a map has more than one floor picture.",
-      "Your map follows you: when your position updates, it switches to the floor you're on. Pick another floor any time.",
-      "Squadmates' dots show a floor tag (2F, B…) and are dimmed when they're on a different floor from the one shown."
+      "Factory, Labs, Interchange, Reserve and Icebreaker know their floors.",
+      "The map follows your floor."
     ]
   },
   {
     "id": "2026-12-05h",
     "title": "More maps",
     "items": [
-      "Maps without quests, like Terminal, now get a map button too (from Tarkov.dev's map list)."
+      "Maps without quests, like Terminal, are listed too."
     ]
   },
   {
     "id": "2026-12-05g",
     "title": "Fixes",
     "items": [
-      "Screenshots taken in the hideout or on menus are no longer shared as your position (the game puts a position in their names too).",
-      "Stash tab: a word inside a longer label (like \"battery\" in \"Car battery\") is no longer read as a separate item that could hide the real one."
+      "Hideout and menu screenshots no longer move your map dot.",
+      "Fewer stash misreads."
     ]
   },
   {
     "id": "2026-12-05f",
-    "title": "Catching quests the game log missed",
+    "title": "Catching missed quests",
     "items": [
-      "The game doesn't write every quest completion to its log. Take a screenshot of a quest's page on a trader's Tasks tab: if it says completed, the quest is ticked.",
-      "A quest you've started or finished in the log now also ticks the quests it needed first."
+      "Screenshot a completed quest's page and it ticks.",
+      "Starting a quest ticks the ones before it."
     ]
   },
   {
     "id": "2026-12-05e",
-    "title": "New Hideout page and smarter quest locks",
+    "title": "New Hideout page",
     "items": [
-      "Game log fixes: quests you start are now recognised in the current game version's log format, and Read past logs goes through all your log folders (it stopped at the newest 80), so older completions like Acquaintance get ticked.",
-      "The Hideout page is redone: a card per station with its picture, level, what the next level needs (stations, trader levels, skills, items, build time), Ready to build / Needs more first / Max level filters, your overall progress, and one list of items for all your next upgrades.",
-      "Hideout screenshots now also read the station icons on the hideout view itself, not just the bar along the bottom.",
-      "Fence's Compensation for Damage quests stay locked until your Fence standing is −1 or lower (from your Traders screenshot).",
-      "Quests that open through the story, like A Wedge Between Us, stay locked until you mark the chapter reached or the game log shows you started them.",
-      "Log reading messages now show in the Game folders card."
+      "A card per station with what the next level needs.",
+      "Story and Fence quests stay locked until you qualify."
     ]
   },
   {
     "id": "2026-12-05d",
     "title": "Updates you can see",
     "items": [
-      "The app checks for updates when it opens and every 30 minutes, and downloads them in the background.",
-      "When one is ready, an Update button appears next to the version number at the top right. Press it to restart into the new version (or it installs the next time you quit)."
+      "Updates download in the background. Press Update to restart into them."
     ]
   },
   {
     "id": "2026-12-05c",
-    "title": "Cleaner settings, game edition, better stash reading",
+    "title": "Hideout from screenshots",
     "items": [
-      "Hideout levels from screenshots: take a screenshot on the Hideout screen and station levels fill in from the bar along the bottom. Scroll the bar and take another for the rest.",
-      "Settings is laid out in cards side by side, with rarely used parts folded away.",
-      "Choose your game edition in Settings. It sets your starting stash level on the Hideout page.",
-      "Stash tab: when item windows are open on top of your stash, only those windows are read. Otherwise everything is read except the game's menus and tabs, your equipped slots, pouch, special slots and the quick-use bar.",
-      "Extract list: read from your in-raid screenshots even with position sharing off, and a Read extracts button on the map if it was missed."
+      "Hideout levels fill in from a screenshot.",
+      "Pick your game edition in Settings."
     ]
   },
   {
     "id": "2026-12-05b",
     "title": "Quests from your game log",
     "items": [
-      "Quests you've started in game show a green Started tag with the date, and come first in the list.",
-      "New Started filter on the Quests tab. Failed quests are marked too.",
-      "Press Read past logs (Settings → Desktop app) once to pick up quests you started before installing.",
-      "This What's new pop-up appears after each update.",
-      "Alt+Shift+I reads the game's hover tooltip much more reliably, including when it pops up above the cursor (gear slots, ammo).",
-      "Messages at the top of the page (like trader standings) now go away on their own, when you change tabs, or with the × button."
+      "Quests you start get a Started tag.",
+      "Read past logs picks up older quests.",
+      "Alt+Shift+I reads tooltips more reliably."
     ]
   },
   {
     "id": "2026-12-05a",
-    "title": "Stash and traders",
+    "title": "Traders",
     "items": [
-      "Trader loyalty levels are read from the crown or I / II / III badge.",
-      "Trader standings read more accurately."
+      "Trader loyalty and standing read more accurately."
     ]
   },
   {
     "id": "2026-12-04",
     "title": "Stash helper and extracts",
     "items": [
-      "Alt+Shift+I on a hovered item: keep, flea or trader, with PvE prices.",
-      "Stash tab outlines every item on a stash screenshot.",
-      "Screenshot your extract list (double-press O) and the map shows only your extracts, green and yellow with squadmates.",
-      "Optional screenshot clean-up."
+      "Alt+Shift+I: keep, flea or trader for the item you hover.",
+      "The Stash tab outlines every item.",
+      "Screenshot your extract list and the map shows only yours."
     ]
   }
 ]

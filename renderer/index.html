@@ -323,6 +323,7 @@ header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;f
 .wbig{position:fixed;inset:0;z-index:200;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:zoom-out;padding:24px}.wbig img{max-width:96vw;max-height:86vh;object-fit:contain;border-radius:6px}.wbig p{color:#eee;max-width:80vw;text-align:center;margin:0}.wbig .px{position:absolute;top:14px;right:18px}
 #eschint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:300;background:#000c;color:#fff;border:1px solid #fff3;border-radius:8px;padding:8px 14px;font:600 13px var(--sans);opacity:0;pointer-events:none;transition:opacity .15s;overflow:hidden}
 #eschint.show,#eschint.hold{opacity:1}#eschint i{position:absolute;left:0;bottom:0;height:3px;width:0;background:#e7c35a}#eschint.hold i{width:100%;transition:width .65s linear}
+.chlog .chday{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--mut,#9aa);margin:16px 0 4px;border-bottom:1px solid var(--line,#2a2d31);padding-bottom:4px}.chlog .chent{margin:6px 0 10px}.chlog .chent ul{margin:3px 0 0;padding-left:18px}.chlog .chent li{margin:2px 0}a.appver{color:inherit;text-decoration:none}a.appver:hover{text-decoration:underline}
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -1180,7 +1181,7 @@ function vQuestData(){
    <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
    <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
 const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
@@ -1880,7 +1881,7 @@ function vDesk(){
      <div class="bar"><label class="chk"><input type="checkbox" id="ttAuto"${D.tt.auto?' checked':''}> Sync every 5 minutes</label>${LS.get('tsb-tttoken')?'<button class="btn sm" data-act="ttforget">Forget token</button>':''}<span class="muted">${esc(D.ttStatus)}</span></div>
      <p class="sum">Make the token on TarkovTracker with <b>team</b> read access, after your squad joins one TarkovTracker team. The token stays on this computer and is never saved to the board.</p>`
     :'<p class="sum">Pages here can\'t reach TarkovTracker, so this sync comes with the Lovable version of the board. Link your TarkovTracker name now and it will pick you up there.</p>';
-  return `<section class="step"><h3>Desktop app</h3>
+  return `<section class="step"><h3>Desktop app</h3><p class="muted" style="margin:0 0 6px"><a href="#changes">Patch notes</a>: what changed in each update.</p>
    <ul class="lst chips">${permRow('overlay','Floating window','map over the game')}${permRow('shortcuts','Hotkey',boardKey()+' shows or hides')}${permRow('notifications','Notifications','quest completed')}</ul>
    <div class="bar" style="margin-top:10px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?`<span class="muted">${esc(boardKey())} shows or hides the board.</span>`:''}</div>
    <p class="sum">The game must run in <b>Borderless windowed</b> mode for the floating map to show over it.</p></section>
@@ -2616,13 +2617,19 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="trl
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.trep){const saved=tradersSaved(),v=parseFloat(t.value);if(isFinite(v))saved[t.dataset.trep]={rep:v,at:Date.now()};else delete saved[t.dataset.trep];LS.set('tsb-traders',saved);render()}});
 
 
+/* ---------- Patch notes: every update, newest first (the version number in the top bar opens it) ---------- */
+let CHLOG=null;
+function vChanges(){if(!CHLOG){fetch('changelog.json').then(r=>r.json()).then(j=>{CHLOG=Array.isArray(j)?j:[];render()},()=>{CHLOG=[];render()});return '<section class="step"><h3>Patch notes</h3><p class="muted">Loading…</p></section>'}
+  const day=id=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(id||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString([],{month:'short',day:'numeric'}):''};
+  let last='';return `<section class="step chlog"><h3>Patch notes</h3>${CHLOG.map(e=>{const d=day(e.id),head=d!==last?`<div class="chday">${esc(d)}</div>`:'';last=d;
+    return `${head}<div class="chent"><b>${esc(e.title)}</b><ul>${(e.items||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`}).join('')||'<p class="muted">No notes yet.</p>'}</section>`}
 /* ---------- What's new: after an install or update, show the changes not seen yet (desktop app) ---------- */
 async function whatsNew(){if(!D.app)return;let log;try{log=await (await fetch('changelog.json')).json()}catch(e){return}
   if(!Array.isArray(log)||!log.length)return;const seen=LS.get('tsb-seen-change');const i=log.findIndex(x=>x.id===seen);
   const fresh=seen?(i<0?log.slice(0,1):log.slice(0,i)):log.slice(0,1);if(!fresh.length)return;
   const el=document.createElement('div');el.className='wn';el.setAttribute('role','dialog');el.setAttribute('aria-label',"What's new");
-  el.innerHTML=`<div class="wn-box"><h2>What's new</h2>${fresh.map(x=>`<h3>${esc(x.title)}</h3><ul>${(x.items||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}<div class="bar"><button class="btn pri" id="wnOk">Got it</button></div></div>`;
-  document.body.appendChild(el);const close=()=>{LS.set('tsb-seen-change',log[0].id);el.remove()};el.querySelector('#wnOk').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()})}
+  el.innerHTML=`<div class="wn-box"><h2>What's new</h2>${fresh.map(x=>`<h3>${esc(x.title)}</h3><ul>${(x.items||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}<div class="bar"><button class="btn pri" id="wnOk">Got it</button><a class="btn" id="wnAll" href="#changes">All patch notes</a></div></div>`;
+  document.body.appendChild(el);const close=()=>{LS.set('tsb-seen-change',log[0].id);el.remove()};el.querySelector('#wnOk').onclick=close;el.querySelector('#wnAll').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()})}
 setTimeout(whatsNew,2500);
 /* ---------- screenshot clean-up (desktop app, off until the person picks an age) ---------- */
 async function shotInfo(){if(!N2||!N2.shotsInfo||!D.shotDir)return;try{D.shotInfo=await N2.shotsInfo(D.shotDir)}catch(e){D.shotInfo=null}}

@@ -94,8 +94,8 @@
   /* app version, top right */
   if (N && N.version) N.version().then((v) => {
     const put = () => { const slot = document.querySelector('.me'); if (!slot) return setTimeout(put, 300);
-      let el = document.getElementById('tsbVer'); if (!el) { el = document.createElement('span'); el.id = 'tsbVer'; el.className = 'appver'; slot.appendChild(el); }
-      el.textContent = 'v' + String(v).replace(/[^\w.-]/g, ''); el.title = 'App version';
+      let el = document.getElementById('tsbVer'); if (!el) { el = document.createElement('a'); el.id = 'tsbVer'; el.className = 'appver'; el.href = '#changes'; slot.appendChild(el); }
+      el.textContent = 'v' + String(v).replace(/[^\w.-]/g, ''); el.title = 'Patch notes';
       if (N.quit && !document.getElementById('tsbExit')) { const x = document.createElement('button'); x.id = 'tsbExit'; x.className = 'btn sm appexit'; x.type = 'button'; x.textContent = 'Exit'; x.title = 'Close the app'; x.onclick = () => N.quit(); slot.appendChild(x); }
       else { const x = document.getElementById('tsbExit'); if (x) slot.appendChild(x); } };
     put();
