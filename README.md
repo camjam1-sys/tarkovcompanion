@@ -38,7 +38,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 
 **Layers you can switch on**
 - Boss spawns (click one for its spawn chance), power switches, hazards and the best keys on the map.
-- **Buried stashes** and **hidden stashes**.
+- **Stashes:** buried and hidden stashes.
 - **My keys:** press **Pick my keys** and tick the ones you own. Every door they open turns green.
 - Labs keycards are coloured like the card.
 - **Reserve:** the buildings named after chess pieces.

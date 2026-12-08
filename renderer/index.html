@@ -1968,7 +1968,7 @@ function calSection(map,s,fit){
    ${pts.length?`<h4 class="calh">Points on this map (${pts.length})${fit.off&&Object.keys(fit.off).length?' <span class="muted" style="font-weight:400">· sorted by how far off each one is</span>':''}</h4><ul class="lst">${calSorted(pts,fit).map(m=>{const o=fit.off&&fit.off[m.id],bad=fit.worst===m.id,top=bad;return `<li${bad?' class="caloff"':''}><span class="calpt static"></span><span style="flex:1">${esc(m.label||calLabel(s,m))}${o!=null?` <span class="offtag${bad?' bad':''}">${top?'Most likely wrong · ':''}off by ${Math.round(o*100)}%</span>`:''}</span><button class="btn sm${top?' pri':''}" data-act="calclear" data-id="${esc(m.id)}">Remove</button></li>`}).join('')}</ul>`:''}
   </section>`}
 /* ---------- extra map layers from Tarkov.dev: transits, bosses, keys, power switches, hazards ---------- */
-S.layers={};const LAYERS=[['bosses','Bosses'],['keys','Best keys'],['switches','Switches'],['hazards','Hazards'],['buried','Buried stashes'],['hidden','Hidden stashes']];
+S.layers={};const LAYERS=[['bosses','Bosses'],['keys','Best keys'],['switches','Switches'],['hazards','Hazards'],['stashes','Stashes']];
 S.lay=Object.assign({transits:true,bosses:true,keys:false,switches:true,hazards:false,chess:true},LS.get('tsb-layers')||{});
 /* Reserve's buildings named after chess pieces, where Tarkov.dev labels them */
 const CHESS={reserve:[{n:'White Queen',g:'♕',w:1,x:-25,z:180},{n:'White King',g:'♔',w:1,x:-49.5,z:15.5},{n:'White Rook',g:'♖',w:1,x:149,z:-124},{n:'White Knight',g:'♘',w:1,x:82.2,z:-30.2},{n:'Black Knight',g:'♞',w:0,x:14.5,z:-10.8},
@@ -1984,7 +1984,7 @@ function keyPicker(s){if(!S.keyPick)return '';
   const K=mapKeys(s),q=(S.keyQ||'').trim().toLowerCase(),show=K.filter(k=>!q||(k.it.n+' '+k.it.s).toLowerCase().includes(q)),mine=K.filter(k=>MYK.has(k.it.id)).length;
   return `<div class="kpick"><div class="bar"><b>Keys on this map</b><span class="muted">${mine} of ${K.length} ticked</span><input id="keyQ" placeholder="Search keys" value="${esc(S.keyQ||'')}" style="flex:1 1 180px"><button class="btn sm" data-act="keypick">Done</button></div>
     <div class="kplist">${show.map(k=>`<label class="chk${MYK.has(k.it.id)?' on':''}"><input type="checkbox" data-mykey="${esc(k.it.id)}"${MYK.has(k.it.id)?' checked':''}> ${esc(k.it.n)} <span class="muted">${k.n} door${k.n===1?'':'s'}${k.power?' · needs power':''}</span></label>`).join('')||'<span class="muted">No keys match.</span>'}</div></div>`}
-function layerBar(s){const L=S.layers[s]||{};const have=LAYERS.filter(([k])=>k==='keys'?(L.locks||[]).length:k==='buried'||k==='hidden'?(L.stashes||[]).some(x=>x.kind===k):(L[k]||[]).length);if(CHESS[s])have.push(['chess','Chess pieces']);
+function layerBar(s){const L=S.layers[s]||{};const have=LAYERS.filter(([k])=>k==='keys'?(L.locks||[]).length:(L[k]||[]).length);if(CHESS[s])have.push(['chess','Chess pieces']);
   if((L.locks||[]).length){const n=mapKeys(s).filter(k=>MYK.has(k.it.id)).length;have.push(['mykeys',`My keys${n?` (${n})`:''}`])}
 
   const ex=(S.ext[s]||[]).length||(L.transits||[]).length?`<button data-act="layer" data-v="ex" aria-pressed="${!!S.showEx}">Extracts &amp; transits</button>`:'';
@@ -2011,7 +2011,7 @@ function layerMarks(s,fit,edit){if(!fit.f)return '';const L=S.layers[s]||{};let 
   if(on('bosses')){const seen=new Set();(L.bosses||[]).forEach(b=>{const k=b.label+Math.round(b.x)+Math.round(b.z);if(seen.has(k))return;seen.add(k);put(b,'bo','☠',S.bossOpen&&S.bossOpen.has(k)?`${b.label} ${b.chance}%`:b.label,`${b.label}${b.where?' · '+b.where:''} · click for the spawn chance`,['bossinfo',k],lmId('bo',b,b.label))})}
   if(edit){keysEdit(s,put);return h}
   if(S.lay.chess)(CHESS[s]||[]).forEach(c=>put(c,'ch'+(c.w?' wt':' bk'),c.g,c.n,`${c.n} (building)`));
-  (L.stashes||[]).forEach(x=>{if(S.lay[x.kind])put(x,'stash '+x.kind,x.kind==='buried'?'⛏':'◆','',x.kind==='buried'?'Buried stash (dig it up)':'Hidden stash (ground cache)')});
+  (L.stashes||[]).forEach(x=>{if(S.lay.stashes)put(x,'stash '+x.kind,x.kind==='buried'?'⛏':'◆','',x.kind==='buried'?'Buried stash (dig it up)':'Hidden stash (ground cache)')});
   if(S.lay.switches)(L.switches||[]).forEach(w=>put(w,'sw','⚡','',`${w.label}${w.type?' · '+w.type:''}`));
   if(S.lay.hazards)(L.hazards||[]).forEach(z=>put(z,'hz','⚠','',z.label));
   // keycards (Labs) coloured like the card: Red, Blue, Green, Yellow, Violet, Black
