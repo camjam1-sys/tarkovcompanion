@@ -228,6 +228,59 @@ function readSpectate(img) {
   if (!lineV(X(56), X(68), Y(780), Y(1005))) return null;
   return { box: { x: X(126), y: Y(962), width: Math.round(330 * k), height: Math.round(42 * k) }, k };
 }
+/* A gun's inspect window (right-click a gun → Inspect): its title, its stats and a grid of attachment tiles, each
+   labelled with the part's short name. Tiles sit on the panel's near-black background, so they're found from that:
+   a tile's top edge is a solid line of its width with background just above it, and its two sides run down. */
+function buildTiles(img) {
+  const { width: W, height: H } = img.getSize(), b = img.toBitmap();
+  const bg = (x, y) => { const i = (y * W + x) * 4; return Math.abs(b[i + 2] - 17) + Math.abs(b[i + 1] - 18) + Math.abs(b[i] - 18) <= 12; };
+  const tops = [];
+  for (let y = 1; y < H; y++) {
+    for (let x = 0; x < W;) {
+      if (bg(x, y)) { x++; continue; }
+      const x0 = x; while (x < W && !bg(x, y)) x++;
+      const l = x - x0; if (l < 30 || l > 200) continue;
+      let clear = true; for (let xx = x0; xx < x0 + l; xx += 3) if (!bg(xx, y - 1)) { clear = false; break; }
+      if (clear) tops.push([y, x0, l]);
+    }
+  }
+  const lens = {}; tops.forEach((t) => { lens[t[2]] = (lens[t[2]] || 0) + 1; });
+  const w = +Object.keys(lens).sort((a, c) => lens[c] - lens[a])[0] || 0; if (!w) return { w: 0, tiles: [] };
+  const side = (x, y) => { let n = 0, t = 0; for (let yy = y; yy < Math.min(H, y + w - 4); yy += 3) { t++; if (!bg(x, yy)) n++; } return t && n / t >= 0.8; };
+  const tiles = [];
+  for (const [y, x, l] of tops) {
+    if (Math.abs(l - w) > 2 || !side(x, y) || !side(Math.min(W - 1, x + w - 1), y)) continue;
+    if (tiles.some((t) => Math.abs(t.x - x) <= 3 && Math.abs(t.y - y) <= 3)) continue;
+    tiles.push({ x, y });
+  }
+  tiles.sort((a, c) => a.y - c.y || a.x - c.x);
+  return { w, tiles };
+}
+async function readBuild(img) {
+  const { width: W } = img.getSize(), { w, tiles } = buildTiles(img);
+  if (tiles.length < 3) return { error: "no attachment grid found: use a screenshot of the gun's inspect window" };
+  const top = Math.min(...tiles.map((t) => t.y)), lw = await lineReader();
+  // each tile's label: the strip along its top, bright text kept (dim labels too: the cut-off follows the tile's own shade)
+  const labels = [];
+  for (const t of tiles) {
+    const box = { x: t.x + 2, y: t.y + 2, width: w - 4, height: Math.max(8, Math.round(w * 0.25) - 2) }, strip = img.crop(box), sb = strip.toBitmap(), g = [];
+    for (let i = 0; i < sb.length; i += 4) g.push(0.114 * sb[i] + 0.587 * sb[i + 1] + 0.299 * sb[i + 2]);
+    const srt = g.slice().sort((a, c) => a - c), med = srt[srt.length >> 1], hi = srt[Math.floor(srt.length * 0.99)];
+    if (hi - med < 22) { labels.push({ t: '', row: t.y, x: t.x }); continue; } // nothing written on it
+    // cut-off halfway between the tile's own shade and its brightest text, so faint (greyed) labels read too
+    const txt = ((await lw.recognize(grayPng(strip, 5, med + (hi - med) * 0.45), {}, { text: true })).data.text || '').replace(/[\r\n]+/g, ' ').trim();
+    labels.push({ t: txt, row: t.y, x: t.x });
+  }
+  // the title (top line) and the stats (each value on the same line as its name, far right)
+  const r = await (await reader()).recognize(grayPng(img.crop({ x: 0, y: 0, width: W, height: top }), 2, 110), {}, { text: true, blocks: true });
+  const words = wordsOf(r.data).map((x) => ({ t: String(x.text || ''), x: x.bbox.x0, y: (x.bbox.y0 + x.bbox.y1) / 2, h: x.bbox.y1 - x.bbox.y0 }));
+  const lineOf = (re) => { const a = words.find((x) => re.test(x.t)); return a ? words.filter((x) => Math.abs(x.y - a.y) < a.h * 0.7).sort((p, q) => p.x - q.x) : null; };
+  const num = (re) => { const L = lineOf(re); if (!L) return null; const v = L.map((x) => x.t.replace(/[^\d.]/g, '')).filter((x) => /\d/.test(x)).pop(); return v ? parseFloat(v) : null; };
+  let ergo = num(/^ERGONOMICS$/i); if (ergo != null && ergo > 100 && !/\./.test(String(ergo))) ergo = ergo / 10; // a lost decimal point (53.7 read as 537)
+  const vert = num(/^VERTICAL$/i), horiz = num(/^HORIZONTAL$/i);
+  const minY = Math.min(...words.filter((x) => x.t.trim()).map((x) => x.y)), title = words.filter((x) => Math.abs(x.y - minY) < 12).sort((p, q) => p.x - q.x).map((x) => x.t).join(' ');
+  return { title, ergo, vert, horiz, labels };
+}
 function grayPng(crop, f, th) { // th: keep pixels brighter than th as black text; no th: inverted grey
   const s = crop.getSize();
   const big = crop.resize({ width: Math.round(s.width * f), height: Math.round(s.height * f), quality: 'best' });
@@ -863,7 +916,7 @@ async function stashData(mode) {
       // where traders sell it (cheapest offer per trader): [trader, loyalty level, roubles, needs a quest]
       const buy = []; for (const o of it.buyFromTrader || []) { if (!o || !o.trader || !(+o.priceRUB > 0)) continue; const tn = TR(o.trader) || 'Trader', had = buy.find((b) => b[0] === tn);
         if (!had) buy.push([tn, +o.minTraderLevel || 1, Math.round(+o.priceRUB), !!o.taskUnlock]); else if (+o.priceRUB < had[2]) { had[1] = +o.minTraderLevel || 1; had[2] = Math.round(+o.priceRUB); had[3] = !!o.taskUnlock; } }
-      const prm = it.properties, mod = prm && /^ItemProperties(WeaponMod|Scope|Magazine|Barrel)$/.test(prm.propertiesType || '') ? { e: +prm.ergonomics || 0, r: +prm.recoilModifier || 0, a: +prm.accuracyModifier || 0 } : null;
+      const prm = it.properties, mod = prm && /^ItemProperties(WeaponMod|Scope|Magazine|Barrel)$/.test(prm.propertiesType || '') ? { e: +prm.ergonomics || 0, r: +prm.recoilModifier || 0, a: +prm.accuracyModifier || 0 } : prm && prm.propertiesType === 'ItemPropertiesAmmo' && +prm.recoilModifier ? { e: 0, r: +prm.recoilModifier, a: 0, ammo: true } : null;
       out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), minFlea: +it.minLevelForFlea || 0, sell, ...(buy.length ? { buy } : {}), ...(mod ? { mod } : {}) });
       const pr = it.properties;
       if (pr && pr.caliber && (types.includes('gun') || types.includes('weapon'))) out.items[out.items.length - 1].cal = String(pr.caliber);
@@ -983,6 +1036,12 @@ function setup(boardGetter) {
     else if (src) img = nativeImage.createFromBuffer(Buffer.from(src));
     if (!img || img.isEmpty()) return null;
     return readExtracts(img);
+  });
+  ipcMain.handle('shot:build', async (_e, src) => {
+    if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return { error: 'pick a PNG or JPG screenshot' };
+    const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
+    if (!img || img.isEmpty()) return { error: 'that picture could not be opened' };
+    try { return await readBuild(img); } catch (e) { ocrErr(e); return { error: 'the screenshot could not be read' }; }
   });
   ipcMain.handle('shot:spectate', async (_e, src) => {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;

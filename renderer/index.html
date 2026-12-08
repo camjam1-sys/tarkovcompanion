@@ -308,7 +308,7 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .kpn{font-weight:600}.kph{display:flex;gap:10px;align-items:center}.kpimg{width:64px;height:64px;object-fit:contain;flex:none;background:#0000002e;border-radius:6px;padding:3px}.kpsq{font-size:12px;color:var(--muted,#9aa)}.kpb{display:flex;gap:6px;align-items:center;margin-top:auto}
 header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;font-size:14px}}@media (max-width:1250px){nav a{padding:0 6px;font-size:13px}}
 .acb{font-size:12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.aget{width:100%;border-collapse:collapse}.aget td,.aget th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}
-.gsub{margin-bottom:10px}.gbstats{display:flex;flex-wrap:wrap;gap:18px;padding:8px 10px;background:#ffffff08;border-radius:6px;margin:8px 0}.gbt{width:100%;border-collapse:collapse}.gbt td,.gbt th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}.gbsv{display:inline-flex;gap:2px}
+.gsub{margin-bottom:10px}.gbcheck{padding:8px 10px;border-radius:6px;margin:6px 0}.gbcheck.ok{background:#8fe00014;border:1px solid #8fe00055}.gbcheck.bad{background:#ffb34714;border:1px solid #ffb34766}.gbstats{display:flex;flex-wrap:wrap;gap:18px;padding:8px 10px;background:#ffffff08;border-radius:6px;margin:8px 0}.gbt{width:100%;border-collapse:collapse}.gbt td,.gbt th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}.gbsv{display:inline-flex;gap:2px}
 .gkinds{flex-wrap:wrap;margin-bottom:8px}.gtiers{display:flex;flex-direction:column;gap:6px;margin:10px 0}.gtier{display:flex;gap:10px;align-items:flex-start}
 .gt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:4px;font:800 13px var(--sans);color:#111;padding:0 4px}.gtier>.gt{min-width:38px;height:38px;font-size:18px;flex:none}
 .gtS{background:#ff7f7f}.gtA{background:#ffbf7f}.gtB{background:#ffdf7f}.gtC{background:#bfff7f}.gtD{background:#7fbfff}
@@ -3245,7 +3245,7 @@ function gunScores(kind){if(GN.cache&&GN.src===ST.data&&GN.cache[kind])return GN
 /* ---------- Gun builds: a gun and its attachments (added by hand or read from a screenshot), the stats they make
    (worked out the way the game does: ergonomics add up, recoil is the gun's times the attachments' percentages),
    and a shopping list with the cheapest place to buy each part. ---------- */
-const GB=Object.assign({gun:'',parts:[],q:'',gq:'',saved:[]},LS.get('tsb-gb')||{});const gbSave=()=>LS.set('tsb-gb',{gun:GB.gun,parts:GB.parts,saved:GB.saved});
+const GB=Object.assign({gun:'',parts:[],q:'',gq:'',saved:[]},LS.get('tsb-gb')||{});const gbSave=()=>LS.set('tsb-gb',{gun:GB.gun,parts:GB.parts,ammo:GB.ammo||'',check:GB.check||null,saved:GB.saved});
 function buildStats(gun,parts){const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));let e=gun.be,r=0;
   parts.forEach(id=>{const m=(by.get(id)||{}).mod;if(m){e+=m.e;r+=m.r}});
   return {ergo:Math.round(e),rv:Math.round(gun.brv*(1+r)),rh:Math.round(gun.brh*(1+r)),r}}
@@ -3254,17 +3254,55 @@ function buyOptions(it){const tr=tradersSaved(),lvl=+S.me.lvl||0,out=[];
   if(it.low>0&&!it.noFlea)out.push({w:'Flea',p:it.low,ok:lvl>=((ST.data.flea||{}).min||15),why:lvl>=((ST.data.flea||{}).min||15)?'':`flea opens at level ${(ST.data.flea||{}).min||15}`});
   (it.buy||[]).forEach(([t,ll,p,task])=>{const have=tr[t]&&tr[t].ll!=null?+tr[t].ll:null;out.push({w:`${t} LL${ll}`,p,ok:have==null||have>=ll,why:have!=null&&have<ll?`you're LL${have}`:'',task})});
   return out.sort((a,b)=>(b.ok-a.ok)||a.p-b.p)}
+/* ---- reading a build from the inspect window: labels -> parts, checked against the stats on the screenshot ---- */
+const SLOT_WORDS=/^(MOUNT|SCOPE|TACTICAL|STOCK|MUZZLE|CH\.? ?HANDLE|REAR SIGHT|FRONT SIG\S*|MAGAZINE|BARREL|HANDGUARD|PIST\.? ?GRIP|PISTOL GRIP|RECEIVER|GAS ?BLOCK|FOREGRIP|CHARGE|CATCH|BIPOD|HAMMER|TRIGGER|LAUNCHER|SIGHT|FLASHLIGHT|BUFFER|BOLT|BUTTPAD|NONE)$/;
+const bNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+// how well a (possibly cut-short, slightly misread) label fits a short name, 0..1
+function labelFit(label,short){const L=bNorm(label),S=bNorm(short);if(!L||!S)return 0;if(S===L)return 1;if(S.startsWith(L)&&L.length>=3)return .96;
+  const best=Math.min(lev(L,S),lev(L,S.slice(0,L.length)),lev(L,S.slice(0,L.length+1)));return Math.max(0,1-best/Math.max(L.length,3))}
+function readGun(title){const T=bNorm(title),G=ST.data.guns||[];let best=null;
+  G.forEach(g=>{const n=bNorm(g.n);if(!n)return;let sc=T.includes(n)?1+n.length/100:0;
+    if(!sc){for(let i=0;i+n.length<=T.length+2;i++){const d=lev(n,T.slice(i,i+n.length));const s=1-d/n.length;if(s>sc)sc=s}}
+    if(!best||sc>best.sc)best={g,sc}});return best&&best.sc>=.8?best.g:null}
+function buildFromShot(r){const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
+  const gun=readGun(r.title||'');if(!gun)return {error:`couldn't tell which gun it is (read "${(r.title||'').slice(0,60)}")`};
+  const pool=ST.data.items.filter(i=>i.mod&&(i.s||i.n));
+  const tiles=(r.labels||[]).map(l=>({raw:l.t,t:String(l.t||'').replace(/^[^A-Za-z0-9"]+|[^A-Za-z0-9"]+$/g,'').replace(/\s+/g,' ').trim()})).filter(x=>x.t.length>=2&&!SLOT_WORDS.test(x.t.toUpperCase()===x.t?x.t:'~'));
+  tiles.forEach(x=>{x.c=pool.map(i=>({i,f:labelFit(x.t,i.s||i.n)})).filter(c=>c.f>=.6).sort((a,b)=>b.f-a.f).slice(0,6)});
+  const shown={ergo:r.ergo,vert:r.vert,horiz:r.horiz},use=tiles.filter(x=>x.c.length),pick=use.map(()=>0);
+  const statsOf=(withAmmo)=>{const ids=use.map((x,k)=>x.c[pick[k]].i).filter(i=>withAmmo||!i.mod.ammo).map(i=>i.id);return buildStats(gun,ids)};
+  const err=()=>{let best=1e9;for(const a of [true,false]){const s=statsOf(a);let e=0;if(shown.ergo!=null)e+=Math.abs(s.ergo-shown.ergo);if(shown.vert!=null)e+=Math.abs(s.rv-shown.vert);if(shown.horiz!=null)e+=Math.abs(s.rh-shown.horiz)/4;best=Math.min(best,e)}
+    return best+use.reduce((a,x,k)=>a+(1-x.c[pick[k]].f)*6,0)};
+  // start from the closest names, then swap in look-alikes wherever that brings the stats closer to the screenshot
+  let cur=err();for(let pass=0;pass<3;pass++){let moved=false;use.forEach((x,k)=>{for(let j=0;j<x.c.length;j++){if(j===pick[k])continue;const was=pick[k];pick[k]=j;const e=err();if(e<cur-1e-9){cur=e;moved=true}else pick[k]=was}});if(!moved)break}
+  const chosen=use.map((x,k)=>x.c[pick[k]].i),ammo=chosen.find(i=>i.mod.ammo),parts=chosen.filter(i=>!i.mod.ammo).map(i=>i.id);
+  const withA=buildStats(gun,parts.concat(ammo?[ammo.id]:[])),noA=buildStats(gun,parts);
+  const d=s=>(shown.ergo!=null?Math.abs(s.ergo-shown.ergo):0)+(shown.vert!=null?Math.abs(s.rv-shown.vert):0);const calc=d(withA)<=d(noA)?withA:noA;
+  const ok=(shown.ergo==null||Math.abs(calc.ergo-shown.ergo)<=1.5)&&(shown.vert==null||Math.abs(calc.rv-shown.vert)<=2)&&(shown.horiz==null||Math.abs(calc.rh-shown.horiz)<=6);
+  const unsure=tiles.filter(x=>!x.c.length).map(x=>x.t).concat(use.filter((x,k)=>x.c[pick[k]].f<.8).map((x,k)=>x.t));
+  return {gun,parts,ammo:ammo?ammo.id:'',check:{shown,calc,ok,unsure,read:tiles.length}}}
+async function gbReadShot(path){if(!N2||!N2.shotBuild)return;GB.busy=true;GB.msg='Reading the screenshot…';render();
+  try{const r=await N2.shotBuild(path);if(!r||r.error){GB.msg=(r&&r.error)||'the screenshot could not be read';return}
+    const b=buildFromShot(r);if(b.error){GB.msg=b.error;return}
+    GB.gun=b.gun.id;GB.parts=b.parts;GB.ammo=b.ammo;GB.check=b.check;GB.msg='';gbSave()}
+  catch(e){GB.msg='the screenshot could not be read'}finally{GB.busy=false;render()}}
+document.addEventListener('change',e=>{if(e.target.id!=='gbfile'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0],p=N2&&N2.filePath?N2.filePath(f):'';e.target.value='';if(p)gbReadShot(p);else{GB.msg='That file could not be opened.';render()}});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="gbshot"]'))return;try{const b=await newestShot();if(!b){GB.msg='No screenshots found in your Screenshots folder.';render();return}gbReadShot(D.shotDir+'/'+b.n)}catch(err){GB.msg='Your Screenshots folder could not be read.';render()}});
 function vBuilds(){const guns=(ST.data.guns||[]).slice().sort((a,b)=>a.n.localeCompare(b.n)),gun=guns.find(g=>g.id===GB.gun),by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
   const gq=GB.gq.trim().toLowerCase(),gHits=gq.length>=2?guns.filter(g=>(g.n+' '+g.s).toLowerCase().includes(gq)).slice(0,10):[];
-  const q=GB.q.trim().toLowerCase(),hits=gun&&q.length>=2?ST.data.items.filter(i=>i.mod&&(i.n+' '+i.s).toLowerCase().includes(q)).slice(0,12):[];
-  const parts=GB.parts.map(id=>by.get(id)).filter(Boolean),st=gun?buildStats(gun,GB.parts):null;
+  const q=GB.q.trim().toLowerCase(),hits=gun&&q.length>=2?ST.data.items.filter(i=>i.mod&&!i.mod.ammo&&(i.n+' '+i.s).toLowerCase().includes(q)).slice(0,12):[];
+  const parts=GB.parts.map(id=>by.get(id)).filter(Boolean),st=gun?buildStats(gun,GB.parts.concat(GB.ammo?[GB.ammo]:[])):null;
   const rows=parts.map((it,k)=>{const o=buyOptions(it),best=o.find(x=>x.ok)||o[0];return {it,k,o,best}}),total=rows.reduce((a,r)=>a+(r.best&&r.best.ok?r.best.p:0),0),missing=rows.filter(r=>!r.best||!r.best.ok).length;
   const sgn=v=>(v>0?'+':'')+v;
   return `<section class="step guns"><h3>Gun builds</h3>
   <p class="sum">Pick a gun and add its attachments, ${N2&&N2.shotBuild?'or read them from a screenshot of the Modding screen, ':''}to see the build's stats and a shopping list with the cheapest place to buy each part.</p>
+  ${N2&&N2.shotBuild?`<div class="bar"><b>Read a build from a screenshot</b><span class="muted">of the gun's inspect window (right-click the gun → Inspect)</span>${D.app&&D.shotDir?`<button class="btn sm pri" data-act="gbshot"${GB.busy?' disabled':''}>Use my latest screenshot</button>`:''}<label class="btn sm">Pick a screenshot<input type="file" id="gbfile" accept="image/png,image/jpeg" hidden></label></div>
+  ${GB.busy||GB.msg?`<p class="muted">${esc(GB.msg||'')}</p>`:''}
+  ${GB.check&&gun?(()=>{const c=GB.check,s=c.shown,k=c.calc;return `<div class="gbcheck ${c.ok?'ok':'bad'}">${c.ok?'✓ The parts read match the screenshot\'s stats':'⚠ The parts read don\'t quite match the screenshot\'s stats: check the list'}: ergonomics ${k.ergo} (screenshot ${s.ergo??'?'}), vertical recoil ${k.rv} (${s.vert??'?'}), horizontal ${k.rh} (${s.horiz??'?'}).${c.unsure.length?` Not sure about: ${esc(c.unsure.join(', '))}.`:''}</div>`})():''}`:''}
   <div class="bar"><input id="gbgq" placeholder="${gun?'Change gun: type its name':'Pick a gun: type its name'}" value="${esc(GB.gq)}" style="flex:1 1 240px">${gun?`<b>${esc(gun.n)}</b>`:''}${GB.parts.length?'<button class="btn sm" data-act="gbclear">Clear attachments</button>':''}</div>
   ${gHits.length?`<div class="cchits">${gHits.map(g=>`<button class="btn sm" data-act="gbgun" data-id="${esc(g.id)}">${esc(g.n)}</button>`).join('')}</div>`:''}
-  ${gun?`<div class="gbstats"><span>Ergonomics <b>${st.ergo}</b> <span class="muted">(gun ${gun.be}, ${sgn(st.ergo-gun.be)})</span></span><span>Vertical recoil <b>${st.rv}</b> <span class="muted">(${sgn(Math.round(st.r*100))}%)</span></span><span>Horizontal recoil <b>${st.rh}</b></span></div>
+  ${gun?`<div class="gbstats"><span>Ergonomics <b>${st.ergo}</b> <span class="muted">(gun ${gun.be}, ${sgn(st.ergo-gun.be)})</span></span><span>Vertical recoil <b>${st.rv}</b> <span class="muted">(${sgn(Math.round(st.r*100))}%)</span></span><span>Horizontal recoil <b>${st.rh}</b></span>${GB.ammo&&by.get(GB.ammo)?`<span class="muted">with ${esc(by.get(GB.ammo).s)} chambered</span>`:''}</div>
   <div class="bar"><input id="gbq" placeholder="Add an attachment: type its name" value="${esc(GB.q)}" style="flex:1 1 280px"></div>
   ${hits.length?`<div class="cchits">${hits.map(i=>`<button class="btn sm" data-act="gbadd" data-id="${esc(i.id)}">${esc(i.s||i.n)} <span class="muted">${i.mod.e?sgn(i.mod.e)+' ergo':''}${i.mod.r?' '+sgn(Math.round(i.mod.r*100))+'% recoil':''}</span></button>`).join('')}</div>`:''}
   <h4>Shopping list</h4>
@@ -3276,7 +3314,7 @@ function vBuilds(){const guns=(ST.data.guns||[]).slice().sort((a,b)=>a.n.localeC
   ${GB.saved.length?`<h4>Saved builds</h4><div class="cchits">${GB.saved.map((b,k)=>`<span class="gbsv"><button class="btn sm" data-act="gbload" data-v="${k}">${esc(b.name)} <span class="muted">${esc(((guns.find(g=>g.id===b.gun)||{}).s)||'')}</span></button><button class="btn sm ghost" data-act="gbdrop" data-v="${k}" title="Delete this saved build">×</button></span>`).join('')}</div>`:''}
   </section>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="gb"]');if(!b)return;const a=b.dataset.act;
-  if(a==='gbgun'){GB.gun=b.dataset.id;GB.gq=''}else if(a==='gbadd'){GB.parts.push(b.dataset.id);GB.q=''}else if(a==='gbdel')GB.parts.splice(+b.dataset.v,1);else if(a==='gbclear')GB.parts=[];
+  if(a==='gbgun'){GB.gun=b.dataset.id;GB.gq='';GB.check=null;GB.ammo=''}else if(a==='gbadd'){GB.parts.push(b.dataset.id);GB.q='';GB.check=null}else if(a==='gbdel'){GB.parts.splice(+b.dataset.v,1);GB.check=null}else if(a==='gbclear'){GB.parts=[];GB.check=null;GB.ammo=''}
   else if(a==='gbsave'){const n=(($('#gbname')||{}).value||'').trim()||((ST.data.guns||[]).find(g=>g.id===GB.gun)||{}).s||'Build';GB.saved.push({name:n.slice(0,40),gun:GB.gun,parts:GB.parts.slice()})}
   else if(a==='gbload'){const s=GB.saved[+b.dataset.v];if(s){GB.gun=s.gun;GB.parts=s.parts.slice()}}else if(a==='gbdrop'){const s=GB.saved[+b.dataset.v];if(s&&confirm(`Delete the saved build "${s.name}"?`))GB.saved.splice(+b.dataset.v,1)}else return;gbSave();render()});
 document.addEventListener('input',e=>{const id=e.target.id;if(id!=='gbq'&&id!=='gbgq')return;GB[id==='gbq'?'q':'gq']=e.target.value;const p=e.target.selectionStart;render();const i=$('#'+id);if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});

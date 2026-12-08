@@ -77,6 +77,7 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 - Each gun is scored against the others of its type on the best ammo its caliber can fire, the recoil and ergonomics of its default build, and its fire rate. The weights suit the type (ammo counts most for bolt-action rifles, recoil and fire rate more for rifles and SMGs).
 - Click a gun for its breakdown and best round (with a link to the Ammo tab). A sortable table shows caliber, best ammo, fire rate, recoil, ergonomics and flea price.
 - Worked out from Tarkov.dev's stats, so it keeps up with every patch.
+- **Builds:** take a screenshot of a modded gun's inspect window (right-click the gun → Inspect) and the app reads the gun and every attachment off it. It checks them against the ergonomics and recoil on the screenshot, so look-alike parts get sorted out. You get the build's stats and a **shopping list** with the cheapest place to buy each part (the flea or a trader, going by your loyalty levels), and you can save builds. You can also build one by hand.
 
 ### Kappa items
 - Every item the Collector quest asks for, with its picture and a progress bar and counts of handed in, found and still to find, plus how many Kappa-required quests you've done.

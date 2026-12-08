@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-07j",
+    "title": "Gun builds and shopping lists",
+    "items": [
+      "New Builds tab under Guns: screenshot a modded gun's inspect window (right-click → Inspect) and the app reads the gun and its attachments.",
+      "The parts it reads are checked against the ergonomics and recoil on your screenshot, so look-alike parts are told apart. It tells you if anything doesn't add up.",
+      "You get a shopping list with the cheapest place to buy each part (flea or trader, going by your loyalty levels) and a total. Builds can be saved, or put together by hand."
+    ]
+  },
+  {
     "id": "2026-12-07i",
     "title": "Wiki pictures, closer building zoom",
     "items": [
