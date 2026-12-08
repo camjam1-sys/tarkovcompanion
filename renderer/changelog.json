@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-07d",
+    "title": "Cultist Circle upgrades",
+    "items": [
+      "Pick which tier you're aiming for; the calculator and the cheapest stacks now work towards it.",
+      "Use + and − to change how many of an item you're sacrificing.",
+      "New list of unique sacrifices (figurines, LEDX, Bitcoin, Kappa and more), with rewards, timers and whether they work once or can be repeated. Search it, or load a recipe into the calculator.",
+      "The calculator tells you when your items make a unique sacrifice."
+    ]
+  },
+  {
     "id": "2026-12-07c",
     "title": "Fix",
     "items": [

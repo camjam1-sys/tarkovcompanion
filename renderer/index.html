@@ -298,7 +298,7 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .compass .needle b{position:absolute;top:1px;font:800 12px var(--sans);color:#e0533f}.compass .needle i{position:absolute;left:50%;top:15px;transform:translateX(-50%);border:6px solid transparent;border-bottom:16px solid #e0533f;border-top:0}
 .compass .needle i::after{content:'';position:absolute;left:-6px;top:16px;border:6px solid transparent;border-top:13px solid #c9c5b9;border-bottom:0}.compass .comptn{pointer-events:auto;font-size:11px;padding:2px 6px}
 .cult table{border-collapse:collapse;width:100%;margin:6px 0 10px}.cult td,.cult th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}.cult th{color:var(--muted,#9aa);font-weight:600}
-.cctiers tr.on td{background:#3b2a52;color:#fff}.scase td:nth-child(2),.scase td:nth-child(3),.scase th{white-space:nowrap}.ccstack tr[data-act]{cursor:pointer}.ccstack tr[data-act]:hover td{background:#ffffff0d}.cchits{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cctiers tr.on td{background:#3b2a52;color:#fff}.cctiers tr.tgt td:first-child{box-shadow:inset 3px 0 0 #e7c35a}.ccqty{white-space:nowrap}.ccqty b{display:inline-block;min-width:22px;text-align:center}.ccrec{padding:8px 10px;border-radius:6px;background:#8fe00014;border:1px solid #8fe00055}.ccrecs tr.on td{background:#8fe00014}.ccrecs td:nth-child(3),.ccrecs td:nth-child(4){white-space:nowrap}.ccrecs i{color:var(--muted,#9aa);font-style:normal}.scase td:nth-child(2),.scase td:nth-child(3),.scase th{white-space:nowrap}.ccstack tr[data-act]{cursor:pointer}.ccstack tr[data-act]:hover td{background:#ffffff0d}.cchits{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .ccwarn{color:#ffb347;font-size:12px}.cctotal{display:flex;flex-wrap:wrap;gap:16px;padding:8px 10px;background:#ffffff08;border-radius:6px;margin:6px 0}.ccok{color:#8fe000}
 
 .kpbar{height:8px;border-radius:4px;background:#ffffff12;overflow:hidden;margin:8px 0}.kpfill{height:100%;background:linear-gradient(90deg,#6a4fd8,#e7c35a)}
@@ -3040,8 +3040,12 @@ function ammoChart(list,sel){const W=560,H=220,L=40,B=28,T=10,R=26,max=Math.max(
     return `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="ln${on?' on':''}" style="--c:hsl(${(i*47)%360} 60% 55%)"><title>${esc(a.n)}</title></polyline>${on?pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" class="pt"/>`).join(''):''}`}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" class="achart" role="img" aria-label="Damage per hit against each armor class">${g}${lines}</svg>`}
 /* ---------- Cultist Circle & Scav Case: guide plus a live sacrifice calculator (base values and flea prices from Tarkov.dev) ---------- */
-const CC=Object.assign({slots:[],q:'',amulet:false},(()=>{const v=LS.get('tsb-cc');return v&&Array.isArray(v.slots)?{slots:v.slots.slice(0,5),amulet:!!v.amulet}:{}})());
-const ccSave=()=>LS.set('tsb-cc',{slots:CC.slots,amulet:CC.amulet});
+const CC=Object.assign({slots:[],q:'',amulet:false,target:400000,rq:''},(()=>{const v=LS.get('tsb-cc');return v&&Array.isArray(v.slots)?{slots:v.slots.slice(0,5),amulet:!!v.amulet,target:+v.target||400000}:{}})());
+const ccSave=()=>LS.set('tsb-cc',{slots:CC.slots,amulet:CC.amulet,target:CC.target});
+// the circle's unique (fixed) sacrifices, from SPT's copy of the game's hideout settings (scripts/cultist.py)
+var CULT={recipes:[],names:{}};fetch('data/cultist.json').then(r=>r.json()).then(j=>{CULT=j||CULT;if(view()==='cultist')render()},()=>{});
+const ccTime=t=>t<3600?`${Math.max(1,Math.round(t/60))} min`:`${Math.floor(t/3600)} h${t%3600>=60?` ${Math.round(t%3600/60)} min`:''}`;
+const ccKey=ids=>{const c={};ids.forEach(i=>c[i]=(c[i]||0)+1);return Object.keys(c).sort().map(i=>i+'x'+c[i]).join(',')};
 const CC_TIERS=[[0,'2 h','Basic, low-value items'],[25000,'3 h','Slightly better items'],[100000,'5 h','Mid-tier items'],[200000,'8 h','Better mid-tier items'],[300000,'12 h','Normal high-value loot'],
   [350001,'14 h','High-value loot: keys, keycards, meds, high-tier gear'],[400000,'6 h or 14 h','25% chance of an item you need for an active quest or hideout upgrade (done in 6 h); otherwise high-value loot (14 h)']];
 const ccTier=v=>{let t=CC_TIERS[0];CC_TIERS.forEach(x=>{if(v>=x[0])t=x});return t};
@@ -3060,31 +3064,46 @@ function vCultist(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Cultist Circle &amp; Scav Case</h3><p>This guide comes with the desktop app.</p></section>';
   if(!ST.data){loadStash();return `<section class="step"><h3>Cultist Circle &amp; Scav Case</h3><p>${esc(ST.err||'Loading prices from Tarkov.dev…')}</p></section>`}
   const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),need=allNeeds(),d=ST.data;
-  const slots=CC.slots.map(id=>by.get(id)).filter(Boolean),raw=slots.reduce((a,i)=>a+(+i.base||0),0),total=Math.round(raw*(CC.amulet?1.15:1)),tier=ccTier(total);
+  const slots=CC.slots.map(id=>by.get(id)||((CULT.names||{})[id]?{id,n:CULT.names[id],s:CULT.names[id],base:0,low:0,noFlea:true}:null)).filter(Boolean),raw=slots.reduce((a,i)=>a+(+i.base||0),0),total=Math.round(raw*(CC.amulet?1.15:1)),tier=ccTier(total);
   const flea=i=>!i.noFlea&&+i.low>0?+i.low:0,cost=slots.reduce((a,i)=>a+flea(i),0);
-  const gap=400000-total,gap14=350001-total;
-  // cheapest single item that closes the gap to 400,000, if there's a free slot
-  const fill=gap>0&&slots.length<5?d.items.filter(i=>+i.base>=gap/(CC.amulet?1.15:1)&&flea(i)&&!need.has(i.id)).sort((a,b)=>flea(a)-flea(b)).slice(0,5):[];
-  // from nothing: up to 5 of one item reaching 400,000, cheapest on the flea
-  const stacks=d.items.filter(i=>flea(i)&&+i.base>=80000&&!need.has(i.id)).map(i=>{const n=Math.ceil(400000/+i.base);return {i,n,c:n*flea(i)}}).filter(x=>x.n<=5).sort((a,b)=>a.c-b.c).slice(0,12);
+  const tgt=CC_TIERS.find(t=>t[0]===CC.target)||CC_TIERS[CC_TIERS.length-1],T0=tgt[0],am=CC.amulet?1.15:1,gap=T0-total;
+  // cheapest single item that closes the gap to the target, if there's a free slot
+  const fill=gap>0&&slots.length<5?d.items.filter(i=>+i.base>=gap/am&&flea(i)&&!need.has(i.id)).sort((a,b)=>flea(a)-flea(b)).slice(0,5):[];
+  // from nothing: up to 5 of one item reaching the target, cheapest on the flea
+  const stacks=d.items.filter(i=>flea(i)&&+i.base>=T0/5/am&&!need.has(i.id)).map(i=>{const n=Math.max(1,Math.ceil(T0/am/+i.base));return {i,n,c:n*flea(i)}}).filter(x=>x.n<=5).sort((a,b)=>a.c-b.c).slice(0,12);
+  // the same items grouped, with a count each
+  const groups=[];slots.forEach(i=>{const g=groups.find(x=>x.i.id===i.id);g?g.n++:groups.push({i,n:1})});
+  const recipe=slots.length?(CULT.recipes||[]).find(r=>ccKey(r.in.flatMap(([id,n])=>Array(n).fill(id)))===ccKey(CC.slots)):null;
+  const ED={'665ee77ccf2d642e98220bca':'Secure container Gamma (The Unheard Edition)','5857a8bc2459772bad15db29':'Secure container Gamma (Edge of Darkness Edition)'},iname=id=>{if(ED[id])return ED[id];const it=by.get(id);return it?it.n:(CULT.names||{})[id]||id},list=xs=>xs.map(([id,n])=>(n>1?n+'× ':'')+esc(iname(id))).join(' + ');
+  const rq=CC.rq.trim().toLowerCase(),recs=(CULT.recipes||[]).filter(r=>!rq||[...r.in,...r.out.flat()].some(([id])=>iname(id).toLowerCase().includes(rq)));
   const q=CC.q.trim().toLowerCase(),hits=q.length>=2?d.items.filter(i=>(i.n+' '+i.s).toLowerCase().includes(q)).sort((a,b)=>(+b.base||0)-(+a.base||0)).slice(0,8):[];
   const nm=i=>`<b>${esc(i.s||i.n)}</b> <span class="muted">${esc(i.n!==i.s?i.n:'')}</span>`;
   const upd=d.at?new Date(d.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   return `<section class="step cult"><h3>Cultist Circle</h3>
   <p>Put up to 5 items in the circle. What you get back depends on their combined <b>base value</b>, not what they sell for on the flea. Base value is the trader sell price divided by that trader's multiplier, which is the base price Tarkov.dev lists. The best sacrifices have a high base value but are cheap on the flea.</p>
-  <table class="cctiers"><tr><th>Base value</th><th>Timer</th><th>Rewards</th></tr>${CC_TIERS.map((t,k)=>`<tr class="${t===tier&&slots.length?'on':''}"><td>${k?rub(t[0])+'+':'Under '+rub(25000)}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join('')}</table>
+  <table class="cctiers"><tr><th>Base value</th><th>Timer</th><th>Rewards</th></tr>${CC_TIERS.map((t,k)=>`<tr class="${t===tier&&slots.length?'on':''}${t===tgt?' tgt':''}"><td>${k?rub(t[0])+'+':'Under '+rub(25000)}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join('')}</table>
   <p class="muted">At 400,000+ the quest and hideout roll only gives items you still need, so it's worth aiming for when you have active quests or unfinished hideout upgrades. Some items have fixed one-off recipes (figurines, for example); those ignore the value tiers.</p>
   <h4>Sacrifice calculator</h4>
+  <div class="bar"><label class="chk">Aiming for <select id="cctgt">${CC_TIERS.slice(1).map(t=>`<option value="${t[0]}"${t===tgt?' selected':''}>${rub(t[0])}+ (${t[1]})</option>`).join('')}</select></label></div>
   <div class="bar"><input id="ccq" placeholder="Add an item: type its name" value="${esc(CC.q)}" style="flex:1 1 280px" ${slots.length>=5?'disabled':''}>
    <label class="chk" title="Reported to add 15% to the sacrifice's value"><input type="checkbox" id="ccam"${CC.amulet?' checked':''}> Sacred Amulet (+15%)</label>${slots.length?'<button class="btn sm" data-act="ccclear">Clear</button>':''}</div>
   ${hits.length?`<div class="cchits">${hits.map(i=>`<button class="btn sm" data-act="ccadd" data-id="${esc(i.id)}">${nm(i)} · ${rub(i.base)}${need.has(i.id)?' <span class="ccwarn">needed</span>':''}</button>`).join('')}</div>`:''}
-  <table class="ccslots">${slots.map((i,k)=>`<tr><td>${k+1}</td><td>${nm(i)}${need.has(i.id)?`<div class="ccwarn">You still need this: ${esc(needTxt(need.get(i.id)))}</div>`:''}</td><td>${rub(i.base)}</td><td class="muted">${flea(i)?rub(flea(i))+' flea':'not on flea'}</td><td><button class="btn sm" data-act="ccdel" data-v="${k}" title="Remove">×</button></td></tr>`).join('')||'<tr><td class="muted">No items yet. Search above to add up to 5.</td></tr>'}</table>
-  ${slots.length?`<div class="cctotal"><span>Total base value <b>${rub(total)}</b>${CC.amulet?' <span class="muted">(with amulet)</span>':''}</span><span>Timer <b>${tier[1]}</b>: ${esc(tier[2])}</span>${cost?`<span class="muted">Flea cost of these about ${rub(cost)}</span>`:''}</div>
-   ${gap>0?`<p>${gap14>0?`${rub(gap14)} more reaches the 14 h high-value tier, `:''}${rub(gap)} more reaches 400,000.${fill.length?' Cheapest single items that get you there:':slots.length>=5?' All 5 slots are full: swap one for something worth more.':''}</p>${fill.length?`<div class="cchits">${fill.map(i=>`<button class="btn sm" data-act="ccadd" data-id="${esc(i.id)}">${nm(i)} · ${rub(i.base)} base · ${rub(flea(i))}</button>`).join('')}</div>`:''}`:'<p class="ccok">This reaches 400,000: the quest and hideout roll is on.</p>'}`:''}
-  <h4>Cheapest ways to reach 400,000</h4>
+  <table class="ccslots">${groups.map(({i,n})=>`<tr><td>${nm(i)}${need.has(i.id)?`<div class="ccwarn">You still need this: ${esc(needTxt(need.get(i.id)))}</div>`:''}</td>
+    <td class="ccqty"><button class="btn sm" data-act="ccdec" data-id="${esc(i.id)}" title="One fewer">−</button><b>${n}</b><button class="btn sm" data-act="ccinc" data-id="${esc(i.id)}" title="One more"${slots.length>=5?' disabled':''}>+</button></td>
+    <td>${i.base?`${rub(i.base*n)}${n>1?` <span class="muted">(${rub(i.base)} each)</span>`:''}`:'<span class="muted">no price data</span>'}</td><td class="muted">${flea(i)?rub(flea(i)*n)+' flea':'not on flea'}</td><td><button class="btn sm" data-act="ccdel" data-id="${esc(i.id)}" title="Remove">×</button></td></tr>`).join('')||'<tr><td class="muted">No items yet. Search above to add up to 5.</td></tr>'}</table>
+  ${slots.length?`<p class="muted">${slots.length} of 5 slots used.</p>`:''}
+  ${recipe?`<p class="ccrec">This is a unique sacrifice: it gives ${recipe.out.map(list).join(' <i>or</i> ')} in ${ccTime(recipe.t)}${recipe.rep?'':' (once only; after that it counts as a normal sacrifice)'}.</p>`:''}
+  ${slots.length&&!recipe?`<div class="cctotal"><span>Total base value <b>${rub(total)}</b>${CC.amulet?' <span class="muted">(with amulet)</span>':''}</span><span>Timer <b>${tier[1]}</b>: ${esc(tier[2])}</span>${cost?`<span class="muted">Flea cost of these about ${rub(cost)}</span>`:''}</div>
+   ${gap>0?`<p>${rub(gap)} more reaches ${rub(T0)} (${tgt[1]}).${fill.length?' Cheapest single items that get you there:':slots.length>=5?' All 5 slots are full: swap one for something worth more.':''}</p>${fill.length?`<div class="cchits">${fill.map(i=>`<button class="btn sm" data-act="ccadd" data-id="${esc(i.id)}">${nm(i)} · ${rub(i.base)} base · ${rub(flea(i))}</button>`).join('')}</div>`:''}`:`<p class="ccok">This reaches ${rub(T0)}: ${esc(tgt[2].replace(/^./,c=>c.toLowerCase()))}.</p>`}`:''}
+  <h4>Cheapest ways to reach ${rub(T0)}</h4>
   <p class="muted">Up to 5 of one item, ranked by flea cost. Items you still need for quests or the hideout are left out. Click one to load it into the calculator.</p>
   <table class="ccstack"><tr><th>Items</th><th>Base value</th><th>Flea cost</th></tr>${stacks.map(x=>`<tr data-act="ccstack" data-id="${esc(x.i.id)}" data-n="${x.n}"><td>${x.n}× ${nm(x.i)}</td><td>${rub(x.n*x.i.base)}</td><td>${rub(x.c)}</td></tr>`).join('')}</table>
   <p class="muted">Prices are from Tarkov.dev (${d.mode==='pve'?'PvE':'PvP'}), updated ${esc(upd)}. Flea prices move fast, so check the live listing before you buy anything to sacrifice.</p>
+  <h4>Unique sacrifices</h4>
+  <p class="muted">These exact sacrifices always give the same reward, whatever their value. Most work once only; after that the same items count as a normal sacrifice. Where a row says <i>or</i>, you get one of the rewards. Click Load to put a recipe in the calculator.</p>
+  <div class="bar"><input id="ccrq" placeholder="Search recipes (item name)" value="${esc(CC.rq)}" style="flex:1 1 260px"><span class="muted">${recs.length} of ${(CULT.recipes||[]).length}</span></div>
+  <table class="ccrecs"><tr><th>Sacrifice</th><th>Gives</th><th>Timer</th><th></th><th></th></tr>${recs.map((r,k)=>`<tr${recipe===r?' class="on"':''}><td>${list(r.in)}</td><td>${r.out.map(list).join(' <i>or</i> ')}</td><td>${ccTime(r.t)}</td><td class="muted">${r.rep?'Repeatable':'Once'}</td><td><button class="btn sm" data-act="ccload" data-v="${(CULT.recipes||[]).indexOf(r)}">Load</button></td></tr>`).join('')||'<tr><td class="muted">No recipes match.</td></tr>'}</table>
+  <p class="muted">From the game's hideout settings as SPT publishes them; recipes from the newest events may be missing.</p>
   </section>
   <section class="step cult"><h3>Scav Case</h3>
   <p>Put in roubles, an Intelligence folder or a bottle of moonshine, and Scavs bring back loot after a timer. What you put in decides how many items come back and what kind. Everything you get is found in raid. A better Fence reputation shortens the timers.</p>
@@ -3094,10 +3113,14 @@ function vCultist(){
   <p class="muted">Battlestate doesn't publish the exact odds for each option, so this goes by what the community has seen come back. Costs are live from Tarkov.dev (${d.mode==='pve'?'PvE':'PvP'}). Building the Scav Case itself takes 3 bottles of moonshine and a Lucky Scav Junk box, among other items.</p>
   </section>`}
 document.addEventListener('input',e=>{if(e.target.id!=='ccq')return;CC.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#ccq');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
-document.addEventListener('change',e=>{if(e.target.id==='ccam'){CC.amulet=e.target.checked;ccSave();render()}});
+document.addEventListener('change',e=>{if(e.target.id==='ccam'){CC.amulet=e.target.checked;ccSave();render()}else if(e.target.id==='cctgt'){CC.target=+e.target.value;ccSave();render()}});
+document.addEventListener('input',e=>{if(e.target.id!=='ccrq')return;CC.rq=e.target.value;const p=e.target.selectionStart;render();const i=$('#ccrq');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="cc"]');if(!b)return;const a=b.dataset.act;
   if(a==='ccadd'&&CC.slots.length<5){CC.slots.push(b.dataset.id);CC.q=''}
-  else if(a==='ccdel')CC.slots.splice(+b.dataset.v,1);
+  else if(a==='ccdel')CC.slots=CC.slots.filter(x=>x!==b.dataset.id);
+  else if(a==='ccinc'&&CC.slots.length<5)CC.slots.push(b.dataset.id);
+  else if(a==='ccdec'){const k=CC.slots.lastIndexOf(b.dataset.id);if(k>=0)CC.slots.splice(k,1)}
+  else if(a==='ccload'){const r=(CULT.recipes||[])[+b.dataset.v];if(r){CC.slots=r.in.flatMap(([id,n])=>Array(n).fill(id)).slice(0,5);window.scrollTo({top:Math.max(0,($('#ccq')||{offsetTop:0}).getBoundingClientRect().top+scrollY-120),behavior:'smooth'})}}
   else if(a==='ccclear')CC.slots=[];
   else if(a==='ccstack')CC.slots=Array(Math.min(5,+b.dataset.n||1)).fill(b.dataset.id);
   else return;ccSave();render()});

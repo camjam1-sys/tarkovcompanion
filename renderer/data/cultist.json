@@ -1,0 +1,847 @@
+{
+ "recipes": [
+  {
+   "in": [
+    [
+     "56742c2e4bdc2d95058b456d",
+     1
+    ],
+    [
+     "5d1b371186f774253763a656",
+     1
+    ],
+    [
+     "6866665cdf54e1190902df55",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "686666db646d47fec3018925",
+      1
+     ]
+    ]
+   ],
+   "t": 66,
+   "rep": true
+  },
+  {
+   "in": [
+    [
+     "686665484c6f39163e076c3d",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "6866665cdf54e1190902df55",
+      1
+     ]
+    ]
+   ],
+   "t": 66,
+   "rep": true
+  },
+  {
+   "in": [
+    [
+     "665ee77ccf2d642e98220bca",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5857a8bc2459772bad15db29",
+      1
+     ]
+    ]
+   ],
+   "t": 360,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "5c093ca986f7740a1867ab12",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "676008db84e242067d0dc4c9",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c652d60d0ac437100fed7",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "590c657e86f77412b013051d",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c669103999d3c810c025b",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "635267ab3c89e2112001f826",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c67ab0d37ca5135388f4b",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "61b9e1aaef9a1b5d6a79899a",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "66572b8d80b1cd4b6a67847f",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5bc9b9ecd4351e3bac122519",
+      1
+     ],
+     [
+      "62a09dd4621468534a797ac7",
+      1
+     ]
+    ],
+    [
+     [
+      "5bc9b9ecd4351e3bac122519",
+      2
+     ]
+    ],
+    [
+     [
+      "62a09dd4621468534a797ac7",
+      2
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "66572c82ad599021091c6118",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5c0e874186f7745dc7616606",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c66e40b2de553b618d4b8",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5d40407c86f774318526545a",
+      3
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "66572be36a723f7f005a066e",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5b3b713c5acfc4330140bd8d",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c67782a1356436041c9c5",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "59e3577886f774176a362503",
+      1
+     ],
+     [
+      "5ed5166ad380ab312177c100",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c673673a43e23e857aebd",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "56e335e4d2720b6c058b456d",
+      1
+     ],
+     [
+      "572b7adb24597762ae139821",
+      1
+     ]
+    ],
+    [
+     [
+      "56e335e4d2720b6c058b456d",
+      2
+     ]
+    ],
+    [
+     [
+      "572b7adb24597762ae139821",
+      2
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "66572cbdad599021091c611a",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "60a7ad3a0c5cb24b0134664a",
+      1
+     ]
+    ],
+    [
+     [
+      "60a7ad2a2198820d95707a2e",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c663a6689c676ce57af85",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5c0e655586f774045612eeb2",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "5aa2b986e5b5b00014028f4c",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "62a091170b9d3c46de5b6cf2",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": true
+  },
+  {
+   "in": [
+    [
+     "6582dbf0b8d7830efc45016f",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5d1b376e86f774252519444e",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": true
+  },
+  {
+   "in": [
+    [
+     "5c13cd2486f774072c757944",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "62a0a098de7ac8199358053b",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": true
+  },
+  {
+   "in": [
+    [
+     "5a0c27731526d80618476ac4",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5d1b392c86f77425243e98fe",
+      2
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": true
+  },
+  {
+   "in": [
+    [
+     "5448fee04bdc2dbc018b4567",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5e2af47786f7746d404f3aaa",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "590c5c9f86f77477c91c36e7",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "590c5bbd86f774785762df04",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "5df8a6a186f77412640e2e80",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5df8a72c86f77412640e2e83",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "5df8a72c86f77412640e2e83",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5df8a77486f77412672a1e3f",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "5df8a77486f77412672a1e3f",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5df8a6a186f77412640e2e80",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "679b9d6390622daf9708da76",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "64d4b23dc1b37504b41ac2b6",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "679b9d55708cfcb2060b9ae3",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "590c346786f77423e50ed342",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "679b9d43597ba2ed120c3d44",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "62a09e974f842e1bd12da3f0",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "679b9cce4e4ed4b3b40ae5c5",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "590c31c586f774245e3141b2",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "679b9d4b3374fb14f40efe6d",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5b4335ba86f7744d2837a264",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "679b9cce4e4ed4b3b40ae5c5",
+     1
+    ],
+    [
+     "679b9d43597ba2ed120c3d44",
+     1
+    ],
+    [
+     "679b9d4b3374fb14f40efe6d",
+     1
+    ],
+    [
+     "679b9d55708cfcb2060b9ae3",
+     1
+    ],
+    [
+     "679b9d6390622daf9708da76",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "67ea616a74f765cefd009fb7",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "5df8a6a186f77412640e2e80",
+     1
+    ],
+    [
+     "5df8a72c86f77412640e2e83",
+     1
+    ],
+    [
+     "5df8a77486f77412672a1e3f",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "655c67ab0d37ca5135388f4b",
+      2
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "679b992329acd1f2f60985a5",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "679b9819a2f2dd4da9023512",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "590c695186f7741e566b64a2",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5fca138c2a7b221b2852a5c6",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "634959225289190e5e773b3b",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "59ef13ca86f77445fd0e2483",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "6638a5474e92f038531e210e",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5c94bbff86f7747ee735c08f",
+      1
+     ],
+     [
+      "6638a5474e92f038531e210e",
+      1
+     ]
+    ]
+   ],
+   "t": 3960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "655c669103999d3c810c025b",
+     5
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5fc64ea372b0dd78d51159dc",
+      1
+     ]
+    ]
+   ],
+   "t": 39960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "5c0530ee86f774697952d952",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "6389c8c5dbfd5e4b95197e6b",
+      1
+     ]
+    ]
+   ],
+   "t": 39960,
+   "rep": false
+  },
+  {
+   "in": [
+    [
+     "59faff1d86f7746c51718c9c",
+     1
+    ]
+   ],
+   "out": [
+    [
+     [
+      "5c12620d86f7743f8b198b72",
+      2
+     ],
+     [
+      "5e2aedd986f7746d404f3aa4",
+      2
+     ]
+    ]
+   ],
+   "t": 39960,
+   "rep": false
+  }
+ ],
+ "names": {
+  "56742c2e4bdc2d95058b456d": "Zibbo lighter",
+  "5d1b371186f774253763a656": "Expeditionary fuel tank",
+  "6866665cdf54e1190902df55": "Programmer's diary (Copy)",
+  "686666db646d47fec3018925": "Disk with unknown data",
+  "686665484c6f39163e076c3d": "Map piece",
+  "665ee77ccf2d642e98220bca": "Secure container Gamma",
+  "5857a8bc2459772bad15db29": "Secure container Gamma",
+  "5c093ca986f7740a1867ab12": "Secure container Kappa",
+  "676008db84e242067d0dc4c9": "Secure container Kappa (Desecrated)",
+  "655c652d60d0ac437100fed7": "BEAR operative figurine",
+  "590c657e86f77412b013051d": "Grizzly medical kit",
+  "655c669103999d3c810c025b": "Cultist figurine",
+  "635267ab3c89e2112001f826": "Spooky skull mask",
+  "655c67ab0d37ca5135388f4b": "Ded Moroz figurine",
+  "61b9e1aaef9a1b5d6a79899a": "Santa's bag",
+  "66572b8d80b1cd4b6a67847f": "Den figurine",
+  "5bc9b9ecd4351e3bac122519": "Deadlyslob's beard oil",
+  "62a09dd4621468534a797ac7": "Baddie's red beard",
+  "66572c82ad599021091c6118": "Killa figurine",
+  "5c0e874186f7745dc7616606": "Maska-1SCh bulletproof helmet (Killa Edition)",
+  "655c66e40b2de553b618d4b8": "Politician Mutkevich figurine",
+  "5d40407c86f774318526545a": "Bottle of Tarkovskaya vodka",
+  "66572be36a723f7f005a066e": "Reshala figurine",
+  "5b3b713c5acfc4330140bd8d": "TT-33 7.62x25 TT pistol (Golden)",
+  "655c67782a1356436041c9c5": "Ryzhy figurine",
+  "59e3577886f774176a362503": "Pack of sugar",
+  "5ed5166ad380ab312177c100": "Obdolbos cocktail injector",
+  "655c673673a43e23e857aebd": "Scav figurine",
+  "56e335e4d2720b6c058b456d": "Scav backpack",
+  "572b7adb24597762ae139821": "Scav Vest",
+  "66572cbdad599021091c611a": "Tagilla figurine",
+  "60a7ad3a0c5cb24b0134664a": "Tagilla's welding mask \"Gorilla\"",
+  "60a7ad2a2198820d95707a2e": "Tagilla's welding mask \"UBEY\"",
+  "655c663a6689c676ce57af85": "USEC operative figurine",
+  "5c0e655586f774045612eeb2": "HighCom Trooper TFO body armor (MultiCam)",
+  "5aa2b986e5b5b00014028f4c": "Dundukk sport sunglasses",
+  "62a091170b9d3c46de5b6cf2": "Axel parrot figurine",
+  "6582dbf0b8d7830efc45016f": "Relaxation room key",
+  "5d1b376e86f774252519444e": "Bottle of Fierce Hatchling moonshine",
+  "5c13cd2486f774072c757944": "Soap",
+  "62a0a098de7ac8199358053b": "Awl",
+  "5a0c27731526d80618476ac4": "Zarya stun grenade",
+  "5d1b392c86f77425243e98fe": "Light bulb",
+  "5448fee04bdc2dbc018b4567": "Bottle of water (0.6L)",
+  "5e2af47786f7746d404f3aaa": "Fleece fabric",
+  "590c5c9f86f77477c91c36e7": "WD-40 (400ml)",
+  "590c5bbd86f774785762df04": "WD-40 (100ml)",
+  "5df8a6a186f77412640e2e80": "Christmas tree ornament (Red)",
+  "5df8a72c86f77412640e2e83": "Christmas tree ornament (Silver)",
+  "5df8a77486f77412672a1e3f": "Christmas tree ornament (Violet)",
+  "679b9d6390622daf9708da76": "Pointy guy figurine",
+  "64d4b23dc1b37504b41ac2b6": "Rusted bloody key",
+  "679b9d55708cfcb2060b9ae3": "Xenoalien figurine",
+  "590c346786f77423e50ed342": "Xenomorph sealing foam",
+  "679b9d43597ba2ed120c3d44": "Petya Crooker figurine",
+  "62a09e974f842e1bd12da3f0": "Video cassette with the Cyborg Killer movie",
+  "679b9cce4e4ed4b3b40ae5c5": "Nailhead figurine",
+  "590c31c586f774245e3141b2": "Pack of nails",
+  "679b9d4b3374fb14f40efe6d": "Count Bloodsucker figurine",
+  "5b4335ba86f7744d2837a264": "Medical bloodset",
+  "67ea616a74f765cefd009fb7": "Tagilla's welding mask \"ZABEY\" (Replica)",
+  "679b992329acd1f2f60985a5": "Labrys research notes",
+  "679b9819a2f2dd4da9023512": "Labrys access keycard",
+  "590c695186f7741e566b64a2": "Augmentin antibiotic pills",
+  "5fca138c2a7b221b2852a5c6": "xTG-12 antidote injector",
+  "634959225289190e5e773b3b": "Pumpkin with sweets",
+  "59ef13ca86f77445fd0e2483": "Jack-o'-lantern tactical pumpkin helmet",
+  "6638a5474e92f038531e210e": "Mr Kerman's cat hologram",
+  "5c94bbff86f7747ee735c08f": "TerraGroup Labs access keycard",
+  "5fc64ea372b0dd78d51159dc": "Cultist knife",
+  "5c0530ee86f774697952d952": "LEDX Skin Transilluminator",
+  "6389c8c5dbfd5e4b95197e6b": "TerraGroup \"Blue Folders\" materials",
+  "59faff1d86f7746c51718c9c": "Physical Bitcoin",
+  "5c12620d86f7743f8b198b72": "Tetriz portable game console",
+  "5e2aedd986f7746d404f3aa4": "GreenBat lithium battery"
+ }
+}

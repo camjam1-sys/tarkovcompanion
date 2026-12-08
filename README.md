@@ -75,7 +75,10 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 ### Cultist Circle and Scav Case
 - Every Cultist Circle value tier with its timer and rewards, from under ₽25,000 (2 h) up to ₽400,000+ (25% chance of an item you still need, done in 6 h).
 - **Sacrifice calculator:** add up to 5 items and see their total base value, which tier and timer you hit, what they cost on the flea, and the cheapest single item that gets you to 400,000. It warns you if an item is still needed for a quest or the hideout. There's a Sacred Amulet (+15%) switch too.
-- **Cheapest ways to reach 400,000:** stacks of one item ranked by flea cost, leaving out anything you still need.
+- **Aim for any tier:** pick the tier you're after (₽25,000 up to ₽400,000) and the calculator and cheapest stacks work towards it.
+- **Quantities:** add an item, then use **+** and **−** to change how many (up to 5 in all).
+- **Cheapest ways to reach your tier:** stacks of one item ranked by flea cost, leaving out anything you still need.
+- **Unique sacrifices:** every fixed recipe (figurines, LEDX, Bitcoin, Kappa and more) with its reward, timer, and whether it works once or can be repeated. Search them, and load one into the calculator. The calculator tells you when your items make a unique sacrifice.
 - **Scav Case:** each thing you can put in (2,500 ₽, 15,000 ₽, 95,000 ₽, moonshine, Intelligence folder), with its cost right now, timer, number of items and the kind of loot it leans towards, plus which to run for keys, gear or profit.
 
 ### Hideout and traders
