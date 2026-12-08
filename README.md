@@ -157,7 +157,8 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | **+** / **−** | Zoom in / out |
 | **Scroll wheel** | Zoom in / out, toward the cursor |
 | **Q** | Show or hide the quest list |
-| **Esc** | Cancel marking, or leave full screen |
+| **Esc** (tap) | Step back: close a wiki picture, then a quest marker's details, or cancel marking |
+| **Esc** (hold) | Leave full screen |
 
 ## Quests not syncing?
 

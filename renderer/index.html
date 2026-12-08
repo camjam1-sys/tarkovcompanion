@@ -319,6 +319,8 @@ header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;f
 .objpop:has(.pwg){width:min(380px,80vw)}.pwiki{margin:6px 0 2px}.pwh{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#9aa);margin-bottom:4px}.pwg{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:300px;overflow:auto}
 .pwi{border:1px solid var(--line,#2a2d31);border-radius:5px;padding:0;background:#0006;cursor:zoom-in;display:flex;flex-direction:column;overflow:hidden;color:inherit;text-align:left}.pwi.hit{border-color:#e7c35a}.pwi img{width:100%;height:86px;object-fit:cover;display:block}.pwi span{font-size:10.5px;line-height:1.25;padding:3px 5px;color:var(--muted,#bbb);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wbig{position:fixed;inset:0;z-index:200;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:zoom-out;padding:24px}.wbig img{max-width:96vw;max-height:86vh;object-fit:contain;border-radius:6px}.wbig p{color:#eee;max-width:80vw;text-align:center;margin:0}.wbig .px{position:absolute;top:14px;right:18px}
+#eschint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:300;background:#000c;color:#fff;border:1px solid #fff3;border-radius:8px;padding:8px 14px;font:600 13px var(--sans);opacity:0;pointer-events:none;transition:opacity .15s;overflow:hidden}
+#eschint.show,#eschint.hold{opacity:1}#eschint i{position:absolute;left:0;bottom:0;height:3px;width:0;background:#e7c35a}#eschint.hold i{width:100%;transition:width .65s linear}
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -1388,10 +1390,24 @@ main.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.p
 main.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('on')});
 main.addEventListener('drop',async e=>{const d=e.target.closest('#drop');if(!d)return;e.preventDefault();d.classList.remove('on');const fs=[...e.dataTransfer.files];if(fs.length)importText(await Promise.all(fs.map(f=>f.text())))});
 document.addEventListener('change',e=>{if(e.target.id==='lvIn'){const v=Math.max(1,Math.min(79,parseInt(e.target.value,10)||1));if(v!==S.me.lvl){S.me.lvl=v;changed()}}});
+/* Full-screen map and Esc: a quick press steps back (the big wiki picture, then the quest marker's details, then
+   marking), holding Esc leaves full screen. The page claims Esc while full screen, so a tap can't drop you out. */
+const ESC={h:0,t0:0,done:false};
+function escHint(state){let el=document.getElementById('eschint');if(!el){el=document.createElement('div');el.id='eschint';el.innerHTML='<span>Hold Esc to exit full screen</span><i></i>';document.body.appendChild(el)}
+  clearTimeout(ESC.hh);el.className=state||'';if(state==='show')ESC.hh=setTimeout(()=>{el.className=''},1600)}
+function escBack(){if(S.wikiBig){S.wikiBig=null;render();return true}
+  if(S.pop||S.mapv.mkZoom){S.pop=null;unMarkZoom()||render();return true}
+  if(S.marking||S.quick){S.marking=null;S.quick=null;render();return true}
+  if(S.pingArm||S.pingDraft){S.pingArm=false;S.pingDraft=null;render();return true}
+  return false}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!S.fs||KB.listen)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+  ESC.done=false;ESC.t0=Date.now();clearTimeout(ESC.h);escHint('hold');ESC.h=setTimeout(()=>{ESC.done=true;escHint('');setFs(false)},650)},true);
+document.addEventListener('keyup',e=>{if(e.key!=='Escape'||!ESC.t0)return;ESC.t0=0;clearTimeout(ESC.h);if(ESC.done)return;e.preventDefault();
+  if(!escBack())escHint('show');else escHint('')},true);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.fs){S.fs=false;document.body.classList.remove('fsmap');render()}});
 window.addEventListener('resize',()=>{if(S.fs)sizeFs()});
 document.addEventListener('keydown',e=>{if(!S.fs||e.target.closest('input,textarea,select'))return;
-  if(e.key==='Escape'){if(S.marking){S.marking=null;S.quick=null;render()}else setFs(false)}
+  if(e.key==='Escape'){/* handled by the hold-Esc handler */}
   else if(e.key==='+'||e.key==='='){zoomBy(1)}else if(e.key==='-'){zoomBy(-1)}else if(e.key==='q'||e.key==='Q'){S.fsLegend=!S.fsLegend;render()}});
 /* Map Setup: drag a Tarkov.dev building outline (or one corner of it) onto the building in your picture */
 main.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.gbld,.ghandle');if(!t||e.button!==0||S.marking)return;

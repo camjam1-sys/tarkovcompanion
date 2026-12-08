@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-07k",
+    "title": "Esc in full screen",
+    "items": [
+      "On the full-screen map, tapping Esc now steps back (closes a wiki picture, then the quest marker's details, back to the map) instead of leaving full screen.",
+      "Hold Esc to leave full screen; a bar fills while you hold it."
+    ]
+  },
+  {
     "id": "2026-12-07j",
     "title": "Gun builds and shopping lists",
     "items": [
