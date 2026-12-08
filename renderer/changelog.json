@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-07h",
+    "title": "Map on screenshot",
+    "items": [
+      "In raid, a location screenshot now always opens that map full screen, from any page. Inventory screenshots still go to the Stash page."
+    ]
+  },
+  {
     "id": "2026-12-07g",
     "title": "My keys and Kappa pictures",
     "items": [

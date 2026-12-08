@@ -1712,13 +1712,15 @@ function raidIdFrom(text){let best=null;for(const re of [/shortId: ([A-Za-z0-9]+
 function loadKeyFrom(text){let i=-1;for(const re of [/Location: [A-Za-z0-9_]+/g,/scene preset path:maps\//g])for(const m of text.matchAll(re))i=Math.max(i,m.index);return i}
 async function newestShot(){const names=(await D.api.fs.readdir(D.shotDir)).filter(e=>e.isFile&&SHOT.test(e.name)).map(e=>e.name).sort().slice(-6);
   let best=null;for(const n of names){try{const st=await D.api.fs.stat(D.shotDir+'/'+n);if(!best||st.mtimeMs>best.t)best={n,t:st.mtimeMs}}catch(e){}}return best}
+// a location screenshot in raid: that map, full screen (an inventory or task screen goes to the Stash page instead)
+function showMapFs(map){if(map&&S.mapv.map!==map){S.mapv.map=map;S.focus=null}if(view()!=='maps')location.hash='#maps';if(!S.fs)setFs(true);else render()}
 async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b||b.n===D.lastShot)return;const first=D.lastShot===undefined;D.lastShot=b.n;
   if(first||Date.now()-b.t>3*60000)return;const p=parseShot(b.n);if(!p)return;
   const path=D.shotDir+'/'+b.n,map=D.raidMap||S.mapv.map;
   // in raid: show and share your position straight away, then check for an open inventory (the only menu you can have there)
   // spectating a squadmate after you died (in raid, or soon after your raid ended): their position, not yours
-  if((D.inRaid||(D.raidEnd&&Date.now()-D.raidEnd<20*60000))&&await spectatedShot(path,map,p,b.t))return;
-  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';readMenuShot(path,true).then(()=>{if(D.lastMenuKind!=='inventory'&&D.lastMenuKind!=='tasks'&&view()==='stash'){if(map)S.mapv.map=map;location.hash='#maps'}});readExtractsFrom(path,map);return}
+  if((D.inRaid||(D.raidEnd&&Date.now()-D.raidEnd<20*60000))&&await spectatedShot(path,map,p,b.t)){showMapFs(map);return}
+  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';showMapFs(map);readMenuShot(path,true).then(()=>{if(D.lastMenuKind==='inventory'||D.lastMenuKind==='tasks')return;showMapFs(map)});readExtractsFrom(path,map);return}
   // out of raid, screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
   if(await readMenuShot(path))return;
   if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(path,map)}
