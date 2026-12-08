@@ -836,12 +836,12 @@ async function stashData(mode) {
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
   if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 6 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 7 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
-    const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders, maps] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders', 'maps'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' || f === 'maps' ? {} : Promise.reject(e)))));
+    const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders, maps, barters, crafts] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders', 'maps', 'barters', 'crafts'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' || f === 'maps' || f === 'barters' || f === 'crafts' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 6, taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 7, taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -859,7 +859,7 @@ async function stashData(mode) {
       out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), minFlea: +it.minLevelForFlea || 0, sell });
       const pr = it.properties;
       if (pr && pr.caliber && (types.includes('gun') || types.includes('weapon'))) out.items[out.items.length - 1].cal = String(pr.caliber);
-      if (types.includes('ammo') && pr && pr.caliber && +pr.damage > 0 && pr.ammoType !== 'grenade') out.ammo.push({ id: it.id, n, s, cal: String(pr.caliber), dmg: +pr.damage, pen: +pr.penetrationPower || 0, ad: +pr.armorDamage || 0, pc: +pr.projectileCount || 1, frag: +pr.fragmentationChance || 0, speed: +pr.initialSpeed || 0, tracer: !!pr.tracer, price: Math.round(+it.avg24hPrice || +it.lastLowPrice || 0), noFlea: types.includes('noFlea') });
+      if (types.includes('ammo') && pr && pr.caliber && +pr.damage > 0 && pr.ammoType !== 'grenade') out.ammo.push({ id: it.id, n, s, cal: String(pr.caliber), dmg: +pr.damage, pen: +pr.penetrationPower || 0, ad: +pr.armorDamage || 0, pc: +pr.projectileCount || 1, frag: +pr.fragmentationChance || 0, speed: +pr.initialSpeed || 0, tracer: !!pr.tracer, price: types.includes('noFlea') ? 0 : Math.round(+it.lastLowPrice || +it.avg24hPrice || 0), noFlea: types.includes('noFlea') });
     }
     for (const st of Object.values(hideout || {})) {
       if (!st || !Array.isArray(st.levels)) continue;
@@ -872,6 +872,24 @@ async function stashData(mode) {
           sk: (L.skillRequirements || []).map((r) => [String(r.skill || r.name || '').replace(/([a-z])([A-Z])/g, '$1 $2'), +r.level || 1]) })) });
     }
     out.hideout.sort((a, b) => a.name.localeCompare(b.name));
+    // ammo you can craft in the hideout or barter for from a trader: where, at what level, how many, and what it takes
+    {
+      const ammo = new Map(out.ammo.map((a) => [a.id, a])), idOf = (x) => (x && x.id ? x.id : x), list = (v) => (Array.isArray(v) ? v : Object.values(v || {}));
+      const stName = (id) => (out.hideout.find((h) => h.id === id) || {}).name || 'Hideout';
+      const reqs = (r) => list(r).map((q) => [idOf(q.item), +q.count || 1]).filter((q) => q[0]);
+      for (const c of list(crafts)) {
+        for (const rw of list(c.rewardItems && c.rewardItems.length ? c.rewardItems : [c.productItem]).filter(Boolean)) {
+          const a = ammo.get(idOf(rw.item)); if (!a) continue;
+          (a.crafts ||= []).push({ st: stName(idOf(c.station)), lvl: +c.level || 1, n: +rw.count || 1, t: +c.duration || 0, req: reqs(c.requiredItems), task: !!c.taskUnlock });
+        }
+      }
+      for (const b of list(barters)) {
+        for (const rw of list(b.rewardItems && b.rewardItems.length ? b.rewardItems : [b.offeredItem]).filter(Boolean)) {
+          const a = ammo.get(idOf(rw.item)); if (!a) continue;
+          (a.barters ||= []).push({ tr: TR(idOf(b.trader)) || 'Trader', ll: +b.minTraderLevel || +b.level || 1, n: +rw.count || 1, req: reqs(b.requiredItems), task: !!b.taskUnlock });
+        }
+      }
+    }
     for (const t of Object.values(tasks.tasks || tasks || {})) {
       if (!t || !Array.isArray(t.objectives)) continue;
       const tn = tasksEn[t.id + ' name'] || tasksEn[t.name] || t.name || '';

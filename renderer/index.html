@@ -306,6 +306,7 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .kpi{border:1px solid var(--line,#2a2d31);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.kpi.found{border-color:#e7c35a88;background:#e7c35a0d}.kpi.done{opacity:.6}
 .kpn{font-weight:600}.kpsq{font-size:12px;color:var(--muted,#9aa)}.kpb{display:flex;gap:6px;align-items:center;margin-top:auto}
 header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;font-size:14px}}@media (max-width:1250px){nav a{padding:0 6px;font-size:13px}}
+.acb{font-size:12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.aget{width:100%;border-collapse:collapse}.aget td,.aget th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -3158,7 +3159,7 @@ function vAmmo(){
   const G=ammoGroups();let g=G.find(x=>x.k===AM.cal)||G.find(x=>/5\.45x39/.test(x.label))||G[0];AM.cal=g.k;
   const sel=g.list.find(a=>a.id===AM.sel)||g.list[0];AM.sel=sel.id;
   const rows=g.list.map(a=>{const t=tiersOf(a);return `<tr class="${a.id===sel.id?'on':''}" data-act="ammosel" data-id="${esc(a.id)}"><td class="an">${esc(a.s||a.n)}${a.tracer?' <span class="muted">T</span>':''}</td><td>${a.dmg}${a.pc>1?'×'+a.pc:''}</td><td>${a.pen}</td><td>${a.ad}%</td><td>${Math.round(a.frag*100)}%</td><td>${a.speed||''}</td>
-    ${t.map((v,i)=>`<td class="tc" style="background:${TIERCOL[v]}" title="Class ${i+1}: ${Math.round(Ballistics.penChance(a.pen,i+1,100)*100)}% to go through fresh armor on the first hit">${v}</td>`).join('')}<td class="muted">${a.price?'₽'+a.price.toLocaleString():a.noFlea?'no flea':''}</td></tr>`}).join('');
+    ${t.map((v,i)=>`<td class="tc" style="background:${TIERCOL[v]}" title="Class ${i+1}: ${Math.round(Ballistics.penChance(a.pen,i+1,100)*100)}% to go through fresh armor on the first hit">${v}</td>`).join('')}<td class="muted">${a.price?'₽'+a.price.toLocaleString():a.noFlea?'not on flea':''}</td><td class="acb" title="${esc(srcTip(a.crafts,'c'))}">${a.crafts&&a.crafts.length?esc(a.crafts.map(c=>c.st+' '+c.lvl).filter((x,i,l)=>l.indexOf(x)===i).join(', ')):'<span class="muted">—</span>'}</td><td class="acb" title="${esc(srcTip(a.barters,'b'))}">${a.barters&&a.barters.length?esc(a.barters.map(b=>b.tr+' LL'+b.ll).filter((x,i,l)=>l.indexOf(x)===i).join(', ')):'<span class="muted">—</span>'}</td></tr>`}).join('');
   const parts=[[`Head (class ${AM.cls} helmet)`,'head',AM.cls],[`Chest (class ${AM.cls} armor)`,'thorax',AM.cls],[`Stomach (class ${AM.cls} armor)`,'stomach',AM.cls],['Legs (no armor)','lleg',0],['Arms (no armor)','larm',0]];
   const stk=parts.map(([l,p,c])=>{const n=Ballistics.shotsToKill(sel,p,c,c?AM.dur:100);return `<li><span>${esc(l)}</span><b>${n>60?'60+':n}</b></li>`}).join('');
   return `<section class="step"><h3>Ammo</h3>
@@ -3166,10 +3167,20 @@ function vAmmo(){
       <label class="chk">Armor class <select id="ammoCls" title="Used for helmet and body armor in Shots to kill">${[1,2,3,4,5,6].map(c=>`<option${c===AM.cls?' selected':''}>${c}</option>`).join('')}</select></label>
       <label class="chk">Armor condition <input type="range" id="ammoDur" min="10" max="100" step="5" value="${AM.dur}"> <b>${AM.dur}%</b></label></div>
     <p class="sum">Tiers 0–6 against each armor class: 6 goes through on the first hit, 0 barely ever does. ${ST.data.mode==='pve'?'PvE':'PvP'} prices. Click a row for its damage chart and shots to kill.</p>
-    <div class="atable"><table><thead><tr><th>Ammo</th><th>Dmg</th><th>Pen</th><th>Armor dmg</th><th>Frag</th><th>Speed</th>${[1,2,3,4,5,6].map(c=>`<th class="tc">${c}</th>`).join('')}<th>Price</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+    <div class="atable"><table><thead><tr><th>Ammo</th><th>Dmg</th><th>Pen</th><th>Armor dmg</th><th>Frag</th><th>Speed</th>${[1,2,3,4,5,6].map(c=>`<th class="tc">${c}</th>`).join('')}<th title="Lowest flea listing">Flea</th><th title="Hideout craft: station and level">Craft</th><th title="Trader barter: trader and loyalty level">Barter</th></tr></thead><tbody>${rows}</tbody></table></div></section>
   <div class="agrid"><section class="step"><h3>${esc(sel.n)}</h3><p class="sum">Damage per hit (${sel.pc>1?'all pellets, ':''}average) against each armor class at ${AM.dur}% condition. Other rounds of this caliber in grey.</p>${ammoChart(g.list,sel.id)}</section>
    <section class="step"><h3>Shots to kill · class ${AM.cls} armor</h3><p class="sum">Against the armor class picked at the top, helmet and body armor alike. Every hit on the same spot${sel.pc>1?', every pellet landing':''}. Armor wears down hit by hit; the number is the typical case.</p><ul class="stk">${stk}</ul>
-   <p class="sum">An estimate from the community's armor formulas: blunt damage, damage left after penetrating, ricochets and range are simplified.</p></section></div>`}
+   <p class="sum">An estimate from the community's armor formulas: blunt damage, damage left after penetrating, ricochets and range are simplified.</p></section></div>
+  ${ammoGet(sel)}`}
+const srcTip=(L,k)=>(L||[]).map(x=>k==='c'?`${x.st} level ${x.lvl}: ${x.n} rounds${x.t?' in '+fmtDur(x.t):''}${x.task?' (after a quest)':''}`:`${x.tr} LL${x.lvl||x.ll}: ${x.n} rounds${x.task?' (after a quest)':''}`).join('\n');
+const fmtDur=t=>t>=3600?`${Math.floor(t/3600)} h${t%3600>=60?' '+Math.round(t%3600/60)+' min':''}`:`${Math.max(1,Math.round(t/60))} min`;
+function ammoGet(a){const C=a.crafts||[],B=a.barters||[];if(!C.length&&!B.length)return '';const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
+  const req=r=>r.map(([id,n])=>{const it=by.get(id);return `${n>1?n+'× ':''}${esc(it?it.s||it.n:'item')}`}).join(', ');
+  const fleaCost=r=>r.reduce((s,[id,n])=>{const it=by.get(id);return s+(it&&!it.noFlea&&+it.low>0?+it.low*n:NaN)},0);
+  const row=(where,x)=>{const c=fleaCost(x.req);return `<tr><td>${where}${x.task?' <span class="muted">(after a quest)</span>':''}</td><td>${x.n}</td><td>${req(x.req)}</td><td class="muted">${isFinite(c)&&c>0?'₽'+Math.round(c/x.n).toLocaleString()+' a round':''}</td></tr>`};
+  return `<section class="step"><h3>How to get ${esc(a.s||a.n)}</h3><table class="aget"><thead><tr><th>Where</th><th>Rounds</th><th>Takes</th><th title="What the inputs cost on the flea, per round you get">Cost</th></tr></thead><tbody>
+    ${C.map(x=>row(`Craft: ${esc(x.st)} level ${x.lvl}${x.t?` · ${fmtDur(x.t)}`:''}`,x)).join('')}${B.map(x=>row(`Barter: ${esc(x.tr)} LL${x.ll}`,x)).join('')}</tbody></table>
+    <p class="sum">${a.price?`On the flea now: ₽${a.price.toLocaleString()} a round.`:a.noFlea?"This round can't be sold on the flea.":''} Cost is what the inputs go for on the flea right now, split over the rounds you get.</p></section>`}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='ammoCal'){AM.cal=t.value;AM.sel='';LS.set('tsb-ammo-cal',AM.cal);render()}else if(t.id==='ammoCls'){AM.cls=+t.value;LS.set('tsb-ammo-cls',AM.cls);render()}else if(t.id==='ammoHelm'){AM.helm=+t.value;LS.set('tsb-ammo-helm',AM.helm);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ammoDur'){AM.dur=+e.target.value;clearTimeout(AM.t);AM.t=setTimeout(render,120)}});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-act="ammosel"]');if(r){AM.sel=r.dataset.id;render()}});

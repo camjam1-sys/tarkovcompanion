@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-07e",
+    "title": "Ammo prices, crafts and barters",
+    "items": [
+      "The ammo flea price is now the lowest listing right now, like the flea shows it, not the 24-hour average. Rounds banned from the flea say so.",
+      "New Craft and Barter columns: which hideout station and level can make each round, and which trader and loyalty level barter it.",
+      "The selected round shows how to get it: each craft and barter, what it takes, and about what that costs per round."
+    ]
+  },
+  {
     "id": "2026-12-07d",
     "title": "Cultist Circle upgrades",
     "items": [

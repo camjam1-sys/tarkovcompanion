@@ -64,6 +64,8 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 ### Ammo
 - Pick a caliber to see each round's tier against armor classes 1–6, its stats and price.
 - Damage-per-hit chart against each armor class, and shots to kill on the head, chest, stomach, legs and arms against the armor class you picked (an estimate from the community's armor formulas).
+- **Flea, Craft and Barter columns:** the lowest flea price right now (or *not on flea* for banned rounds), which hideout station and level can craft it, and which trader and loyalty level barter it.
+- **How to get it:** for the selected round, every craft and barter with what it takes and roughly what that costs per round at current flea prices.
 
 ![Ammo tab with tiers, damage chart and shots to kill](docs/screenshots/ammo.jpg)
 
