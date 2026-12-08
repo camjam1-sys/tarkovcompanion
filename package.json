@@ -1,8 +1,8 @@
 {
   "name": "tarkov-squad-board",
   "productName": "Tarkov Buddi App",
-  "version": "1.1.0",
-  "buildBase": 43,
+  "version": "1.2.0",
+  "buildBase": 77,
   "description": "Escape from Tarkov quests, map and positions, shared with your squad.",
   "main": "main.js",
   "private": true,
