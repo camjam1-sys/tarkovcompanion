@@ -1,133 +1,140 @@
 [
   {
+    "id": "2026-12-08b",
+    "title": "Stashes and a cleaner look",
+    "items": [
+      "Buried and hidden stashes on the map: two new layers.",
+      "Gun builds find the gun's name on full-screen screenshots too.",
+      "Menus are grouped so pages are easier to find.",
+      "The app does less work in the background."
+    ]
+  },
+  {
     "id": "2026-12-08a",
     "title": "Fix",
     "items": [
-      "Tapping Esc on the full-screen map really does step back now (closing a wiki picture or quest marker first) instead of leaving full screen. Hold Esc to leave."
+      "Tapping Esc on the full-screen map no longer kicks you out of full screen. Hold it to leave."
     ]
   },
   {
     "id": "2026-12-07k",
     "title": "Esc in full screen",
     "items": [
-      "On the full-screen map, tapping Esc now steps back (closes a wiki picture, then the quest marker's details, back to the map) instead of leaving full screen.",
-      "Hold Esc to leave full screen; a bar fills while you hold it."
+      "Tap Esc to close a wiki picture or quest marker and get back to the map.",
+      "Hold Esc to leave full screen."
     ]
   },
   {
     "id": "2026-12-07j",
-    "title": "Gun builds and shopping lists",
+    "title": "Gun builds",
     "items": [
-      "New Builds tab under Guns: screenshot a modded gun's inspect window (right-click → Inspect) and the app reads the gun and its attachments.",
-      "The parts it reads are checked against the ergonomics and recoil on your screenshot, so look-alike parts are told apart. It tells you if anything doesn't add up.",
-      "You get a shopping list with the cheapest place to buy each part (flea or trader, going by your loyalty levels) and a total. Builds can be saved, or put together by hand."
+      "New Builds tab under Guns. Screenshot a modded gun's inspect window (right-click → Inspect) and the app reads every part.",
+      "Parts are checked against the screenshot's ergonomics and recoil, so look-alikes don't get mixed up.",
+      "Each build gets a shopping list with the cheapest place to buy every part. Save builds or make your own."
     ]
   },
   {
     "id": "2026-12-07i",
-    "title": "Wiki pictures, closer building zoom",
+    "title": "Wiki pictures and closer zoom",
     "items": [
-      "Click a quest marker and the quest's pictures from the wiki show right in the popup, with the ones for that objective first. Click a picture to see it full size.",
-      "When the map follows you into a building, it now zooms in until the building almost fills the map.",
-      "Shoreline only switches to an upper floor (and zooms in) when you're inside a building, not just because you're standing on high ground."
+      "Quest markers show the quest's pictures from the wiki. Click one to see it full size.",
+      "Walk into a building and the map zooms right in on it.",
+      "Shoreline only switches floors when you're actually inside a building."
     ]
   },
   {
     "id": "2026-12-07h",
     "title": "Map on screenshot",
     "items": [
-      "In raid, a location screenshot now always opens that map full screen, from any page. Inventory screenshots still go to the Stash page."
+      "A location screenshot in raid always opens that map full screen."
     ]
   },
   {
     "id": "2026-12-07g",
     "title": "My keys and Kappa pictures",
     "items": [
-      "Maps: press Pick my keys and tick the keys you have; every door they open shows on the map in green. Your keys are remembered for every map.",
-      "Kappa: each item now shows its picture."
+      "Pick my keys on the map: tick the keys you own and every door they open turns green.",
+      "Kappa items show their pictures."
     ]
   },
   {
     "id": "2026-12-07f",
     "title": "Gun tier lists",
     "items": [
-      "New Guns tab: an S-to-D tier list for each type of gun, from assault rifles to revolvers.",
-      "Guns are scored on their best ammo, recoil, ergonomics and fire rate against others of their type, from Tarkov.dev's live stats.",
-      "Click a gun for its breakdown and best round, or sort the table by any stat."
+      "New Guns tab with an S to D tier list for every type of gun.",
+      "Ranked on best ammo, recoil, ergonomics and fire rate, from live Tarkov.dev stats. Click a gun for the breakdown."
     ]
   },
   {
     "id": "2026-12-07e",
     "title": "Ammo prices, crafts and barters",
     "items": [
-      "The ammo flea price is now the lowest listing right now, like the flea shows it, not the 24-hour average. Rounds banned from the flea say so.",
-      "New Craft and Barter columns: which hideout station and level can make each round, and which trader and loyalty level barter it.",
-      "The selected round shows how to get it: each craft and barter, what it takes, and about what that costs per round."
+      "Ammo shows the cheapest flea price right now, not the 24-hour average. Flea-banned rounds say so.",
+      "New Craft and Barter columns.",
+      "Pick a round to see every way to get it and what it costs per round."
     ]
   },
   {
     "id": "2026-12-07d",
     "title": "Cultist Circle upgrades",
     "items": [
-      "Pick which tier you're aiming for; the calculator and the cheapest stacks now work towards it.",
-      "Use + and − to change how many of an item you're sacrificing.",
-      "New list of unique sacrifices (figurines, LEDX, Bitcoin, Kappa and more), with rewards, timers and whether they work once or can be repeated. Search it, or load a recipe into the calculator.",
-      "The calculator tells you when your items make a unique sacrifice."
+      "Pick the tier you're aiming for and the calculator works towards it.",
+      "+ and − to change how many of an item you're putting in.",
+      "Every unique sacrifice (figurines, LEDX, Bitcoin, Kappa and more) with its reward and timer. Load one into the calculator.",
+      "The calculator spots when your items make a unique sacrifice."
     ]
   },
   {
     "id": "2026-12-07c",
     "title": "Fix",
     "items": [
-      "Pages no longer jump back to the top while you're scrolling when new squad or price data arrives."
+      "Pages stop jumping back to the top while you scroll."
     ]
   },
   {
     "id": "2026-12-07b",
-    "title": "Kappa item tracker",
+    "title": "Kappa tracker",
     "items": [
-      "New Kappa tab: every Collector item with your progress, how many Kappa quests you've done, and filters and search.",
-      "Mark items Found when they're in your stash, and Hand in when you give them to Fence. That ticks the quest objective, so your squad sees it.",
-      "Each item shows which squadmates still need it."
+      "New Kappa tab with every Collector item and your progress.",
+      "Mark items Found, then Hand in. Your squad sees what you've handed in.",
+      "See which squadmates still need each item."
     ]
   },
   {
     "id": "2026-12-07a",
-    "title": "Cultist Circle and Scav Case tab",
+    "title": "Cultist Circle and Scav Case",
     "items": [
-      "New Cultist tab: every Cultist Circle value tier with its timer and rewards.",
-      "Sacrifice calculator: add up to 5 items to see their base value, the tier and timer you hit, the flea cost, and the cheapest item that gets you to 400,000. It warns you before you sacrifice something you still need.",
-      "Cheapest ways to reach 400,000, using live Tarkov.dev prices.",
-      "Scav Case guide: what each option (roubles, moonshine, Intelligence folder) costs right now, how long it takes, how many items come back and the kind of loot it leans towards."
+      "New Cultist tab with every Cultist Circle tier and timer.",
+      "Sacrifice calculator: add up to 5 items to see the value, tier and timer, and the cheapest way to hit 400,000. It warns you before you burn something you need.",
+      "Scav Case guide: what each option costs today, how long it takes and what it tends to bring back."
     ]
   },
   {
     "id": "2026-12-06zd",
     "title": "Keycard colours and floor-aware markers",
     "items": [
-      "On maps with floors, every marker (keys, bosses, switches, hazards, extracts, transits, quest markers, squadmates, deaths and squad markers) is see-through when it's on a different floor than the one showing. Hover it to see it clearly; a key's tooltip says which floor its door is on.",
-      "Labs keycards on the Best keys layer are coloured like the card (Red, Blue, Green, Yellow, Violet, Black).",
-      "Key markers are a little smaller.",
-      "Switches show as a lightning bolt without a circle.",
-      "Transits use the extract symbol in pink, and show alongside your extracts too, not only with Extracts & transits turned on."
+      "Markers on a different floor fade out. Hover one to see it clearly.",
+      "Labs keycards are coloured like the card, and key markers are a bit smaller.",
+      "Switches are just a lightning bolt.",
+      "Transits use a pink extract sign and show with your extracts."
     ]
   },
   {
     "id": "2026-12-06zc",
     "title": "Streets follows your floor",
     "items": [
-      "On Streets, a screenshot now switches the map to the floor you're on: underground (including Concordia's and the centre parking), and the 2nd to 5th floors, using Tarkov.dev's heights."
+      "Streets switches to the floor you're on, from the underground parking up to the 5th floor."
     ]
   },
   {
     "id": "2026-12-06zb",
-    "title": "Compass, squad markers, spectating and Reserve chess pieces",
+    "title": "Compass, squad markers and spectating",
     "items": [
-      "Every map has a compass in the corner pointing north.",
-      "Drop a marker: click the map, add an optional note, and your squad sees it for 6 hours. Remove your own with ×.",
-      "Spectating a squadmate after you die: press Print Screen and their marker moves to where they are (their name is read from the bottom left). A player who isn't in the app gets a squad marker with their name. Keep your name in the app the same as your in-game name.",
-      "Reserve has a Chess pieces layer marking the White King, White Queen, White Rook, both Bishops, both Knights and both Pawns.",
-      "Position tracking only zooms in when the map has another floor for where you are."
+      "A compass on every map.",
+      "Drop a marker for your squad, with a note. It lasts 6 hours.",
+      "Spectating a squadmate after you die? Press Print Screen and their marker moves to where they are.",
+      "Reserve has a chess pieces layer.",
+      "Tracking only zooms in where there's another floor to show."
     ]
   },
   {

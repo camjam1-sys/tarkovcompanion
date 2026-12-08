@@ -219,7 +219,7 @@ function tarkovMaps() {
   if (mapDataP) return mapDataP;
   mapDataP = (async () => {
     const file = path.join(app.getPath('userData'), 'mapdata.json');
-    try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (c.v === 4 && Date.now() - c.at < 7 * 864e5 && c.ext) return c; } catch { /* none cached */ }
+    try { const c = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (c.v === 5 && Date.now() - c.at < 7 * 864e5 && c.ext) return c; } catch { /* none cached */ }
     const get = async (u) => { const r = await net.fetch(u); if (!r.ok) throw new Error('Tarkov.dev answered ' + r.status); return r.json(); };
     const [mj, lj] = await Promise.all([get('https://json.tarkov.dev/regular/maps'), get('https://json.tarkov.dev/regular/maps_en').catch(() => ({}))]);
     const L = (lj && (lj.data || lj)) || {};
@@ -241,7 +241,10 @@ function tarkovMaps() {
         list.push({ id: String(e.id || e.name).replace(/[^\w-]/g, '').slice(0, 48), label, x: p.x, y: p.y, z: p.z, faction: String(e.faction || '') });
       }
       ext[slug] = list;
-      const ly = { transits: [], switches: [], locks: [], bosses: [], hazards: [] };
+      const ly = { transits: [], switches: [], locks: [], bosses: [], hazards: [], stashes: [] };
+      // buried stashes (buried barrel caches) and hidden stashes (ground caches)
+      const lc0 = (mj && mj.data && mj.data.lootContainers) || {}, lc = Array.isArray(lc0) ? Object.fromEntries(lc0.map((c) => [c && c.id, c])) : lc0, kind = (id) => { const c = lc[id] || {}, n = String(c.normalizedName || T(c.name, '') || '').toLowerCase(); return /buried/.test(n) ? 'buried' : /ground-?\s*cache/.test(n) ? 'hidden' : ''; };
+      for (const c of Array.isArray(m.lootContainers) ? m.lootContainers : []) { const k = kind(idOf(c.lootContainer)), p = k && pos(c); if (p) ly.stashes.push({ ...p, kind: k }); }
       for (const t of Array.isArray(m.transits) ? m.transits : []) { const p = pos(t); if (p) ly.transits.push({ ...p, label: T(t.description, 'Transit'), cond: T(t.conditions, '') }); }
       for (const w of Array.isArray(m.switches) ? m.switches : []) {
         const p = pos(w); if (!p) continue;
@@ -262,7 +265,7 @@ function tarkovMaps() {
       for (const hz of Array.isArray(m.hazards) ? m.hazards : []) { const p = pos(hz); if (p) ly.hazards.push({ ...p, label: T(hz.name, hz.hazardType || 'Hazard'), type: String(hz.hazardType || '') }); }
       layers[slug] = ly;
     }
-    const out = { v: 4, at: Date.now(), ext, layers };
+    const out = { v: 5, at: Date.now(), ext, layers };
     try { await fs.promises.writeFile(file, JSON.stringify(out)); } catch { /* not fatal */ }
     return out;
   })().catch((e) => { mapDataP = null; throw e; });

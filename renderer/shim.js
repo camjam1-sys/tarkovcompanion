@@ -322,10 +322,14 @@
 
   /* ---------- the board's database interface ---------- */
   const subs = {};
+  const snapOf = (docs) => ({ docs: docs.map((x) => ({ id: x.id, exists: true, data: () => x.data })), metadata: { fromCache: false } });
   async function refresh(c) {
     const t = TABLES[c], s = subs[c]; if (!t || !s) return;
     try { s.docs = await t.load(); s.ok = true; } catch (e) { if (!s.ok) s.cbs.forEach(([, err]) => err && err(e)); return; }
-    const snap = { docs: s.docs.map((x) => ({ id: x.id, exists: true, data: () => x.data })), metadata: { fromCache: false } };
+    // nothing changed since last time: don't make the page redraw for it
+    let sig = ''; try { sig = JSON.stringify(s.docs); } catch (e) { sig = String(Math.random()); }
+    if (sig === s.sig) return; s.sig = sig;
+    const snap = snapOf(s.docs);
     s.cbs.forEach(([cb]) => { try { cb(snap); } catch (e) { console.error(e); } });
   }
   function collection(c) {
@@ -334,7 +338,7 @@
         const s = (subs[c] ||= { cbs: [], docs: null, ok: false, timer: null });
         s.cbs.push([cb, err]);
         if (!s.timer) { ready.then(() => { refresh(c); const every = TABLES[c] && TABLES[c].every; if (every) { let n = 0; s.timer = setInterval(() => { n++; const away = document.hidden || !document.hasFocus(); if (!away || n % 3 === 0) refresh(c); }, every); } }); }
-        else if (s.docs) refresh(c);
+        else if (s.docs) { try { cb(snapOf(s.docs)); } catch (e) { console.error(e); } } // a new listener gets what's already loaded
         return () => { s.cbs = s.cbs.filter((x) => x[0] !== cb); };
       },
       doc: (id) => docRef(c, String(id)),

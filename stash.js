@@ -272,14 +272,19 @@ async function readBuild(img) {
     labels.push({ t: txt, row: t.y, x: t.x });
   }
   // the title (top line) and the stats (each value on the same line as its name, far right)
-  const r = await (await reader()).recognize(grayPng(img.crop({ x: 0, y: 0, width: W, height: top }), 2, 110), {}, { text: true, blocks: true });
+  // only the inspect window: it sits around the attachment grid (a full-screen screenshot has the HUD and more above it)
+  const gx0 = Math.min(...tiles.map((t) => t.x)), gx1 = Math.max(...tiles.map((t) => t.x)) + w, gw = gx1 - gx0;
+  const cx = Math.max(0, Math.round(gx0 - gw * 0.12)), cw = Math.min(W - cx, Math.round(gw * 1.24)), cy = Math.max(0, Math.round(top - gw * 1.6)), ch = top - cy;
+  const r = await (await reader()).recognize(grayPng(img.crop({ x: cx, y: cy, width: cw, height: ch }), 2, 110), {}, { text: true, blocks: true });
   const words = wordsOf(r.data).map((x) => ({ t: String(x.text || ''), x: x.bbox.x0, y: (x.bbox.y0 + x.bbox.y1) / 2, h: x.bbox.y1 - x.bbox.y0 }));
   const lineOf = (re) => { const a = words.find((x) => re.test(x.t)); return a ? words.filter((x) => Math.abs(x.y - a.y) < a.h * 0.7).sort((p, q) => p.x - q.x) : null; };
   const num = (re) => { const L = lineOf(re); if (!L) return null; const v = L.map((x) => x.t.replace(/[^\d.]/g, '')).filter((x) => /\d/.test(x)).pop(); return v ? parseFloat(v) : null; };
   let ergo = num(/^ERGONOMICS$/i); if (ergo != null && ergo > 100 && !/\./.test(String(ergo))) ergo = ergo / 10; // a lost decimal point (53.7 read as 537)
   const vert = num(/^VERTICAL$/i), horiz = num(/^HORIZONTAL$/i);
-  const minY = Math.min(...words.filter((x) => x.t.trim()).map((x) => x.y)), title = words.filter((x) => Math.abs(x.y - minY) < 12).sort((p, q) => p.x - q.x).map((x) => x.t).join(' ');
-  return { title, ergo, vert, horiz, labels };
+  // every line of text in the window; the app picks the one that names a gun (the title)
+  const lines = []; words.filter((x) => x.t.trim()).sort((p, q) => p.y - q.y).forEach((x) => { const L = lines.find((l) => Math.abs(l.y - x.y) < x.h * 0.7); if (L) L.w.push(x); else lines.push({ y: x.y, w: [x] }); });
+  const texts = lines.map((l) => l.w.sort((p, q) => p.x - q.x).map((x) => x.t).join(' ')).filter((t) => t.length >= 6);
+  return { title: texts[0] || '', lines: texts.slice(0, 40), ergo, vert, horiz, labels };
 }
 function grayPng(crop, f, th) { // th: keep pixels brighter than th as black text; no th: inverted grey
   const s = crop.getSize();
