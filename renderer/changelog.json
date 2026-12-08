@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-07b",
+    "title": "Kappa item tracker",
+    "items": [
+      "New Kappa tab: every Collector item with your progress, how many Kappa quests you've done, and filters and search.",
+      "Mark items Found when they're in your stash, and Hand in when you give them to Fence. That ticks the quest objective, so your squad sees it.",
+      "Each item shows which squadmates still need it."
+    ]
+  },
+  {
     "id": "2026-12-07a",
     "title": "Cultist Circle and Scav Case tab",
     "items": [

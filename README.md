@@ -67,6 +67,11 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 
 ![Ammo tab with tiers, damage chart and shots to kill](docs/screenshots/ammo.jpg)
 
+### Kappa items
+- Every item the Collector quest asks for, with a progress bar and counts of handed in, found and still to find, plus how many Kappa-required quests you've done.
+- Mark an item **Found** when it's in your stash, and **Hand in** when you give it to Fence. Handing in ticks the quest objective, the same as on the Quests page, so your squad sees it.
+- Each item shows which squadmates still need it, so you know who to pass spare finds to. Filter by still to find, found, handed in or all, and search by name.
+
 ### Cultist Circle and Scav Case
 - Every Cultist Circle value tier with its timer and rewards, from under ₽25,000 (2 h) up to ₽400,000+ (25% chance of an item you still need, done in 6 h).
 - **Sacrifice calculator:** add up to 5 items and see their total base value, which tier and timer you hit, what they cost on the flea, and the cheapest single item that gets you to 400,000. It warns you if an item is still needed for a quest or the hideout. There's a Sacred Amulet (+15%) switch too.
