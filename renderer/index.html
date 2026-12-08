@@ -307,6 +307,13 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .kpn{font-weight:600}.kpsq{font-size:12px;color:var(--muted,#9aa)}.kpb{display:flex;gap:6px;align-items:center;margin-top:auto}
 header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;font-size:14px}}@media (max-width:1250px){nav a{padding:0 6px;font-size:13px}}
 .acb{font-size:12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.aget{width:100%;border-collapse:collapse}.aget td,.aget th{padding:5px 8px;border-bottom:1px solid var(--line,#2a2d31);text-align:left;vertical-align:top}
+.gkinds{flex-wrap:wrap;margin-bottom:8px}.gtiers{display:flex;flex-direction:column;gap:6px;margin:10px 0}.gtier{display:flex;gap:10px;align-items:flex-start}
+.gt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:4px;font:800 13px var(--sans);color:#111;padding:0 4px}.gtier>.gt{min-width:38px;height:38px;font-size:18px;flex:none}
+.gtS{background:#ff7f7f}.gtA{background:#ffbf7f}.gtB{background:#ffdf7f}.gtC{background:#bfff7f}.gtD{background:#7fbfff}
+.gchips{display:flex;flex-wrap:wrap;gap:5px;padding-top:4px}.gchip{border:1px solid var(--line,#2a2d31);background:#ffffff08;color:inherit;border-radius:5px;padding:4px 8px;font:500 12px var(--sans);cursor:pointer}.gchip b{color:var(--muted,#9aa);font-weight:600;margin-left:3px}.gchip.on,.gchip:hover{border-color:#e7c35a}
+.gdet{border:1px solid var(--line,#2a2d31);border-radius:8px;padding:10px 12px;margin:8px 0}.gdet h4{margin:0 0 8px;display:flex;gap:8px;align-items:center}.gdgrid{display:grid;grid-template-columns:auto 160px 1fr;gap:6px 12px;align-items:center;font-size:13px}
+.gbar{display:block;height:8px;background:#ffffff12;border-radius:4px;overflow:hidden}.gbar i{display:block;height:100%;background:#e7c35a}
+.gtab td,.gtab th{text-align:left}.gtab th[data-act]{cursor:pointer}.gtab th.on{color:#e7c35a}.gtab tr[data-act]{cursor:pointer}
 .spill.qmark{padding-right:9px;background:#b3402a33;color:#f08a73;border:1px dashed #b3402a}.spill.qmark.part{background:#c9a22722;color:#e7c35a;border-color:#c9a227}
 .spill.qnot{opacity:.65;padding-right:9px}.spill.qon{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.spill.qdone{background:color-mix(in srgb,#4a90d9 22%,transparent);color:#8fbef0}.spill.qfail{background:#b3402a;color:#fff}
 .spill .src{display:inline-flex;align-items:center;gap:3px;background:#00000040;border-radius:999px;padding:0 7px;font-weight:500;color:inherit}.spill .src svg{width:12px;height:12px}
@@ -340,7 +347,7 @@ header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;f
 <header>
   <div class="top">
     <h1>Tarkov Buddi</h1>
-    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#kappa">Kappa</a><a href="#stash" id="navStash" hidden>Stash <span class="beta">BETA</span></a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#cultist" id="navCultist" hidden>Cultist</a><a href="#admin" id="navAdmin" class="navadm" hidden title="Admin"><svg class="admico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</a></nav>
+    <nav id="nav"><a href="#quests">Quests</a><a href="#maps">Maps</a><a href="#squad">Squad</a><a href="#kappa">Kappa</a><a href="#stash" id="navStash" hidden>Stash <span class="beta">BETA</span></a><a href="#hideout" id="navHideout" hidden>Hideout</a><a href="#guns" id="navGuns" hidden>Guns</a><a href="#ammo" id="navAmmo" hidden>Ammo</a><a href="#cultist" id="navCultist" hidden>Cultist</a><a href="#admin" id="navAdmin" class="navadm" hidden title="Admin"><svg class="admico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</a></nav>
     <div class="me"><span id="appSlot"></span><span id="meName">You</span><div class="lvl" aria-label="Your level"><b id="lvNum">Lv 1</b></div><a href="#setup" id="navSet" class="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
   </div>
 </header>
@@ -1156,7 +1163,7 @@ function vQuestData(){
    <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
    <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),guns:()=>vGuns(),item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
 const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
@@ -2941,7 +2948,7 @@ if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();con
   if(p&&p.items[0]){const c=cardFor(p,r),h=LS.get('tsb-itemlog')||[];h.unshift({id:p.items[0].id,at:Date.now(),v:c.best||0,by:c.bestBy||'',col:c.color||''});LS.set('tsb-itemlog',h.slice(0,100));
     const h2=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h2.unshift({id:p.items[0].id,at:Date.now()});SB.sub='items';LS.set('tsb-sbsub','items');LS.set('tsb-itemhist',h2.slice(0,20));IT.sel=p.items[0].id;IT.open=true;
     if(view()!=='stash')location.hash='#stash';else render()}});
-if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo','navCultist'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
+if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navAmmo','navCultist','navGuns'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
 function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
 /* live stash overlay: each read from the main process is matched and priced here, and the boxes go back to the overlay */
 var LIVE={on:false,busy:false};
@@ -3152,6 +3159,49 @@ function vKappa(){const C=collector();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="kpf"],[data-act="kpfound"],[data-act="kpquests"]');if(!b)return;const a=b.dataset.act;
   if(a==='kpf'){KP.f=b.dataset.v;LS.set('tsb-kp-f',KP.f)}else if(a==='kpfound'){const id=b.dataset.v;KPF.has(id)?KPF.delete(id):KPF.add(id);kpSave()}else if(a==='kpquests'){S.f.kappa=true;S.f.status='all';return}render()});
 document.addEventListener('input',e=>{if(e.target.id!=='kpq')return;KP.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#kpq');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
+/* ---------- Guns: a tier list for each type of gun, worked out from Tarkov.dev's stats. Each gun is compared with the
+   others of its type on its best ammo, the recoil and ergonomics of its default build, and its fire rate. ---------- */
+const GN={kind:LS.get('tsb-gun-kind')||'Assault rifles',sel:'',sort:'score'};
+const GUN_W={'Bolt-action rifles':{ammo:.6,ergo:.25,recoil:.15,rate:0},'Marksman rifles':{ammo:.5,ergo:.2,recoil:.2,rate:.1},'Shotguns':{ammo:.45,ergo:.2,recoil:.2,rate:.15},
+  'Pistols':{ammo:.4,ergo:.25,recoil:.2,rate:.15},'Revolvers':{ammo:.45,ergo:.3,recoil:.25,rate:0},_:{ammo:.4,ergo:.2,recoil:.25,rate:.15}};
+const GUN_ORDER=['Assault rifles','Assault carbines','SMGs','Machine guns','Marksman rifles','Bolt-action rifles','Shotguns','Pistols','Revolvers'];
+function gunScores(kind){if(GN.cache&&GN.src===ST.data&&GN.cache[kind])return GN.cache[kind];if(GN.src!==ST.data){GN.cache={};GN.src=ST.data}
+  const G=ammoGroups(),byCal=new Map(G.map(g=>[g.k,g]));
+  const list=(ST.data.guns||[]).filter(g=>g.kind===kind).map(g=>{const grp=byCal.get(g.cal),am=grp?grp.list:[],best=am[0]||null,dmg=Math.max(0,...am.map(a=>a.dmg*(a.pc||1)));
+    return {g,best,pen:best?best.pen:0,dmg,label:grp?grp.label:g.cal.replace(/^Caliber/,'')}});
+  // where each gun sits among the others of its type, 0 (worst) to 1 (best)
+  const pct=(f,hi=true)=>{const v=list.map(f),s=[...v].sort((a,b)=>a-b);return v.map(x=>{if(s.length<2||s[0]===s[s.length-1])return .5;const lo=s.indexOf(x),up=s.lastIndexOf(x),r=(lo+up)/2/(s.length-1);return hi?r:1-r})};
+  const P={pen:pct(x=>x.pen),dmg:pct(x=>x.dmg),ergo:pct(x=>x.g.ergo),recoil:pct(x=>x.g.rv+x.g.rh*.3,false),rate:pct(x=>x.g.rate)},W=GUN_W[kind]||GUN_W._;
+  list.forEach((x,i)=>{x.p={ammo:P.pen[i]*.65+P.dmg[i]*.35,ergo:P.ergo[i],recoil:P.recoil[i],rate:P.rate[i]};x.score=Math.round(100*Object.keys(W).reduce((s,k)=>s+W[k]*x.p[k],0))});
+  list.sort((a,b)=>b.score-a.score||a.g.n.localeCompare(b.g.n));
+  // tiers by place in the list (top 10% S, then 20% A, 35% B, 20% C, 15% D); equal scores share a tier
+  list.forEach((x,i)=>{const f=list.findIndex(y=>y.score===x.score)/Math.max(1,list.length);x.tier=f<.1?'S':f<.3?'A':f<.65?'B':f<.85?'C':'D'});return (GN.cache[kind]=list)}
+function vGuns(){
+  if(!N2||!N2.stashData)return '<section class="step"><h3>Guns</h3><p>The gun tier lists come with the desktop app.</p></section>';
+  if(!ST.data){loadStash();return `<section class="step"><h3>Guns</h3><p>${esc(ST.err||'Loading guns from Tarkov.dev…')}</p></section>`}
+  if(!(ST.data.guns||[]).length)return '<section class="step"><h3>Guns</h3><p>Updating the item data from Tarkov.dev… <button class="btn sm" data-act="stashreload">Refresh now</button></p></section>';
+  const kinds=GUN_ORDER.filter(k=>ST.data.guns.some(g=>g.kind===k));if(!kinds.includes(GN.kind))GN.kind=kinds[0];
+  const L=gunScores(GN.kind),W=GUN_W[GN.kind]||GUN_W._,sel=L.find(x=>x.g.id===GN.sel);
+  const chip=x=>`<button class="gchip${sel===x?' on':''}" data-act="gunsel" data-id="${esc(x.g.id)}" title="${esc(x.g.n)} · score ${x.score}">${esc(x.g.s||x.g.n)} <b>${x.score}</b></button>`;
+  const bar=v=>`<span class="gbar"><i style="width:${Math.round(v*100)}%"></i></span>`;
+  const sorters={score:(a,b)=>b.score-a.score,name:(a,b)=>a.g.n.localeCompare(b.g.n),pen:(a,b)=>b.pen-a.pen,rate:(a,b)=>b.g.rate-a.g.rate,recoil:(a,b)=>(a.g.rv+a.g.rh*.3)-(b.g.rv+b.g.rh*.3),ergo:(a,b)=>b.g.ergo-a.g.ergo,price:(a,b)=>(a.g.price||9e9)-(b.g.price||9e9)};
+  const rows=[...L].sort(sorters[GN.sort]||sorters.score),th=(k,l,t)=>`<th data-act="gunsort" data-v="${k}" class="${GN.sort===k?'on':''}"${t?` title="${t}"`:''}>${l}</th>`;
+  const weights=Object.entries(W).filter(([,v])=>v>0).map(([k,v])=>`${({ammo:'best ammo',ergo:'ergonomics',recoil:'recoil',rate:'fire rate'})[k]} ${Math.round(v*100)}%`).join(', ');
+  return `<section class="step guns"><h3>Gun tier lists</h3>
+  <div class="seg gkinds" role="group" aria-label="Type of gun">${kinds.map(k=>`<button data-act="gunkind" data-v="${esc(k)}" aria-pressed="${GN.kind===k}">${esc(k)} <span class="muted">${ST.data.guns.filter(g=>g.kind===k).length}</span></button>`).join('')}</div>
+  <p class="sum">Each ${esc(GN.kind.toLowerCase().replace(/s$/,''))} is scored 0–100 against the others of its type: ${weights}. Tiers follow the ranking: the top 10% are S, then A, B, C and D. Best ammo is the strongest round its caliber can fire (penetration first, then damage). Recoil and ergonomics are for its default build, so a well-modded gun can do better. Worked out from Tarkov.dev's stats, so it keeps up with every patch.</p>
+  <div class="gtiers">${['S','A','B','C','D'].map(t=>{const xs=L.filter(x=>x.tier===t);return `<div class="gtier"><span class="gt gt${t}">${t}</span><div class="gchips">${xs.map(chip).join('')||'<span class="muted">—</span>'}</div></div>`}).join('')}</div>
+  ${sel?`<div class="gdet"><h4>${esc(sel.g.n)} <span class="gt gt${sel.tier}">${sel.tier}</span> <span class="muted">score ${sel.score}</span></h4>
+    <div class="gdgrid"><span>Best ammo</span>${bar(sel.p.ammo)}<span>${sel.best?`<a href="#ammo" data-act="itemammo" data-cal="${esc(sel.g.cal)}" data-id="${esc(sel.best.id)}">${esc(sel.best.s||sel.best.n)}</a> · pen ${sel.best.pen}, dmg ${sel.best.dmg}${sel.best.pc>1?'×'+sel.best.pc:''}`:'no ammo data'}</span>
+    <span>Recoil</span>${bar(sel.p.recoil)}<span>${sel.g.rv} vertical, ${sel.g.rh} horizontal</span>
+    <span>Ergonomics</span>${bar(sel.p.ergo)}<span>${sel.g.ergo}</span>
+    <span>Fire rate</span>${bar(sel.p.rate)}<span>${sel.g.rate} rpm${sel.g.modes.length?' · '+esc(sel.g.modes.join(', ')):''}</span></div>
+    <p class="muted">Bars show where it sits among ${L.length} ${esc(GN.kind.toLowerCase())} (full = best of them). ${sel.g.price?`Flea: ${rub(sel.g.price)}.`:sel.g.noFlea?'Not on the flea.':''}</p></div>`:'<p class="muted">Click a gun for its breakdown.</p>'}
+  <div class="atable"><table class="gtab"><thead><tr>${th('name','Gun')}${th('score','Tier','Score 0–100 among its type')}<th>Caliber</th>${th('pen','Best ammo','Strongest round for its caliber')}${th('rate','Rate','Rounds per minute')}${th('recoil','Recoil','Vertical / horizontal, default build')}${th('ergo','Ergo','Default build')}${th('price','Flea')}</tr></thead><tbody>
+  ${rows.map(x=>`<tr class="${sel===x?'on':''}" data-act="gunsel" data-id="${esc(x.g.id)}"><td><b>${esc(x.g.s||x.g.n)}</b> <span class="muted">${esc(x.g.n!==x.g.s?x.g.n:'')}</span></td><td><span class="gt gt${x.tier}">${x.tier}</span> ${x.score}</td><td>${esc(x.label)}</td><td>${x.best?`${esc(x.best.s||x.best.n)} <span class="muted">${x.best.pen} pen</span>`:'<span class="muted">—</span>'}</td><td>${x.g.rate||''}</td><td>${x.g.rv} / ${x.g.rh}</td><td>${x.g.ergo}</td><td class="muted">${x.g.price?rub(x.g.price):x.g.noFlea?'not on flea':''}</td></tr>`).join('')}</tbody></table></div>
+  </section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gunkind"],[data-act="gunsel"],[data-act="gunsort"]');if(!b)return;const a=b.dataset.act;
+  if(a==='gunkind'){GN.kind=b.dataset.v;GN.sel='';LS.set('tsb-gun-kind',GN.kind)}else if(a==='gunsel'){GN.sel=GN.sel===b.dataset.id?'':b.dataset.id}else GN.sort=b.dataset.v;render()});
 function vAmmo(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Ammo</h3><p>The ammo charts come with the desktop app.</p></section>';
   if(!ST.data){loadStash();return `<section class="step"><h3>Ammo</h3><p>${esc(ST.err||'Loading ammo from Tarkov.dev…')}</p></section>`}

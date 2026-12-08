@@ -69,6 +69,12 @@ Stash reading is in beta: it doesn't catch every item correctly yet, so check wh
 
 ![Ammo tab with tiers, damage chart and shots to kill](docs/screenshots/ammo.jpg)
 
+### Guns
+- A tier list (S to D) for each type of gun: assault rifles, carbines, SMGs, machine guns, marksman rifles, bolt-action rifles, shotguns, pistols and revolvers.
+- Each gun is scored against the others of its type on the best ammo its caliber can fire, the recoil and ergonomics of its default build, and its fire rate. The weights suit the type (ammo counts most for bolt-action rifles, recoil and fire rate more for rifles and SMGs).
+- Click a gun for its breakdown and best round (with a link to the Ammo tab). A sortable table shows caliber, best ammo, fire rate, recoil, ergonomics and flea price.
+- Worked out from Tarkov.dev's stats, so it keeps up with every patch.
+
 ### Kappa items
 - Every item the Collector quest asks for, with a progress bar and counts of handed in, found and still to find, plus how many Kappa-required quests you've done.
 - Mark an item **Found** when it's in your stash, and **Hand in** when you give it to Fence. Handing in ticks the quest objective, the same as on the Quests page, so your squad sees it.
