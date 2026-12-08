@@ -272,6 +272,12 @@ function tarkovMaps() {
 // Reads only image files inside the folder the page was saved in.
 // Admin: one floor's map tiles from Tarkov.dev's image server (only its maps folder), a few at a time;
 // tiles that don't exist come back empty
+// Tarkov.dev's abstract (SVG) map for a map: only its own map files, as text
+ipcMain.handle('tdsvg:get', async (_e, url) => {
+  url = String(url || '');
+  if (!/^https:\/\/assets\.tarkov\.dev\/maps\/svg\/[\w.-]+\.svg$/.test(url)) return null;
+  try { const r = await net.fetch(url); if (!r.ok) return null; const t = await r.text(); return t.length < 40e6 ? t : null; } catch { return null; }
+});
 ipcMain.handle('tiles:get', async (_e, tpl, z, cells) => {
   tpl = String(tpl || '');
   if (!/^https:\/\/assets\.tarkov\.dev\/maps\/[\w./-]+\{z\}\/\{x\}\/\{y\}\.(png|jpg|webp)$/.test(tpl) || !Array.isArray(cells)) return [];

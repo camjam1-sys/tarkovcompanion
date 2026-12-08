@@ -1,1 +1,561 @@
-{"ground-zero":{"size":256,"max":6,"min":1,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/groundzero/main_summer/{z}/{x}/{y}.png"},{"n":"2nd Floor","u":"https://assets.tarkov.dev/maps/groundzero/2nd/{z}/{x}/{y}.png","h":[28,32.3]},{"n":"3rd Floor","u":"https://assets.tarkov.dev/maps/groundzero/3rd/{z}/{x}/{y}.png","h":[32.3,1000]},{"n":"Garage","u":"https://assets.tarkov.dev/maps/groundzero/garage/{z}/{x}/{y}.png"}],"tf":[0.524,167.3,0.524,65.1],"rot":180},"customs":{"size":256,"max":6,"min":2,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/customs_0.16/main/{z}/{x}/{y}.png"},{"n":"2nd Floor","u":"https://assets.tarkov.dev/maps/customs_0.16/2nd/{z}/{x}/{y}.png"},{"n":"3rd Floor","u":"https://assets.tarkov.dev/maps/customs_0.16/3rd/{z}/{x}/{y}.png"},{"n":"4th Floor","u":"https://assets.tarkov.dev/maps/customs_0.16/4th/{z}/{x}/{y}.png"},{"n":"Underground","u":"https://assets.tarkov.dev/maps/customs_0.16/underground/{z}/{x}/{y}.png"}],"tf":[0.239,168.65,0.239,136.35],"rot":180},"factory":{"size":256,"max":6,"min":1,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/factory/main/{z}/{x}/{y}.png"},{"n":"2nd Floor","u":"https://assets.tarkov.dev/maps/factory/2nd/{z}/{x}/{y}.png","h":[3,6]},{"n":"3rd Floor","u":"https://assets.tarkov.dev/maps/factory/3rd/{z}/{x}/{y}.png","h":[6,10000.0]},{"n":"Tunnels","u":"https://assets.tarkov.dev/maps/factory/tunnels/{z}/{x}/{y}.png","h":[-10000.0,-1]}],"tf":[1.629,119.9,1.629,139.3],"rot":90},"icebreaker":{"size":256,"max":5,"min":1,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png","h":[18.92,19.56]},{"n":"Helipad","u":"https://assets.tarkov.dev/maps/icebreaker/07_helipad/{z}/{x}/{y}.png","h":[19.57,22.1]},{"n":"Gym/Canteen","u":"https://assets.tarkov.dev/maps/icebreaker/08_gym-canteen/{z}/{x}/{y}.png","h":[22.2,25.2]},{"n":"Accommodation (lower)","u":"https://assets.tarkov.dev/maps/icebreaker/09_accommodation_lower/{z}/{x}/{y}.png","h":[25.3,28.2]},{"n":"Accommodation (mid)","u":"https://assets.tarkov.dev/maps/icebreaker/10_accommodation_mid/{z}/{x}/{y}.png","h":[28.3,31.3]},{"n":"Accommodation (upper)","u":"https://assets.tarkov.dev/maps/icebreaker/11_accommodation_upper/{z}/{x}/{y}.png","h":[31.4,34.4]},{"n":"Officers' Deck","u":"https://assets.tarkov.dev/maps/icebreaker/12_officers_deck/{z}/{x}/{y}.png","h":[34.5,37.5]},{"n":"Stairs (blocked)","u":"https://assets.tarkov.dev/maps/icebreaker/13_stairs_blocked/{z}/{x}/{y}.png","h":[37.6,40.6]},{"n":"Bridge","u":"https://assets.tarkov.dev/maps/icebreaker/14_bridge/{z}/{x}/{y}.png","h":[40.7,43.7]},{"n":"Bridge Roof","u":"https://assets.tarkov.dev/maps/icebreaker/15_bridge_roof/{z}/{x}/{y}.png","h":[43.8,10000.0]},{"n":"Control Room","u":"https://assets.tarkov.dev/maps/icebreaker/00_control_room/{z}/{x}/{y}.png","h":[-10000.0,3.5]},{"n":"Engine Room","u":"https://assets.tarkov.dev/maps/icebreaker/01_engine_room/{z}/{x}/{y}.png","h":[3.6,5.6]},{"n":"Engine Room (upper)","u":"https://assets.tarkov.dev/maps/icebreaker/02_engine_room_upper/{z}/{x}/{y}.png","h":[5.7,8.7]},{"n":"Fuel Pumps (lower)","u":"https://assets.tarkov.dev/maps/icebreaker/03_fuel_pumps_lower/{z}/{x}/{y}.png","h":[8.8,11.8]},{"n":"Fuel Pumps","u":"https://assets.tarkov.dev/maps/icebreaker/04_fuel_pumps/{z}/{x}/{y}.png","h":[11.9,14.9]},{"n":"Storage/Security","u":"https://assets.tarkov.dev/maps/icebreaker/05_storage_ecurity/{z}/{x}/{y}.png","h":[15,18.93]}],"tf":[2.0,125.0,3.5,91.0],"rot":180},"interchange":{"size":256,"max":6,"min":1,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/interchange/main/{z}/{x}/{y}.png"}],"tf":[0.265,150.6,0.265,134.6],"rot":180},"the-lab":{"size":175,"max":6,"min":2,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/labs_v4/1st/{z}/{x}/{y}.png"},{"n":"Second Level","u":"https://assets.tarkov.dev/maps/labs_v4/2nd/{z}/{x}/{y}.png"},{"n":"Technical","u":"https://assets.tarkov.dev/maps/labs_v4/technical/{z}/{x}/{y}.png","h":[-10000.0,-0.9]}],"tf":[0.575,281.2,0.575,193.7],"rot":270},"the-labyrinth":{"size":256,"max":6,"min":1,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png"}],"tf":[2.115,85.5,2.115,128.0],"rot":270},"reserve":{"size":256,"max":6,"min":2,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/reserve/main/{z}/{x}/{y}.png"},{"n":"2nd Floor","u":"https://assets.tarkov.dev/maps/reserve/2nd/{z}/{x}/{y}.png"},{"n":"3rd Floor","u":"https://assets.tarkov.dev/maps/reserve/3rd/{z}/{x}/{y}.png"},{"n":"4th Floor","u":"https://assets.tarkov.dev/maps/reserve/4th/{z}/{x}/{y}.png"},{"n":"5th Floor","u":"https://assets.tarkov.dev/maps/reserve/5th/{z}/{x}/{y}.png"},{"n":"Bunkers","u":"https://assets.tarkov.dev/maps/reserve/bunkers/{z}/{x}/{y}.png"}],"tf":[0.395,122.0,0.395,137.65],"rot":180},"shoreline":{"size":256,"max":6,"min":2,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/shoreline/main_summer/{z}/{x}/{y}.png"}],"tf":[0.16,83.2,0.16,111.1],"rot":180},"woods":{"size":256,"max":6,"min":2,"layers":[{"n":"Main","u":"https://assets.tarkov.dev/maps/woods/main_0.16/{z}/{x}/{y}.png"}],"tf":[0.1855,112.95,0.1855,167.85],"rot":180}}
+{
+ "streets-of-tarkov": {
+  "size": 256,
+  "max": 5,
+  "min": 1,
+  "layers": [
+   {
+    "n": "Main",
+    "g": "Ground_Level"
+   },
+   {
+    "n": "2nd Floor",
+    "g": "Second_Floor"
+   },
+   {
+    "n": "3rd Floor",
+    "g": "Third_Floor"
+   },
+   {
+    "n": "4th Floor",
+    "g": "Fourth_Floor"
+   },
+   {
+    "n": "5th Floor",
+    "g": "Fifth_Floor"
+   },
+   {
+    "n": "Underground",
+    "g": "Underground_Level"
+   }
+  ],
+  "tf": [
+   0.38,
+   0,
+   0.38,
+   0
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/StreetsOfTarkov.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     323,
+     -295
+    ],
+    [
+     -280,
+     532
+    ]
+   ]
+  }
+ },
+ "ground-zero": {
+  "size": 256,
+  "max": 6,
+  "min": 1,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/groundzero/main_summer/{z}/{x}/{y}.png",
+    "g": "Ground_Level"
+   },
+   {
+    "n": "2nd Floor",
+    "u": "https://assets.tarkov.dev/maps/groundzero/2nd/{z}/{x}/{y}.png",
+    "g": "Second_Floor"
+   },
+   {
+    "n": "3rd Floor",
+    "u": "https://assets.tarkov.dev/maps/groundzero/3rd/{z}/{x}/{y}.png",
+    "g": "Third_Floor"
+   },
+   {
+    "n": "Garage",
+    "u": "https://assets.tarkov.dev/maps/groundzero/garage/{z}/{x}/{y}.png",
+    "g": "Underground_Level"
+   }
+  ],
+  "tf": [
+   0.524,
+   167.3,
+   0.524,
+   65.1
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/GroundZero.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     249,
+     -124
+    ],
+    [
+     -99,
+     364
+    ]
+   ]
+  }
+ },
+ "customs": {
+  "size": 256,
+  "max": 6,
+  "min": 2,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/customs_0.16/main/{z}/{x}/{y}.png",
+    "g": "Ground_Level"
+   },
+   {
+    "n": "2nd Floor",
+    "u": "https://assets.tarkov.dev/maps/customs_0.16/2nd/{z}/{x}/{y}.png",
+    "g": "Second_Floor"
+   },
+   {
+    "n": "3rd Floor",
+    "u": "https://assets.tarkov.dev/maps/customs_0.16/3rd/{z}/{x}/{y}.png",
+    "g": "Third_Floor"
+   },
+   {
+    "n": "4th Floor",
+    "u": "https://assets.tarkov.dev/maps/customs_0.16/4th/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Underground",
+    "u": "https://assets.tarkov.dev/maps/customs_0.16/underground/{z}/{x}/{y}.png",
+    "g": "Underground_Level"
+   }
+  ],
+  "tf": [
+   0.239,
+   168.65,
+   0.239,
+   136.35
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Customs.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     698,
+     -307
+    ],
+    [
+     -372,
+     237
+    ]
+   ]
+  }
+ },
+ "factory": {
+  "size": 256,
+  "max": 6,
+  "min": 1,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/factory/main/{z}/{x}/{y}.png",
+    "g": "Ground_Floor"
+   },
+   {
+    "n": "2nd Floor",
+    "u": "https://assets.tarkov.dev/maps/factory/2nd/{z}/{x}/{y}.png",
+    "g": "Second_Floor"
+   },
+   {
+    "n": "3rd Floor",
+    "u": "https://assets.tarkov.dev/maps/factory/3rd/{z}/{x}/{y}.png",
+    "g": "Third_Floor"
+   },
+   {
+    "n": "Tunnels",
+    "u": "https://assets.tarkov.dev/maps/factory/tunnels/{z}/{x}/{y}.png",
+    "g": "Basement"
+   }
+  ],
+  "tf": [
+   1.629,
+   119.9,
+   1.629,
+   139.3
+  ],
+  "rot": 90,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Factory.svg",
+   "g": "Ground_Floor",
+   "b": [
+    [
+     77,
+     -64.5
+    ],
+    [
+     -65.5,
+     67.4
+    ]
+   ]
+  }
+ },
+ "icebreaker": {
+  "size": 256,
+  "max": 5,
+  "min": 1,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Helipad",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/07_helipad/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Gym/Canteen",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/08_gym-canteen/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Accommodation (lower)",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/09_accommodation_lower/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Accommodation (mid)",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/10_accommodation_mid/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Accommodation (upper)",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/11_accommodation_upper/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Officers' Deck",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/12_officers_deck/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Stairs (blocked)",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/13_stairs_blocked/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Bridge",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/14_bridge/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Bridge Roof",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/15_bridge_roof/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Control Room",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/00_control_room/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Engine Room",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/01_engine_room/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Engine Room (upper)",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/02_engine_room_upper/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Fuel Pumps (lower)",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/03_fuel_pumps_lower/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Fuel Pumps",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/04_fuel_pumps/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Storage/Security",
+    "u": "https://assets.tarkov.dev/maps/icebreaker/05_storage_ecurity/{z}/{x}/{y}.png"
+   }
+  ],
+  "tf": [
+   2.0,
+   125.0,
+   3.5,
+   91.0
+  ],
+  "rot": 180
+ },
+ "interchange": {
+  "size": 256,
+  "max": 6,
+  "min": 1,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/interchange/main/{z}/{x}/{y}.png",
+    "g": "Ground_Level"
+   },
+   {
+    "n": "2nd Floor",
+    "g": "First_Floor"
+   },
+   {
+    "n": "3rd Floor",
+    "g": "Second_Floor"
+   }
+  ],
+  "tf": [
+   0.265,
+   150.6,
+   0.265,
+   134.6
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Interchange.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     598,
+     -442
+    ],
+    [
+     -433,
+     426
+    ]
+   ]
+  }
+ },
+ "the-lab": {
+  "size": 175,
+  "max": 6,
+  "min": 2,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/labs_v4/1st/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Second Level",
+    "u": "https://assets.tarkov.dev/maps/labs_v4/2nd/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Technical",
+    "u": "https://assets.tarkov.dev/maps/labs_v4/technical/{z}/{x}/{y}.png"
+   }
+  ],
+  "tf": [
+   0.575,
+   281.2,
+   0.575,
+   193.7
+  ],
+  "rot": 270
+ },
+ "the-labyrinth": {
+  "size": 256,
+  "max": 6,
+  "min": 1,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png"
+   }
+  ],
+  "tf": [
+   2.115,
+   85.5,
+   2.115,
+   128.0
+  ],
+  "rot": 270
+ },
+ "lighthouse": {
+  "size": 256,
+  "max": 6,
+  "min": 1,
+  "layers": [
+   {
+    "n": "Main",
+    "g": "Ground_Level"
+   }
+  ],
+  "tf": [
+   0.2,
+   0,
+   0.2,
+   0
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Lighthouse.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     515,
+     -998
+    ],
+    [
+     -545,
+     725
+    ]
+   ]
+  }
+ },
+ "reserve": {
+  "size": 256,
+  "max": 6,
+  "min": 2,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/reserve/main/{z}/{x}/{y}.png",
+    "g": "Ground_Level"
+   },
+   {
+    "n": "2nd Floor",
+    "u": "https://assets.tarkov.dev/maps/reserve/2nd/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "3rd Floor",
+    "u": "https://assets.tarkov.dev/maps/reserve/3rd/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "4th Floor",
+    "u": "https://assets.tarkov.dev/maps/reserve/4th/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "5th Floor",
+    "u": "https://assets.tarkov.dev/maps/reserve/5th/{z}/{x}/{y}.png"
+   },
+   {
+    "n": "Bunkers",
+    "u": "https://assets.tarkov.dev/maps/reserve/bunkers/{z}/{x}/{y}.png",
+    "g": "Bunkers"
+   }
+  ],
+  "tf": [
+   0.395,
+   122.0,
+   0.395,
+   137.65
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Reserve.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     289,
+     -274
+    ],
+    [
+     -303,
+     272
+    ]
+   ]
+  }
+ },
+ "shoreline": {
+  "size": 256,
+  "max": 6,
+  "min": 2,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/shoreline/main_summer/{z}/{x}/{y}.png",
+    "g": "Ground_Level"
+   },
+   {
+    "n": "2nd Floor",
+    "g": "Second_Floor"
+   },
+   {
+    "n": "3rd Floor",
+    "g": "Third_Floor"
+   },
+   {
+    "n": "Underground",
+    "g": "Underground_Level"
+   }
+  ],
+  "tf": [
+   0.16,
+   83.2,
+   0.16,
+   111.1
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Shoreline.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     504,
+     -415
+    ],
+    [
+     -1056,
+     618
+    ]
+   ]
+  }
+ },
+ "terminal": {
+  "size": 256,
+  "max": 6,
+  "min": 2,
+  "layers": [
+   {
+    "n": "Main",
+    "g": "Ground_Level"
+   }
+  ],
+  "tf": [
+   0.2,
+   0,
+   0.2,
+   0
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Terminal.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     463,
+     -580
+    ],
+    [
+     -433,
+     475
+    ]
+   ]
+  }
+ },
+ "woods": {
+  "size": 256,
+  "max": 6,
+  "min": 2,
+  "layers": [
+   {
+    "n": "Main",
+    "u": "https://assets.tarkov.dev/maps/woods/main_0.16/{z}/{x}/{y}.png",
+    "g": "Ground_Level"
+   }
+  ],
+  "tf": [
+   0.1855,
+   112.95,
+   0.1855,
+   167.85
+  ],
+  "rot": 180,
+  "svg": {
+   "u": "https://assets.tarkov.dev/maps/svg/Woods.svg",
+   "g": "Ground_Level",
+   "b": [
+    [
+     646,
+     -914
+    ],
+    [
+     -761,
+     442
+    ]
+   ]
+  }
+ }
+}
