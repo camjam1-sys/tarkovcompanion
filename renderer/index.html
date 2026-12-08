@@ -944,8 +944,9 @@ function sizeFs(){const mi=$('.mapin'),img=$('#mapimg'),sc=$('.mapscroll');if(!m
   const go=()=>{const ar=img.naturalWidth/img.naturalHeight||1;mi.style.width='';mi.style.setProperty('--ar',ar.toFixed(4))};
   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true})}
 async function setFs(on){S.fs=on;document.body.classList.toggle('fsmap',on);
-  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});
-    if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+  try{if(N2&&N2.winFs){await N2.winFs(!!on)} // the desktop app: window full screen, so a tap on Esc stays with the map
+    else{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});
+    if(!on&&document.fullscreenElement)await document.exitFullscreen()}}catch(e){}
   render()}
 function quickQueue(map){
   const s=slug(map),ps=players(),plan=new Set((S.plans[s]&&S.plans[s].tasks)||[]),fit=fitFor(map);
@@ -2375,7 +2376,7 @@ async function bdSave(map,list,what){const s=slug(map),docs=list.map(({id,gx,gz,
   const ks=new Set(docs.map(d=>d[0]));S.marks=S.marks.filter(m=>!ks.has(m.id)).concat(docs.map(([k,doc])=>({id:k,...doc})));S.note=`Saved ${what}.`;render();
   for(const [k,doc] of docs){try{await S.db.collection('marks').doc(k).set(doc)}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render();break}}}
 function setBdFs(on){S.bdFs=!!on;document.body.classList.toggle('bdfsmode',S.bdFs);
-  try{if(S.bdFs&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!S.bdFs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}render()}
+  try{if(N2&&N2.winFs)N2.winFs(S.bdFs).catch(()=>{});else if(S.bdFs&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!S.bdFs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}render()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="bdfs"]')&&view()==='buildings'){e.preventDefault();setBdFs(!S.bdFs)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.bdFs&&!e.target.closest('input,textarea,select'))setBdFs(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.bdFs){S.bdFs=false;document.body.classList.remove('bdfsmode');render()}});

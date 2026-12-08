@@ -272,6 +272,15 @@ function tarkovMaps() {
 // Reads only image files inside the folder the page was saved in.
 // Admin: one floor's map tiles from Tarkov.dev's image server (only its maps folder), a few at a time;
 // tiles that don't exist come back empty
+// the full-screen map uses window full screen (like F11): Electron drops the page's own full-screen mode on any Esc,
+// which would leave the map on a tap. Whatever the window was before is put back when the map leaves full screen.
+const fsBefore = new WeakMap();
+ipcMain.handle('win:fs', (e, on) => {
+  const w = BrowserWindow.fromWebContents(e.sender); if (!w) return false;
+  if (on) { if (!fsBefore.has(w)) fsBefore.set(w, w.isFullScreen()); w.setFullScreen(true); }
+  else { const was = fsBefore.has(w) ? fsBefore.get(w) : false; fsBefore.delete(w); w.setFullScreen(!!was); }
+  return true;
+});
 // a quest's page on the Escape from Tarkov wiki (Fandom), as the article's HTML from the wiki's own API: only that wiki
 const wikiCache = new Map();
 ipcMain.handle('wiki:page', async (_e, url) => {

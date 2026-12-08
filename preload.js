@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   tilesGet: call('tiles:get'),
   tdSvg: call('tdsvg:get'),
   wikiPage: call('wiki:page'),
+  winFs: call('win:fs'),
   shotsFind: call('shots:find'),
   mapRefresh: call('tarkovdev:refresh'),
   stashShow: call('stash:show'),

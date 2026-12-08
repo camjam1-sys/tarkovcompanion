@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-08a",
+    "title": "Fix",
+    "items": [
+      "Tapping Esc on the full-screen map really does step back now (closing a wiki picture or quest marker first) instead of leaving full screen. Hold Esc to leave."
+    ]
+  },
+  {
     "id": "2026-12-07k",
     "title": "Esc in full screen",
     "items": [
