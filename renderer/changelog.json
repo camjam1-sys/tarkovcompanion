@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-09a",
+    "title": "Falling crates",
+    "items": [
+      "Screenshot a crate coming down and the map shows where it lands.",
+      "Works best with a squadmate's screenshot of it, or with the plane's path.",
+      "Save the landing spot in one click to add it to the Airdrops layer.",
+      "The app checks the server far less often when nothing is changing."
+    ]
+  },
+  {
     "id": "2026-12-08c",
     "title": "Airdrops",
     "items": [

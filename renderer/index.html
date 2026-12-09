@@ -296,6 +296,9 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .planeov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:hidden}.planeov .pline{stroke:#ff5a5a;stroke-width:3;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #000)}.planeov .ptail{stroke:#ff5a5a88;stroke-width:2;vector-effect:non-scaling-stroke}.planeov .pray{stroke:#ff5a5aaa;stroke-width:2;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}.planeov .pband{fill:#ff5a5a2e;stroke:#ff5a5a55;stroke-width:1;vector-effect:non-scaling-stroke}
 .plane{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));z-index:8;width:30px;height:30px;pointer-events:auto}.plane svg{width:100%;height:100%;fill:#ff5a5a;stroke:#000;stroke-width:1.2;filter:drop-shadow(0 0 3px #000)}.plane.one{opacity:.75}
 .dropsp{position:absolute;transform:translate(-50%,-50%);z-index:6;display:flex;align-items:center;gap:2px;pointer-events:auto}.dropsp i{font-style:normal;font-size:16px;color:#7fd1ff;text-shadow:0 0 3px #000,0 0 2px #000;line-height:1}.dropsp.big i{font-size:20px}.dropsp b{font:700 11px var(--sans);color:#fff;text-shadow:0 0 3px #000}.dropsp.draft i{color:#fff;animation:pingpulse 1s infinite alternate}.dropsp .pingx{display:none}.dropsp:hover .pingx{display:inline-block;margin:0}
+.planeov .cray{stroke:#ffb347;stroke-width:2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #000)}
+.chute{position:absolute;transform:translate(-50%,-85%);z-index:8;width:28px;height:28px;pointer-events:auto}.chute svg{width:100%;height:100%;fill:#ffb347;stroke:#000;stroke-width:1;filter:drop-shadow(0 0 3px #000)}.chute.one{opacity:.7}
+.dropnext.crate{border-color:#ffb347;box-shadow:0 0 0 2px #0008,0 0 10px #ffb347}
 .dropnext{position:absolute;transform:translate(-50%,-50%);z-index:8;width:22px;height:22px;border-radius:50%;border:2px solid #ff5a5a;background:#000a;color:#fff;font:700 12px/18px var(--sans);text-align:center;box-shadow:0 0 0 2px #0008,0 0 10px #ff5a5a;pointer-events:auto}
 .ping b{font:700 11px var(--sans);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;margin-bottom:12px}.ping.rt{flex-direction:row-reverse;transform:translate(calc(-100% + 9px),-100%)}.ping.draft i{animation:pingpulse 1s infinite alternate}
 .pingx{border:0;background:#000b;color:#fff;border-radius:50%;width:16px;height:16px;line-height:14px;font-size:12px;padding:0;cursor:pointer;margin-bottom:12px}@keyframes pingpulse{to{transform:scale(1.15)}}.pingbar{display:inline-flex;gap:6px;align-items:center}
@@ -1003,7 +1006,7 @@ function vMaps(setup=false){
     if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)&&!/^(bld|flr|tdf|flh|cmp)-/.test(String(m.obj||''))).forEach(m=>areasOf(m).forEach(p=>{
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
-    marks+=posMarks(map,fit,ps,setup);if(!setup)marks+=deathMarks(map,fit)+dropMarks(map,fit)+pingMarks(map,fit,ps)+planeMarks(map,fit);
+    marks+=posMarks(map,fit,ps,setup);if(!setup)marks+=deathMarks(map,fit)+dropMarks(map,fit)+pingMarks(map,fit,ps)+planeMarks(map,fit)+crateMarks(map,fit);
     if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit)+(S.lmEdit?layerMarks(s,fit,true):'');else{const qx=questExtracts(s,shown);if(S.showEx||qx.size)marks+=exMarks(s,fit,qx,!!S.showEx);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
@@ -1599,9 +1602,9 @@ const qrot=(q,v)=>{const [x,y,z,w]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=
 // the direction from the camera through a spot in the picture (u across, v down); the game's FOV setting is the vertical one
 function shotRay(p,u,v,aspect){const tv=Math.tan(Math.min(90,Math.max(40,S.planeFov))*Math.PI/360),th=tv*aspect,F=qrot(p.q,[0,0,1]),R=qrot(p.q,[1,0,0]),U=qrot(p.q,[0,1,0]),a=(2*u-1)*th,b=(1-2*v)*tv;
   const d=[0,1,2].map(i=>F[i]+R[i]*a+U[i]*b),n=Math.hypot(...d);return d.map(c=>c/n)}
-const isSight=p=>/^pl:/.test(p.fl||'');
-function sightings(s){const now=Date.now(),seen=new Set(),out=[];
-  const add=(p,mine)=>{if(p.map!==s||!isSight(p)||now-p.at>4*60000||p.at<=(S.planeClearAt||0))return;const k=p.fl+'|'+Math.round(p.x)+'|'+Math.round(p.z);if(seen.has(k))return;seen.add(k);
+const isSight=p=>/^(pl|cr):/.test(p.fl||'');
+function sightings(s,kind='pl'){const now=Date.now(),seen=new Set(),out=[];
+  const add=(p,mine)=>{if(p.map!==s||!String(p.fl||'').startsWith(kind+':')||now-p.at>4*60000||p.at<=(S.planeClearAt||0))return;const k=p.fl+'|'+Math.round(p.x)+'|'+Math.round(p.z);if(seen.has(k))return;seen.add(k);
     const d=p.fl.slice(3).split(',').map(Number);if(d.length===3&&d.every(isFinite)&&isFinite(+p.y))out.push({id:p.id,x:+p.x,y:+p.y,z:+p.z,d,at:p.at,by:p.by,mine})};
   (S.pings||[]).forEach(p=>add(p,p.by===S.meId));S.planeLocal.forEach(p=>add(p,true));
   out.sort((a,b)=>a.at-b.at);const last=out.length?out[out.length-1].at:0;return out.filter(o=>last-o.at<120000)}
@@ -1641,12 +1644,39 @@ function dropMarks(map,fit){if(!fit.f||!S.lay.airdrops)return '';const s=slug(ma
   if(S.dropDraft&&S.dropDraft.map===s){const [u,v]=fit.f(S.dropDraft.x,S.dropDraft.z);h+=`<span class="dropsp draft" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%"><i>▣</i></span>`}
   return h}
 const dropMap=m=>!/factory|lab/i.test(String(m||''));
+/* the crate under its parachute falls almost straight down, so the direction to it is a line the landing spot is on.
+   Two lines from squadmates standing apart cross at the spot; one line crosses the plane's path near it. */
+const bearOf=o=>{const n=Math.hypot(o.d[0],o.d[2])||1;return [o.d[0]/n,o.d[2]/n]};
+function crateFix(s){const C=sightings(s,'cr');if(!C.length)return null;const last=C[C.length-1];
+  let spread=0;C.forEach(a=>C.forEach(b=>{spread=Math.max(spread,Math.hypot(a.x-b.x,a.z-b.z))}));
+  if(C.length>=2&&spread>30){let a=0,b=0,c=0,e=0,f=0;C.forEach(o=>{const [dx,dz]=bearOf(o),m11=1-dx*dx,m12=-dx*dz,m22=1-dz*dz;a+=m11;b+=m12;c+=m22;e+=m11*o.x+m12*o.z;f+=m12*o.x+m22*o.z});
+    const det=a*c-b*b;if(Math.abs(det)>.05){const x=(c*e-b*f)/det,z=(a*f-b*e)/det;if(C.every(o=>{const [dx,dz]=bearOf(o);return (x-o.x)*dx+(z-o.z)*dz>0}))return {x,z,how:'cross',C}}}
+  const T=planeTrack(s);if(T&&T.mid){const [dx,dz]=bearOf(last),t=T.mid,den=dx*t.d[1]-dz*t.d[0];
+    if(Math.abs(den)>.1){const k=((t.c[0]-last.x)*t.d[1]-(t.c[1]-last.z)*t.d[0])/den;if(k>0&&k<3000){const x=last.x+dx*k,z=last.z+dz*k,sp=spotsOnRay(s,last).map(o=>({o,d:Math.hypot(o.x-x,o.z-z)})).filter(o=>o.d<130).sort((p,q)=>p.d-q.d)[0];
+      // the plane's height is a guess, so this can be off; crates only land at drop spots, so a known one on the line wins
+      return sp?{x:sp.o.x,z:sp.o.z,how:'spot',C}:{x,z,how:'path',C}}}}
+  return {ray:last,C}}
+// known drop spots along the line to the crate, nearest first
+function spotsOnRay(s,o){const [dx,dz]=bearOf(o);return dropSpots(s).map(sp=>{const a=(sp.x-o.x)*dx+(sp.z-o.z)*dz,off=Math.abs((sp.x-o.x)*dz-(sp.z-o.z)*dx);return a>0&&a<2000&&off<60?{...sp,a}:null}).filter(Boolean).sort((p,q)=>p.a-q.a)}
+const CHUTE='<svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2.5 5.6 2 10.5c1.2-.9 2.4-.9 3.4 0 1-.9 2.2-.9 3.3 0 1-.9 2.3-.9 3.3 0 1-.9 2.3-.9 3.3 0 1-.9 2.3-.9 3.3 0 1-.9 2.2-.9 3.4 0C21.5 5.6 17.5 2 12 2z"/><path d="M2.6 11l7.4 6.5M21.4 11L14 17.5M12 11v6" fill="none" stroke-width="1.2"/><rect x="9.5" y="17" width="5" height="5" rx=".6"/></svg>';
+function crateMarks(map,fit){if(!fit.f)return '';const s=slug(map),F=crateFix(s);if(!F)return '';const P=(x,z)=>fit.f(x,z).map(c=>+(c*100).toFixed(2));let svg='',h='';
+  if(F.ray){const o=F.ray,[dx,dz]=bearOf(o),a=P(o.x,o.z),b=P(o.x+dx*1500,o.z+dz*1500);svg+=`<line class="cray" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    spotsOnRay(s,o).slice(0,4).forEach((sp,i)=>{const [u,v]=P(sp.x,sp.z);h+=`<span class="dropnext crate" style="left:${u}%;top:${v}%" title="Known drop spot in the crate's direction (${sp.all.length} landing${sp.all.length===1?'':'s'} marked here)">${i+1}</span>`});
+    if(!h)h+=`<span class="chute one" style="left:${b[0]}%;top:${b[1]}%" title="Crate seen this way. A squadmate's screenshot of it from elsewhere, or screenshots of the plane, pin down where it lands.">${CHUTE}</span>`}
+  else{F.C.forEach(o=>{const a=P(o.x,o.z),b=P(F.x,F.z);svg+=`<line class="cray" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`});const [u,v]=P(F.x,F.z);
+    const near=dropSpots(s).map(sp=>({sp,d:Math.hypot(sp.x-F.x,sp.z-F.z)})).filter(o=>o.d<80).sort((a,b)=>a.d-b.d)[0];
+    h+=`<span class="chute" style="left:${u}%;top:${v}%" title="Where the crate should land (${F.how==='cross'?'where the lines from your squad\'s screenshots cross':F.how==='spot'?'the known drop spot on the line to it, near the plane\'s path':'where the line to it crosses the plane\'s path'})${near?`, next to a known drop spot`:''}">${CHUTE}</span>`}
+  return `<svg class="planeov" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${h}`}
 // a screenshot in raid: is the plane in it?
-async function planeCheck(path,map,p){if(!N2||!N2.shotPlane||!map||!p.q)return;let r=null;try{r=await N2.shotPlane(path)}catch(e){}if(!r)return;
+async function planeCheck(path,map,p){if(!N2||!N2.shotPlane||!map||!p.q)return;
+  // the top of the picture is below the horizon (looking down or level): no sky in it, so skip the scan
+  const up=Math.asin(Math.max(-1,Math.min(1,qrot(p.q,[0,0,1])[1])))*180/Math.PI;if(up+S.planeFov/2<3)return;let r=null;try{r=await N2.shotPlane(path)}catch(e){}if(!r)return;
   const d=shotRay(p,r.u,r.v,r.w/r.h);if(d[1]<.05)return; // not above the horizon: not the plane
-  const s=slug(map),doc={map:s,x:+p.x.toFixed(1),z:+p.z.toFixed(1),y:+p.y.toFixed(1),fl:'pl:'+d.map(c=>c.toFixed(4)).join(','),label:'Plane'},loc={id:'pl'+Date.now(),...doc,by:S.meId,at:Date.now()};
+  const crate=r.kind==='crate',s=slug(map),doc={map:s,x:+p.x.toFixed(1),z:+p.z.toFixed(1),y:+p.y.toFixed(1),fl:(crate?'cr:':'pl:')+d.map(c=>c.toFixed(4)).join(','),label:crate?'Crate':'Plane'},loc={id:'pl'+Date.now(),...doc,by:S.meId,at:Date.now()};
   S.planeLocal=S.planeLocal.filter(o=>Date.now()-o.at<4*60000).concat([loc]);S.planeLast=loc.id;
-  const n=sightings(s).length;S.note=n<2?'Plane spotted: the direction to it is on the map. Take another screenshot of it in 3 to 5 seconds to see where it\'s heading.':'Plane\'s path is on the map, with the known drop spots under it numbered.';
+  if(crate){const F=crateFix(s);if(F&&!F.ray){if(!S.dropDraft)S.dropDraft={map:s,x:F.x,z:F.z};S.note='The crate\'s landing spot is on the map. Press Save landing to add it to the Airdrops layer.'}
+    else S.note=spotsOnRay(s,F.ray).length?'Crate spotted: the known drop spots in its direction are numbered.':'Crate spotted: the direction to it is on the map. A squadmate\'s screenshot of it, or two of the plane, pins down where it lands.'}
+  else{const n=sightings(s).length;S.note=n<2?'Plane spotted: the direction to it is on the map. Take another screenshot of it in 3 to 5 seconds to see where it\'s heading.':'Plane\'s path is on the map, with the known drop spots under it numbered.'}
   render();if(S.db)try{await S.db.collection('pings').add(doc)}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="droparm"],[data-act="dropsave"],[data-act="dropcancel"],[data-act="dropdel"],[data-act="planeundo"],[data-act="planeclear"]');
   if(!b){if(!S.dropArm)return;const img=e.target.closest('.mapin');if(!img||view()!=='maps')return;const im=$('#mapimg'),f=fitFor(S.mapv.map).f;if(!im||!f)return;
@@ -1661,14 +1691,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
     try{await S.db.collection('pings').add({...d,label:'Airdrop'})}catch(err){}}
   else if(a==='dropdel'){const ids=b.dataset.v.split(',');if(ids.length>1&&!confirm(`Remove all ${ids.length} landings marked at this spot? This can't be undone.`))return;
     S.airdrops=(S.airdrops||[]).filter(x=>!ids.includes(x.id));render();for(const id of ids)try{await S.db.doc('airdrops/'+id).delete()}catch(err){}}
-  else if(a==='planeundo'||a==='planeclear'){const s=slug(S.mapv.map),mine=sightings(s).filter(o=>o.mine&&(a==='planeclear'||o.id===S.planeLast||o.at>=Date.now()-15000));
+  else if(a==='planeundo'||a==='planeclear'){const s=slug(S.mapv.map),mine=sightings(s).concat(sightings(s,'cr')).filter(o=>o.mine&&(a==='planeclear'||o.id===S.planeLast||o.at>=Date.now()-15000));
     const keys=new Set(mine.map(o=>o.x+'|'+o.z));S.planeLocal=S.planeLocal.filter(o=>!keys.has(o.x+'|'+o.z));const gone=(S.pings||[]).filter(p=>isSight(p)&&p.by===S.meId&&keys.has(p.x+'|'+p.z));
     S.pings=(S.pings||[]).filter(p=>!gone.includes(p));if(a==='planeclear')S.planeClearAt=Date.now();S.note=a==='planeundo'?'Removed that plane sighting.':'';render();for(const p of gone)if(!String(p.id).startsWith('tmp'))try{await S.db.doc('pings/'+p.id).delete()}catch(err){}}
   render()},true);
 document.addEventListener('change',e=>{if(e.target.id!=='planeFov')return;const v=Math.round(+e.target.value);if(v>=50&&v<=75){S.planeFov=v;LS.set('tsb-fov',v)}else e.target.value=S.planeFov});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.dropArm||S.dropDraft)){S.dropArm=false;S.dropDraft=null;render()}});
 function dropBar(map){if(!S.db||!dropMap(map))return '';const s=slug(map),D0=S.dropDraft&&S.dropDraft.map===s;
-  const T=sightings(s).length?`<button class="btn sm ghost" data-act="planeclear" title="Clear the plane's path (your sightings)">Clear plane</button>`:'';
+  const T=sightings(s).length||sightings(s,'cr').length?`<button class="btn sm ghost" data-act="planeclear" title="Clear the plane's path and the crate from the map">Clear airdrop</button>`:'';
   if(D0)return `<span class="pingbar"><span class="muted">Crate landed here?</span><button class="btn sm pri" data-act="dropsave">Save landing</button><button class="btn sm" data-act="dropcancel">Cancel</button></span>${T}`;
   return `<button class="btn${S.dropArm?' pri':''}" data-act="droparm" title="Mark where an airdrop crate came down. Everyone's marks build up the map's drop spots.">${S.dropArm?'Click where it landed…':'Crate landed'}</button>${T}`}
 /* ---- spectating: after you die in a squad you can watch a squadmate, and a screenshot then carries THEIR position
@@ -1828,8 +1858,12 @@ async function logFolders(){return (await D.api.fs.readdir(D.logDir)).filter(e=>
 async function tickLogs(){
   if(!D.logDir||!D.sync.logs)return;const fl=await logFolders();const cur=fl[fl.length-1];if(!cur)return;const dir=D.logDir+'/'+cur;
   for(const f of await D.api.fs.readdir(dir)){if(!f.isFile)continue;const isN=/notifications/i.test(f.name),isA=/application/i.test(f.name),isB=/backend_\d/i.test(f.name);if(!isN&&!isA&&!isB)continue;
-    if(isA&&Date.now()-D.appAt<15000)continue;if(isB&&Date.now()-(D.beAt||0)<30000)continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;D.logSize[p]=st.size;
-    let text;try{text=await D.api.fs.readFile(p,'utf8')}catch(e){continue}
+    if(isA&&Date.now()-D.appAt<15000)continue;if(isB&&Date.now()-(D.beAt||0)<30000)continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;
+    // only the new part of the log is read; the rest is kept from last time (whole file again if it shrank)
+    let text;try{const old=(D.logText||(D.logText={}))[p];
+      if(D.api.fs.readFrom&&old!=null&&st.size>D.logSize[p]){const r=await D.api.fs.readFrom(p,D.logSize[p]);text=r.from===D.logSize[p]?old+r.text:r.text;D.logSize[p]=r.size}
+      else{text=await D.api.fs.readFile(p,'utf8');D.logSize[p]=st.size}
+      for(const k in D.logText)if(!k.startsWith(dir+'/'))delete D.logText[k];D.logText[p]=text}catch(e){continue}
     if(isN)applyQuests(questsFromLog(text));
     else if(isB){D.beAt=Date.now();// which server the game talks to: gw-pve… is PvE (the 1.3 logs no longer say RaidMode)
       const hs=[...text.matchAll(/https?:\/\/([a-z0-9-]+)\.escapefromtarkov\.com/gi)],h=hs.length?hs[hs.length-1][1].toLowerCase():'';
@@ -1851,7 +1885,7 @@ async function tickLogs(){
    The profile picked before loading is your PMC (the one the game opens with) or your Scav (any other). */
 function raidState(text){let load=-1,on=-1,off=-1;for(const m of text.matchAll(/scene preset path:maps\/|Location: [A-Za-z0-9_]+/g))load=Math.max(load,m.index);
   for(const m of text.matchAll(/GC mode switched to (Disabled|Enabled)/g)){if(m.index<load)continue;if(m[1]==='Disabled')on=m.index;else off=m.index}
-  const wasIn=D.inRaid;D.inRaid=load>=0&&off<0;if(D.inRaid!==wasIn&&N2&&N2.setRaid)N2.setRaid(D.inRaid).catch(()=>{});
+  const wasIn=D.inRaid;D.inRaid=load>=0&&off<0;if(D.inRaid&&!wasIn&&window.tsbWake)window.tsbWake();if(D.inRaid!==wasIn&&N2&&N2.setRaid)N2.setRaid(D.inRaid).catch(()=>{});
   if(D.inRaid&&!wasIn&&D.logPrimed&&D.raidMap)S.note=`In raid: ${D.raidMap}.`;
   // the raid just ended: go to the Stash tab to sort what you brought back
   if(wasIn&&!D.inRaid&&off>=0&&off!==D.endKey&&D.logPrimed&&LS.get('tsb-autostash')!==false&&N2&&N2.stashData){D.endKey=off;setFs(false);location.hash='#stash';S.note='Raid over: take a screenshot of your stash to sort it.'}
@@ -1887,7 +1921,7 @@ async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b
   // in raid: show and share your position straight away, then check for an open inventory (the only menu you can have there)
   // spectating a squadmate after you died (in raid, or soon after your raid ended): their position, not yours
   if((D.inRaid||(D.raidEnd&&Date.now()-D.raidEnd<20*60000))&&await spectatedShot(path,map,p,b.t)){showMapFs(map);return}
-  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';showMapFs(map);planeCheck(path,map,p);readMenuShot(path,true).then(()=>{if(D.lastMenuKind==='inventory'||D.lastMenuKind==='tasks')return;showMapFs(map)});readExtractsFrom(path,map);return}
+  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';showMapFs(map);planeCheck(path,map,p);if(window.tsbWake)window.tsbWake();readMenuShot(path,true).then(()=>{if(D.lastMenuKind==='inventory'||D.lastMenuKind==='tasks')return;showMapFs(map)});readExtractsFrom(path,map);return}
   // out of raid, screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
   if(await readMenuShot(path))return;
   if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(path,map)}

@@ -111,7 +111,7 @@
   /* ---------- squads: your home squad, plus any you joined for a raid (4 hours). The board shows one at a time ---------- */
   let SQ = { at: 0, list: [], active: '' };
   async function squads(force) {
-    if (!force && Date.now() - SQ.at < 8000) return SQ;
+    if (!force && Date.now() - SQ.at < 60000) return SQ;
     const m = await sb.from('squad_members').select('squad_id,user_id,home,temp_until');
     if (m.error) { SQ = { at: Date.now(), list: [], active: '', off: true }; return SQ; } // server without squads: everyone is one squad
     const ids = [...new Set((m.data || []).map((r) => r.squad_id))], now = Date.now();
@@ -333,19 +333,33 @@
   const snapOf = (docs) => ({ docs: docs.map((x) => ({ id: x.id, exists: true, data: () => x.data })), metadata: { fromCache: false } });
   async function refresh(c) {
     const t = TABLES[c], s = subs[c]; if (!t || !s) return;
+    s.lastAt = Date.now();
     try { s.docs = await t.load(); s.ok = true; } catch (e) { if (!s.ok) s.cbs.forEach(([, err]) => err && err(e)); return; }
     // nothing changed since last time: don't make the page redraw for it
     let sig = ''; try { sig = JSON.stringify(s.docs); } catch (e) { sig = String(Math.random()); }
-    if (sig === s.sig) return; s.sig = sig;
+    if (sig === s.sig) return; s.sig = sig; s.changedAt = Date.now();
     const snap = snapOf(s.docs);
     s.cbs.forEach(([cb]) => { try { cb(snap); } catch (e) { console.error(e); } });
   }
+  /* how often to ask the server: full speed while you look at the app, a third of that while it sits in the background, and
+     a quarter of that again once a table hasn't changed for 5 minutes (not for squadmates' positions, pings and extracts in
+     the 15 minutes after a raid loads or an in-raid screenshot). Never slower than every 5 minutes, or 3x a table's own pace. */
+  const RAIDISH = new Set(['positions', 'pings', 'exlists', 'players']);
+  let wakeUntil = 0;
+  function pace(c, s) {
+    const every = TABLES[c].every, raid = Date.now() < wakeUntil && RAIDISH.has(c);
+    let f = 1; if (document.hidden || !document.hasFocus()) f *= 3; if (!raid && Date.now() - (s.changedAt || 0) > 300000) f *= 4;
+    return Math.max(1, Math.min(f, Math.max(3, 300000 / every)));
+  }
+  window.tsbWake = () => { const was = Date.now() < wakeUntil; wakeUntil = Date.now() + 15 * 60000; if (!was) RAIDISH.forEach((c) => { if (subs[c]) refresh(c); }); };
+  // coming back to the app: bring anything that was slowed down up to date
+  window.addEventListener('focus', () => { Object.keys(subs).forEach((c) => { const t = TABLES[c], s = subs[c]; if (t && t.every && s.timer && Date.now() - (s.lastAt || 0) > t.every) refresh(c); }); });
   function collection(c) {
     return {
       onSnapshot(cb, err) {
         const s = (subs[c] ||= { cbs: [], docs: null, ok: false, timer: null });
         s.cbs.push([cb, err]);
-        if (!s.timer) { ready.then(() => { refresh(c); const every = TABLES[c] && TABLES[c].every; if (every) { let n = 0; s.timer = setInterval(() => { n++; const away = document.hidden || !document.hasFocus(); if (!away || n % 3 === 0) refresh(c); }, every); } }); }
+        if (!s.timer) { ready.then(() => { refresh(c); const every = TABLES[c] && TABLES[c].every; if (every) s.timer = setInterval(() => { if (Date.now() - (s.lastAt || 0) >= every * pace(c, s) - 250) refresh(c); }, every); }); }
         else if (s.docs) { try { cb(snapOf(s.docs)); } catch (e) { console.error(e); } } // a new listener gets what's already loaded
         return () => { s.cbs = s.cbs.filter((x) => x[0] !== cb); };
       },
@@ -397,7 +411,7 @@
   const desktop = N && {
     install: { state: async () => 'installed' },
     permissions: { state: async (n) => (n ? ALL[n] : { ...ALL }), request: async () => ({ ...ALL }), manage: async () => {} },
-    fs: { readdir: (p) => N.readdir(p), stat: (p) => N.stat(p), exists: (p) => N.exists(p), readFile: (p) => N.readText(p) },
+    fs: { readdir: (p) => N.readdir(p), stat: (p) => N.stat(p), exists: (p) => N.exists(p), readFile: (p) => N.readText(p), readFrom: N.readFrom ? (p, from) => N.readFrom(p, from) : null },
     os: { platform: async () => N.platform },
     childProcess: {
       async exec(cmd, opt) {

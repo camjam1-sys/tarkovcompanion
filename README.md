@@ -52,6 +52,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 **Airdrops**
 - **The plane:** press Print Screen with the plane in view and the direction to it goes on the map. Take a second one 3 to 5 seconds later and its path is drawn, with the known drop spots under it numbered. Squadmates' screenshots count too.
 - One person's screenshots can't tell how high the plane is, so the path comes with a shaded band. Three or more from two squadmates standing apart pin it down.
+- **The falling crate:** press Print Screen with the crate in view under its parachute. Two squadmates' screenshots of it from different places pin down where it lands. One screenshot plus the plane's path does too, or it numbers the known drop spots in that direction. Press **Save landing** to add the spot to the Airdrops layer.
 - Set your game FOV in **Settings** so the direction is right.
 - **Crate landed:** click where a crate came down. Everyone's landings build up the **Airdrops** layer, so the drop spots fill in over time.
 
@@ -151,6 +152,7 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | --- | --- |
 | **Print Screen** in raid | Shares your position with the squad |
 | **Print Screen** with the airdrop plane in view (twice, a few seconds apart) | Draws the plane's path and the drop spots under it |
+| **Print Screen** with the falling crate in view | Shows where the crate is coming down |
 | **Print Screen** as you die | Marks where you died (not when you're at an extract) |
 | Double-press **O**, then **Print Screen** | Reads your available extracts |
 | **Print Screen** on the Traders screen | Updates trader standings and loyalty levels |

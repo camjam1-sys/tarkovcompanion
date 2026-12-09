@@ -1054,8 +1054,9 @@ function setup(boardGetter) {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return null;
-    const { width: W, height: H } = img.getSize();
-    try { return findPlane(img.toBitmap(), W, H); } catch (e) { return null; }
+    // shrink first (native, quick): the finder works at about 1280 wide anyway, and it keeps the app from stalling
+    const big = img.getSize(), sm = big.width > 1400 ? img.resize({ width: 1280, quality: 'good' }) : img, { width: W, height: H } = sm.getSize();
+    try { return findPlane(sm.toBitmap(), W, H); } catch (e) { return null; }
   });
   ipcMain.handle('shot:spectate', async (_e, src) => {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;

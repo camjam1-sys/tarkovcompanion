@@ -177,6 +177,15 @@ ipcMain.handle('fs:readText', async (_e, p) => {
   if (s.size > MAX_READ) throw new Error('EFBIG: file too large');
   return fs.promises.readFile(f, 'utf8');
 });
+// the part of a growing log added since `from` (bytes), so the board doesn't re-read whole logs every few seconds
+ipcMain.handle('fs:readFrom', async (_e, p, from) => {
+  const f = expand(p), s = await fs.promises.stat(f); let at = Math.max(0, Math.floor(+from || 0));
+  if (at > s.size) at = 0; // the file was replaced: start again
+  if (s.size - at > MAX_READ) throw new Error('EFBIG: file too large');
+  const fh = await fs.promises.open(f, 'r');
+  try { const buf = Buffer.alloc(s.size - at); const { bytesRead } = await fh.read(buf, 0, buf.length, at); return { from: at, size: at + bytesRead, text: buf.subarray(0, bytesRead).toString('utf8') }; }
+  finally { await fh.close(); }
+});
 ipcMain.handle('eft:installReg', () => new Promise((resolve) => {
   if (process.platform !== 'win32') return resolve('');
   execFile('reg', ['query', 'HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EscapeFromTarkov', '/v', 'InstallLocation'], { timeout: 6000, windowsHide: true },

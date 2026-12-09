@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   stat: call('fs:stat'),
   exists: call('fs:exists'),
   readText: call('fs:readText'),
+  readFrom: call('fs:readFrom'),
   installReg: call('eft:installReg'),
   ttFetch: call('tt:fetch'),
   isOverlay: call('win:isOverlay'),
