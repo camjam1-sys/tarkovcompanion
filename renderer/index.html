@@ -293,6 +293,10 @@ body.bdfsmode .bdgrid .bdscroll{height:calc(100vh - 16px);max-height:none;margin
 .howto{margin:6px 0 10px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#ffffff05}.howto summary{cursor:pointer;font-weight:600}.howto ol{margin:8px 0 6px;padding-left:22px}.howto li{margin:5px 0;line-height:1.45}.howto code{background:#0006;padding:1px 5px;border-radius:4px;font-size:12px;user-select:all}
 .pmoney{display:flex;gap:10px;align-items:baseline;margin:6px 0 2px;font-size:13px}.pmoney b{font:700 15px var(--sans);color:#e7c35a}
 .ping{position:absolute;transform:translate(-9px,-100%);z-index:7;display:flex;align-items:flex-end;gap:3px;pointer-events:auto}.ping i{width:18px;height:24px;flex:none;background:var(--c);clip-path:path('M9 24C9 24 0 13 0 8.5A9 8.5 0 0 1 18 8.5C18 13 9 24 9 24Z');filter:drop-shadow(0 0 2px #000)}
+.planeov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:hidden}.planeov .pline{stroke:#ff5a5a;stroke-width:3;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #000)}.planeov .ptail{stroke:#ff5a5a88;stroke-width:2;vector-effect:non-scaling-stroke}.planeov .pray{stroke:#ff5a5aaa;stroke-width:2;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}.planeov .pband{fill:#ff5a5a2e;stroke:#ff5a5a55;stroke-width:1;vector-effect:non-scaling-stroke}
+.plane{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));z-index:8;width:30px;height:30px;pointer-events:auto}.plane svg{width:100%;height:100%;fill:#ff5a5a;stroke:#000;stroke-width:1.2;filter:drop-shadow(0 0 3px #000)}.plane.one{opacity:.75}
+.dropsp{position:absolute;transform:translate(-50%,-50%);z-index:6;display:flex;align-items:center;gap:2px;pointer-events:auto}.dropsp i{font-style:normal;font-size:16px;color:#7fd1ff;text-shadow:0 0 3px #000,0 0 2px #000;line-height:1}.dropsp.big i{font-size:20px}.dropsp b{font:700 11px var(--sans);color:#fff;text-shadow:0 0 3px #000}.dropsp.draft i{color:#fff;animation:pingpulse 1s infinite alternate}.dropsp .pingx{display:none}.dropsp:hover .pingx{display:inline-block;margin:0}
+.dropnext{position:absolute;transform:translate(-50%,-50%);z-index:8;width:22px;height:22px;border-radius:50%;border:2px solid #ff5a5a;background:#000a;color:#fff;font:700 12px/18px var(--sans);text-align:center;box-shadow:0 0 0 2px #0008,0 0 10px #ff5a5a;pointer-events:auto}
 .ping b{font:700 11px var(--sans);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;margin-bottom:12px}.ping.rt{flex-direction:row-reverse;transform:translate(calc(-100% + 9px),-100%)}.ping.draft i{animation:pingpulse 1s infinite alternate}
 .pingx{border:0;background:#000b;color:#fff;border-radius:50%;width:16px;height:16px;line-height:14px;font-size:12px;padding:0;cursor:pointer;margin-bottom:12px}@keyframes pingpulse{to{transform:scale(1.15)}}.pingbar{display:inline-flex;gap:6px;align-items:center}
 .lym.ch i{font-size:15px;background:#d9d4c3;color:#111}.lym.ch.bk i{background:#1b1d20;color:#f2efe6;box-shadow:0 0 0 2px #d9d4c3}
@@ -999,7 +1003,7 @@ function vMaps(setup=false){
     if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)&&!/^(bld|flr|tdf|flh|cmp)-/.test(String(m.obj||''))).forEach(m=>areasOf(m).forEach(p=>{
       marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
-    marks+=posMarks(map,fit,ps,setup);if(!setup)marks+=deathMarks(map,fit)+pingMarks(map,fit,ps);
+    marks+=posMarks(map,fit,ps,setup);if(!setup)marks+=deathMarks(map,fit)+dropMarks(map,fit)+pingMarks(map,fit,ps)+planeMarks(map,fit);
     if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit)+(S.lmEdit?layerMarks(s,fit,true):'');else{const qx=questExtracts(s,shown);if(S.showEx||qx.size)marks+=exMarks(s,fit,qx,!!S.showEx);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
     if(S.marking&&S.marking.center&&S.marking.map===map)marks+=`<span class="area draft" style="left:${(S.marking.center.x*100).toFixed(2)}%;top:${(S.marking.center.y*100).toFixed(2)}%;width:1.2%"></span>`;
     if(S.pending&&S.pending.map===map)marks+=`<span class="pin new" style="left:${(S.pending.x*100).toFixed(2)}%;top:${(S.pending.y*100).toFixed(2)}%;background:#fff"></span>`;}
@@ -1010,14 +1014,14 @@ function vMaps(setup=false){
   const legend=shown.map((r,i)=>`<li><button class="lg" data-act="focus" data-id="${esc(r.t.id)}"><span class="qn" style="background:${QCOL[i%QCOL.length]}">${i+1}</span><span>${esc(r.t.n)}${reqs(r.t,false)}<br><span class="loc">${r.objs.filter(o=>onMap(r.t,o,map)).map(o=>esc(o.d)+(o.k&&o.k.length?' ('+esc(o.k.join(' or '))+')':'')).join(' · ')}</span></span></button></li>`).join('');
   const myPos=S.positions&&S.meId&&S.positions[S.meId],canFix=canW&&isDev()&&fit.f&&myPos&&myPos.map===map&&isFinite(+myPos.x),fixBtn=canFix?`<button class="btn sm" data-act="fixspot" title="Tap where you really are; the map lines up better around there">Fix my spot</button>`:'';
   const fsbar=`<div class="fsbar">${D.overlay?`<select data-act="ovmap" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<b>${esc(map)}</b>`}<div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>${fixBtn}
-    <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
+    <button class="btn sm pri" data-act="sharemine" title="Shares your newest in-raid screenshot as your position on ${esc(map)}">Share my position</button><button class="btn sm" data-act="fslegend" aria-pressed="${!!S.fsLegend}">Quests (${shown.length})</button>${dropBar(map).replace(/class="btn(?! sm)/g,'class="btn sm')}${S.fs&&S.note?`<span class="fsnote" role="status">${esc(S.note)}</span>`:''}${canMark?'<button class="btn sm pri" data-act="quick">Quick mark</button>':''}<button class="btn sm" data-act="fsexit">${D.overlay?'Full window':'Exit fullscreen'}</button></div>
     ${S.fsLegend?`<ol class="fslegend">${legend||'<li class="muted" style="padding:8px">No quests listed for this map.</li>'}</ol>`:''}`;
   const flist=floorsOf(map),fk=curFloor(map),fvis=flist?flist.filter(f=>setup||usableFloor(map,f.k)||f.k===fk):[],fsw=fvis.length>6?floorPicker(map,fvis,fk,setup):fvis.length>1?`<div class="seg floors" role="group" aria-label="Floor">${fvis.map(f=>`<button data-act="floor" data-v="${esc(f.k)}" aria-pressed="${f.k===fk}"${!(setup?hasFloorImg(map,f.k):usableFloor(map,f.k))?' class="nofloor" title="No picture yet"':''}>${esc(f.n)}</button>`).join('')}</div>`:'';
   const layerHTML=!setup&&src?layerBar(s):'';
   const bldN=(S.inBld||{})[slug(map)]||'',bldChip=bldN?`<span class="bldchip">In: ${esc(bldN)}</span>`:'';
   const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image: the same canvas as the main picture, or just the building (then place it here).</span>`:''}</div>`:''}${setup&&fk?fpBar(map,fk):''}</div>${armBar}${compassHTML(map,fit,setup)}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg"${floorOver(map,fk,setup)?' class="dimmed"':''} src="${src}" alt="${esc(map)} map" draggable="false">${floorOver(map,fk,setup)}${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
-    <button class="btn" data-act="fs">Fullscreen</button>${!setup?pingBar(map,fit):''}${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets&&N2&&N2.tilesGet&&TILESETS[slug(map)]?`<button class="btn" data-act="tdtiles" title="Make ${esc(map)}'s map and floor pictures from Tarkov.dev (its abstract map where it has one), lined up exactly">Build from Tarkov.dev</button>`:''}${setup&&S.assets?`<label class="btn" title="A saved Tarkov.dev map page (.html) holds every floor: make all of ${esc(map)}'s floor pictures from it at once">All floors from a page<input type="file" id="mapupall" accept=".html,.htm,.svg" hidden></label><label class="btn">Replace map image<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${hiddenFloors(slug(map)).length?`<button class="btn ghost" data-act="flunhide" title="Show the built-in floors removed by a Tarkov.dev tiles build again">Bring back removed floors (${hiddenFloors(slug(map)).length})</button>`:''}${/^cf/.test(curFloor(map))?`<button class="btn ghost" data-act="cfdel" title="Delete this floor you created (its tab and its picture setting)">Delete this floor</button>`:''}${imgOf(imgKey(map))?`<button class="btn ghost" data-act="imgdel" title="Delete the uploaded picture for ${esc(curFloor(map)?((floorsOf(map)||[]).find(x=>x.k===curFloor(map))||{}).n||'this floor':map)}: the one before it (or the built-in one) comes back">Remove this picture</button>`:''}`:''}${setup&&S.assets&&src?'<button class="btn" data-act="lmedit" aria-pressed="'+!!S.lmEdit+'" title="Shows every key and boss spot: drag one that is off to where it really is">'+(S.lmEdit?'Done moving markers':'Move keys &amp; bosses')+'</button><button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}${setup?allFloorsHTML(map):''}
+    <button class="btn" data-act="fs">Fullscreen</button>${!setup?pingBar(map,fit)+dropBar(map):''}${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets&&N2&&N2.tilesGet&&TILESETS[slug(map)]?`<button class="btn" data-act="tdtiles" title="Make ${esc(map)}'s map and floor pictures from Tarkov.dev (its abstract map where it has one), lined up exactly">Build from Tarkov.dev</button>`:''}${setup&&S.assets?`<label class="btn" title="A saved Tarkov.dev map page (.html) holds every floor: make all of ${esc(map)}'s floor pictures from it at once">All floors from a page<input type="file" id="mapupall" accept=".html,.htm,.svg" hidden></label><label class="btn">Replace map image<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${hiddenFloors(slug(map)).length?`<button class="btn ghost" data-act="flunhide" title="Show the built-in floors removed by a Tarkov.dev tiles build again">Bring back removed floors (${hiddenFloors(slug(map)).length})</button>`:''}${/^cf/.test(curFloor(map))?`<button class="btn ghost" data-act="cfdel" title="Delete this floor you created (its tab and its picture setting)">Delete this floor</button>`:''}${imgOf(imgKey(map))?`<button class="btn ghost" data-act="imgdel" title="Delete the uploaded picture for ${esc(curFloor(map)?((floorsOf(map)||[]).find(x=>x.k===curFloor(map))||{}).n||'this floor':map)}: the one before it (or the built-in one) comes back">Remove this picture</button>`:''}`:''}${setup&&S.assets&&src?'<button class="btn" data-act="lmedit" aria-pressed="'+!!S.lmEdit+'" title="Shows every key and boss spot: drag one that is off to where it really is">'+(S.lmEdit?'Done moving markers':'Move keys &amp; bosses')+'</button><button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}${setup?allFloorsHTML(map):''}
     <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
     :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${N2&&N2.tilesGet&&TILESETS[slug(map)]?` <button class="btn" data-act="tdtiles">Build from Tarkov.dev</button>`:''}${allFloorsHTML(map)}${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
@@ -1461,7 +1465,7 @@ const SHOT_B=/(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)_(-?\d+\.\d+)_(
 const SHOT={test:n=>SHOT_A.test(String(n||''))||SHOT_B.test(String(n||'')),exec:n=>SHOT_A.exec(String(n||''))||SHOT_B.exec(String(n||''))};
 function parseShot(name){const m=SHOT.exec(String(name||''));if(!m)return null;const [x,y,z,qx,qy,qz,qw]=m.slice(1).map(Number);
   /* forward vector of the camera: rotate (0,0,1) by the quaternion, keep the ground plane */
-  return {x,y,z,fx:2*(qw*qy+qx*qz),fz:1-2*(qx*qx+qy*qy)}}
+  return {x,y,z,fx:2*(qw*qy+qx*qz),fz:1-2*(qx*qx+qy*qy),q:[qx,qy,qz,qw]}}
 const QRX=/"templateId"\s*:\s*"([0-9a-f]{24}) (successMessageText|failMessageText|startedMessageText|description)"/g;
 function questsFromLog(text){const out=[],stamps=[];let m;const TS=/(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})/g;
   while((m=TS.exec(text)))stamps.push([m.index,Date.parse(m[1]+'T'+m[2])]);
@@ -1564,7 +1568,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="com
 /* ---------- squad markers: drop a marker on the map and your squad sees it (6 hours, or until you remove it) ---------- */
 S.pings=[];
 function pingMarks(map,fit,ps){if(!fit.f)return '';const s=slug(map),cur=curFloor(map);let h='';
-  (S.pings||[]).filter(p=>p.map===s).forEach(p=>{const [u,v]=fit.f(+p.x,+p.z);if(!(u>-.02&&u<1.02&&v>-.02&&v<1.02))return;const pl=ps.find(x=>x.id===p.by),mine=p.by===S.meId,off=(p.fl||'')!==cur;
+  (S.pings||[]).filter(p=>p.map===s&&!isSight(p)).forEach(p=>{const [u,v]=fit.f(+p.x,+p.z);if(!(u>-.02&&u<1.02&&v>-.02&&v<1.02))return;const pl=ps.find(x=>x.id===p.by),mine=p.by===S.meId,off=(p.fl||'')!==cur;
     h+=`<span class="ping${off?' offfloor':''}${u>.78?' rt':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${pl?pl.color:'#e7c35a'}" title="${esc((p.label?p.label+' · ':'')+(pl?pname(pl):'Squadmate')+' · '+ago(p.at))}"><i></i><b>${esc(p.label||(pl?pname(pl):'Marker'))}</b>${mine?`<button class="pingx" data-act="pingdel" data-v="${esc(p.id)}" title="Remove your marker">×</button>`:''}</span>`});
   if(S.pingDraft&&S.pingDraft.map===s){const [u,v]=fit.f(S.pingDraft.x,S.pingDraft.z);h+=`<span class="ping draft" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:#fff"><i></i></span>`}
   return h}
@@ -1583,6 +1587,90 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
   else if(a==='pingdel'){const id=b.dataset.v;S.pings=(S.pings||[]).filter(p=>p.id!==id);render();try{await S.db.doc('pings/'+id).delete()}catch(err){}}
   render()},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='pingLabel'&&e.key==='Enter'){const b=$('[data-act="pingsave"]');if(b)b.click()}else if(e.key==='Escape'&&(S.pingArm||S.pingDraft)){S.pingArm=false;S.pingDraft=null;render()}});
+/* ---- airdrops. Crates only come down in set spots on each map, and the game files are the only list of them, so the
+   spots build up from where players mark crates landing (everyone's marks, all wipes). The plane: a screenshot of it in
+   raid carries where you stand and which way the camera points, so the plane's spot in the picture gives the direction to
+   it. Two screenshots a few seconds apart (yours or a squadmate's) give the way it's flying; its path goes on the map and
+   the known drop spots under it light up. Its height isn't known for sure: one person's shots draw a band (low to high),
+   three or more from two squadmates standing apart pin the height down. ---- */
+S.airdrops=[];S.planeLocal=[];S.planeFov=+LS.get('tsb-fov')||75;
+const PLANE_H=[150,300,600],DROP_R=40;
+const qrot=(q,v)=>{const [x,y,z,w]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);return [a+w*tx+(y*tz-z*ty),b+w*ty+(z*tx-x*tz),c+w*tz+(x*ty-y*tx)]};
+// the direction from the camera through a spot in the picture (u across, v down); the game's FOV setting is the vertical one
+function shotRay(p,u,v,aspect){const tv=Math.tan(Math.min(90,Math.max(40,S.planeFov))*Math.PI/360),th=tv*aspect,F=qrot(p.q,[0,0,1]),R=qrot(p.q,[1,0,0]),U=qrot(p.q,[0,1,0]),a=(2*u-1)*th,b=(1-2*v)*tv;
+  const d=[0,1,2].map(i=>F[i]+R[i]*a+U[i]*b),n=Math.hypot(...d);return d.map(c=>c/n)}
+const isSight=p=>/^pl:/.test(p.fl||'');
+function sightings(s){const now=Date.now(),seen=new Set(),out=[];
+  const add=(p,mine)=>{if(p.map!==s||!isSight(p)||now-p.at>4*60000||p.at<=(S.planeClearAt||0))return;const k=p.fl+'|'+Math.round(p.x)+'|'+Math.round(p.z);if(seen.has(k))return;seen.add(k);
+    const d=p.fl.slice(3).split(',').map(Number);if(d.length===3&&d.every(isFinite)&&isFinite(+p.y))out.push({id:p.id,x:+p.x,y:+p.y,z:+p.z,d,at:p.at,by:p.by,mine})};
+  (S.pings||[]).forEach(p=>add(p,p.by===S.meId));S.planeLocal.forEach(p=>add(p,true));
+  out.sort((a,b)=>a.at-b.at);const last=out.length?out[out.length-1].at:0;return out.filter(o=>last-o.at<120000)}
+const groundAt=(o,H)=>{if(o.d[1]<.02)return null;const t=(H-o.y)/o.d[1];return t>0&&t<6000?[o.x+o.d[0]*t,o.z+o.d[2]*t]:null};
+function lineFit(pts){const n=pts.length,c=[pts.reduce((a,p)=>a+p[0],0)/n,pts.reduce((a,p)=>a+p[1],0)/n];let xx=0,xz=0,zz=0;
+  pts.forEach(p=>{const a=p[0]-c[0],b=p[1]-c[1];xx+=a*a;xz+=a*b;zz+=b*b});const ang=.5*Math.atan2(2*xz,xx-zz);let d=[Math.cos(ang),Math.sin(ang)];
+  const f=pts[0],l=pts[n-1];if((l[0]-f[0])*d[0]+(l[1]-f[1])*d[1]<0)d=[-d[0],-d[1]];
+  const rms=Math.sqrt(pts.reduce((a,p)=>{const e=(p[0]-c[0])*d[1]-(p[1]-c[1])*d[0];return a+e*e},0)/n),span=(l[0]-f[0])*d[0]+(l[1]-f[1])*d[1];return {c,d,rms,span,last:l}}
+// the plane's path at height H (a fixed number above the cameras), or the best-fitting height when the shots allow it
+function planeTrack(s){const L=sightings(s);if(!L.length)return null;const top=Math.max(...L.map(o=>o.y)),avg=L.reduce((a,o)=>a+o.y,0)/L.length;
+  const at=H=>{const pts=L.map(o=>groundAt(o,H)).filter(Boolean);return pts.length>=2?lineFit(pts):null};
+  if(L.length<2)return {one:L[0],L};
+  let spread=0;L.forEach(a=>L.forEach(b=>{spread=Math.max(spread,Math.hypot(a.x-b.x,a.z-b.z))}));
+  if(L.length>=3&&spread>40){let best=null;for(let H=top+60;H<=top+900;H+=10){const t=at(H);if(t&&t.span>5&&(!best||t.rms<best.t.rms))best={H,t}}
+    if(best)return {L,mid:best.t,fixed:true,h:best.H-avg}}
+  const mid=at(avg+PLANE_H[1]);if(!mid||mid.span<5)return {one:L[L.length-1],L};
+  return {L,mid,lo:at(avg+PLANE_H[0]),hi:at(avg+PLANE_H[2]),h:PLANE_H[1]}}
+// drop spots: landings within 40 m of each other are one spot
+function dropSpots(s){const out=[];(S.airdrops||[]).filter(a=>a.map===s).forEach(a=>{const c=out.find(o=>Math.hypot(o.x-a.x,o.z-a.z)<DROP_R);
+  if(c){c.all.push(a);c.x=c.all.reduce((t,o)=>t+o.x,0)/c.all.length;c.z=c.all.reduce((t,o)=>t+o.z,0)/c.all.length}else out.push({x:a.x,z:a.z,all:[a]})});return out}
+// spots under the path ahead of the plane, nearest first
+function spotsAhead(s,T){if(!T||!T.mid)return [];const lines=[T.mid,T.lo,T.hi].filter(Boolean);
+  return dropSpots(s).map(sp=>{let best=null;lines.forEach(t=>{const a=(sp.x-t.last[0])*t.d[0]+(sp.z-t.last[1])*t.d[1],off=Math.abs((sp.x-t.c[0])*t.d[1]-(sp.z-t.c[1])*t.d[0]);if(a>-80&&off<70&&(!best||off<best.off))best={a,off}});return best?{...sp,ahead:best.a}:null})
+    .filter(Boolean).sort((a,b)=>a.ahead-b.ahead)}
+function planeMarks(map,fit){if(!fit.f)return '';const s=slug(map),T=planeTrack(s);if(!T)return '';const P=(x,z)=>fit.f(x,z).map(c=>+(c*100).toFixed(2)),ar=S.ar[s]||1;let svg='',h='';
+  const seg=(t,a,b)=>{const p=P(t.last[0]+t.d[0]*a,t.last[1]+t.d[1]*a),q=P(t.last[0]+t.d[0]*b,t.last[1]+t.d[1]*b);return [p,q]};
+  if(T.mid){if(T.lo&&T.hi){const [a1,b1]=seg(T.lo,0,4000),[a2,b2]=seg(T.hi,0,4000);svg+=`<polygon class="pband" points="${a1} ${b1} ${b2} ${a2}"/>`}
+    const [t0,t1]=seg(T.mid,-1500,0),[a,b]=seg(T.mid,0,4000);svg+=`<line class="ptail" x1="${t0[0]}" y1="${t0[1]}" x2="${t1[0]}" y2="${t1[1]}"/><line class="pline" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    const ang=Math.atan2((b[1]-a[1]),(b[0]-a[0])*ar)*180/Math.PI;h+=`<span class="plane" style="left:${a[0]}%;top:${a[1]}%;--r:${(ang+90).toFixed(1)}deg" title="Airdrop plane (from ${T.L.length} screenshots${T.fixed?`, about ${Math.round(T.h)} m up`:''}): its path ahead is the solid line${T.lo?'; the shaded band is how far it could be off, as its height isn\'t known':''}"><svg viewBox="0 0 24 24"><path d="M12 1.5c.9 0 1.4 1 1.4 2.2v5.2l8.1 4.6v2.2l-8.1-2.4v4.6l2.4 1.8v1.8L12 20.6l-3.8.9v-1.8l2.4-1.8v-4.6l-8.1 2.4v-2.2l8.1-4.6V3.7c0-1.2.5-2.2 1.4-2.2z"/></svg></span>`;
+    spotsAhead(s,T).slice(0,4).forEach((sp,i)=>{const [u,v]=P(sp.x,sp.z);h+=`<span class="dropnext" style="left:${u}%;top:${v}%" title="Known drop spot under the plane's path (${sp.all.length} landing${sp.all.length===1?'':'s'} marked here)">${i+1}</span>`})}
+  else{const o=T.one,n=Math.hypot(o.d[0],o.d[2])||1,dx=o.d[0]/n,dz=o.d[2]/n,a=P(o.x,o.z),b=P(o.x+dx*1500,o.z+dz*1500);svg+=`<line class="pray" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    const g=groundAt(o,o.y+PLANE_H[1]);if(g){const [u,v]=P(g[0],g[1]);h+=`<span class="plane one" style="left:${u}%;top:${v}%;--r:0deg" title="Airdrop plane seen here (one screenshot: the line is the direction to it). Take another in a few seconds to see where it's going."><svg viewBox="0 0 24 24"><path d="M12 1.5c.9 0 1.4 1 1.4 2.2v5.2l8.1 4.6v2.2l-8.1-2.4v4.6l2.4 1.8v1.8L12 20.6l-3.8.9v-1.8l2.4-1.8v-4.6l-8.1 2.4v-2.2l8.1-4.6V3.7c0-1.2.5-2.2 1.4-2.2z"/></svg></span>`}}
+  return `<svg class="planeov" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${h}`}
+function dropMarks(map,fit){if(!fit.f||!S.lay.airdrops)return '';const s=slug(map);let h='';
+  dropSpots(s).forEach(sp=>{const [u,v]=fit.f(sp.x,sp.z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;const n=sp.all.length,mine=sp.all.filter(a=>a.by===S.meId),del=S.assets?sp.all:n===1?mine:[];
+    h+=`<span class="dropsp${n>2?' big':''}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%" title="Airdrop landed here${n>1?` ${n} times`:''} (marked by players)"><i>▣</i>${n>1?`<b>${n}</b>`:''}${del.length?`<button class="pingx" data-act="dropdel" data-v="${esc(del.map(a=>a.id).join(','))}" title="${del.length>1?`Remove all ${del.length} landings marked here`:'Remove this landing'}">×</button>`:''}</span>`});
+  if(S.dropDraft&&S.dropDraft.map===s){const [u,v]=fit.f(S.dropDraft.x,S.dropDraft.z);h+=`<span class="dropsp draft" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%"><i>▣</i></span>`}
+  return h}
+const dropMap=m=>!/factory|lab/i.test(String(m||''));
+// a screenshot in raid: is the plane in it?
+async function planeCheck(path,map,p){if(!N2||!N2.shotPlane||!map||!p.q)return;let r=null;try{r=await N2.shotPlane(path)}catch(e){}if(!r)return;
+  const d=shotRay(p,r.u,r.v,r.w/r.h);if(d[1]<.05)return; // not above the horizon: not the plane
+  const s=slug(map),doc={map:s,x:+p.x.toFixed(1),z:+p.z.toFixed(1),y:+p.y.toFixed(1),fl:'pl:'+d.map(c=>c.toFixed(4)).join(','),label:'Plane'},loc={id:'pl'+Date.now(),...doc,by:S.meId,at:Date.now()};
+  S.planeLocal=S.planeLocal.filter(o=>Date.now()-o.at<4*60000).concat([loc]);S.planeLast=loc.id;
+  const n=sightings(s).length;S.note=n<2?'Plane spotted: the direction to it is on the map. Take another screenshot of it in 3 to 5 seconds to see where it\'s heading.':'Plane\'s path is on the map, with the known drop spots under it numbered.';
+  render();if(S.db)try{await S.db.collection('pings').add(doc)}catch(e){}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="droparm"],[data-act="dropsave"],[data-act="dropcancel"],[data-act="dropdel"],[data-act="planeundo"],[data-act="planeclear"]');
+  if(!b){if(!S.dropArm)return;const img=e.target.closest('.mapin');if(!img||view()!=='maps')return;const im=$('#mapimg'),f=fitFor(S.mapv.map).f;if(!im||!f)return;
+    const r=im.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;if(u<0||u>1||v<0||v>1)return;e.stopPropagation();
+    const [x,z]=invFit(f,u,v);S.dropArm=false;S.dropDraft={map:slug(S.mapv.map),x,z};if(!S.lay.airdrops){S.lay.airdrops=true;LS.set('tsb-layers',S.lay)}render();return}
+  e.stopPropagation();const a=b.dataset.act;
+  if(a==='droparm'){S.dropArm=!S.dropArm;S.dropDraft=null;S.pingArm=false;S.pingDraft=null}
+  else if(a==='dropcancel')S.dropDraft=null;
+  else if(a==='dropsave'&&S.dropDraft){const d={map:S.dropDraft.map,x:+S.dropDraft.x.toFixed(1),z:+S.dropDraft.z.toFixed(1)};S.dropDraft=null;
+    S.airdrops=[{id:'tmp'+Date.now(),...d,by:S.meId,at:Date.now()},...(S.airdrops||[])];render();
+    try{await S.db.collection('airdrops').add(d)}catch(err){S.note='The landing could not be saved ('+(err&&err.code||err&&err.message||'error')+').'}
+    try{await S.db.collection('pings').add({...d,label:'Airdrop'})}catch(err){}}
+  else if(a==='dropdel'){const ids=b.dataset.v.split(',');if(ids.length>1&&!confirm(`Remove all ${ids.length} landings marked at this spot? This can't be undone.`))return;
+    S.airdrops=(S.airdrops||[]).filter(x=>!ids.includes(x.id));render();for(const id of ids)try{await S.db.doc('airdrops/'+id).delete()}catch(err){}}
+  else if(a==='planeundo'||a==='planeclear'){const s=slug(S.mapv.map),mine=sightings(s).filter(o=>o.mine&&(a==='planeclear'||o.id===S.planeLast||o.at>=Date.now()-15000));
+    const keys=new Set(mine.map(o=>o.x+'|'+o.z));S.planeLocal=S.planeLocal.filter(o=>!keys.has(o.x+'|'+o.z));const gone=(S.pings||[]).filter(p=>isSight(p)&&p.by===S.meId&&keys.has(p.x+'|'+p.z));
+    S.pings=(S.pings||[]).filter(p=>!gone.includes(p));if(a==='planeclear')S.planeClearAt=Date.now();S.note=a==='planeundo'?'Removed that plane sighting.':'';render();for(const p of gone)if(!String(p.id).startsWith('tmp'))try{await S.db.doc('pings/'+p.id).delete()}catch(err){}}
+  render()},true);
+document.addEventListener('change',e=>{if(e.target.id!=='planeFov')return;const v=Math.round(+e.target.value);if(v>=50&&v<=75){S.planeFov=v;LS.set('tsb-fov',v)}else e.target.value=S.planeFov});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.dropArm||S.dropDraft)){S.dropArm=false;S.dropDraft=null;render()}});
+function dropBar(map){if(!S.db||!dropMap(map))return '';const s=slug(map),D0=S.dropDraft&&S.dropDraft.map===s;
+  const T=sightings(s).length?`<button class="btn sm ghost" data-act="planeclear" title="Clear the plane's path (your sightings)">Clear plane</button>`:'';
+  if(D0)return `<span class="pingbar"><span class="muted">Crate landed here?</span><button class="btn sm pri" data-act="dropsave">Save landing</button><button class="btn sm" data-act="dropcancel">Cancel</button></span>${T}`;
+  return `<button class="btn${S.dropArm?' pri':''}" data-act="droparm" title="Mark where an airdrop crate came down. Everyone's marks build up the map's drop spots.">${S.dropArm?'Click where it landed…':'Crate landed'}</button>${T}`}
 /* ---- spectating: after you die in a squad you can watch a squadmate, and a screenshot then carries THEIR position
    (the game names them bottom left). That goes on the map as their marker, not yours. Someone who isn't in the app
    gets a squad marker with their name instead. Names match loosely (OCR and the name typed in the app can differ a little). ---- */
@@ -1799,7 +1887,7 @@ async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b
   // in raid: show and share your position straight away, then check for an open inventory (the only menu you can have there)
   // spectating a squadmate after you died (in raid, or soon after your raid ended): their position, not yours
   if((D.inRaid||(D.raidEnd&&Date.now()-D.raidEnd<20*60000))&&await spectatedShot(path,map,p,b.t)){showMapFs(map);return}
-  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';showMapFs(map);readMenuShot(path,true).then(()=>{if(D.lastMenuKind==='inventory'||D.lastMenuKind==='tasks')return;showMapFs(map)});readExtractsFrom(path,map);return}
+  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';showMapFs(map);planeCheck(path,map,p);readMenuShot(path,true).then(()=>{if(D.lastMenuKind==='inventory'||D.lastMenuKind==='tasks')return;showMapFs(map)});readExtractsFrom(path,map);return}
   // out of raid, screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
   if(await readMenuShot(path))return;
   if(map&&D.sync.pos)await sharePos(map,p);readExtractsFrom(path,map)}
@@ -1885,6 +1973,7 @@ function vDesk(){
    <ul class="lst chips">${permRow('overlay','Floating window','map over the game')}${permRow('shortcuts','Hotkey',boardKey()+' shows or hides')}${permRow('notifications','Notifications','quest completed')}</ul>
    <div class="bar" style="margin-top:10px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?`<span class="muted">${esc(boardKey())} shows or hides the board.</span>`:''}</div>
    <p class="sum">The game must run in <b>Borderless windowed</b> mode for the floating map to show over it.</p></section>
+   <section class="step"><h3>Airdrop plane</h3><p class="muted" style="margin:0 0 8px">A screenshot of the plane in raid shows which way it is; two a few seconds apart show where it's heading. Set the same FOV as in the game's settings so the direction is right.</p><div class="bar"><label class="chk">Game FOV <input id="planeFov" type="number" min="50" max="75" step="1" value="${S.planeFov}" style="width:70px"></label></div></section>
    ${vKeys()}
    ${vStartup()}
    <section class="step wide"><h3>Game folders</h3>${D.status?`<p class="note" style="margin:6px 0 10px">${esc(D.status)}</p>`:''}${files}</section>
@@ -1970,7 +2059,7 @@ function calSection(map,s,fit){
   </section>`}
 /* ---------- extra map layers from Tarkov.dev: transits, bosses, keys, power switches, hazards ---------- */
 S.layers={};const LAYERS=[['bosses','Bosses'],['keys','Best keys'],['switches','Switches'],['hazards','Hazards'],['stashes','Stashes']];
-S.lay=Object.assign({transits:true,bosses:true,keys:false,switches:true,hazards:false,chess:true},LS.get('tsb-layers')||{});
+S.lay=Object.assign({transits:true,bosses:true,keys:false,switches:true,hazards:false,chess:true,airdrops:true},LS.get('tsb-layers')||{});
 /* Reserve's buildings named after chess pieces, where Tarkov.dev labels them */
 const CHESS={reserve:[{n:'White Queen',g:'♕',w:1,x:-25,z:180},{n:'White King',g:'♔',w:1,x:-49.5,z:15.5},{n:'White Rook',g:'♖',w:1,x:149,z:-124},{n:'White Knight',g:'♘',w:1,x:82.2,z:-30.2},{n:'Black Knight',g:'♞',w:0,x:14.5,z:-10.8},
   {n:'White Bishop',g:'♗',w:1,x:-67,z:-30},{n:'Black Bishop',g:'♝',w:0,x:-140,z:-14.5},{n:'White Pawn',g:'♙',w:1,x:-104,z:93},{n:'Black Pawn',g:'♟',w:0,x:-165,z:57}]};
@@ -1985,7 +2074,7 @@ function keyPicker(s){if(!S.keyPick)return '';
   const K=mapKeys(s),q=(S.keyQ||'').trim().toLowerCase(),show=K.filter(k=>!q||(k.it.n+' '+k.it.s).toLowerCase().includes(q)),mine=K.filter(k=>MYK.has(k.it.id)).length;
   return `<div class="kpick"><div class="bar"><b>Keys on this map</b><span class="muted">${mine} of ${K.length} ticked</span><input id="keyQ" placeholder="Search keys" value="${esc(S.keyQ||'')}" style="flex:1 1 180px"><button class="btn sm" data-act="keypick">Done</button></div>
     <div class="kplist">${show.map(k=>`<label class="chk${MYK.has(k.it.id)?' on':''}"><input type="checkbox" data-mykey="${esc(k.it.id)}"${MYK.has(k.it.id)?' checked':''}> ${esc(k.it.n)} <span class="muted">${k.n} door${k.n===1?'':'s'}${k.power?' · needs power':''}</span></label>`).join('')||'<span class="muted">No keys match.</span>'}</div></div>`}
-function layerBar(s){const L=S.layers[s]||{};const have=LAYERS.filter(([k])=>k==='keys'?(L.locks||[]).length:(L[k]||[]).length);if(CHESS[s])have.push(['chess','Chess pieces']);
+function layerBar(s){const L=S.layers[s]||{};const have=LAYERS.filter(([k])=>k==='keys'?(L.locks||[]).length:(L[k]||[]).length);if(CHESS[s])have.push(['chess','Chess pieces']);if(dropMap(s)&&S.db)have.push(['airdrops',`Airdrops${dropSpots(s).length?` (${dropSpots(s).length})`:''}`]);
   if((L.locks||[]).length){const n=mapKeys(s).filter(k=>MYK.has(k.it.id)).length;have.push(['mykeys',`My keys${n?` (${n})`:''}`])}
 
   const ex=(S.ext[s]||[]).length||(L.transits||[]).length?`<button data-act="layer" data-v="ex" aria-pressed="${!!S.showEx}">Extracts &amp; transits</button>`:'';
@@ -3504,6 +3593,7 @@ render();loadBuiltin();bootDesktop();
     catch(e){S.note='The shared quest data is incomplete. Reload it on Settings.';renderSoon()}
   },()=>{});
   db.collection('pins').onSnapshot(snap=>{S.pins=snap.docs.map(d=>({id:d.id,...(d.data()||{})}));renderSoon()},()=>{});
+  db.collection('airdrops').onSnapshot(snap=>{S.airdrops=snap.docs.map(d=>({id:d.id,...(d.data()||{})}));renderSoon()},()=>{});
   db.collection('pings').onSnapshot(snap=>{S.pings=snap.docs.map(d=>({id:d.id,...(d.data()||{})}));renderSoon()},()=>{});
   db.collection('marks').onSnapshot(snap=>{const by={};S.marks=snap.docs.map(d=>{const x={id:d.id,...(d.data()||{})};by[d.id]=x;return x});S.markBy=by;renderSoon()},()=>{});
   db.collection('overrides').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data()||{});S.over=o;renderSoon()},()=>{});

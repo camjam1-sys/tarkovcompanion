@@ -49,6 +49,12 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - **Spectating:** dead and watching a squadmate? Press Print Screen and their marker moves to where they are. Keep your name in the app the same as in game.
 - **Death markers:** press Print Screen as the screen fades. If you weren't at an extract, you get a red ✕ after the raid.
 
+**Airdrops**
+- **The plane:** press Print Screen with the plane in view and the direction to it goes on the map. Take a second one 3 to 5 seconds later and its path is drawn, with the known drop spots under it numbered. Squadmates' screenshots count too.
+- One person's screenshots can't tell how high the plane is, so the path comes with a shaded band. Three or more from two squadmates standing apart pin it down.
+- Set your game FOV in **Settings** so the direction is right.
+- **Crate landed:** click where a crate came down. Everyone's landings build up the **Airdrops** layer, so the drop spots fill in over time.
+
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
 
 ### Stash helper (beta)
@@ -144,6 +150,7 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | Keys | What it does |
 | --- | --- |
 | **Print Screen** in raid | Shares your position with the squad |
+| **Print Screen** with the airdrop plane in view (twice, a few seconds apart) | Draws the plane's path and the drop spots under it |
 | **Print Screen** as you die | Marks where you died (not when you're at an extract) |
 | Double-press **O**, then **Print Screen** | Reads your available extracts |
 | **Print Screen** on the Traders screen | Updates trader standings and loyalty levels |

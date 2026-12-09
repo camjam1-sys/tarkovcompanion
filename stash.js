@@ -2,6 +2,7 @@
 // pops up beside the item, and Tarkov.dev data (prices, hideout, quest hand-ins) is fetched and cached.
 // The screen is only looked at: nothing touches the game's files or memory.
 const { StashMatch } = require('./renderer/stash-match.js');
+const { findPlane } = require('./plane');
 const { app, BrowserWindow, ipcMain, globalShortcut, desktopCapturer, screen, nativeImage, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -1047,6 +1048,14 @@ function setup(boardGetter) {
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return { error: 'that picture could not be opened' };
     try { return await readBuild(img); } catch (e) { ocrErr(e); return { error: 'the screenshot could not be read' }; }
+  });
+  // the airdrop plane in a raid screenshot: where it is in the picture (the app works out the direction)
+  ipcMain.handle('shot:plane', async (_e, src) => {
+    if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
+    const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
+    if (!img || img.isEmpty()) return null;
+    const { width: W, height: H } = img.getSize();
+    try { return findPlane(img.toBitmap(), W, H); } catch (e) { return null; }
   });
   ipcMain.handle('shot:spectate', async (_e, src) => {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;

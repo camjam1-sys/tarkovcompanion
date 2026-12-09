@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-08c",
+    "title": "Airdrops",
+    "items": [
+      "Screenshot the airdrop plane twice and its path shows on the map.",
+      "Known drop spots under its path are numbered.",
+      "Mark where a crate lands with Crate landed; everyone's landings build up the Airdrops layer.",
+      "Set your game FOV in Settings so the plane's direction is right."
+    ]
+  },
+  {
     "id": "2026-12-08b",
     "title": "Stashes and a cleaner look",
     "items": [

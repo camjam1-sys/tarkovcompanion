@@ -43,6 +43,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   shotExtracts: call('shot:extracts'),
   shotMenu: call('shot:menu'),
   shotSpectate: call('shot:spectate'),
+  shotPlane: call('shot:plane'),
   shotBuild: call('shot:build'),
   shotsInfo: call('shots:info'),
   shotsClean: call('shots:clean'),

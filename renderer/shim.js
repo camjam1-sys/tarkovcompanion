@@ -169,6 +169,10 @@
       if (r.error) return [];
       return r.data.map((p) => ({ id: p.id, data: { map: p.map, x: +p.x, z: +p.z, y: p.y == null ? null : +p.y, fl: p.fl || '', label: p.label || '', by: p.created_by, at: ts(p.created_at) } }));
     } },
+    // where airdrop crates actually came down, marked by players (everyone's, so the likely drop zones build up)
+    airdrops: { every: 300000, async load() {
+      return fail(await sb.from('airdrops').select('id,map,x,z,y,created_by,created_at').order('created_at', { ascending: false }).limit(2000)).map((r) => ({ id: r.id, data: { map: r.map, x: +r.x, z: +r.z, y: r.y == null ? null : +r.y, by: r.created_by, at: ts(r.created_at) } }));
+    } },
     pins: { every: 20000, async load() {
       return fail(await sb.from('notes').select('id,map,x,y,text,created_by,created_at')).map((r) => ({ id: r.id, data: { map: r.map, x: r.x, y: r.y, note: r.text, by: r.created_by || '', at: ts(r.created_at) } }));
     } },
@@ -271,6 +275,10 @@
         fail(await sb.from('pings').insert({ squad_id: q.active, map: String(d.map || '').slice(0, 40), x: +d.x || 0, z: +d.z || 0, y: d.y == null ? null : +d.y, fl: String(d.fl || '').slice(0, 40), label: String(d.label || '').slice(0, 60), created_by: me }));
         break;
       }
+      case 'airdrops':
+        if (op === 'delete') fail(await sb.from('airdrops').delete().eq('id', id));
+        else fail(await sb.from('airdrops').insert({ map: String(d.map || '').slice(0, 40), x: +d.x || 0, z: +d.z || 0, y: d.y == null ? null : +d.y, created_by: me }));
+        refresh(c); break;
       case 'pins':
         if (op === 'delete') fail(await sb.from('notes').delete().eq('id', id));
         else fail(await sb.from('notes').insert({ map: d.map, x: +d.x, y: +d.y, text: String(d.note || 'Note').slice(0, 120), created_by: me }));
