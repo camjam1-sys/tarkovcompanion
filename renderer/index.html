@@ -267,7 +267,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .sqm{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);background:var(--c);opacity:.45;border:2px solid #fff;box-shadow:0 0 0 1px #000a;pointer-events:auto;cursor:help}
 .qlay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}.planpanel{position:sticky;top:calc(var(--navh,0px) + 10px);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-height:calc(100vh - var(--navh,0px) - 24px);overflow:auto}
 .planpanel h3{margin:0 0 8px}.planpanel select{width:100%}.planl{list-style:none;margin:8px 0 0;padding:0}.planl li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13.5px}.planl .qn{min-width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 11px var(--sans)}
-@media (max-width:1000px){.qlay{grid-template-columns:minmax(0,1fr)}.planpanel{position:static;order:-1}}.sqhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}.sqhead h2{margin:0}.sqcode{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.sqcode b{font:700 16px var(--mono,monospace);letter-spacing:2px;color:var(--ink)}.tag.sqtemp{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.sqform input{min-width:180px}.mk .flb{position:absolute;top:-11px;right:-14px;font:700 9px/13px var(--sans);font-style:normal;background:#111;color:#fff;border:1px solid #fff8;border-radius:6px;padding:0 3px;text-shadow:none}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
+@media (max-width:1000px){.qlay{grid-template-columns:minmax(0,1fr)}.planpanel{position:static;order:-1}}.sqhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}.sqhead h2{margin:0}.sqcode{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.sqcode b{font:700 16px var(--mono,monospace);letter-spacing:2px;color:var(--ink)}.sqlist{display:grid;gap:8px;margin:8px 0 12px}.sqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card,transparent)}.sqrow.on{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}.sqn{flex:1;min-width:220px;display:grid;gap:2px}.sqn b{font-size:16px;margin-right:8px}.sqbtns{display:flex;gap:6px}.tag.sqact{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.tag.sqtemp{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.sqform input{min-width:180px}.mk .flb{position:absolute;top:-11px;right:-14px;font:700 9px/13px var(--sans);font-style:normal;background:#111;color:#fff;border:1px solid #fff8;border-radius:6px;padding:0 3px;text-shadow:none}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
 /* quest markers stand out on light and dark maps: bigger bright triangles, a white then dark outline, shadowed
    numbers; estimated spots are striped instead of faded */
 .mk:not(.exit){width:30px;height:27px;font-size:13px;text-shadow:0 0 3px #000,0 0 2px #000;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.5px #000) drop-shadow(0 2px 3px #000a)}
@@ -1116,30 +1116,35 @@ function vSquad(){
     const mx=Math.max(1,...scores.map(s=>s.shared));
     ov=`<h2>Where to queue next</h2><p class="sum">Quests that two or more of you can push on the same map.</p>${scores.map(s=>`<div class="ov"><b>${esc(s.m)}</b><div class="track"><i style="width:${(s.shared/mx*100).toFixed(1)}%"></i></div><span class="num">${s.shared}</span><button class="btn sm" data-act="planq" data-v="${esc(s.m)}">Plan raid</button></div>`).join('')}`;
   }else if(ps.length<2)ov='<div class="empty">Share this page with your squad. Their progress shows up here as soon as they open it.</div>';
-  return `${squadBar()}<div class="grid">${cards}</div>${ov}`;
+  const act=(S.squads||[]).find(q=>q.active);
+  return `${squadBar()}${act?`<h2>${esc(act.name)}</h2>`:''}<div class="grid">${cards}</div>${ov}`;
 }
-/* your squad: its name and invite code, and joining another squad just for a raid (4 hours) */
-function squadBar(){const L=S.squads||[],home=L.find(q=>q.home),act=L.find(q=>q.active)||home,temps=L.filter(q=>!q.home),api=S.user&&S.user.squad;
+/* your squads: you can be in several. The active one gets your position, quest progress, extract list and raid plan;
+   the others only see your name and level */
+function squadBar(){const L=S.squads||[],act=L.find(q=>q.active),api=S.user&&S.user.squad;
   if(!api)return '<h2>Squad</h2>';
-  const until=q=>q.until?new Date(q.until).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
-  const ed=S.sqEdit||'';
-  return `<div class="sqbar"><div class="sqhead"><h2>${esc(act?act.name:'Squad')}</h2>${act&&!act.home?`<span class="tag sqtemp">Raiding with this squad until ${esc(until(act))}</span>`:''}
-   ${act?`<span class="sqcode" title="Share this code so others can join">Code <b>${esc(act.code)}</b> <button class="btn sm" data-act="sqcopy" data-v="${esc(act.code)}">Copy</button></span>`:''}
-   ${act&&act.home?`<button class="btn sm" data-act="sqedit" data-v="rename">Rename</button>`:''}</div>
-  ${temps.length||(act&&!act.home)?`<div class="bar">${home?`<button class="btn sm${act&&act.home?' pri':''}" data-act="sqshow" data-v="${esc(home.id)}">${esc(home.name)} (your squad)</button>`:''}${temps.map(q=>`<button class="btn sm${act&&act.id===q.id?' pri':''}" data-act="sqshow" data-v="${esc(q.id)}">${esc(q.name)} · until ${esc(until(q))}</button><button class="btn sm ghost" data-act="sqleave" data-v="${esc(q.id)}" title="Leave ${esc(q.name)}">Leave</button>`).join('')}</div>`:''}
-  ${!home?'<p class="note">You\'re not in a squad yet: create one, or join with a squadmate\'s code.</p>':''}
-  <div class="bar"><button class="btn sm" data-act="sqedit" data-v="raid">Join a squad for a raid</button><button class="btn sm${home?'':' pri'}" data-act="sqedit" data-v="home">${home?'Switch squad':'Join a squad'}</button><button class="btn sm" data-act="sqedit" data-v="new">Create a squad</button></div>
-  ${ed?`<div class="bar sqform">${ed==='rename'?`<input id="sqIn" maxlength="40" value="${esc(act?act.name:'')}" placeholder="Squad name">`:ed==='new'?'<input id="sqIn" maxlength="40" placeholder="New squad name">':'<input id="sqIn" maxlength="8" placeholder="Code, e.g. ABC123" style="text-transform:uppercase">'}
-   <button class="btn sm pri" data-act="sqgo">${ed==='raid'?'Join for 4 hours':ed==='home'?(home?'Make it my squad':'Join this squad'):ed==='new'?'Create':'Save'}</button><button class="btn sm" data-act="sqedit" data-v="">Cancel</button>
-   <span class="muted">${ed==='raid'?'You stay in your own squad; this one shows here and on the map until you leave it or 4 hours pass.':ed==='home'?(home?'You leave your current squad and join this one for good.':'Enter the code a squadmate gives you (top of their Squad tab). This becomes your squad.'):ed==='new'?'You leave your current squad and start a new one with its own code.':''}</span></div>`:''}</div>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="sq"]');if(!b||!S.user||!S.user.squad)return;const a=b.dataset.act,v=b.dataset.v,api=S.user.squad;
+  const ed=S.sqEdit||'',until=q=>q.until?new Date(q.until).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+  const who=q=>q.members.map(id=>id===S.meId?'you':(S.names[id]||'…')).sort((a,b)=>(a==='you')-(b==='you')||a.localeCompare(b)).join(', ');
+  const rows=L.slice().sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name)).map(q=>`<div class="sqrow${q.active?' on':''}">
+    <div class="sqn"><div><b>${esc(q.name)}</b>${q.active?'<span class="tag sqact">Active</span>':''}${!q.home&&q.until?`<span class="tag">until ${esc(until(q))}</span>`:''}</div>
+     <span class="muted">${q.members.length} member${q.members.length===1?'':'s'}: ${esc(who(q))}</span></div>
+    <span class="sqcode" title="Share this code so others can join">Code <b>${esc(q.code)}</b><button class="btn sm" data-act="sqcopy" data-v="${esc(q.code)}">Copy</button></span>
+    <span class="sqbtns">${q.active?'':`<button class="btn sm pri" data-act="sqshow" data-v="${esc(q.id)}" title="Share your position, quests and extracts with ${esc(q.name)} instead">Make active</button>`}<button class="btn sm" data-act="sqedit" data-v="rename:${esc(q.id)}">Rename</button><button class="btn sm ghost" data-act="sqleave" data-v="${esc(q.id)}">Leave</button></span></div>`).join('');
+  const renaming=ed.startsWith('rename:')?L.find(q=>q.id===ed.slice(7)):null;
+  return `<div class="sqbar"><div class="sqhead"><h2>Squads</h2></div>
+  ${L.length?`<p class="sum">Your map position, quest progress, extracts and raid plan go to your <b>active</b> squad only. Your other squads see just your name and level.</p><div class="sqlist">${rows}</div>`:'<p class="note">You\'re not in a squad yet: create one, or join with a squadmate\'s code.</p>'}
+  <div class="bar"><button class="btn sm${L.length?'':' pri'}" data-act="sqedit" data-v="join">Join a squad</button><button class="btn sm" data-act="sqedit" data-v="new">Create a squad</button></div>
+  ${ed?`<div class="bar sqform">${renaming?`<input id="sqIn" maxlength="40" value="${esc(renaming.name)}" placeholder="Squad name">`:ed==='new'?'<input id="sqIn" maxlength="40" placeholder="New squad name">':'<input id="sqIn" maxlength="8" placeholder="Code, e.g. ABC123" style="text-transform:uppercase">'}
+   <button class="btn sm pri" data-act="sqgo">${renaming?'Save':ed==='new'?'Create':'Join'}</button><button class="btn sm" data-act="sqedit" data-v="">Cancel</button>
+   <span class="muted">${renaming?'':ed==='new'?'Starts a new squad with its own code. You stay in your other squads; the new one becomes active.':'Enter the code a squadmate gives you (on their Squad tab). You stay in your other squads; this one becomes active.'}</span></div>`:''}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="sq"]');if(!b||!S.user||!S.user.squad)return;const a=b.dataset.act,v=b.dataset.v,api=S.user.squad,L=S.squads||[];
   try{if(a==='sqcopy'){await navigator.clipboard.writeText(v);S.note='Squad code copied.';render();return}
     if(a==='sqedit'){S.sqEdit=v;render();setTimeout(()=>{const i=$('#sqIn');if(i)i.focus()},30);return}
-    if(a==='sqshow'){await api.show(v);return}
-    if(a==='sqleave'){await api.leave(v);S.note='Left that squad.';render();return}
-    if(a==='sqgo'){const val=($('#sqIn')||{}).value||'',ed=S.sqEdit,act=(S.squads||[]).find(q=>q.active);
-      if(ed==='rename'&&act)await api.rename(act.id,val);else if(ed==='new')await api.create(val);else if(ed==='raid')await api.join(val,true);else if(ed==='home')await api.join(val,false);
-      S.sqEdit='';S.note=ed==='raid'?'Joined for this raid (4 hours).':ed==='home'?'Switched squad.':ed==='new'?'Squad created: share its code.':'Renamed.';render()}}
+    if(a==='sqshow'){const q=L.find(x=>x.id===v);await api.show(v);S.note=`${q?q.name:'That squad'} is now active: your position, quests and extracts go to it.`;render();return}
+    if(a==='sqleave'){const q=L.find(x=>x.id===v);if(!confirm(`Leave ${q?q.name:'this squad'}? You can join again with its code.`))return;await api.leave(v);S.note=`Left ${q?q.name:'that squad'}.`;render();return}
+    if(a==='sqgo'){const val=($('#sqIn')||{}).value||'',ed=S.sqEdit||'';
+      if(ed.startsWith('rename:'))await api.rename(ed.slice(7),val);else if(ed==='new')await api.create(val);else await api.join(val);
+      S.sqEdit='';S.note=ed.startsWith('rename:')?'Renamed.':ed==='new'?'Squad created and made active: share its code.':'Joined, and made it your active squad.';render()}}
   catch(err){S.note=String(err&&err.message||err);render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sqIn'){const b=$('[data-act="sqgo"]');if(b)b.click()}});
 /* raid planning lives here: pick a map, tick the quests to push; the map shows those for the whole squad */
@@ -1272,7 +1277,7 @@ function render(){if(document.hidden&&D.app){S.renderHeld=true;return}if(S.geoDr
   if(S.others&&S.user)resolveNames();
 }
 var RS={t:0};let nameReq=0;
-async function resolveNames(){const ids=[S.meId,...Object.keys(S.others)].filter(id=>id&&!(id in S.names));if(!ids.length||nameReq)return;nameReq=1;
+async function resolveNames(){const ids=[...new Set([S.meId,...Object.keys(S.others),...(S.squads||[]).flatMap(q=>q.members||[])])].filter(id=>id&&!(id in S.names));if(!ids.length||nameReq)return;nameReq=1;
   try{const ps=await S.user.profiles(ids);ids.forEach(id=>S.names[id]=ps&&ps[id]&&ps[id].name||'')}catch(e){ids.forEach(id=>S.names[id]='')}nameReq=0;render()}
 
 /* ---------- import ---------- */
@@ -3043,7 +3048,7 @@ function vStashRaid(it,r){
    <div class="bar"><button class="btn pri" data-act="sblatest"${SB.busy?' disabled':''}>${SB.busy?'Reading…':'Read my latest screenshot'}</button><div class="seg" role="group" aria-label="Show">${f('all','All').replace(/<span class="muted">0<\/span>/,'<span class="muted">'+rows.length+'<\/span>')}${f('TAKE','Take')}${f('DROP','Drop')}${f('KEEP','Keep')}${f('WORTH','Worth')}${f('LEAVE','Leave')}</div>${SB.from?`<span class="muted">${esc(SB.from)}</span>`:''}</div>
    <p class="sum">Take <b>${sum.TAKE||0}</b> (${rub(take)}) · Drop <b>${sum.DROP||0}</b></p>
    <div class="sbview"><img src="${r.image}" alt="Your inventory screenshot">${boxes}</div>
-   ${pick?cardHTML({...pick.j,note:`${rub(pick.j.best/(pick.j.slots||1))}/slot · read "${pick.text}"`}):''}</section>`}
+   ${pick?cardHTML({...pick.j,note:''}):''}</section>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="sbmode"]');if(b){SB.mode=b.dataset.v;LS.set('tsb-sbmode',SB.mode);SB.filter='all';render()}});
 document.addEventListener('input',e=>{if(e.target.id==='sbMin'){SB.min=+e.target.value;LS.set('tsb-sbmin',SB.min);clearTimeout(SB.t);SB.t=setTimeout(render,150)}});
 const SBCOL={KEEP:'#7fa63b',FLEA:'#5f93cf',TRADER:'#d6a21e','NO BUYER':'#8a8a7a'};
@@ -3100,7 +3105,7 @@ function vStashSort(){
       return (mv.length?`<p class="sum"><b class="mvtxt">Move</b>: ${mv.join(', ')}.</p>`:'')+(ex.length?(ex.length>8?`<details class="sum"><summary><b class="xtxt">${ex.length} kinds of item more than quests and the hideout need</b>, take out (outlined to sell)</summary>${ex.join(', ')}.</details>`:`<p class="sum"><b class="xtxt">More than quests and the hideout need</b>, take out (outlined to sell): ${ex.join(', ')}.</p>`):'')+(!mv.length&&!ex.length?'<p class="sum">Everything in these containers is where it belongs.</p>':'')})():''}
    ${r?`<p class="sum"><b>${it.length}</b> items recognised · Keep <b>${sum.KEEP}</b>${sum.KEEP?` (<span style="color:${KEEPCOL.q}">quests ${it.filter(x=>x.j.verdict==='KEEP'&&keepFor(x.j).includes('q')).length}</span>, <span style="color:${KEEPCOL.h}">hideout ${it.filter(x=>x.j.verdict==='KEEP'&&keepFor(x.j).includes('h')).length}</span>)`:''} · Flea <b>${sum.FLEA}</b> (${rub(money.FLEA)} after fees) · Trader <b>${sum.TRADER}</b>${Object.entries(byTr).sort((a,b)=>b[1].rub-a[1].rub).map(([t,v])=>` · ${esc(t)} ${v.n} (${rub(v.rub)})`).join('')}${sum['NO BUYER']?` · No buyer ${sum['NO BUYER']}`:''}. Items with no outline weren't read; hover them in game and use Alt+Shift+I.</p>
      <div class="sbview"><img src="${r.image}" alt="Your stash screenshot">${boxes}</div>
-     ${SB.pick!=null&&it[SB.pick]?cardHTML({...it[SB.pick].j,note:`Read "${it[SB.pick].text}"${it[SB.pick].j.extra?' · you have more than quests and the hideout need':''}${it[SB.pick].alts.length?' · could also be: '+it[SB.pick].alts.map(a=>a.n).join(', '):''}`}):''}
+     ${SB.pick!=null&&it[SB.pick]?cardHTML({...it[SB.pick].j,note:[it[SB.pick].j.extra?'You have more than quests and the hideout need':'',it[SB.pick].alts.length?'Could also be: '+it[SB.pick].alts.map(a=>a.n).join(', '):''].filter(Boolean).join(' · ')}):''}
      ${Object.keys(keepNames).length?`<p class="sum"><b>Keep:</b> ${Object.entries(keepNames).map(([n,c])=>`${esc(n)}${c>1?' ×'+c:''}`).join(', ')}</p>`:''}`:''}
   </section>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -3151,9 +3156,9 @@ function judgeItem(it,opt){
   const am=(d.ammo||[]).find(a=>a.id===it.id);if(am&&window.Ballistics&&!opt.noAmmo){const t=tiersOf(am);let good=0;t.forEach((v,i)=>{if(v>=4)good=i+1});
     lines.push({k:'Ammo',v:`${am.dmg}${am.pc>1?'×'+am.pc:''} dmg · ${am.pen} pen · ${good?`good up to class ${good}`:'weak against all armor'}`})}
   if(it.noFlea)lines.push({k:'Flea',v:"Can't be sold on the flea"});
-  else if(price)lines.push({k:'Flea',v:`${rub(net)} after ${rub(fee)} fee · ${rub(net/slots)}/slot${lvl<minLvl?` · needs level ${minLvl}`:''}`});
+  else if(price)lines.push({k:'Flea',v:`${rub(net)}${lvl<minLvl?` · needs level ${minLvl}`:''}`,tip:`What you get: listed at ${rub(price)}, minus a ${rub(fee)} fee (${rub(net/slots)} per slot)`});
   else lines.push({k:'Flea',v:'No recent flea price'});
-  lines.push(tr?{k:'Trader',v:`${tr[0]} ${rub(tr[1])} · ${rub(tr[1]/slots)}/slot`,img:tr[2]||''}:{k:'Trader',v:'No trader buys it'});
+  lines.push(tr?{k:'Trader',v:`${rub(tr[1])} · ${tr[0]}`,img:tr[2]||'',tip:`Best trader price (${rub(tr[1]/slots)} per slot)`}:{k:'Trader',v:'No trader buys it'});
   let verdict,color;
   if(needs.length){verdict='KEEP';color='#7fa63b'}
   else if(fleaOk&&net>(tr?tr[1]:0)*1.05){verdict='FLEA';color='#5f93cf'}
@@ -3169,10 +3174,11 @@ function cardFor(p,r){
   const it=p.items[0],c=judgeItem(it);
   c.icons=[...(c.now?[{t:'now',tip:'Needed now for a quest or hideout upgrade'}]:[]),...(c.later?[{t:'later',tip:'Needed later, for a quest or upgrade not unlocked yet'}]:[])];
   if(c.tiers)c.tierCols=TIERCOL;
-  // the floating card is short: the name, what it sells for and per slot; its colour says where (keep, flea, trader).
-  // Everything else is on the Stash page, which opens on the item.
+  // the floating card (Alt+Shift+I) matches the Stash page card: the name, the flea price (after the fee) and the best
+  // trader's price. Its colour and label say where it should go (keep, flea, trader). Everything else is on the Stash page.
   const keep=c.now||c.later,needQ=c.lines.some(l=>l.k==='Quest'),needH=c.lines.some(l=>l.k==='Hideout');
-  return {state:'result',title:c.title,big:{price:c.best?rub(c.best):'No buyer',by:keep?(c.now?'keep · needed now':'keep · needed later'):c.bestBy==='flea'?'flea':c.bestBy||'',per:c.best?rub(c.best/c.slots)+'/slot':''},
+  return {state:'result',title:c.title,icons:c.icons,verdict:c.verdict,lines:c.lines.filter(l=>l.k==='Flea'||l.k==='Trader').map(l=>({k:l.k,v:l.v,img:l.img||''})),
+    note:p.items.length>1?`Could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'',
     color:keep?(needQ?KEEPCOL.q:needH?KEEPCOL.h:'#7fa63b'):c.bestBy==='flea'?'#5f93cf':c.bestBy?'#d6a21e':'#6b6f5d',best:c.best,bestBy:keep?'keep':c.bestBy,slots:c.slots};
   c.note=(p.how==='tooltip'?'Read from the name tooltip':'Read from the item label')+` ("${String(p.text).slice(0,40)}")`+(p.items.length>1?` · could also be: ${p.items.slice(1,3).map(x=>x.n).join(', ')}`:'')+` · ${ST.mode==='pve'?'PvE':'PvP'} prices`;
   c.state='result';return c}
@@ -3183,7 +3189,7 @@ if(N2&&N2.onStashScan)N2.onStashScan(async r=>{if(!ST.data)await loadStash();con
     const h2=(LS.get('tsb-itemhist')||[]).filter(x=>x.id!==p.items[0].id);h2.unshift({id:p.items[0].id,at:Date.now()});SB.sub='items';LS.set('tsb-sbsub','items');LS.set('tsb-itemhist',h2.slice(0,20));IT.sel=p.items[0].id;IT.open=true;
     if(view()!=='stash')location.hash='#stash';else render()}});
 if(N2&&N2.stashData){setTimeout(async()=>{loadStash();if(LS.get('tsb-key-item')&&N2.stashSetHotkey){try{await N2.stashSetHotkey(LS.get('tsb-key-item'))}catch(e){}}N2.stashHotkey().then(h=>{ST.hotkey=h;['navHideout','navStash','navGuns'].forEach(id=>{const a=document.getElementById(id);if(a)a.hidden=false});render()}).catch(()=>{})},1500)}
-function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
+function cardHTML(c){const ic=(c.now?'<span class="nic now" title="Needed now">★</span>':'')+(c.later?'<span class="nic later" title="Needed later">⧗</span>':'');const tp=c.tiers?`<div class="tpips" title="Tier against armor class 1–6">${c.tiers.map((v,i)=>`<span style="background:${TIERCOL[v]}"><small>${i+1}</small>${v}</span>`).join('')}</div>`:'';return `<div class="stcard" style="--v:${esc(c.color||'#6b6f5d')}"><div class="sttop"><b>${esc(c.title||'')}</b>${ic}${c.verdict?`<span class="stpill">${esc(c.verdict)}</span>`:''}</div>${(c.lines||[]).map(l=>`<div class="stl"${l.tip?` title="${esc(l.tip)}"`:''}><b>${esc(l.k)}</b>${l.img&&/^https:\/\/assets\.tarkov\.dev\//.test(l.img)?`<img class="trimg" src="${esc(l.img)}" alt="">`:''}<span>${esc(l.v)}</span></div>`).join('')}${c.note?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(c.note)}</div>`:''}${tp}</div>`}
 /* live stash overlay: each read from the main process is matched and priced here, and the boxes go back to the overlay */
 var LIVE={on:false,busy:false};
 const kRub=v=>v>=1e6?'₽'+(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?'₽'+Math.round(v/1e3)+'k':'₽'+Math.round(v);

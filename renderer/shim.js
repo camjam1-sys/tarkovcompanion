@@ -112,16 +112,17 @@
   let SQ = { at: 0, list: [], active: '' };
   async function squads(force) {
     if (!force && Date.now() - SQ.at < 60000) return SQ;
-    const m = await sb.from('squad_members').select('squad_id,user_id,home,temp_until');
+    let m = await sb.from('squad_members').select('squad_id,user_id,home,temp_until,active');
+    if (m.error) m = await sb.from('squad_members').select('squad_id,user_id,home,temp_until'); // server before multi-squad
     if (m.error) { SQ = { at: Date.now(), list: [], active: '', off: true }; return SQ; } // server without squads: everyone is one squad
     const ids = [...new Set((m.data || []).map((r) => r.squad_id))], now = Date.now();
     const sq = ids.length ? fail(await sb.from('squads').select('id,name,code').in('id', ids)) : [];
     const live = (r) => r.home || (r.temp_until && Date.parse(r.temp_until) > now);
     const list = sq.map((q) => { const rows = (m.data || []).filter((r) => r.squad_id === q.id && live(r)); const mine = rows.find((r) => r.user_id === me);
-      return { id: q.id, name: q.name, code: q.code, home: !!(mine && mine.home), until: mine && !mine.home ? Date.parse(mine.temp_until) : 0, members: rows.map((r) => r.user_id), guests: rows.filter((r) => !r.home).map((r) => r.user_id) }; })
+      return { id: q.id, name: q.name, code: q.code, home: !!(mine && mine.home), on: !!(mine && mine.active), until: mine && !mine.home ? Date.parse(mine.temp_until) : 0, members: rows.map((r) => r.user_id), guests: rows.filter((r) => !r.home).map((r) => r.user_id) }; })
       .filter((q) => q.members.includes(me));
     const pick = LS.get('tsb-activesq'), temp = list.filter((q) => !q.home).sort((a, b) => b.until - a.until)[0], home = list.find((q) => q.home);
-    const active = (list.find((q) => q.id === pick) || temp || home || {}).id || '';
+    const active = (list.find((q) => q.on) || list.find((q) => q.id === pick) || home || temp || {}).id || '';
     SQ = { at: Date.now(), list, active };
     return SQ;
   }
@@ -394,14 +395,15 @@
       if (res.error) throw new Error(res.error.message || 'could not save the report');
       return res.data.id;
     },
-    /* squads: create one, join one by its code (for a raid: 4 hours, or as your squad), leave, rename, pick which to show */
+    /* squads: you can be in several; one is active (your position, quests and extracts go only to that one).
+       Create one, join one by its code, leave, rename, pick the active one */
     squad: {
       async run(fn, args) { await ready; const r = await sb.rpc(fn, args); if (r.error) throw new Error(r.error.message || 'That did not work'); await squads(true); await Promise.all(['squads', 'players', 'positions', 'exlists', 'plans'].map(refresh)); return r.data; },
       create(name) { return this.run('create_squad', { p_name: String(name || '').slice(0, 40) }); },
-      async join(code, temp) { const id = await this.run('join_squad', { p_code: String(code || '').trim().toUpperCase(), p_temp: !!temp }); if (temp) { LS.set('tsb-activesq', id); await squads(true); await Promise.all(['squads', 'players', 'positions', 'exlists', 'plans'].map(refresh)); } return id; },
+      join(code) { return this.run('join_squad', { p_code: String(code || '').trim().toUpperCase(), p_temp: false }); },
       leave(id) { if (LS.get('tsb-activesq') === id) LS.set('tsb-activesq', ''); return this.run('leave_squad', { p_squad: id }); },
       rename(id, name) { return this.run('rename_squad', { p_squad: id, p_name: String(name || '').slice(0, 40) }); },
-      async show(id) { LS.set('tsb-activesq', id || ''); await squads(true); await Promise.all(['squads', 'players', 'positions', 'exlists', 'plans'].map(refresh)); },
+      async show(id) { LS.set('tsb-activesq', id || ''); await this.run('set_active_squad', { p_squad: id }); await refresh('pings'); },
     },
     async profiles(ids) { const r = await sb.from('profiles').select('id,display_name').in('id', ids); const o = {}; (r.data || []).forEach((p) => { o[p.id] = { name: p.display_name === 'Operator' ? '' : p.display_name }; }); return o; },
   };

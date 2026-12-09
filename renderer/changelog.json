@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-09c",
+    "title": "Several squads",
+    "items": [
+      "Be in as many squads as you like. Joining one no longer takes you out of another.",
+      "Pick one as Active on the Squad tab: your map position, quests, extracts and raid plan go only to it.",
+      "Joining a squad for 4 hours is gone; switch your active squad instead."
+    ]
+  },
+  {
+    "id": "2026-12-09b",
+    "title": "Cleaner item prices",
+    "items": [
+      "Item cards, including the Alt+Shift+I pop-up in game, show one flea price (after the fee) and the best trader's price. The colour still says keep, flea or trader."
+    ]
+  },
+  {
     "id": "2026-12-09a",
     "title": "Falling crates",
     "items": [

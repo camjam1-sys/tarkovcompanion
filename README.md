@@ -7,7 +7,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once and your squad s
 ### Quests
 - Every quest with its trader, level, keys, markers and cameras. Kappa and Lightkeeper quests are tagged.
 - Your squad's progress side by side: who can do what, and what you can run together.
-- **Squads:** a name and a 6-letter code to share. Playing with another group for a bit? **Join a squad for a raid** with their code. For 4 hours you see that squad, and you stay in your own.
+- **Squads:** a name and a 6-letter code to share. You can be in as many squads as you like; pick one as **Active** on the Squad tab. Your map position, quest progress, extracts and raid plan go only to your active squad. Your other squads see just your name and level.
 - Quests tick themselves from the game logs as you start and finish them.
 - Each card shows the trader and what last updated it: the game **Log**, a screenshot (**SS**), **Manual** or TarkovTracker.
 - Quests you can't take yet (Fence's Compensation for Damage, story-locked ones) stay locked until you can.
@@ -61,7 +61,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 ### Stash helper (beta)
 
 Stash reading is still in beta and misses some items, so give it a quick check.
-- **One item:** hover it in game and press **Alt+Shift+I**. A card shows what it's worth and where to sell it: green or purple means keep, blue is the flea, yellow is a trader. The full details open on the Stash tab.
+- **One item:** hover it in game and press **Alt+Shift+I**. A card shows its flea price (after the fee) and the best trader's price, coloured by where to sell it: green or purple means keep, blue is the flea, yellow is a trader. The full details open on the Stash tab.
 - **Whole stash:** press **Alt+Shift+O** with your stash open and every item gets a coloured box with its value per slot. Press **O** to hide it. Needs borderless windowed mode.
 - **Screenshots:** a screenshot of your stash or an open container is outlined item by item on the Stash tab. Only as many as you still need are marked keep.
 - **In raid:** the card shows the best price and flags what you'll need. The Stash tab marks what to grab and what to drop.
