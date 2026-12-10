@@ -894,17 +894,18 @@ const GUN_KINDS = { '617f1ef5e8b54b0998387733': 'Revolvers', '5447b5f14bdc2d6127
 /* ---------- Tarkov.dev data, cached for an hour ---------- */
 const mem = {};
 const prettify = (s) => String(s || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-async function stashData(mode) {
+async function stashData(mode, fresh) {
   mode = mode === 'pve' ? 'pve' : 'regular';
   const file = path.join(app.getPath('userData'), `stash-${mode}.json`);
-  if (mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
+  const fresh2 = fresh && !(mem[mode] && Date.now() - mem[mode].at < 120e3); // the Prices page's refresh button, at most every 2 minutes
+  if (!fresh2 && mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 11 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  if (!fresh2) try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 12 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
     const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders, maps, barters, crafts] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders', 'maps', 'barters', 'crafts'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' || f === 'maps' || f === 'barters' || f === 'crafts' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 11, guns: [], taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 12, hb: {}, guns: [], taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -912,6 +913,7 @@ async function stashData(mode) {
       const name = TR(t.id) || prettify(t.normalizedName);
       if (Array.isArray(t.levels) && t.levels.length) out.traders.push({ id: t.id, name, img: img[t.id] || '', levels: t.levels.map((L) => ({ l: +L.level, lvl: +L.requiredPlayerLevel || 0, rep: +L.requiredReputation || 0 })) });
     }
+    for (const c of Object.values(items.handbookCategories || {})) if (c && c.id) out.hb[c.id] = { n: T(c.id) || T(c.id + ' Name') || prettify(c.normalizedName || ''), p: c.parent || '' };
     const fm = items.fleaMarket; if (fm) out.flea = { min: +fm.minPlayerLevel || 15, ro: +fm.sellOfferFeeRate || 0.05, rr: +fm.sellRequirementFeeRate || 0.05 };
     for (const it of Object.values(items.items || {})) {
       const types = it.types || [];
@@ -923,7 +925,7 @@ async function stashData(mode) {
       const buy = []; for (const o of it.buyFromTrader || []) { if (!o || !o.trader || !(+o.priceRUB > 0)) continue; const tn = TR(o.trader) || 'Trader', had = buy.find((b) => b[0] === tn);
         if (!had) buy.push([tn, +o.minTraderLevel || 1, Math.round(+o.priceRUB), !!o.taskUnlock]); else if (+o.priceRUB < had[2]) { had[1] = +o.minTraderLevel || 1; had[2] = Math.round(+o.priceRUB); had[3] = !!o.taskUnlock; } }
       const prm = it.properties, mod = prm && /^ItemProperties(WeaponMod|Scope|Magazine|Barrel)$/.test(prm.propertiesType || '') ? { e: +prm.ergonomics || 0, r: +prm.recoilModifier || 0, a: +prm.accuracyModifier || 0 } : prm && prm.propertiesType === 'ItemPropertiesAmmo' && +prm.recoilModifier ? { e: 0, r: +prm.recoilModifier, a: 0, ammo: true } : null;
-      out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), offers: +it.lastOfferCount || 0, ...(+it.minLevelForFlea ? { fleaLvl: +it.minLevelForFlea } : {}), minFlea: +it.minLevelForFlea || 0, sell, ...(buy.length ? { buy } : {}), ...(mod ? { mod } : {}) });
+      out.items.push({ id: it.id, n, s, w: +it.width || 1, h: +it.height || 1, base: +it.basePrice || 0, low: +it.lastLowPrice || 0, avg: +it.avg24hPrice || 0, noFlea: types.includes('noFlea'), offers: +it.lastOfferCount || 0, ...(+it.minLevelForFlea ? { fleaLvl: +it.minLevelForFlea } : {}), minFlea: +it.minLevelForFlea || 0, sell, ...(buy.length ? { buy } : {}), ...(mod ? { mod } : {}), ...((it.handbookCategories || [])[0] ? { hb: it.handbookCategories[0] } : {}) });
       const pr = it.properties;
       if (pr && pr.caliber && (types.includes('gun') || types.includes('weapon'))) out.items[out.items.length - 1].cal = String(pr.caliber);
       // guns, for the Guns tab: their stock (default build) handling and what they fire
@@ -1027,7 +1029,7 @@ async function itemIcons(ids) {
 
 function setup(boardGetter) {
   getBoard = boardGetter;
-  ipcMain.handle('stash:data', (_e, mode) => stashData(mode));
+  ipcMain.handle('stash:data', (_e, mode, fresh) => stashData(mode, !!fresh));
   // Admin: forget the saved Tarkov.dev items and quest data (quest spots, requirements) and download them again
   ipcMain.handle('stash:refresh', async (_e, mode) => {
     mode = mode === 'pve' ? 'pve' : 'regular'; delete mem[mode];

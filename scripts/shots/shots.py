@@ -61,15 +61,16 @@ with sync_playwright() as p:
     # Item
     pg = page(extra="localStorage.setItem('tsb-itemhist',JSON.stringify([{id:'i0',at:%d},{id:'a2',at:%d},{id:'i3',at:%d}]));" % (now, now - 600000, now - 900000))
     pg.goto(URL + '#stash'); pg.wait_for_timeout(3500)
+    if pg.locator('#wnOk').count(): pg.click('#wnOk')
+    pg.click('[data-act=sbsub][data-v=items]'); pg.wait_for_timeout(300)
     pg.fill('#itemQ', 'chain'); pg.wait_for_timeout(400); pg.locator('[data-act=itemsel]').first.click(); pg.wait_for_timeout(500); save(pg, 'item'); pg.close()
     # Hideout
     pg = page(extra="localStorage.setItem('tsb-hideout',JSON.stringify({gen:1,sec:2}));localStorage.setItem('tsb-edition',JSON.stringify('eod'));")
     pg.goto(URL + '#hideout'); pg.wait_for_timeout(3500); save(pg, 'hideout'); pg.close()
-    # Stash, sorting a sample stash screenshot
-    pg = page('stash-sample.json'); pg.goto(URL + '#stash'); pg.wait_for_timeout(3000)
+    # Prices: every item, best place to sell
+    pg = page(extra="localStorage.setItem('tsb-sbsub',JSON.stringify('prices'));"); pg.goto(URL + '#stash'); pg.wait_for_timeout(3500)
     if pg.locator('#wnOk').count(): pg.click('#wnOk')
-    with pg.expect_file_chooser() as fc: pg.get_by_text('Pick a screenshot').click()
-    fc.value.set_files(os.path.join(HERE, 'stash.jpg')); pg.wait_for_timeout(3000); save(pg, 'stash'); pg.close()
+    pg.click('.chip[data-v="Barter items"]'); pg.wait_for_timeout(400); save(pg, 'prices'); pg.close()
     # Settings
     pg = page(); pg.goto(URL + '#setup'); pg.wait_for_timeout(3500); save(pg, 'settings'); pg.close()
     b.close()

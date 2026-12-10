@@ -22,7 +22,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - Press Print Screen in raid and your dot shows up, facing the way you are. Your squad sees it too.
 - The map follows your floor on Factory, Labs, Interchange, Reserve, Shoreline, Icebreaker and Streets, and zooms in on the building you're in.
 - A compass in the corner points north.
-- When a raid loads, that map opens full screen. When it ends, the Stash tab opens.
+- When a raid loads, that map opens full screen.
 
 **Extracts**
 - Extracts and transits on every map. Transits use a pink extract sign.
@@ -58,22 +58,18 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
 
-### Stash helper (beta)
+### Prices
 
-Stash reading is still in beta and misses some items, so give it a quick check.
-- **One item:** hover it in game and press **Alt+Shift+I**. A card shows its flea price (after the fee) and the best trader's price, coloured by where to sell it: green or purple means keep, blue is the flea, yellow is a trader. The full details open on the Stash tab.
-- **Whole stash:** press **Alt+Shift+O** with your stash open and every item gets a coloured box with its value per slot. Press **O** to hide it. Needs borderless windowed mode.
-- **Screenshots:** a screenshot of your stash or an open container is outlined item by item on the Stash tab. Only as many as you still need are marked keep.
-- **In raid:** the card shows the best price and flags what you'll need. The Stash tab marks what to grab and what to drop.
-- **Containers:** name a container in game (TB1 - Quests, TB2 - Hideout) and screenshot it open. The app tells you what belongs, what should move, and what's extra.
-- **Item lookup:** search any item for flea prices and fees, every trader offer, and what still needs it.
+- **Every item:** the **Prices** tab lists every item with its lowest flea listing (and what you get after the fee) and the best trader's price. Blue means sell on the flea, yellow means sell to that trader.
+- **Filters:** search by name, or pick a category the way the game's handbook groups them (Barter items, then Info items, Household materials…; Medication, then Injectors…).
+- **Sort** by price per slot, flea, trader or name. **Only what I can sell on the flea** hides what's banned or above your level.
+- **Refresh prices** fetches the latest from Tarkov.dev (PvE or PvP, whichever you play).
+- **One item in game:** hover it and press **Alt+Shift+I** for a card with both prices, coloured the same way. **Item details** shows every trader offer and what still needs it.
 - **Money:** roubles, euros and dollars, read from any screenshot of your character or a trader.
-- Something read wrong? **Report wrong scan** sends the screenshot so it can be fixed.
-- Prices from Tarkov.dev, PvE or PvP, updated every hour.
 
-![Stash tab outlining items to keep, flea or sell to traders](docs/screenshots/stash.jpg)
+![Prices tab listing items by value per slot](docs/screenshots/prices.jpg)
 
-![Item lookup on the Stash tab](docs/screenshots/item.jpg)
+![Item details on the Prices tab](docs/screenshots/item.jpg)
 
 ### Ammo
 - Pick a caliber to see each round's tier against armor classes 1–6, its stats and its price.
@@ -120,7 +116,7 @@ Stash reading is still in beta and misses some items, so give it a quick check.
 **Startup:** turn on *Start with Windows, in the tray* and *Open the board when Tarkov starts*, and the app waits in the tray and opens as soon as the game starts. Closing the window then keeps it in the tray; use the tray icon's **Quit** to close it fully.
 
 ## Setting up your Screenshots folder
-The app reads your position, extracts, quests and stash from the screenshots Tarkov saves. It finds the folder by itself: it asks Windows where your Documents really are (OneDrive included) and looks around your user folder, then uses the one with the newest screenshots. To pick a different one, press **Find it for me** in **Settings → Game folders**: it lists every Screenshots folder it finds (how many screenshots, newest one) with **Use this** to switch.
+The app reads your position, extracts and quests from the screenshots Tarkov saves. It finds the folder by itself: it asks Windows where your Documents really are (OneDrive included) and looks around your user folder, then uses the one with the newest screenshots. To pick a different one, press **Find it for me** in **Settings → Game folders**: it lists every Screenshots folder it finds (how many screenshots, newest one) with **Use this** to switch.
 
 If it finds none, set it up like this (the same steps are in Settings):
 
@@ -143,8 +139,7 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | Keys | What it does |
 | --- | --- |
 | **Alt+Shift+M** | Show or hide the board |
-| **Alt+Shift+I** | Stash helper card for the item under the cursor |
-| **Alt+Shift+O** | Stash overlay: read the stash once and colour every item (beta); **O** hides it |
+| **Alt+Shift+I** | Price card for the item under the cursor |
 | **F11** | Full screen on or off (the app opens full screen) |
 
 ### In game (the app watches your Screenshots folder)
@@ -158,7 +153,6 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | **Print Screen** on the Traders screen | Updates trader standings and loyalty levels |
 | **Print Screen** on a quest's page (Traders → Tasks) | Ticks the quest if it says completed |
 | **Print Screen** on the Hideout screen | Updates station levels from the bar along the bottom (scroll it and repeat for the rest) |
-| **Print Screen** on your stash | Ready for the **Stash** tab |
 
 ### Full-screen map
 | Keys | What it does |
@@ -182,4 +176,4 @@ Checks if nothing ticks at all:
 - The Screenshots folder points to `Documents\Escape from Tarkov\Screenshots` (the one the game saves Print Screen pictures to).
 - Quests that need something the logs can't show (Fence standing, a story chapter) say so on their card.
 
-Tip: run the game in **Borderless windowed** mode so the floating map and stash card can show on top of it.
+Tip: run the game in **Borderless windowed** mode so the floating map and price card can show on top of it.

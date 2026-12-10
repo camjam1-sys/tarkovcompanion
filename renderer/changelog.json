@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-09e",
+    "title": "Prices tab",
+    "items": [
+      "The Stash tab is now Prices: every item with its lowest flea price and best trader price, coloured by where to sell it.",
+      "Filter by the game's categories (Barter items > Info items, Medication > Injectors…) or search by name.",
+      "Refresh prices any time. The stash scanner has been retired."
+    ]
+  },
+  {
     "id": "2026-12-09d",
     "title": "Ammo fixes",
     "items": [
