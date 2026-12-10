@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-09d",
+    "title": "Ammo fixes",
+    "items": [
+      "Ammo crafts and barters that a quest unlocks show a lock and the quest's name until you've done it.",
+      "Ammo no longer says \"not on flea\" when it's listed: it shows how many offers there are instead."
+    ]
+  },
+  {
     "id": "2026-12-09c",
     "title": "Several squads",
     "items": [
