@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-10a",
+    "title": "Map follows you",
+    "items": [
+      "Zoomed in, a location screenshot now centres the map on your marker (or the squadmate you're spectating)."
+    ]
+  },
+  {
+    "id": "2026-12-09f",
+    "title": "Item pictures",
+    "items": [
+      "Prices shows every item as its picture, sized like in your stash, with the best price on it. Switch to List for the table."
+    ]
+  },
+  {
     "id": "2026-12-09e",
     "title": "Prices tab",
     "items": [

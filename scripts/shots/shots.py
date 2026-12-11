@@ -68,7 +68,7 @@ with sync_playwright() as p:
     pg = page(extra="localStorage.setItem('tsb-hideout',JSON.stringify({gen:1,sec:2}));localStorage.setItem('tsb-edition',JSON.stringify('eod'));")
     pg.goto(URL + '#hideout'); pg.wait_for_timeout(3500); save(pg, 'hideout'); pg.close()
     # Prices: every item, best place to sell
-    pg = page(extra="localStorage.setItem('tsb-sbsub',JSON.stringify('prices'));"); pg.goto(URL + '#stash'); pg.wait_for_timeout(3500)
+    pg = page(extra="localStorage.setItem('tsb-sbsub',JSON.stringify('prices'));localStorage.setItem('tsb-prview',JSON.stringify('list'));"); pg.goto(URL + '#stash'); pg.wait_for_timeout(3500)
     if pg.locator('#wnOk').count(): pg.click('#wnOk')
     pg.click('.chip[data-v="Barter items"]'); pg.wait_for_timeout(400); save(pg, 'prices'); pg.close()
     # Settings

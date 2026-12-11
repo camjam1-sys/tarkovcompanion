@@ -60,7 +60,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 
 ### Prices
 
-- **Every item:** the **Prices** tab lists every item with its lowest flea listing (and what you get after the fee) and the best trader's price. Blue means sell on the flea, yellow means sell to that trader.
+- **Every item:** the **Prices** tab shows every item as its in-game picture, sized like in your stash, with the best price on it and a border coloured by where to sell: blue for the flea, yellow for a trader. Hover for both prices, click for details. Prefer a table? Switch to **List** for the lowest flea listing (and what you get after the fee) next to the best trader's price.
 - **Filters:** search by name, or pick a category the way the game's handbook groups them (Barter items, then Info items, Household materials…; Medication, then Injectors…).
 - **Sort** by price per slot, flea, trader or name. **Only what I can sell on the flea** hides what's banned or above your level.
 - **Refresh prices** fetches the latest from Tarkov.dev (PvE or PvP, whichever you play).

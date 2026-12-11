@@ -268,6 +268,12 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .qlay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}.planpanel{position:sticky;top:calc(var(--navh,0px) + 10px);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-height:calc(100vh - var(--navh,0px) - 24px);overflow:auto}
 .planpanel h3{margin:0 0 8px}.planpanel select{width:100%}.planl{list-style:none;margin:8px 0 0;padding:0}.planl li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13.5px}.planl .qn{min-width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 11px var(--sans)}
 @media (max-width:1000px){.qlay{grid-template-columns:minmax(0,1fr)}.planpanel{position:static;order:-1}}.sqhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}.sqhead h2{margin:0}.sqcode{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.sqcode b{font:700 16px var(--mono,monospace);letter-spacing:2px;color:var(--ink)}.sqlist{display:grid;gap:8px;margin:8px 0 12px}.sqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card,transparent)}.sqrow.on{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}.sqn{flex:1;min-width:220px;display:grid;gap:2px}.sqn b{font-size:16px;margin-right:8px}.sqbtns{display:flex;gap:6px}.qlock{display:inline-grid;color:#e0a23a;line-height:1.2}.qlock small{font-size:11px;color:var(--mut);max-width:150px;white-space:normal}.qlockt{color:#e0a23a}.prices .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.prices .chips.sub{padding-left:10px;border-left:2px solid var(--line)}.chip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.chip span{color:var(--mut);font-size:11px}.chip.on{background:var(--acc,#c8a25a);color:#111;border-color:transparent}.chip.on span{color:#333}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,64px);grid-auto-rows:64px;grid-auto-flow:dense;gap:3px;margin:10px 0}
+.ptile{position:relative;padding:0;border:1px solid color-mix(in srgb,var(--pc) 70%,#000);border-radius:3px;background:#14161a linear-gradient(180deg,transparent 60%,color-mix(in srgb,var(--pc) 22%,transparent));overflow:hidden;cursor:pointer;color:#fff;font:inherit}
+.ptile:hover{outline:2px solid var(--pc);z-index:2}.ptile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ptn{position:absolute;top:2px;right:4px;font-size:10px;font-weight:600;text-shadow:0 0 3px #000,0 0 2px #000;max-width:calc(100% - 6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptp{position:absolute;left:3px;bottom:2px;display:flex;gap:6px;align-items:baseline;font-size:11px;text-shadow:0 0 3px #000,0 0 2px #000}.ptp b{color:var(--pc);font-weight:800}.ptp i{font-style:normal;color:#ccc;font-size:10px}
+.prsortbar{align-items:center;gap:10px;margin-top:4px}.prsortbar .seg button{padding:4px 10px;font-size:13px}
 .prtable{width:100%;border-collapse:collapse}.prtable th{text-align:left;font-size:12px;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}.prtable th.prs{cursor:pointer;user-select:none}.prtable th.prs.on{color:inherit}.prtable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .prrow{box-shadow:inset 4px 0 0 var(--pc)}.prname{display:flex;align-items:center;gap:10px}.prname img{width:40px;height:40px;object-fit:contain;flex:none}.prname small,.prv small{display:block;color:var(--mut);font-size:11px}.prv b{font-variant-numeric:tabular-nums}.prv.win b{color:var(--pc)}.prrow .prv.win{background:color-mix(in srgb,var(--pc) 10%,transparent)}.prsz{color:var(--mut)}
 .trimg{width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:4px}.prpill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;color:#111;background:var(--pc)}.prkey .prpill{font-size:11px}
@@ -933,6 +939,9 @@ function zoomFloor(map,k,bd){const f=(floorsOf(map)||[]).find(x=>x.k===k),sc=$('
   const me=S.positions&&S.meId&&S.positions[S.meId];let cu=(u0+u1)/2,cv=(v0+v1)/2;
   if(me&&me.map===map&&isFinite(+me.x)&&inBox(+me.x,+me.z,box)){const [a,b2]=fit.f(+me.x,+me.z);if(isFinite(a)&&isFinite(b2)){cu=Math.min(u1,Math.max(u0,a));cv=Math.min(v1,Math.max(v0,b2))}}
   const s2=$('.mapscroll');if(s2){const go=()=>{s2.scrollLeft=cu*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=cv*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
+function centerMapOn(map,x,z){const im=$('#mapimg');if(im&&!(im.complete&&im.naturalWidth)){im.addEventListener('load',()=>centerMapOn(map,x,z),{once:true});return}
+  const fit=fitFor(map);if(!fit.f)return;const [u,v]=fit.f(+x,+z);if(!isFinite(u)||!isFinite(v))return;
+  const go=()=>{const sc=$('.mapscroll');if(!sc)return;sc.scrollLeft=u*sc.scrollWidth-sc.clientWidth/2;sc.scrollTop=v*sc.scrollHeight-sc.clientHeight/2};go();requestAnimationFrame(()=>{go();requestAnimationFrame(go)})}
 function zoomBy(d){const sc=$('.mapscroll');const c=sc?[(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight]:null;
   const nz=Math.max(0,Math.min(ZOOMS.length-1,S.mapv.zoom+d));if(nz===S.mapv.zoom)return;S.mapv.zoom=nz;S.mapv.autoZoom=false;render();
   const s2=$('.mapscroll');if(s2&&c){const go=()=>{s2.scrollLeft=c[0]*s2.scrollWidth-s2.clientWidth/2;s2.scrollTop=c[1]*s2.scrollHeight-s2.clientHeight/2};go();requestAnimationFrame(go)}}
@@ -1273,7 +1282,9 @@ function render(){if(document.hidden&&D.app){S.renderHeld=true;return}if(S.geoDr
   if(ui)uiPut(ui);
   sizeFs();
   const ms2=$('.mapscroll');if(ms2&&sl){ms2.scrollLeft=sl[0];ms2.scrollTop=sl[1]}
-  if(S.zoomTo&&(v==='maps'||v==='mapsetup')){const z=S.zoomTo;S.zoomTo=null;if(z.map===S.mapv.map)requestAnimationFrame(()=>zoomFloor(z.map,z.k,z.b))}
+  if(S.zoomTo&&(v==='maps'||v==='mapsetup')){const z=S.zoomTo;S.zoomTo=null;S.centerOn=null;if(z.map===S.mapv.map)requestAnimationFrame(()=>zoomFloor(z.map,z.k,z.b))}
+  // a location screenshot while zoomed in: scroll so the marker it placed is in the middle (zooming into a building centres by itself)
+  else if(S.centerOn&&v==='maps'){const c=S.centerOn;S.centerOn=null;if(c.map===S.mapv.map&&(ZOOMS[S.mapv.zoom]||1)>1)centerMapOn(c.map,c.x,c.z)}
   const lc2=$('#listcol');if(lc2&&lt!=null)lc2.scrollTop=lt;
   if(same&&Math.abs(window.scrollY-sy)>1)window.scrollTo(0,sy);
   if(!keep&&ui&&ui.focus){const el=uiFind(ui.focus);if(el){el.focus({preventScroll:true});try{if(ui.pos!=null)el.setSelectionRange(ui.pos,ui.pos)}catch(e){}}}
@@ -1512,7 +1523,7 @@ function followFloor(map,y,x,z){const s=slug(map),f=floorAt(map,y,x,z),bd=buildi
 async function sharePos(map,p){
   if(!S.db||!S.meId){D.status='Sharing a position needs squad sync, which this view doesn\'t have.';render();return false}
   const doc={map,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),fx:+p.fx.toFixed(4),fz:+p.fz.toFixed(4),at:Date.now(),name:S.me.name.slice(0,40)};
-  S.positions[S.meId]=doc;followFloor(map,doc.y,doc.x,doc.z);render();
+  S.positions[S.meId]=doc;S.centerOn={map,x:p.x,z:p.z};followFloor(map,doc.y,doc.x,doc.z);render();
   try{await S.db.doc('positions/'+S.meId).set(doc);return true}catch(e){D.status='Your position could not be shared ('+(e&&e.code||'error')+').';render();return false}}
 /* the pop-up for a marker you clicked: which quest, what to do there, and what you need */
 /* ---------- the quest's pictures from the wiki, inside the marker's popup (no need to open the wiki) ---------- */
@@ -1723,7 +1734,7 @@ async function spectatedShot(path,map,p,t){if(!N2||!N2.shotSpectate||!map)return
   const read=String(r.name||'').trim();D.spectating={at:t,name:read};const pl=read?squadByName(read):null;
   if(pl&&pl.isMe)return true; // your own name: nothing to place (you can't spectate yourself, so it's a misread)
   if(pl&&S.db){const doc={map,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),fx:+p.fx.toFixed(4),fz:+p.fz.toFixed(4),at:Date.now(),name:(S.positions[pl.id]||{}).name||'',seenBy:S.meId};
-    S.positions[pl.id]=doc;S.note=`Spectating ${pname(pl)}: their position is on the map.`;render();
+    S.positions[pl.id]=doc;S.centerOn={map,x:p.x,z:p.z};S.note=`Spectating ${pname(pl)}: their position is on the map.`;render();
     try{await S.db.doc('positions/'+pl.id).set({...doc,spectated:true})}catch(e){S.note=`Spectating ${pname(pl)}: their position could not be shared (${e&&e.code||'error'}).`;render()}return true}
   if(read&&S.db){const label=(read.slice(0,40)+' (spectated)'),s=slug(map),old=(S.pings||[]).filter(x=>x.by===S.meId&&x.label===label&&x.map===s);
     const d={map:s,x:+p.x,z:+p.z,y:+p.y,fl:(floorAt(map,p.y,p.x,p.z)||{}).k||'',label};S.pings=[{id:'tmp'+Date.now(),...d,by:S.meId,at:Date.now()},...(S.pings||[]).filter(x=>!old.includes(x))];
@@ -3061,7 +3072,8 @@ const KEEPCOL={q:'#7fa63b',h:'#a77be0'};
 function keepFor(j){const q=(j.lines||[]).some(l=>l.k==='Quest'),h=(j.lines||[]).some(l=>l.k==='Hideout');return q&&h?'qh':h?'h':'q'}
 /* ---- Prices: every item with its lowest flea listing and the best trader price, coloured by where to sell it.
    Groups are the game's own handbook categories (Barter items > Info items, Medication > Injectors, …). ---- */
-const PR={q:'',top:'',leaf:'',sort:LS.get('tsb-prsort')||'slot',dir:-1,n:150,fleaOnly:false};
+const PR={q:'',top:'',leaf:'',sort:LS.get('tsb-prsort')||'slot',dir:-1,n:150,fleaOnly:false,view:LS.get('tsb-prview')||'grid'};
+const rubK=v=>!v?'—':v>=1e6?'₽'+(v/1e6).toFixed(v>=1e7?0:1).replace(/\.0$/,'')+'M':v>=1e4?'₽'+Math.round(v/1e3)+'k':v>=1e3?'₽'+(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':'₽'+v;
 const PRCOL={flea:'#5f93cf',trader:'#d6a21e'};
 // what an item sells for each way: flea (lowest listing, and what you get after the fee) and the best trader
 function sellCalc(it,d){const slots=Math.max(1,(it.w||1)*(it.h||1)),lvl=+S.me.lvl||1,low=+it.low||0,fee=low?fleaFee(it.base,low,d.flea):0,net=low?Math.max(0,low-fee):0,
@@ -3089,17 +3101,20 @@ function vPrices(){const d=ST.data;if(!d)return `<p class="sum">${esc(ST.err||'L
     return `<tr class="prrow${by?' by-'+by:''}" style="--pc:${PRCOL[by]||'transparent'}"><td class="prname">${img}<div><b>${esc(i.s||i.n)}</b><small>${esc(i.n!==i.s?i.n:'')}${r.leaf?` · ${esc(r.leaf)}`:''}</small></div></td>
       <td class="prsz">${i.w||1}×${i.h||1}</td><td class="prv${by==='flea'?' win':''}">${flea}</td><td class="prv${by==='trader'?' win':''}">${trader}</td>
       <td class="prv"><b>${c.best?rub(Math.round(c.per)):'—'}</b></td><td>${by?`<span class="prpill" style="--pc:${PRCOL[by]}">${by==='flea'?'Flea':esc(c.tr[0])}</span>`:''}</td></tr>`}).join('');
-  return `<section class="step prices"><div class="bar"><input id="prQ" type="search" placeholder="Search items…" value="${esc(PR.q)}" autocomplete="off" aria-label="Search items">
+  const tip=(r)=>{const {i,c}=r;return [i.n,c.low?`Flea: ${rub(c.low)} lowest, ${rub(c.net)} after the fee${lvl<c.fleaLvl?` (flea at level ${c.fleaLvl})`:''}`:i.noFlea?'Flea: '+fleaNoPrice(i,true):'Flea: no listings',c.tr?`Trader: ${rub(c.trP)} to ${c.tr[0]}`:'No trader buys it',c.best?`Per slot: ${rub(Math.round(c.per))}`:'',c.by?`Sell to: ${c.by==='flea'?'the flea':c.tr[0]}`:'','Click for details'].filter(Boolean).join('\n')};
+  const grid=L.slice(0,PR.n).map(r=>{const {i,c}=r,by=c.by,w=Math.min(i.w||1,6),h=Math.min(i.h||1,6),ok=/^[0-9a-f]{24}$/.test(i.id);
+    return `<button class="ptile${by?' by-'+by:''}" style="--pc:${PRCOL[by]||'#5a5d55'};grid-column:span ${w};grid-row:span ${h}" data-act="itemsel" data-id="${esc(i.id)}" title="${esc(tip(r))}">${ok?`<img src="https://assets.tarkov.dev/${i.id}-grid-image.webp" alt="" loading="lazy">`:''}<span class="ptn">${esc(i.s||i.n)}</span><span class="ptp">${c.best?`<b>${rubK(c.best)}</b>${w>1&&c.by==='flea'&&c.trP?`<i>T ${rubK(c.trP)}</i>`:w>1&&c.by==='trader'&&c.canFlea?`<i>F ${rubK(c.net)}</i>`:''}`:i.noFlea&&fleaListed(i)?'<i>flea, no price</i>':''}</span></button>`}).join('');
+  return `<section class="step prices"><div class="bar"><div class="seg" role="group" aria-label="View"><button data-act="prview" data-v="grid" aria-pressed="${PR.view!=='list'}">Pictures</button><button data-act="prview" data-v="list" aria-pressed="${PR.view==='list'}">List</button></div><input id="prQ" type="search" placeholder="Search items…" value="${esc(PR.q)}" autocomplete="off" aria-label="Search items">
      <label class="chk"><input type="checkbox" data-act="prflea"${PR.fleaOnly?' checked':''}> Only what I can sell on the flea</label>
      <span class="muted">Prices from ${esc(when)} (${esc(stashMode()==='pve'?'PvE':'PvP')})</span><button class="btn sm" data-act="prfresh"${ST.loading?' disabled':''}>${ST.loading?'Refreshing…':'Refresh prices'}</button></div>
    <div class="chips">${topChips}</div>${leafChips?`<div class="chips sub">${leafChips}</div>`:''}
    <p class="muted prkey"><span class="prpill" style="--pc:${PRCOL.flea}">Flea</span> sells for more on the flea (after the fee) · <span class="prpill" style="--pc:${PRCOL.trader}">Trader</span> sells for more to that trader. Flea prices are the lowest listing; the flea opens at level ${(d.flea||{}).min||15}${lvl<((d.flea||{}).min||15)?' (you\'re below it, so traders win)':''}.</p>
-   <table class="prtable"><thead><tr>${th('name','Item','Sort by name')}<th>Size</th>${th('flea','Flea (lowest)','Sort by what you get on the flea after the fee')}${th('trader','Best trader','Sort by the best trader price')}${th('slot','Per slot','Sort by the best price per slot')}<th>Sell to</th></tr></thead>
-   <tbody>${body||'<tr><td colspan="6" class="muted">Nothing matches.</td></tr>'}</tbody></table>
+   ${PR.view!=='list'?`<div class="bar prsortbar"><span class="muted">Sort:</span><div class="seg" role="group" aria-label="Sort">${[['slot','Per slot'],['flea','Flea'],['trader','Trader'],['name','Name']].map(([k,l])=>`<button data-act="prsort" data-v="${k}" aria-pressed="${PR.sort===k}">${l}</button>`).join('')}</div><span class="muted">Hover an item for both prices; click it for details. The price on each picture is the best way to sell it (flea after the fee).</span></div><div class="pgrid">${grid||'<p class="muted">Nothing matches.</p>'}</div>`:`<table class="prtable"><thead><tr>${th('name','Item','Sort by name')}<th>Size</th>${th('flea','Flea (lowest)','Sort by what you get on the flea after the fee')}${th('trader','Best trader','Sort by the best trader price')}${th('slot','Per slot','Sort by the best price per slot')}<th>Sell to</th></tr></thead>
+   <tbody>${body||'<tr><td colspan="6" class="muted">Nothing matches.</td></tr>'}</tbody></table>`}
    ${L.length>PR.n?`<p><button class="btn sm" data-act="prmore">Show more (${(L.length-PR.n).toLocaleString()} left)</button></p>`:''}<p class="muted">${L.length.toLocaleString()} items</p></section>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="pr"]');if(!b||view()!=='stash')return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='prtop'){PR.top=v;PR.leaf='';PR.n=150}else if(a==='prleaf'){PR.leaf=v;PR.n=150}else if(a==='prmore')PR.n+=300;
-  else if(a==='prsort'){PR.sort=v;LS.set('tsb-prsort',v)}else if(a==='prflea'){PR.fleaOnly=b.checked;PR.n=150}
+  else if(a==='prsort'){PR.sort=v;LS.set('tsb-prsort',v)}else if(a==='prview'){PR.view=v;LS.set('tsb-prview',v)}else if(a==='prflea'){PR.fleaOnly=b.checked;PR.n=150}
   else if(a==='prfresh'){const p=loadStash(true,true);render();await p;PR.cache=null}
   else return;render()});
 document.addEventListener('input',e=>{if(e.target.id!=='prQ')return;PR.q=e.target.value;PR.n=150;clearTimeout(PR.t);PR.t=setTimeout(()=>{const el=$('#prQ'),pos=el&&el.selectionStart;render();const n=$('#prQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},200)});
