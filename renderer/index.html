@@ -279,7 +279,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .trimg{width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:4px}.prpill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;color:#111;background:var(--pc)}.prkey .prpill{font-size:11px}
 .story .sthead{display:flex;align-items:center;gap:12px;cursor:pointer}.story .sthead img{width:44px;height:44px;object-fit:contain}.story .sthead h3{margin:0}.story .stmates{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 .story .stbar{width:120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}.story .stbar i{display:block;height:100%;background:var(--ok)}.story.fin .sthead h3{color:var(--ok)}
-.stlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}.stp{padding:4px 6px;border-radius:4px}.stp.br{margin-left:16px}.stp.done span{text-decoration:line-through;opacity:.6}.stp label{display:inline-flex;gap:6px;align-items:baseline;cursor:pointer}
+.stlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}.stp{padding:4px 6px;border-radius:4px}.stp.br{margin-left:16px}.stp label{display:inline-flex;gap:6px;align-items:baseline;cursor:pointer}.stx{background:none;border:0;padding:0 0 0 4px;color:inherit;font:inherit;text-align:left;cursor:pointer}.stx:hover,.stx[aria-expanded=true]{color:var(--acc,#c8a25a);text-decoration:underline}.stp.done .stx{text-decoration:line-through;opacity:.6}.stmore{margin:6px 0 4px 26px;font-size:13px}.stmore p{margin:0 0 6px;color:var(--mut)}
 .stmaps{margin-left:8px}.stmaps .tag{font-size:11px}.stp details{margin:2px 0 0 24px;font-size:13px;color:var(--mut)}.stp details p{margin:4px 0}.stbr{margin-top:8px;font-size:12px;font-weight:700;color:#e0a23a}.stbr.main{color:var(--mut)}
 .storyprompt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:0 0 12px;border:1px solid #e0a23a;border-radius:8px;background:color-mix(in srgb,#e0a23a 10%,transparent)}
 .okc{color:var(--ok)}.badc{color:#e0603a}.bmhits{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bmstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 14px}
@@ -1541,7 +1541,7 @@ async function sharePos(map,p){
 /* the pop-up for a marker you clicked: which quest, what to do there, and what you need */
 /* ---------- the quest's pictures from the wiki, inside the marker's popup (no need to open the wiki) ---------- */
 const WK=new Map();
-function wikiImgs(html,objText){const doc=new DOMParser().parseFromString(html,'text/html');
+function wikiImgs(html,objText,strict){const doc=new DOMParser().parseFromString(html,'text/html');
   // the Guide section if the page has one, otherwise the whole article (the infobox's own picture left out)
   const h2=[...doc.querySelectorAll('h2')],g=h2.find(h=>/guide/i.test(h.textContent||''));let nodes=[];
   if(g){for(let n=g.nextElementSibling;n&&n.tagName!=='H2';n=n.nextElementSibling)nodes.push(n)}else nodes=[doc.body];
@@ -1551,17 +1551,28 @@ function wikiImgs(html,objText){const doc=new DOMParser().parseFromString(html,'
     const w=+im.getAttribute('width')||0,h=+im.getAttribute('height')||0;if(w&&h&&w<90&&h<90)return; // icons
     const full=src.replace(/\/revision\/latest\/(scale-to-width-down\/\d+|smart\/[^?]*|thumbnail\/[^?]*)/,'/revision/latest');if(seen.has(full))return;seen.add(full);
     const cap=((im.closest('figure')&&im.closest('figure').querySelector('figcaption'))||(im.closest('.wikia-gallery-item')&&im.closest('.wikia-gallery-item').querySelector('.lightbox-caption'))||{}).textContent||im.getAttribute('alt')||'';
+    if(/\bicon\.?$/i.test(cap.trim())||/icon\.(png|webp|gif)/i.test(full))return; // an item's icon, not a location picture
     out.push({full,thumb:full.replace('/revision/latest','/revision/latest/scale-to-width-down/360'),cap:cap.replace(/\s+/g,' ').trim().slice(0,160)})}));
-  // pictures whose caption matches this objective first
-  const words=String(objText||'').toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>3);
-  const score=x=>words.filter(w=>x.cap.toLowerCase().includes(w)).length;
-  return out.map((x,i)=>({...x,s:score(x),i})).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,12)}
+  // the pictures under this objective's own guide heading (story chapters have one per step) come first, then ones whose
+  // caption matches it
+  const d=String(objText||'').toLowerCase().replace(/\s+/g,' ').trim(),own=new Set();
+  const toks=x=>x.split(/[^a-z0-9']+/).filter(w=>w.length>2&&!/^(the|and|any|from|with|into|onto|for|you|your|that|this)$/.test(w));
+  const dw=toks(d);let bestH=null,bestS=0;
+  if(d)for(const h of doc.querySelectorAll('h3,h4')){const t=(h.textContent||'').toLowerCase().replace(/\s+/g,' ').trim();
+    const sc=(t===d||d.startsWith(t)||t.startsWith(d.slice(0,40)))?2:dw.length?dw.filter(w=>toks(t).includes(w)).length/dw.length:0;
+    if(sc>bestS){bestS=sc;bestH=h}}
+  if(bestH&&bestS>=0.75)for(let n=bestH.nextElementSibling;n&&!/^H[2-4]$/.test(n.tagName);n=n.nextElementSibling)(n.tagName==='IMG'?[n]:[...n.querySelectorAll('img')]).forEach(im=>{const src=im.getAttribute('data-src')||im.getAttribute('src')||'';own.add(src.replace(/\/revision\/latest\/(scale-to-width-down\/\d+|smart\/[^?]*|thumbnail\/[^?]*)/,'/revision/latest'))});
+  const words=d.split(/[^a-z0-9]+/).filter(x=>x.length>3);
+  const score=x=>(own.has(x.full)?100:0)+words.filter(w=>x.cap.toLowerCase().includes(w)).length;
+  const L=out.map((x,i)=>({...x,s:score(x),i})).sort((a,b)=>b.s-a.s||a.i-b.i);
+  if(strict)return (own.size?L.filter(x=>x.s>=100):L.filter(x=>x.s>=Math.max(2,Math.ceil(words.length*0.6)))).slice(0,12);
+  return (own.size?L.filter(x=>x.s>=100).concat(L.filter(x=>x.s<100).slice(0,2)):L).slice(0,12)}
 function wikiPics(t,o){const url=t&&t.w;if(!/^https:\/\/escapefromtarkov\.fandom\.com\/wiki\/[^?#]+$/.test(url||'')||!N2||!N2.wikiPage)return '';
   const key=url+'|'+o.id,e=WK.get(key);
-  if(!e){WK.set(key,{st:'load'});N2.wikiPage(url).then(html=>{WK.set(key,html?{st:'ok',imgs:wikiImgs(html,o.d)}:{st:'err'});if(S.pop)render()},()=>{WK.set(key,{st:'err'});if(S.pop)render()});return '<div class="pwiki muted">Loading pictures from the wiki…</div>'}
+  if(!e){WK.set(key,{st:'load'});N2.wikiPage(url).then(html=>{WK.set(key,html?{st:'ok',imgs:wikiImgs(html,o.d,!!t.story)}:{st:'err'});if(S.pop||view()==='story')render()},()=>{WK.set(key,{st:'err'});if(S.pop||view()==='story')render()});return '<div class="pwiki muted">Loading pictures from the wiki…</div>'}
   if(e.st==='load')return '<div class="pwiki muted">Loading pictures from the wiki…</div>';
   if(e.st==='err')return '<div class="pwiki muted">The wiki\'s pictures couldn\'t be loaded.</div>';
-  if(!e.imgs.length)return '<div class="pwiki muted">The wiki page has no pictures for this quest.</div>';
+  if(!e.imgs.length)return `<div class="pwiki muted">The wiki page has no pictures for this ${t&&t.story?'step':'quest'}.</div>`;
   return `<div class="pwiki"><div class="pwh">From the wiki</div><div class="pwg">${e.imgs.map(x=>`<button class="pwi${x.s?' hit':''}" data-act="wikibig" data-v="${esc(x.full)}" data-c="${esc(x.cap)}" title="${esc(x.cap||'Open')}"><img src="${esc(x.thumb)}" alt="" loading="lazy" onerror="this.parentNode.remove()">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`).join('')}</div></div>`}
 function wikiBig(){const W=S.wikiBig;if(!W)return '';return `<div class="wbig" data-act="wikibigx" role="dialog" aria-label="Wiki picture"><img src="${esc(W.u)}" alt="">${W.c?`<p>${esc(W.c)}</p>`:''}<button class="px" data-act="wikibigx" aria-label="Close">×</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="wikibig"],[data-act="wikibigx"]');if(!b)return;e.stopPropagation();
@@ -3487,7 +3498,10 @@ function parseChapter(html,name,url,icon){const doc=new DOMParser().parseFromStr
       else if(tg==='H3'||tg==='H4'){lastD=t;add(t,false,bb||'Ending')}
       else if(tg==='P'&&lastD){const x=o[o.length-1];if(x&&!x.tip)x.tip=t.slice(0,600);lastD=''}}});
   // a step's tip: the guide section whose heading matches it
-  o.forEach(x=>{const d=x.d.toLowerCase();for(const [h,tip] of tips){if(h===d||d.startsWith(h)||h.startsWith(d.slice(0,40))){x.tip=tip.slice(0,600);break}}});
+  const toks=v=>v.split(/[^a-z0-9']+/).filter(w=>w.length>2&&!/^(the|and|any|from|with|into|onto|for|you|your|that|this)$/.test(w));
+  o.forEach(x=>{const d=x.d.toLowerCase(),dw=toks(d);let best=null,bs=0;
+    for(const [h,tip] of tips){const sc=(h===d||d.startsWith(h)||h.startsWith(d.slice(0,40)))?2:dw.length?dw.filter(w=>toks(h).includes(w)).length/dw.length:0;if(sc>bs){bs=sc;best=tip}}
+    if(best&&bs>=0.75)x.tip=best.slice(0,600)});
   return {id:'story:'+slg,n:name,t:'Story',m:'',l:0,k:false,lk:false,w:url,x:0,rq:[],o,story:true,req:req.join(' ').slice(0,700),icon}}
 async function loadStory(force){if(!N2||!N2.wikiPage||STY.st==='load')return;const c=LS.get('tsb-story');
   if(!force&&c&&c.v===1&&Array.isArray(c.ch)&&c.ch.length&&Date.now()-c.at<12*3600e3){STY.ch=c.ch;STY.at=c.at;STY.st='ok';applyStory();return}
@@ -3522,7 +3536,8 @@ function vStory(){if(!N2||!N2.wikiPage)return '<section class="step"><h3>Story</
     const mates=ps.filter(p=>!p.isMe).map(p=>{const q=storyProg(t,p);return q.finished||q.done?`<span class="tag" title="${esc(pname(p))}: ${q.finished?'chapter done':q.done+' steps ticked'}">${esc(pname(p))} ${q.finished?'✓':q.done}</span>`:''}).join('');
     const maps=[...new Set(t.o.filter(o=>!me.obj.has(o.id)).flatMap(o=>o.mp))].filter(m=>allMaps().includes(m));
     let lastBr=null;const steps=t.o.map(o=>{const head=o.br!==undefined&&o.br!==lastBr&&o.br?`<li class="stbr">${esc(o.br)}</li>`:(!o.br&&lastBr?'<li class="stbr main">Then</li>':'');lastBr=o.br||null;
-      return head+`<li class="stp${me.obj.has(o.id)?' done':''}${o.br?' br':''}"><label><input type="checkbox" data-act="obj" data-id="${esc(o.id)}"${me.obj.has(o.id)?' checked':''}> <span>${o.opt?'<i>Optional:</i> ':''}${esc(o.d)}</span></label>${o.mp.length?`<span class="stmaps">${o.mp.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</span>`:''}${o.tip?`<details><summary>Tip</summary><p>${esc(o.tip)}</p></details>`:''}</li>`}).join('');
+      return head+`<li class="stp${me.obj.has(o.id)?' done':''}${o.br?' br':''}"><label><input type="checkbox" data-act="obj" data-id="${esc(o.id)}"${me.obj.has(o.id)?' checked':''}> </label><button class="stx" data-act="storystep" data-id="${esc(o.id)}" aria-expanded="${STORY.step===o.id}" title="Show the tip and the wiki's pictures">${o.opt?'<i>Optional:</i> ':''}${esc(o.d)}</button>${o.mp.length?`<span class="stmaps">${o.mp.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</span>`:''}
+      ${STORY.step===o.id?`<div class="stmore">${o.tip?`<p>${esc(o.tip)}</p>`:''}${wikiPics(t,o)||'<p class="muted">Pictures come from the wiki in the desktop app.</p>'}</div>`:''}</li>`}).join('');
     return `<section class="step story${pr.finished?' fin':''}" id="st-${esc(slug(t.n))}"><div class="sthead" data-act="storyopen" data-id="${esc(t.id)}" role="button" tabindex="0" aria-expanded="${open}">${c.icon?`<img src="${esc(c.icon)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><h3>${esc(t.n)}</h3><span class="muted">${pr.finished?'Chapter done':pr.done?`${pr.done} step${pr.done===1?'':'s'} ticked`:'Not started'}</span></div><span class="stmates">${mates}</span><span class="stbar"><i style="width:${pr.finished?100:Math.round(100*Math.min(1,pr.done/Math.max(1,pr.total)))}%"></i></span></div>
       ${open?`<div class="stbody">${t.req?`<p><b>How to start:</b> ${esc(t.req)}</p>`:''}<ul class="stlist">${steps}</ul>
       <div class="bar">${pr.finished?`<button class="btn sm" data-act="undo" data-id="${esc(t.id)}">Not done</button>`:`<button class="btn sm pri" data-act="done" data-id="${esc(t.id)}">Chapter done</button>`}${maps.map(m=>`<button class="btn sm" data-act="qplan" data-id="${esc(t.id)}" data-m="${esc(m)}">${((S.plans[slug(m)]||{}).tasks||[]).includes(t.id)?'✓ On':'Add to'} ${esc(m)} raid plan</button>`).join('')}<a class="btn sm ghost" href="${esc(t.w)}" target="_blank" rel="noopener">Wiki page</a></div>
@@ -3530,6 +3545,7 @@ function vStory(){if(!N2||!N2.wikiPage)return '<section class="step"><h3>Story</
   return `${prompt}<p class="sum">The story chapters, read from the wiki${STY.at?` (${esc(new Date(STY.at).toLocaleDateString())})`:''}. Tick steps as you do them; your active squad sees your progress. <button class="btn sm" data-act="storyfresh"${STY.st==='load'?' disabled':''}>${STY.st==='load'?'Reading…':'Refresh from the wiki'}</button></p>${cards}`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="story"]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
   if(a==='storyopen'){STORY.open=STORY.open===id?'':id;LS.set('tsb-storyopen',STORY.open)}
+  else if(a==='storystep')STORY.step=STORY.step===id?'':id;
   else if(a==='storyfresh'){loadStory(true);return}
   else if(a==='storygo'){STORY.open=id;LS.set('tsb-storyopen',id);S.storyPrompt=null;if(view()!=='story')location.hash='#story';setTimeout(()=>{const el=document.getElementById('st-'+slug((S.byId.get(id)||{}).n||''));if(el)el.scrollIntoView({block:'start'})},60)}
   else if(a==='storyicon'&&S.storyPrompt){const m=LS.get('tsb-storyicons')||{};m[S.storyPrompt.icon]=id;LS.set('tsb-storyicons',m);STORY_ICONS[S.storyPrompt.icon]=id;S.storyPrompt={...S.storyPrompt,id};STORY.open=id}
