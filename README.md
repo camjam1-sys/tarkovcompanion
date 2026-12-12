@@ -90,7 +90,8 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 ### Guns
 - An S to D tier list for each type of gun, from assault rifles to revolvers.
 - Guns are ranked against their own type on best ammo, recoil, ergonomics and fire rate, using Tarkov.dev's live stats. Click one for the breakdown.
-- **Builds:** screenshot a modded gun's inspect window (right-click → Inspect). The app reads the gun and every attachment, and checks them against the screenshot's stats so look-alike parts don't get mixed up.
+- **Build maker:** pick a gun and a goal (lowest recoil, best ergonomics, or balanced) and a budget, and it works out the best set of parts: only parts that fit and go together, priced the cheapest way you can buy each one. Pin a part (a scope, a light) to build around it, or take one out.
+- **Build from screenshot:** screenshot a modded gun's inspect window (right-click → Inspect). The app reads the gun and every attachment, and checks them against the screenshot's stats so look-alike parts don't get mixed up.
 - Every build gets a **shopping list** with the cheapest place to buy each part, going by your trader levels. Save builds, or put one together by hand.
 
 ### Kappa items

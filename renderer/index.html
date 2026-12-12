@@ -282,6 +282,10 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .stlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}.stp{padding:4px 6px;border-radius:4px}.stp.br{margin-left:16px}.stp.done span{text-decoration:line-through;opacity:.6}.stp label{display:inline-flex;gap:6px;align-items:baseline;cursor:pointer}
 .stmaps{margin-left:8px}.stmaps .tag{font-size:11px}.stp details{margin:2px 0 0 24px;font-size:13px;color:var(--mut)}.stp details p{margin:4px 0}.stbr{margin-top:8px;font-size:12px;font-weight:700;color:#e0a23a}.stbr.main{color:var(--mut)}
 .storyprompt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:0 0 12px;border:1px solid #e0a23a;border-radius:8px;background:color-mix(in srgb,#e0a23a 10%,transparent)}
+.okc{color:var(--ok)}.badc{color:#e0603a}.bmhits{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bmstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 14px}
+.bmstats>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:2px}.bmstats span{font-size:12px;color:var(--mut)}.bmstats b{font-size:24px;font-variant-numeric:tabular-nums}.bmstats b+small{font-weight:700}.bmstats small{font-size:12px;color:var(--mut)}.bmstats b+small.okc{color:var(--ok)}.bmstats b+small.badc{color:#e0603a}
+.bmadd{flex-wrap:wrap;gap:6px}.bmadd input{min-width:280px}
+.bmtable td small{display:block;color:var(--mut);font-size:11px}.bmact{white-space:nowrap}.bmact .btn{margin-left:4px}
 .tag.sqact{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.tag.sqtemp{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.sqform input{min-width:180px}.mk .flb{position:absolute;top:-11px;right:-14px;font:700 9px/13px var(--sans);font-style:normal;background:#111;color:#fff;border:1px solid #fff8;border-radius:6px;padding:0 3px;text-shadow:none}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
 /* quest markers stand out on light and dark maps: bigger bright triangles, a white then dark outline, shadowed
    numbers; estimated spots are striped instead of faded */
@@ -388,6 +392,7 @@ header .top *{white-space:nowrap}@media (max-width:1450px){nav a{padding:0 8px;f
 <script src="shim.js"></script>
 <script src="stash-match.js"></script>
 <script src="ballistics.js"></script>
+<script src="buildopt.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1213,7 +1218,7 @@ function vQuestData(){
    <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
    <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),story:()=>vStory(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),story:()=>vStory(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},buildmaker:()=>{GN.sub='maker';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
 const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
@@ -1231,8 +1236,8 @@ async function tdRefresh(){if(S.tdBusy||!N2||!N2.mapRefresh)return;S.tdBusy=true
   S.tdBusy=false;S.tdMsg='Rechecked Tarkov.dev: '+out.join(' · ')+'. The Buildings list is rebuilt from these.';render()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tdrefresh"]')){e.preventDefault();tdRefresh()}});
 /* related pages share one top tab, with a sub-tab bar; each top tab reopens the sub-tab you used last */
-const NAVG={quests:['quests','story','kappa'],hideout:['hideout','cultist'],gear:['guns','builds','ammo']};
-const NAVL={quests:'Quests',story:'Story',kappa:'Kappa items',hideout:'Stations',cultist:'Cultist Circle & Scav Case',guns:'Gun tier lists',builds:'Builds',ammo:'Ammo'};
+const NAVG={quests:['quests','story','kappa'],hideout:['hideout','cultist'],gear:['guns','buildmaker','builds','ammo']};
+const NAVL={quests:'Quests',story:'Story',kappa:'Kappa items',hideout:'Stations',cultist:'Cultist Circle & Scav Case',guns:'Gun tier lists',buildmaker:'Build maker',builds:'Build from screenshot',ammo:'Ammo'};
 const groupOf=v=>Object.keys(NAVG).find(g=>NAVG[g].includes(v))||'';
 function subNav(v){const g=groupOf(v);if(!g)return '';const desk=!!(N2&&N2.stashData),list=NAVG[g].filter(k=>desk||k==='quests'||k==='kappa');if(list.length<2)return '';
   return `<nav class="subtabs pagetabs" aria-label="${esc(g)}">${list.map(k=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${esc(NAVL[k])}</a>`).join('')}</nav>`}
@@ -3618,6 +3623,61 @@ async function gbReadShot(path){if(!N2||!N2.shotBuild)return;GB.busy=true;GB.msg
   catch(e){GB.msg='the screenshot could not be read'}finally{GB.busy=false;render()}}
 document.addEventListener('change',e=>{if(e.target.id!=='gbfile'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0],p=N2&&N2.filePath?N2.filePath(f):'';e.target.value='';if(p)gbReadShot(p);else{GB.msg='That file could not be opened.';render()}});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="gbshot"]'))return;try{const b=await newestShot();if(!b){GB.msg='No screenshots found in your Screenshots folder.';render();return}gbReadShot(D.shotDir+'/'+b.n)}catch(err){GB.msg='Your Screenshots folder could not be read.';render()}});
+/* ---- Build maker: the best parts for a gun (see buildopt.js), priced the way the shopping list prices them ---- */
+const BM=Object.assign({gun:'',gq:'',goal:'balanced',budget:300000,mine:true,pins:{},bans:{}},LS.get('tsb-bm')||{});
+const bmSave=()=>LS.set('tsb-bm',{gun:BM.gun,goal:BM.goal,budget:BM.budget,mine:BM.mine,pins:BM.pins,bans:BM.bans});
+const slotName=n=>String(n||'').replace(/^mod_/i,'').replace(/_\d+$/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/^Pistol Grip$/,'Pistol grip').replace(/^Charge$/,'Charging handle').replace(/^Reciever$/,'Receiver');
+function bmBuy(it){const o=buyOptions(it).filter(x=>BM.mine?x.ok&&!x.task:true);return o.length?{c:o[0].p,how:o[0].w}:null}
+function bmRun(gun){const by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i]))),it=by.get(gun.id);if(!it||!it.sl)return {err:'Tarkov.dev has no slot data for this gun yet.'};
+  const key=[gun.id,BM.goal,BM.budget,BM.mine,(BM.pins[gun.id]||[]).join(),(BM.bans[gun.id]||[]).join(),ST.data.at,tradersSaved()&&JSON.stringify(tradersSaved()),S.me.lvl].join('|');
+  if(BM.cache&&BM.cache.key===key)return BM.cache.r;
+  const r=BuildOpt.make({items:by,gunId:gun.id,goal:BM.goal,budget:BM.budget>0?BM.budget:Infinity,price:id=>bmBuy(by.get(id)),pins:BM.pins[gun.id]||[],bans:BM.bans[gun.id]||[]})||{err:'No build fits: a part the gun needs can\'t be bought.'};
+  BM.cache={key,r};return r}
+// every part that can go somewhere on this gun (through any slot, at any depth)
+function bmFits(gunId,by){if(BM.fits&&BM.fits.id===gunId&&BM.fits.d===ST.data)return BM.fits.s;const seen=new Set(),q=[gunId];
+  while(q.length){const id=q.pop();const it=by.get(id);if(!it)continue;for(const sl of it.sl||[])for(const a of sl[2])if(!seen.has(a)){seen.add(a);q.push(a)}}
+  BM.fits={id:gunId,d:ST.data,s:seen};return seen}
+function vBuildMaker(){const guns=(ST.data.guns||[]).slice().sort((a,b)=>a.n.localeCompare(b.n)),gun=guns.find(g=>g.id===BM.gun),by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
+  const gq=BM.gq.trim().toLowerCase(),gHits=gq.length>=2?guns.filter(g=>(g.n+' '+g.s).toLowerCase().includes(gq)).slice(0,10):[];
+  const goals=[['recoil','Lowest recoil'],['ergo','Best ergonomics'],['balanced','Balanced']],budgets=[[50000,'₽50k'],[100000,'₽100k'],[250000,'₽250k'],[500000,'₽500k'],[0,'No limit']];
+  let out=`<section class="step bmaker"><div class="bar"><div class="isearch"><input id="bmGun" type="search" placeholder="Pick a gun…" value="${esc(BM.gq||(gun?gun.n:''))}" autocomplete="off" aria-label="Gun"></div>
+    <div class="seg" role="group" aria-label="Goal">${goals.map(([k,l])=>`<button data-act="bmgoal" data-v="${k}" aria-pressed="${BM.goal===k}">${l}</button>`).join('')}</div></div>
+    ${gHits.length?`<div class="bmhits">${gHits.map(g=>`<button class="btn sm" data-act="bmgun" data-v="${esc(g.id)}">${esc(g.n)}</button>`).join('')}</div>`:''}
+    <div class="bar"><span class="muted">Budget for parts:</span><div class="seg" role="group" aria-label="Budget">${budgets.map(([v,l])=>`<button data-act="bmbudget" data-v="${v}" aria-pressed="${BM.budget===v}">${l}</button>`).join('')}</div>
+    <label class="chk">₽ <input id="bmBudget" type="number" min="0" step="10000" value="${BM.budget||''}" placeholder="any" style="width:110px"></label>
+    <label class="chk"><input type="checkbox" data-act="bmmine"${BM.mine?' checked':''}> Only what I can buy now</label></div>
+    <p class="muted">${BM.mine?'Uses your trader loyalty levels (unknown ones count as unlocked), your flea access, and skips quest-locked offers.':'Any trader level, and the flea, whatever you\'ve unlocked.'} Pin a part to build around it; remove one to leave it out.</p></section>`;
+  if(!gun)return out+'<section class="step"><p class="sum">Pick a gun to see its best build.</p></section>';
+  const r=bmRun(gun),pins=new Set(BM.pins[gun.id]||[]),bans=BM.bans[gun.id]||[];
+  if(r.err)return out+`<section class="step"><p class="sum">${esc(r.err)}</p></section>`;
+  if(r.over)return out+`<section class="step"><p class="sum">Nothing fits that budget: the cheapest working build for the ${esc(gun.n)} costs about ${rub(Math.round(r.cheapest))}.</p></section>`;
+  const fe=Math.round(gun.be+r.sumE),fv=Math.round(gun.brv*(1+r.sumR)),fh=Math.round(gun.brh*(1+r.sumR)),gbuy=(()=>{const it=by.get(gun.id);return it?bmBuy(it):null})();
+  const delta=(a,b,good)=>{const d=b-a;return d?`<small class="${(good==='up'?d>0:d<0)?'okc':'badc'}">${d>0?'+':''}${d}</small>`:''};
+  const rows=r.parts.map(p=>{const it=by.get(p.id)||{},m=it.mod||{},b=bmBuy(it);return `<tr><td class="muted">${esc(slotName(p.slot))}${p.path?`<small>on ${esc(p.path)}</small>`:''}</td>
+    <td class="prname"><img src="https://assets.tarkov.dev/${esc(p.id)}-icon.webp" alt="" loading="lazy" onerror="this.remove()"><div><b>${esc(it.s||it.n)}</b><small>${esc(it.n||'')}</small></div></td>
+    <td>${m.e?`<span class="${m.e>0?'okc':'badc'}">${m.e>0?'+':''}${m.e}</span>`:''}</td><td>${m.r?`<span class="${m.r<0?'okc':'badc'}">${m.r>0?'+':''}${Math.round(m.r*1000)/10}%</span>`:''}</td>
+    <td>${b?`${rub(b.c)}<small>${esc(b.how)}</small>`:'<span class="badc">nobody sells it</span>'}</td>
+    <td class="bmact"><button class="btn sm${pins.has(p.id)?' pri':''}" data-act="bmpin" data-v="${esc(p.id)}" title="${pins.has(p.id)?'Unpin':'Always use this part'}">${pins.has(p.id)?'Pinned':'Pin'}</button><button class="btn sm ghost" data-act="bmban" data-v="${esc(p.id)}" title="Leave this part out">✕</button></td></tr>`}).join('');
+  const list=r.parts.map(p=>{const it=by.get(p.id)||{},b=bmBuy(it);return `${it.n||it.s}: ${b?b.how+' '+rub(b.c):'not sold'}`}).join('\n');
+  out+=`<section class="step"><h3>${esc(gun.n)}: ${esc(goals.find(g=>g[0]===BM.goal)[1].toLowerCase())}</h3>
+    <div class="bmstats"><div><span>Ergonomics</span><b>${fe}</b>${delta(gun.be,fe,'up')}<small>bare gun ${gun.be}</small></div><div><span>Vertical recoil</span><b>${fv}</b>${delta(gun.brv,fv,'down')}<small>bare gun ${gun.brv}</small></div>
+     <div><span>Horizontal recoil</span><b>${fh}</b>${delta(gun.brh,fh,'down')}<small>bare gun ${gun.brh}</small></div><div><span>Parts</span><b>${rub(Math.round(r.cost))}</b><small>${r.parts.length} parts${gbuy?` · gun ${rub(gbuy.c)} (${esc(gbuy.how)})`:''}</small></div></div>
+    <table class="prtable bmtable"><thead><tr><th>Slot</th><th>Part</th><th>Ergo</th><th>Recoil</th><th>Cheapest</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="bar bmadd"><input id="bmPart" type="search" placeholder="Add a part: scope, light, suppressor…" value="${esc(BM.pq||'')}" autocomplete="off" aria-label="Add a part">${(()=>{const q=(BM.pq||'').trim().toLowerCase();if(q.length<2)return '';const fits=bmFits(gun.id,by);
+      const hits=[...fits].map(id=>by.get(id)).filter(it=>it&&(it.n+' '+it.s).toLowerCase().includes(q)).slice(0,8);
+      return hits.length?hits.map(it=>`<button class="btn sm${pins.has(it.id)?' pri':''}" data-act="bmpin" data-v="${esc(it.id)}" title="Build around this part">${pins.has(it.id)?'Pinned: ':'+ '}${esc(it.s||it.n)}</button>`).join(''):'<span class="muted">Nothing by that name fits this gun.</span>'})()}</div>
+    <div class="bar"><button class="btn sm" data-act="bmcopy" data-v="${esc(list)}">Copy shopping list</button>${bans.length?`<span class="muted">Left out: ${bans.map(id=>`<button class="btn sm ghost" data-act="bmunban" data-v="${esc(id)}" title="Allow again">${esc((by.get(id)||{}).s||id)} ↺</button>`).join('')}</span>`:''}</div>
+    <p class="muted">Stats are the gun with these parts, by the game's sums (ergonomics adds up; recoil is the gun's × the parts' total change). Scopes and lights cost ergonomics, so they're only in when you add one above. Prices are the cheapest way to buy each part right now.</p></section>`;
+  return out}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="bm"]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,gid=BM.gun;
+  if(a==='bmgun'){BM.gun=v;BM.gq='';BM.pq=''}else if(a==='bmgoal')BM.goal=v;else if(a==='bmbudget')BM.budget=+v;else if(a==='bmmine')BM.mine=b.checked;
+  else if(a==='bmpin'){const s=new Set(BM.pins[gid]||[]);s.has(v)?s.delete(v):s.add(v);BM.pins[gid]=[...s]}
+  else if(a==='bmban'){BM.bans[gid]=[...new Set([...(BM.bans[gid]||[]),v])];BM.pins[gid]=(BM.pins[gid]||[]).filter(x=>x!==v)}
+  else if(a==='bmunban')BM.bans[gid]=(BM.bans[gid]||[]).filter(x=>x!==v);
+  else if(a==='bmcopy'){try{await navigator.clipboard.writeText(v);S.note='Shopping list copied.'}catch(err){}}
+  else return;bmSave();render()});
+document.addEventListener('input',e=>{if(e.target.id==='bmPart'){BM.pq=e.target.value;clearTimeout(BM.t2);BM.t2=setTimeout(()=>{const el=$('#bmPart'),pos=el&&el.selectionStart;render();const n=$('#bmPart');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},150);return}if(e.target.id==='bmGun'){BM.gq=e.target.value;clearTimeout(BM.t);BM.t=setTimeout(()=>{const el=$('#bmGun'),pos=el&&el.selectionStart;render();const n=$('#bmGun');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},150)}});
+document.addEventListener('change',e=>{if(e.target.id==='bmBudget'){BM.budget=Math.max(0,Math.round(+e.target.value||0));bmSave();render()}});
 function vBuilds(){const guns=(ST.data.guns||[]).slice().sort((a,b)=>a.n.localeCompare(b.n)),gun=guns.find(g=>g.id===GB.gun),by=ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])));
   const gq=GB.gq.trim().toLowerCase(),gHits=gq.length>=2?guns.filter(g=>(g.n+' '+g.s).toLowerCase().includes(gq)).slice(0,10):[];
   const q=GB.q.trim().toLowerCase(),hits=gun&&q.length>=2?ST.data.items.filter(i=>i.mod&&!i.mod.ammo&&(i.n+' '+i.s).toLowerCase().includes(q)).slice(0,12):[];
@@ -3652,6 +3712,7 @@ function vGuns(){
   if(!ST.data){loadStash();return `<section class="step"><h3>Guns</h3><p>${esc(ST.err||'Loading guns from Tarkov.dev…')}</p></section>`}
   if(!(ST.data.guns||[]).length)return '<section class="step"><h3>Guns</h3><p>Updating the item data from Tarkov.dev… <button class="btn sm" data-act="stashreload">Refresh now</button></p></section>';
   if(GN.sub==='builds')return vBuilds();
+  if(GN.sub==='maker')return vBuildMaker();
   const kinds=GUN_ORDER.filter(k=>ST.data.guns.some(g=>g.kind===k));if(!kinds.includes(GN.kind))GN.kind=kinds[0];
   const L=gunScores(GN.kind),W=GUN_W[GN.kind]||GUN_W._,sel=L.find(x=>x.g.id===GN.sel);
   const chip=x=>`<button class="gchip${sel===x?' on':''}" data-act="gunsel" data-id="${esc(x.g.id)}" title="${esc(x.g.n)} · score ${x.score}">${esc(x.g.s||x.g.n)} <b>${x.score}</b></button>`;
