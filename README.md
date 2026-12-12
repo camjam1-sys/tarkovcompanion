@@ -7,7 +7,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once and your squad s
 ### Quests
 - Every quest with its trader, level, keys, markers and cameras. Kappa and Lightkeeper quests are tagged.
 - Your squad's progress side by side: who can do what, and what you can run together.
-- **Squads:** a name and a 6-letter code to share. You can be in as many squads as you like; pick one as **Active** on the Squad tab. Your map position, quest progress, extracts and raid plan go only to your active squad. Your other squads see just your name and level.
+- **Squads:** a name and a 6-letter code to share. You can be in as many squads as you like; pick one as **Active** on the Squad tab. Your map position, quest progress and raid plan go only to your active squad. Your other squads see just your name and level.
 - Quests tick themselves from the game logs as you start and finish them.
 - Each card shows the trader and what last updated it: the game **Log**, a screenshot (**SS**), **Manual** or TarkovTracker.
 - Quests you can't take yet (Fence's Compensation for Damage, story-locked ones) stay locked until you can.
@@ -35,7 +35,6 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 
 **Extracts**
 - Extracts and transits on every map. Transits use a pink extract sign.
-- Screenshot the in-raid extract list and only your extracts are shown. In a squad, **green** means everyone has it and **yellow** means some of you do.
 - Click an extract for a line from where you are, the distance, and what it needs (power, a key, paying).
 
 **Quests on the map**
@@ -59,10 +58,6 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - **Death markers:** press Print Screen as the screen fades. If you weren't at an extract, you get a red ✕ after the raid.
 
 **Airdrops**
-- **The plane:** press Print Screen with the plane in view and the direction to it goes on the map. Take a second one 3 to 5 seconds later and its path is drawn, with the known drop spots under it numbered. Squadmates' screenshots count too.
-- One person's screenshots can't tell how high the plane is, so the path comes with a shaded band. Three or more from two squadmates standing apart pin it down.
-- **The falling crate:** press Print Screen with the crate in view under its parachute. Two squadmates' screenshots of it from different places pin down where it lands. One screenshot plus the plane's path does too, or it numbers the known drop spots in that direction. Press **Save landing** to add the spot to the Airdrops layer.
-- Set your game FOV in **Settings** so the direction is right.
 - **Crate landed:** click where a crate came down. Everyone's landings build up the **Airdrops** layer, so the drop spots fill in over time.
 
 ![Full-screen map with a quest marker pop-up](docs/screenshots/map.jpg)
@@ -127,7 +122,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 **Startup:** turn on *Start with Windows, in the tray* and *Open the board when Tarkov starts*, and the app waits in the tray and opens as soon as the game starts. Closing the window then keeps it in the tray; use the tray icon's **Quit** to close it fully.
 
 ## Setting up your Screenshots folder
-The app reads your position, extracts and quests from the screenshots Tarkov saves. It finds the folder by itself: it asks Windows where your Documents really are (OneDrive included) and looks around your user folder, then uses the one with the newest screenshots. To pick a different one, press **Find it for me** in **Settings → Game folders**: it lists every Screenshots folder it finds (how many screenshots, newest one) with **Use this** to switch.
+The app reads your position and quests from the screenshots Tarkov saves. It finds the folder by itself: it asks Windows where your Documents really are (OneDrive included) and looks around your user folder, then uses the one with the newest screenshots. To pick a different one, press **Find it for me** in **Settings → Game folders**: it lists every Screenshots folder it finds (how many screenshots, newest one) with **Use this** to switch.
 
 If it finds none, set it up like this (the same steps are in Settings):
 
@@ -157,10 +152,7 @@ The two global keys can be changed in **Settings → Keybinds** (use Ctrl or Alt
 | Keys | What it does |
 | --- | --- |
 | **Print Screen** in raid | Shares your position with the squad |
-| **Print Screen** with the airdrop plane in view (twice, a few seconds apart) | Draws the plane's path and the drop spots under it |
-| **Print Screen** with the falling crate in view | Shows where the crate is coming down |
 | **Print Screen** as you die | Marks where you died (not when you're at an extract) |
-| Double-press **O**, then **Print Screen** | Reads your available extracts |
 | **Print Screen** on the Traders screen | Updates trader standings and loyalty levels |
 | **Print Screen** on a quest's page (Traders → Tasks) | Ticks the quest if it says completed |
 | **Print Screen** on the Hideout screen | Updates station levels from the bar along the bottom (scroll it and repeat for the rest) |

@@ -27,7 +27,6 @@
       "main.js",
       "preload.js",
       "stash.js",
-      "plane.js",
       "renderer/**/*",
       "ocr/**/*",
       "package.json"

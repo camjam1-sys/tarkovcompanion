@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-12b",
+    "title": "Removed buggy screenshot features",
+    "items": [
+      "Reading your extract list from a screenshot is gone: the map shows every extract.",
+      "Airdrop plane and crate screenshots are gone. Crate landed still marks drop spots."
+    ]
+  },
+  {
     "id": "2026-12-12a",
     "title": "Story pictures",
     "items": [

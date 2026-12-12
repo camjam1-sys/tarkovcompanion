@@ -2,7 +2,6 @@
 // pops up beside the item, and Tarkov.dev data (prices, hideout, quest hand-ins) is fetched and cached.
 // The screen is only looked at: nothing touches the game's files or memory.
 const { StashMatch } = require('./renderer/stash-match.js');
-const { findPlane } = require('./plane');
 const { app, BrowserWindow, ipcMain, globalShortcut, desktopCapturer, screen, nativeImage, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -293,35 +292,6 @@ function grayPng(crop, f, th) { // th: keep pixels brighter than th as black tex
   const z = big.getSize(), b = Buffer.from(big.toBitmap());
   for (let i = 0; i < b.length; i += 4) { const g = 0.114 * b[i] + 0.587 * b[i + 1] + 0.299 * b[i + 2]; const v = th ? (g > th ? 0 : 255) : 255 - g; b[i] = b[i + 1] = b[i + 2] = v; b[i + 3] = 255; }
   return nativeImage.createFromBitmap(b, { width: z.width, height: z.height }).toPNG();
-}
-const EXRX = /(EXIT|TRANSIT)\s*[0-9OoQS@]{1,3}[\s._:|-]+(.+)/i;
-// Returns { exits:[...], transits:[...] } or null when the list isn't on screen.
-async function readExtracts(img) {
-  const { width: W, height: H } = img.getSize();
-  if (!W || !H) return null;
-  const x0 = Math.max(0, Math.round(W - 0.56 * H)), x1 = Math.min(W, Math.round(W - 0.12 * H));
-  const panel = img.crop({ x: x0, y: Math.round(0.05 * H), width: x1 - x0, height: Math.round(0.7 * H) });
-  const w = await reader();
-  const quick = await w.recognize(grayPng(panel, 1.5), {}, { text: true });
-  if (!/(EXIT|TRANSIT)\s*[0-9OoQS@]/i.test(quick.data.text || '')) return null;
-  const lw = await lineReader();
-  const exits = new Map(), transits = new Map();
-  const rowH = Math.round(0.04 * H), step = Math.max(4, Math.round(0.016 * H)), f = (3 * 1080) / H;
-  for (let y = Math.round(0.055 * H); y < Math.round(0.75 * H); y += step) {
-    const strip = img.crop({ x: x0, y, width: x1 - x0, height: Math.min(rowH, H - y) });
-    for (const th of [120, 0]) {
-      const t = ((await lw.recognize(grayPng(strip, f, th), {}, { text: true })).data.text || '').trim();
-      const m = EXRX.exec(t);
-      if (!m) continue;
-      const name = m[2].replace(/[|~_“”"'`]+/g, ' ').replace(/\s{2,}/g, ' ').replace(/[\s:;.,-]+$/, '').trim();
-      if (name.length < 3) continue;
-      const bag = /^transit/i.test(m[1]) ? transits : exits;
-      const k = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
-      bag.set(k, (bag.get(k) || []).concat(name));
-    }
-  }
-  const pick = (bag) => [...bag.values()].map((v) => v.sort((a, b) => v.filter((x) => x === b).length - v.filter((x) => x === a).length)[0]);
-  return { exits: pick(exits), transits: pick(transits) };
 }
 
 /* Station icons: a 24x24 normalised picture of each icon's white glyph. Built-in ones ship with the app;
@@ -1041,27 +1011,11 @@ function setup(boardGetter) {
   ipcMain.handle('stash:show', (_e, data) => showCard(data));
   ipcMain.handle('stash:cardOff', (_e, off) => { cardOff = !!off; if (off && card && !card.isDestroyed()) card.hide(); return cardOff; });
   ipcMain.handle('stash:test', async (_e, bytes, x, y) => scanAt(nativeImage.createFromBuffer(Buffer.from(bytes)), +x, +y));
-  ipcMain.handle('shot:extracts', async (_e, src) => {
-    let img = null;
-    if (typeof src === 'string') { if (!/\.(png|jpe?g|bmp)$/i.test(src)) return null; const f = src.replace(/^~(?=[\\/])/, app.getPath('home')); img = nativeImage.createFromPath(f); }
-    else if (src) img = nativeImage.createFromBuffer(Buffer.from(src));
-    if (!img || img.isEmpty()) return null;
-    return readExtracts(img);
-  });
   ipcMain.handle('shot:build', async (_e, src) => {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return { error: 'pick a PNG or JPG screenshot' };
     const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
     if (!img || img.isEmpty()) return { error: 'that picture could not be opened' };
     try { return await readBuild(img); } catch (e) { ocrErr(e); return { error: 'the screenshot could not be read' }; }
-  });
-  // the airdrop plane in a raid screenshot: where it is in the picture (the app works out the direction)
-  ipcMain.handle('shot:plane', async (_e, src) => {
-    if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;
-    const img = nativeImage.createFromPath(src.replace(/^~(?=[\\/])/, app.getPath('home')));
-    if (!img || img.isEmpty()) return null;
-    // shrink first (native, quick): the finder works at about 1280 wide anyway, and it keeps the app from stalling
-    const big = img.getSize(), sm = big.width > 1400 ? img.resize({ width: 1280, quality: 'good' }) : img, { width: W, height: H } = sm.getSize();
-    try { return findPlane(sm.toBitmap(), W, H); } catch (e) { return null; }
   });
   ipcMain.handle('shot:spectate', async (_e, src) => {
     if (typeof src !== 'string' || !/\.(png|jpe?g|bmp)$/i.test(src)) return null;

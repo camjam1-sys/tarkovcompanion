@@ -185,13 +185,6 @@
       posMissing = false;const only = await inActive();
       return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, x: p.x, y: p.y, z: p.z, fx: p.fx, fz: p.fz, name: p.name, at: ts(p.updated_at), seenBy: p.seen_by || '' } }));
     } },
-    exlists: { every: 15000, async load() {
-      if (await solo()) return local.myEx && me ? [{ id: me, data: local.myEx }] : [];
-      const r = await sb.from('extract_lists').select('user_id,map,raid,exits,transits,name,updated_at');
-      if (r.error) return local.myEx && me ? [{ id: me, data: local.myEx }] : []; // squad server not updated yet: keep your own list
-      const only = await inActive();
-      return r.data.filter((p) => !only || only.has(p.user_id)).map((p) => ({ id: p.user_id, data: { map: p.map, raid: p.raid, exits: p.exits || [], transits: p.transits || [], name: p.name, at: ts(p.updated_at) } }));
-    } },
     tt: { every: 0, async load() { return Object.entries(local.tt || {}).map(([id, data]) => ({ id, data })); } },
     mapimg: { every: 300000, async load() { // newest image in maps/<slug>/ for each map
       const out = [];
@@ -298,13 +291,6 @@
         }
         break;
       }
-      case 'exlists': {
-        if (id !== me) throw Object.assign(new Error('not yours'), { code: 'permission_denied' });
-        local.myEx = { map: d.map || '', raid: d.raid || '', exits: d.exits || [], transits: d.transits || [], name: d.name || '', at: +d.at || 0 };
-        const r = await sb.from('extract_lists').upsert({ user_id: me, map: d.map || '', raid: String(d.raid || '').slice(0, 40), exits: (d.exits || []).slice(0, 20), transits: (d.transits || []).slice(0, 10), name: String(d.name || '').slice(0, 40), updated_at: new Date(+d.at || 0).toISOString() });
-        if (r.error) { refresh(c); throw Object.assign(new Error('extract_lists table missing'), { code: 'only you can see it until the squad server update' }); }
-        break;
-      }
       case 'tt': local.tt = { ...(local.tt || {}), [id]: d }; break;
       case 'mapimg': {
         // admins: remove the picture in use (the newest in maps/<key>/); the one before it, or the built-in one, comes back
@@ -346,7 +332,7 @@
   /* how often to ask the server: full speed while you look at the app, a third of that while it sits in the background, and
      a quarter of that again once a table hasn't changed for 5 minutes (not for squadmates' positions, pings and extracts in
      the 15 minutes after a raid loads or an in-raid screenshot). Never slower than every 5 minutes, or 3x a table's own pace. */
-  const RAIDISH = new Set(['positions', 'pings', 'exlists', 'players']);
+  const RAIDISH = new Set(['positions', 'pings', 'players']);
   let wakeUntil = 0;
   function pace(c, s) {
     const every = TABLES[c].every, raid = Date.now() < wakeUntil && RAIDISH.has(c);
