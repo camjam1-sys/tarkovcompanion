@@ -15,6 +15,14 @@ A desktop companion for Escape from Tarkov squads. Sign in once and your squad s
 
 ![Quests tab with started tags from the game log](docs/screenshots/quests.jpg)
 
+### Story
+
+- **Every story chapter** (Tour, Falling Skies, Boreas, The Ticket and the rest), read from the wiki: how to start it, every step, and the wiki's tip for each one.
+- **Branches:** steps that depend on your earlier choices sit under their "If you…" heading; The Ticket's steps are grouped by ending.
+- **Tick steps** as you do them. Your active squad sees how far you've got.
+- **On the map:** add a chapter to your raid plan for a map and its steps there show up with the quests, with markers where a spot is known and the wiki's pictures in the pop-up.
+- **The game nudges the app:** when Tarkov shows a story update, the app notices and asks you to tick off the step (it learns which chapter each update belongs to).
+
 ### Maps
 Every location, with extracts, quest spots and your squad on it. Full screen fits any monitor, and there's a floating map that stays on top of the game.
 
@@ -111,6 +119,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 
 ## Settings
 
+- **Prestiged?** Reset your quests in Settings and pick the date to read game logs from, so old completions don't come back. A copy of your progress is kept.
 ![Settings, including keybinds and game folders](docs/screenshots/settings.jpg)
 
 **Startup:** turn on *Start with Windows, in the tray* and *Open the board when Tarkov starts*, and the app waits in the tray and opens as soon as the game starts. Closing the window then keeps it in the tray; use the tray icon's **Quit** to close it fully.

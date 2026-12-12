@@ -1,5 +1,22 @@
 [
   {
+    "id": "2026-12-11b",
+    "title": "Prestige reset",
+    "items": [
+      "Prestiged? Settings can reset your quests and ignore game logs from before a date you pick."
+    ]
+  },
+  {
+    "id": "2026-12-11a",
+    "title": "Story chapters",
+    "items": [
+      "New Story tab: every chapter from the wiki, with how to start it, each step and tips.",
+      "Tick steps off; your active squad sees your progress.",
+      "Add a chapter to a raid plan and its steps show on that map like quests.",
+      "When the game shows a story update, the app asks you to tick off the step."
+    ]
+  },
+  {
     "id": "2026-12-10a",
     "title": "Map follows you",
     "items": [

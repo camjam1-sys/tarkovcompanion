@@ -133,12 +133,13 @@
     squads: { every: 30000, async load() { const q = await squads(true); return q.list.map((x) => ({ id: x.id, data: { ...x, active: x.id === q.active } })); } },
     players: { every: 20000, async load() {
       const only = await inActive(), ids = only ? [...only].filter(Boolean) : null;
-      let pq = sb.from('profiles').select('id,display_name,level,money'), gq = sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at');
+      let pq = sb.from('profiles').select('id,display_name,level,money,progress_reset_at,progress_log_since'), gq = sb.from('progress').select('user_id,completed_quests,completed_objectives,updated_at');
       if (ids) { pq = pq.in('id', ids); gq = gq.in('user_id', ids); }
-      const [p, g] = await Promise.all([pq, gq]);
+      let [p, g] = await Promise.all([pq, gq]);
+      if (p.error) { let q2 = sb.from('profiles').select('id,display_name,level,money'); if (ids) q2 = q2.in('id', ids); p = await q2; }
       const prog = new Map(fail(g).map((r) => [r.user_id, r]));
       return fail(p).filter((r) => !only || only.has(r.id)).map((r) => { const pr = prog.get(r.id) || {};
-        return { id: r.id, data: { name: r.display_name === 'Operator' ? '' : r.display_name, lvl: r.level, done: pr.completed_quests || [], obj: pr.completed_objectives || [], at: ts(pr.updated_at), ...(r.money && isFinite(+r.money.rub) ? { money: r.money } : {}), ...(r.id === me ? { tt: LS.get('tsb-ttlink') || '' } : {}) } }; });
+        return { id: r.id, data: { name: r.display_name === 'Operator' ? '' : r.display_name, lvl: r.level, done: pr.completed_quests || [], obj: pr.completed_objectives || [], at: ts(pr.updated_at), ...(r.money && isFinite(+r.money.rub) ? { money: r.money } : {}), ...(r.id === me ? { tt: LS.get('tsb-ttlink') || '', ...(r.progress_reset_at ? { resetAt: ts(r.progress_reset_at), logSince: ts(r.progress_log_since || r.progress_reset_at) } : {}) } : {}) } }; });
     } },
     marks: { every: 30000, async load() {
       return fail(await sb.from('marks').select('map,objective_id,quest_id,points,confirmed,created_by,updated_at')).map((r) => {
@@ -394,6 +395,13 @@
       const res = await sb.from('scan_reports').insert({ note: String(r.note || '').slice(0, 2000), file: String(r.file || '').slice(0, 300), app_version: String(r.version || '').slice(0, 40), image_path, data: r.data || {} }).select('id').single();
       if (res.error) throw new Error(res.error.message || 'could not save the report');
       return res.data.id;
+    },
+    /* a quest reset after a prestige: keeps a copy of what's cleared, then marks the reset on your profile so your
+       other devices clear too, and the app reads game logs again only from `since` */
+    async resetProgress(done, obj, since) {
+      fail(await sb.from('progress_backups').insert({ user_id: me, completed_quests: done || [], completed_objectives: obj || [] }));
+      fail(await sb.from('profiles').update({ progress_reset_at: new Date().toISOString(), progress_log_since: new Date(since).toISOString() }).eq('id', me));
+      fail(await sb.from('progress').upsert({ user_id: me, completed_quests: [], completed_objectives: [], updated_at: new Date().toISOString() }));
     },
     /* squads: you can be in several; one is active (your position, quests and extracts go only to that one).
        Create one, join one by its code, leave, rename, pick the active one */

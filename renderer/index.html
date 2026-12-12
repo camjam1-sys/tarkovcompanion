@@ -277,6 +277,11 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .prtable{width:100%;border-collapse:collapse}.prtable th{text-align:left;font-size:12px;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}.prtable th.prs{cursor:pointer;user-select:none}.prtable th.prs.on{color:inherit}.prtable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .prrow{box-shadow:inset 4px 0 0 var(--pc)}.prname{display:flex;align-items:center;gap:10px}.prname img{width:40px;height:40px;object-fit:contain;flex:none}.prname small,.prv small{display:block;color:var(--mut);font-size:11px}.prv b{font-variant-numeric:tabular-nums}.prv.win b{color:var(--pc)}.prrow .prv.win{background:color-mix(in srgb,var(--pc) 10%,transparent)}.prsz{color:var(--mut)}
 .trimg{width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:4px}.prpill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;color:#111;background:var(--pc)}.prkey .prpill{font-size:11px}
+.story .sthead{display:flex;align-items:center;gap:12px;cursor:pointer}.story .sthead img{width:44px;height:44px;object-fit:contain}.story .sthead h3{margin:0}.story .stmates{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.story .stbar{width:120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}.story .stbar i{display:block;height:100%;background:var(--ok)}.story.fin .sthead h3{color:var(--ok)}
+.stlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}.stp{padding:4px 6px;border-radius:4px}.stp.br{margin-left:16px}.stp.done span{text-decoration:line-through;opacity:.6}.stp label{display:inline-flex;gap:6px;align-items:baseline;cursor:pointer}
+.stmaps{margin-left:8px}.stmaps .tag{font-size:11px}.stp details{margin:2px 0 0 24px;font-size:13px;color:var(--mut)}.stp details p{margin:4px 0}.stbr{margin-top:8px;font-size:12px;font-weight:700;color:#e0a23a}.stbr.main{color:var(--mut)}
+.storyprompt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:0 0 12px;border:1px solid #e0a23a;border-radius:8px;background:color-mix(in srgb,#e0a23a 10%,transparent)}
 .tag.sqact{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.tag.sqtemp{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok)}.sqform input{min-width:180px}.mk .flb{position:absolute;top:-11px;right:-14px;font:700 9px/13px var(--sans);font-style:normal;background:#111;color:#fff;border:1px solid #fff8;border-radius:6px;padding:0 3px;text-shadow:none}.rqtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e0a23a;border:1px solid currentColor;border-radius:999px;padding:0 7px;cursor:help;line-height:18px}.rqtag svg{width:12px;height:12px}.rqtag.met{color:var(--mut)}.card.nodata{border-color:#e0a23a;box-shadow:inset 4px 0 0 #e0a23a}.tag.ndtag{background:#e0a23a;color:#1a1a1a;font-weight:700}
 /* quest markers stand out on light and dark maps: bigger bright triangles, a white then dark outline, shadowed
    numbers; estimated spots are striped instead of faded */
@@ -407,7 +412,7 @@ function augmentTasks(list){const d=ST.data;if(!d||!d.objZones)return;const name
   for(const t of list){const rq=d.taskReq&&d.taskReq[t.id];if(rq)t.trq=rq.map(r=>({...r,n:trN.get(r.tr)||''})).filter(r=>r.n);
     for(const o of t.o){const z=d.objZones[o.id];if(!z)continue;for(const [mid,pts] of Object.entries(z)){const nm=names.get(String(d.mapIds[mid]||'').replace(/^night-/,''));if(!nm||!pts.length)continue;
       if(!(o.mp.includes(nm)||t.m===nm))continue;o.z=o.z||{};if(!o.z[nm]){o.z[nm]=pts;o.zLive=true}}}}}
-function setTasks(arr){S.tasks=(Array.isArray(arr)?arr:[]).filter(t=>!REMOVED.has(t.id));try{augmentTasks(S.tasks)}catch(e){}S.byId=new Map(S.tasks.map(t=>[t.id,t]));OBJ=new Map();S.tasks.forEach(t=>t.o.forEach(o=>OBJ.set(o.id,{t,o})));
+function setTasks(arr){const base=(Array.isArray(arr)?arr:[]).filter(t=>!t.story&&!REMOVED.has(t.id));S.baseTasks=base;S.tasks=base.concat(typeof STY!=='undefined'?STY.ch.map(c=>({...c,o:c.o.map(o=>({...o,mp:[...o.mp]}))})):[]);if(typeof STY!=='undefined'&&!STY.st&&base.length)setTimeout(()=>loadStory(),1500);try{augmentTasks(S.tasks)}catch(e){}S.byId=new Map(S.tasks.map(t=>[t.id,t]));OBJ=new Map();S.tasks.forEach(t=>t.o.forEach(o=>OBJ.set(o.id,{t,o})));
   ANY=new Map();SAME=new Map();S.tasks.forEach(t=>t.o.forEach((o,oi)=>{if(!o.z)return;Object.entries(o.z).forEach(([map,pts])=>{
     const sib=t.o.filter(x=>x!==o&&!x.opt&&x.z&&x.z[map]&&x.z[map].length===1);
     if(pts.length>1){const hit=new Set();if(pts.every(p=>{const m=sib.find(x=>Math.hypot(x.z[map][0][0]-p[0],x.z[map][0][1]-p[1])<5);if(m)hit.add(m.id);return !!m})&&hit.size>1)ANY.set(o.id+'|'+map,[...hit]);return}
@@ -509,6 +514,8 @@ function prunePlans(){if(!S.db||!S.meId||!S.tasks.length)return;
     if(keep.length===T.length)return;const doc={tasks:keep,squad:P.squad||[],by:S.meId,at:Date.now()};S.plans[s2]=doc;
     S.db.doc('plans/'+s2).set(doc).catch(()=>{});S.note=`Finished quest${T.length-keep.length>1?'s':''} taken off your raid plan.`;render()})}
 setInterval(()=>{try{prunePlans()}catch(e){}},4000);
+function resetProgress(since,why){meSets={done:new Set(),obj:new Set()};S.me.done=[];S.me.obj=[];LS.set('tsb-qlog',{});LS.set('tsb-logsince',+since||Date.now());
+  S.note=`${why||'Your quests were reset.'} Game logs from before ${new Date(+since||Date.now()).toLocaleDateString()} are ignored.`;changed()}
 function adopt(d){S.me={name:String(d.name||''),lvl:+d.lvl||1,done:d.done||[],obj:d.obj||[],at:+d.at||0,tt:String(d.tt||'')};meSets={done:new Set(S.me.done),obj:new Set(S.me.obj)}}
 
 /* ---------- views ---------- */
@@ -1206,7 +1213,7 @@ function vQuestData(){
    <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
    <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),story:()=>vStory(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
 const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
@@ -1224,8 +1231,8 @@ async function tdRefresh(){if(S.tdBusy||!N2||!N2.mapRefresh)return;S.tdBusy=true
   S.tdBusy=false;S.tdMsg='Rechecked Tarkov.dev: '+out.join(' · ')+'. The Buildings list is rebuilt from these.';render()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tdrefresh"]')){e.preventDefault();tdRefresh()}});
 /* related pages share one top tab, with a sub-tab bar; each top tab reopens the sub-tab you used last */
-const NAVG={quests:['quests','kappa'],hideout:['hideout','cultist'],gear:['guns','builds','ammo']};
-const NAVL={quests:'Quests',kappa:'Kappa items',hideout:'Stations',cultist:'Cultist Circle & Scav Case',guns:'Gun tier lists',builds:'Builds',ammo:'Ammo'};
+const NAVG={quests:['quests','story','kappa'],hideout:['hideout','cultist'],gear:['guns','builds','ammo']};
+const NAVL={quests:'Quests',story:'Story',kappa:'Kappa items',hideout:'Stations',cultist:'Cultist Circle & Scav Case',guns:'Gun tier lists',builds:'Builds',ammo:'Ammo'};
 const groupOf=v=>Object.keys(NAVG).find(g=>NAVG[g].includes(v))||'';
 function subNav(v){const g=groupOf(v);if(!g)return '';const desk=!!(N2&&N2.stashData),list=NAVG[g].filter(k=>desk||k==='quests'||k==='kappa');if(list.length<2)return '';
   return `<nav class="subtabs pagetabs" aria-label="${esc(g)}">${list.map(k=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${esc(NAVL[k])}</a>`).join('')}</nav>`}
@@ -1499,7 +1506,8 @@ function questsFromLog(text){const out=[],stamps=[];let m;const TS=/(\d{4}-\d{2}
 const qlog=()=>LS.get('tsb-qlog')||{};
 function qState(t){const e=qlog()[t.id];if(!e)return null;const done=meSets.done.has(t.id),alt=failedWhy(t,{isMe:true,done:meSets.done});
   return {e,active:!done&&!alt&&!!e.started&&!(e.failed&&e.failed>=e.started),failed:!done&&!!e.failed&&(!e.started||e.failed>=e.started),done}}
-function applyQuests(list,src){const added=[],ql=qlog();let ch=false;setSrc(list.map(x=>x[0]).filter(id=>S.byId.has(id)),src||'log');
+const logSince=()=>+LS.get('tsb-logsince')||0;
+function applyQuests(list,src){const since=logSince();if(since)list=list.filter(x=>+x[2]>=since);const added=[],ql=qlog();let ch=false;setSrc(list.map(x=>x[0]).filter(id=>S.byId.has(id)),src||'log');
   list.forEach(([id,kind,ts])=>{if(!S.byId.has(id))return;const e=ql[id]||(ql[id]={}),t=ts||Date.now(),k=kind==='startedMessageText'||kind==='description'?'started':kind==='failMessageText'?'failed':kind==='successMessageText'?'done':'';
     if(k&&(!e[k]||t>e[k])){e[k]=t;ch=true}});
   if(ch){LS.set('tsb-qlog',ql);render()}
@@ -1715,6 +1723,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
     const keys=new Set(mine.map(o=>o.x+'|'+o.z));S.planeLocal=S.planeLocal.filter(o=>!keys.has(o.x+'|'+o.z));const gone=(S.pings||[]).filter(p=>isSight(p)&&p.by===S.meId&&keys.has(p.x+'|'+p.z));
     S.pings=(S.pings||[]).filter(p=>!gone.includes(p));if(a==='planeclear')S.planeClearAt=Date.now();S.note=a==='planeundo'?'Removed that plane sighting.':'';render();for(const p of gone)if(!String(p.id).startsWith('tmp'))try{await S.db.doc('pings/'+p.id).delete()}catch(err){}}
   render()},true);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="resetme"]');if(!b)return;const v=($('#resetSince')||{}).value||'',since=v?new Date(v+'T00:00:00').getTime():Date.now();
+  if(!isFinite(since)){S.note='Pick a date first.';render();return}
+  if(!confirm(`Clear all ${meSets.done.size} finished quests and ${meSets.obj.size} ticked steps, and ignore game logs from before ${new Date(since).toLocaleDateString()}? A copy of your progress is kept.`))return;
+  const done=[...meSets.done],obj=[...meSets.obj];try{if(S.user&&S.user.resetProgress)await S.user.resetProgress(done,obj,since)}catch(err){S.note='The reset could not be saved ('+(err&&err.message||'error')+').';render();return}
+  LS.set('tsb-resetseen',Date.now()+60000);resetProgress(since,'Your quests were reset.')});
 document.addEventListener('change',e=>{if(e.target.id!=='planeFov')return;const v=Math.round(+e.target.value);if(v>=50&&v<=75){S.planeFov=v;LS.set('tsb-fov',v)}else e.target.value=S.planeFov});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.dropArm||S.dropDraft)){S.dropArm=false;S.dropDraft=null;render()}});
 function dropBar(map){if(!S.db||!dropMap(map))return '';const s=slug(map),D0=S.dropDraft&&S.dropDraft.map===s;
@@ -1877,7 +1890,8 @@ const logKey=n=>{const m=/log_(\d{4})\.(\d{2})\.(\d{2})_(\d{1,2})-(\d{2})-(\d{2}
 async function logFolders(){return (await D.api.fs.readdir(D.logDir)).filter(e=>e.isDirectory&&/^log_/i.test(e.name)).map(e=>e.name).sort((a,b)=>logKey(a)<logKey(b)?-1:logKey(a)>logKey(b)?1:0)}
 async function tickLogs(){
   if(!D.logDir||!D.sync.logs)return;const fl=await logFolders();const cur=fl[fl.length-1];if(!cur)return;const dir=D.logDir+'/'+cur;
-  for(const f of await D.api.fs.readdir(dir)){if(!f.isFile)continue;const isN=/notifications/i.test(f.name),isA=/application/i.test(f.name),isB=/backend_\d/i.test(f.name);if(!isN&&!isA&&!isB)continue;
+  for(const f of await D.api.fs.readdir(dir)){if(!f.isFile)continue;const isN=/notifications/i.test(f.name),isA=/application/i.test(f.name),isB=/backend_\d/i.test(f.name),isO=/output_\d/i.test(f.name);if(!isN&&!isA&&!isB&&!isO)continue;
+    if(isO&&Date.now()-(D.outAt||0)<10000)continue;
     if(isA&&Date.now()-D.appAt<15000)continue;if(isB&&Date.now()-(D.beAt||0)<30000)continue;const p=dir+'/'+f.name;const st=await D.api.fs.stat(p);if(D.logSize[p]===st.size)continue;
     // only the new part of the log is read; the rest is kept from last time (whole file again if it shrank)
     let text;try{const old=(D.logText||(D.logText={}))[p];
@@ -1885,6 +1899,7 @@ async function tickLogs(){
       else{text=await D.api.fs.readFile(p,'utf8');D.logSize[p]=st.size}
       for(const k in D.logText)if(!k.startsWith(dir+'/'))delete D.logText[k];D.logText[p]=text}catch(e){continue}
     if(isN)applyQuests(questsFromLog(text));
+    else if(isO){D.outAt=Date.now();try{storyFromLog(text)}catch(e){}}
     else if(isB){D.beAt=Date.now();// which server the game talks to: gw-pve… is PvE (the 1.3 logs no longer say RaidMode)
       const hs=[...text.matchAll(/https?:\/\/([a-z0-9-]+)\.escapefromtarkov\.com/gi)],h=hs.length?hs[hs.length-1][1].toLowerCase():'';
       if(h){const want=/pve/.test(h)?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}
@@ -1892,7 +1907,7 @@ async function tickLogs(){
       raidEnds(cur,text);
       const ends=[...text.matchAll(/---> Request[^\n]*client\/match\/local\/end/g)],le=ends.length?ends[ends.length-1].index:-1;
       if(le>=0){const sc=text.indexOf('client/game/profile/savage/regenerate',le)>=0,k=cur+':'+le;D.lastSide=sc?'scav':'pmc';
-        if(sc&&D.sideKey!==k){if(D.sideKey!=null&&D.logPrimed)S.note='That was a Scav raid: transfer what you want to keep, then screenshot your stash to sort it.';D.sideKey=k;render()}else if(D.sideKey==null)D.sideKey=sc?k:'';}}
+        if(sc&&D.sideKey!==k){if(D.sideKey!=null&&D.logPrimed)S.note='That was a Scav raid: transfer what you want to keep.';D.sideKey=k;render()}else if(D.sideKey==null)D.sideKey=sc?k:'';}}
     else{D.appAt=Date.now();const map=raidMapFrom(text);
       const raid=raidIdFrom(text);
       const rm=[...text.matchAll(/RaidMode: ([A-Za-z]+)/g)];const rmode=rm.length?rm[rm.length-1][1].toLowerCase():'';if(rmode==='local'||rmode==='online'){const want=rmode==='local'?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}const lk=loadKeyFrom(text),newRaid=lk>=0&&lk!==D.loadKey;if(lk>=0)D.loadKey=lk;if(raid&&raid!==D.raidId){D.raidId=raid;render()}
@@ -2027,6 +2042,7 @@ function vDesk(){
    <ul class="lst chips">${permRow('overlay','Floating window','map over the game')}${permRow('shortcuts','Hotkey',boardKey()+' shows or hides')}${permRow('notifications','Notifications','quest completed')}</ul>
    <div class="bar" style="margin-top:10px"><button class="btn" data-act="overlay">${D.overlay?'Back to the full window':'Float the map over the game'}</button>${D.hot?`<span class="muted">${esc(boardKey())} shows or hides the board.</span>`:''}</div>
    <p class="sum">The game must run in <b>Borderless windowed</b> mode for the floating map to show over it.</p></section>
+   <section class="step"><h3>Prestiged?</h3><p class="muted" style="margin:0 0 8px">Prestige starts your quests over. This clears every quest and story step you've ticked (a copy is kept) and makes the app ignore game logs from before the date below, so old completions don't come back.</p><div class="bar"><label class="chk">Read game logs from <input id="resetSince" type="date" value="${new Date().toISOString().slice(0,10)}"></label><button class="btn sm" data-act="resetme">Reset my quests</button></div>${logSince()?`<p class="muted">Game logs from before ${esc(new Date(logSince()).toLocaleDateString())} are ignored.</p>`:''}</section>
    <section class="step"><h3>Airdrop plane</h3><p class="muted" style="margin:0 0 8px">A screenshot of the plane in raid shows which way it is; two a few seconds apart show where it's heading. Set the same FOV as in the game's settings so the direction is right.</p><div class="bar"><label class="chk">Game FOV <input id="planeFov" type="number" min="50" max="75" step="1" value="${S.planeFov}" style="width:70px"></label></div></section>
    ${vKeys()}
    ${vStartup()}
@@ -3441,6 +3457,79 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="cc"]
 const KP={f:LS.get('tsb-kp-f')||'need',q:''};let KPF=new Set(LS.get('tsb-kp-found')||[]);
 const kpSave=()=>LS.set('tsb-kp-found',[...KPF]);
 function collector(){return (S.tasks||[]).find(t=>/^collector$/i.test(t.n))||null}
+/* ---- Story chapters. Tarkov.dev has none, so they're read from the wiki: its Story chapters list, then each chapter's
+   page (how to start it, its objectives with the "If you…" branches, and the guide's tips). Each chapter joins the quest
+   list as a quest from "Story", each step as an objective, so ticks, raid plans, admin-placed map markers, popups with
+   the wiki's pictures and squad progress all work the same way as for trader quests. ---- */
+var STY={st:'',ch:[],at:0,err:''};const STORY_URL='https://escapefromtarkov.fandom.com/wiki/Story_chapters';
+const STORY_MAPS=[['Streets of Tarkov',/\bstreets\b/i],['Ground Zero',/\bground zero\b/i],['The Lab',/\b(the )?lab\b(?!yrinth)/i],['The Labyrinth',/\blabyrinth\b/i],['Customs',/\bcustoms\b/i],['Woods',/\bwoods\b/i],['Shoreline',/\bshoreline\b/i],['Interchange',/\binterchange\b/i],['Reserve',/\breserve\b/i],['Lighthouse',/\blighthouse\b/i],['Factory',/\bfactory\b/i],['Terminal',/\bterminal\b/i],['Icebreaker',/\bicebreaker\b|\bon the ship\b/i]];
+const hash36=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const stTxt=el=>(el.textContent||'').replace(/\s+/g,' ').trim();
+function storyMaps(txt){return STORY_MAPS.filter(([n,rx])=>rx.test(txt)).map(([n])=>n).filter((n,i,l)=>!(n==='The Lab'&&l.includes('The Labyrinth')&&!/\bthe lab\b(?!yrinth)/i.test(txt)))}
+function parseChapter(html,name,url,icon){const doc=new DOMParser().parseFromString(html,'text/html'),root=doc.querySelector('.mw-parser-output')||doc.body,slg=slug(name);
+  let sec='',br='',req=[],o=[],tips=new Map(),tipH='';const seen=new Map();
+  const add=(d,opt,branch)=>{if(!d)return;const k=d+'|'+branch,n=(seen.get(k)||0)+1;seen.set(k,n);o.push({id:'st:'+slg+':'+hash36(k+'#'+n),d,mp:storyMaps(d),f:false,c:0,...(opt?{opt:true}:{}),...(branch?{br:branch}:{})})};
+  const items=(ul,branch,opt)=>[...ul.children].filter(li=>li.tagName==='LI').forEach(li=>{const c=li.cloneNode(true);c.querySelectorAll('ul,ol').forEach(x=>x.remove());let t=stTxt(c);const o2=opt||/^\(optional\)/i.test(t);t=t.replace(/^\(optional\)\s*/i,'');add(t,o2,branch);li.querySelectorAll(':scope>ul,:scope>ol').forEach(sub=>items(sub,branch,true))});
+  for(const el of root.children){const tg=el.tagName,t=stTxt(el);
+    if(tg==='H2'){sec=t.toLowerCase();br='';continue}
+    if(sec.startsWith('requirement')&&(tg==='P'||tg==='UL')&&t)req.push(t);
+    else if(sec.startsWith('objective')){if(tg==='P'&&t){br=/^(if|after|when|once|depending|only)\b/i.test(t)?t.replace(/:$/,''):''}else if(tg==='UL'||tg==='OL'){items(el,br,false);br=''}}
+    else if(sec.startsWith('guide')){if(tg==='H3'||tg==='H4'){tipH=t.toLowerCase()}else if(tg==='P'&&t&&tipH&&!/^this objective only happens/i.test(t)){tips.set(tipH,((tips.get(tipH)||'')+' '+t).trim())}}}
+  // The Ticket (the endings) has no objective list: one tab per ending, each a run of step headings with a tip under each
+  if(!o.length)root.querySelectorAll('.wds-tabber .wds-tab__content').forEach(tc=>{let end='',bb='',lastD='';
+    for(const el of tc.children){const tg=el.tagName,t=stTxt(el);if(!t)continue;
+      if(tg==='TABLE'&&!el.classList.contains('wikitable')){if(!end){end=t;bb=end}else{const m=/if (.+?)(,|\.|$)/i.exec(t);bb=end+(m?': if '+m[1]:'')}}
+      else if(tg==='H3'||tg==='H4'){lastD=t;add(t,false,bb||'Ending')}
+      else if(tg==='P'&&lastD){const x=o[o.length-1];if(x&&!x.tip)x.tip=t.slice(0,600);lastD=''}}});
+  // a step's tip: the guide section whose heading matches it
+  o.forEach(x=>{const d=x.d.toLowerCase();for(const [h,tip] of tips){if(h===d||d.startsWith(h)||h.startsWith(d.slice(0,40))){x.tip=tip.slice(0,600);break}}});
+  return {id:'story:'+slg,n:name,t:'Story',m:'',l:0,k:false,lk:false,w:url,x:0,rq:[],o,story:true,req:req.join(' ').slice(0,700),icon}}
+async function loadStory(force){if(!N2||!N2.wikiPage||STY.st==='load')return;const c=LS.get('tsb-story');
+  if(!force&&c&&c.v===1&&Array.isArray(c.ch)&&c.ch.length&&Date.now()-c.at<12*3600e3){STY.ch=c.ch;STY.at=c.at;STY.st='ok';applyStory();return}
+  STY.st='load';STY.err='';render();
+  try{const html=await N2.wikiPage(STORY_URL);if(!html)throw new Error('The wiki could not be reached.');
+    const doc=new DOMParser().parseFromString(html,'text/html'),tb=doc.querySelector('table.table-progress-tracking')||doc.querySelector('table.wikitable');
+    const list=[];if(tb)[...tb.rows].slice(1).forEach(r=>{const a=[...r.querySelectorAll('a[href^="/wiki/"]')].find(x=>stTxt(x));const im=r.querySelector('img');
+      if(a&&stTxt(a))list.push({n:stTxt(a),u:'https://escapefromtarkov.fandom.com'+a.getAttribute('href').split('#')[0],icon:im?(im.getAttribute('data-src')||im.getAttribute('src')||''):''})});
+    if(!list.length)throw new Error('The wiki\'s chapter list has changed shape.');
+    const out=[];for(const x of list){try{const h=await N2.wikiPage(x.u);if(h)out.push(parseChapter(h,x.n,x.u,/^https:\/\/static\.wikia\.nocookie\.net\//.test(x.icon)?x.icon:''))}catch(e){}}
+    if(!out.length)throw new Error('No chapter pages could be read.');
+    STY.ch=out;STY.at=Date.now();STY.st='ok';LS.set('tsb-story',{v:1,at:STY.at,ch:out});applyStory()}
+  catch(e){STY.st='err';STY.err=String(e&&e.message||e);render()}}
+function applyStory(){setTasks(S.baseTasks||S.tasks);render()}
+/* the log: the game logs nothing about which story step you're on, but it does log a story notification and the chapter's
+   icon. The app remembers which icon is which chapter (Boreas is known) and asks you to tick off the step. */
+const STORY_ICONS=Object.assign({'69e794513c8b484a21012c59':'story:boreas'},LS.get('tsb-storyicons')||{});
+function storyFromLog(text){const rx=/(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})[^\n]*Load texture at : https:\/\/[^\s]*\/quest\/chapters_icon\/([0-9a-f]{24})\.png/g;let m,last=null;
+  while((m=rx.exec(text))){const after=text.slice(m.index,m.index+4000);if(!/DisplayMainQuestNotification/.test(after))continue;last={icon:m[3],at:Date.parse(m[1]+'T'+m[2])}}
+  if(!last||!isFinite(last.at))return;const key=last.icon+'@'+last.at,seen=LS.get('tsb-storyseen')||[];if(seen.includes(key))return;
+  LS.set('tsb-storyseen',seen.concat([key]).slice(-40));if(Date.now()-last.at>20*60000)return; // an old session's log
+  const id=STORY_ICONS[last.icon]||'',t=id&&S.byId.get(id);S.storyPrompt={icon:last.icon,at:last.at,id};
+  S.note=t?`Story update in ${t.n}: tick off the step you just did on the Story tab.`:'Story update: open the Story tab to tick off the step.';notify(S.note);render()}
+function storyProg(t,p){const main=t.o.filter(o=>!o.br&&!o.opt),done=t.o.filter(o=>p.obj.has(o.id)).length;return {done,total:main.length+t.o.filter(o=>o.br&&p.obj.has(o.id)).length,finished:p.done.has(t.id)}}
+const STORY={open:LS.get('tsb-storyopen')||''};
+function vStory(){if(!N2||!N2.wikiPage)return '<section class="step"><h3>Story</h3><p>Story chapters come from the wiki, which the desktop app reads.</p></section>';
+  if(!STY.ch.length){if(!STY.st)setTimeout(()=>loadStory(),0);return `<section class="step"><h3>Story</h3><p class="sum">${STY.st==='err'?esc(STY.err)+' <button class="btn sm" data-act="storyfresh">Try again</button>':'Reading the story chapters from the wiki…'}</p></section>`}
+  const ps=players(),me=ps.find(p=>p.isMe),SP=S.storyPrompt,spT=SP&&SP.id&&S.byId.get(SP.id);
+  const prompt=SP?`<div class="storyprompt"><b>Story update${spT?` in ${esc(spT.n)}`:''}</b> at ${esc(new Date(SP.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}. ${spT?'Tick off the step you just did below.':'Which chapter was it? The app will remember.'}
+    ${spT?`<button class="btn sm pri" data-act="storygo" data-id="${esc(spT.id)}">Open ${esc(spT.n)}</button>`:STY.ch.map(c=>`<button class="btn sm" data-act="storyicon" data-id="${esc(c.id)}">${esc(c.n)}</button>`).join('')}<button class="btn sm ghost" data-act="storyok">Dismiss</button></div>`:'';
+  const cards=STY.ch.map(c=>{const t=S.byId.get(c.id)||c,pr=storyProg(t,me),open=STORY.open===t.id||(SP&&SP.id===t.id);
+    const mates=ps.filter(p=>!p.isMe).map(p=>{const q=storyProg(t,p);return q.finished||q.done?`<span class="tag" title="${esc(pname(p))}: ${q.finished?'chapter done':q.done+' steps ticked'}">${esc(pname(p))} ${q.finished?'✓':q.done}</span>`:''}).join('');
+    const maps=[...new Set(t.o.filter(o=>!me.obj.has(o.id)).flatMap(o=>o.mp))].filter(m=>allMaps().includes(m));
+    let lastBr=null;const steps=t.o.map(o=>{const head=o.br!==undefined&&o.br!==lastBr&&o.br?`<li class="stbr">${esc(o.br)}</li>`:(!o.br&&lastBr?'<li class="stbr main">Then</li>':'');lastBr=o.br||null;
+      return head+`<li class="stp${me.obj.has(o.id)?' done':''}${o.br?' br':''}"><label><input type="checkbox" data-act="obj" data-id="${esc(o.id)}"${me.obj.has(o.id)?' checked':''}> <span>${o.opt?'<i>Optional:</i> ':''}${esc(o.d)}</span></label>${o.mp.length?`<span class="stmaps">${o.mp.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</span>`:''}${o.tip?`<details><summary>Tip</summary><p>${esc(o.tip)}</p></details>`:''}</li>`}).join('');
+    return `<section class="step story${pr.finished?' fin':''}" id="st-${esc(slug(t.n))}"><div class="sthead" data-act="storyopen" data-id="${esc(t.id)}" role="button" tabindex="0" aria-expanded="${open}">${c.icon?`<img src="${esc(c.icon)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><h3>${esc(t.n)}</h3><span class="muted">${pr.finished?'Chapter done':pr.done?`${pr.done} step${pr.done===1?'':'s'} ticked`:'Not started'}</span></div><span class="stmates">${mates}</span><span class="stbar"><i style="width:${pr.finished?100:Math.round(100*Math.min(1,pr.done/Math.max(1,pr.total)))}%"></i></span></div>
+      ${open?`<div class="stbody">${t.req?`<p><b>How to start:</b> ${esc(t.req)}</p>`:''}<ul class="stlist">${steps}</ul>
+      <div class="bar">${pr.finished?`<button class="btn sm" data-act="undo" data-id="${esc(t.id)}">Not done</button>`:`<button class="btn sm pri" data-act="done" data-id="${esc(t.id)}">Chapter done</button>`}${maps.map(m=>`<button class="btn sm" data-act="qplan" data-id="${esc(t.id)}" data-m="${esc(m)}">${((S.plans[slug(m)]||{}).tasks||[]).includes(t.id)?'✓ On':'Add to'} ${esc(m)} raid plan</button>`).join('')}<a class="btn sm ghost" href="${esc(t.w)}" target="_blank" rel="noopener">Wiki page</a></div>
+      <p class="muted">Steps under "If you…" only apply to the choices you made. Steps with a map show on that map once the chapter is on your raid plan.</p></div>`:''}</section>`}).join('');
+  return `${prompt}<p class="sum">The story chapters, read from the wiki${STY.at?` (${esc(new Date(STY.at).toLocaleDateString())})`:''}. Tick steps as you do them; your active squad sees your progress. <button class="btn sm" data-act="storyfresh"${STY.st==='load'?' disabled':''}>${STY.st==='load'?'Reading…':'Refresh from the wiki'}</button></p>${cards}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="story"]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='storyopen'){STORY.open=STORY.open===id?'':id;LS.set('tsb-storyopen',STORY.open)}
+  else if(a==='storyfresh'){loadStory(true);return}
+  else if(a==='storygo'){STORY.open=id;LS.set('tsb-storyopen',id);S.storyPrompt=null;if(view()!=='story')location.hash='#story';setTimeout(()=>{const el=document.getElementById('st-'+slug((S.byId.get(id)||{}).n||''));if(el)el.scrollIntoView({block:'start'})},60)}
+  else if(a==='storyicon'&&S.storyPrompt){const m=LS.get('tsb-storyicons')||{};m[S.storyPrompt.icon]=id;LS.set('tsb-storyicons',m);STORY_ICONS[S.storyPrompt.icon]=id;S.storyPrompt={...S.storyPrompt,id};STORY.open=id}
+  else if(a==='storyok')S.storyPrompt=null;
+  else return;render()});
 function vKappa(){const C=collector();
   if(!C)return `<section class="step"><h3>Kappa items</h3><p>${(S.tasks||[]).length?"The Collector quest isn't in the quest list yet.":'Loading quests…'}</p></section>`;
   const ps=players(),mates=ps.filter(p=>!p.isMe),by=ST.data&&(ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))),ti=new Map(((ST.data&&ST.data.taskItems)||[]).filter(x=>x.t===C.id).map(x=>[x.o,x]));
@@ -3692,7 +3781,11 @@ render();loadBuiltin();bootDesktop();
   let first=true;
   db.collection('players').onSnapshot(snap=>{
     const o={};snap.docs.forEach(d=>{const x=d.data();if(!x)return;
-      if(d.id===S.meId){if(first&&(+x.at||0)>(S.me.at||0))adopt(x);return}
+      if(d.id===S.meId){
+        // a reset (prestige) this device hasn't applied yet: progress saved since the reset is kept, anything older is cleared
+        if(x.resetAt&&x.resetAt>(+LS.get('tsb-resetseen')||0)){LS.set('tsb-resetseen',x.resetAt);LS.set('tsb-logsince',x.logSince||x.resetAt);if((S.me.at||0)<x.resetAt)LS.set('tsb-qlog',{});
+          if((+x.at||0)>=x.resetAt){if((+x.at||0)>(S.me.at||0))adopt(x)}else if((S.me.at||0)<x.resetAt)resetProgress(x.logSince||x.resetAt,'Your quests were reset for your prestige.');return}
+        if(first&&(+x.at||0)>(S.me.at||0))adopt(x);return}
       o[d.id]={id:d.id,name:String(x.name||''),lvl:+x.lvl||1,done:new Set(Array.isArray(x.done)?x.done:[]),obj:new Set(Array.isArray(x.obj)?x.obj:[]),at:+x.at||0,tt:String(x.tt||''),money:x.money&&isFinite(+x.money.rub)?x.money:null}});
     S.others=o;
     if(first&&!snap.metadata.fromCache){first=false;clearTimeout(timer);if(S.note.startsWith('Squad data'))S.note='';
