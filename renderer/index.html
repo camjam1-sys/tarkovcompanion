@@ -255,6 +255,8 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .sbview{position:relative;margin-top:8px;border-radius:4px;overflow:hidden;line-height:0}.sbview>img{width:100%;display:block}
 .sbx{position:absolute;padding:0;margin:0;min-height:0;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:3px;cursor:pointer}
 .sbx[data-both]{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c2);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 26%,transparent) 50%,color-mix(in srgb,var(--c2) 26%,transparent) 50%)}.sbx.dim{opacity:.12}.sbx.on{box-shadow:0 0 0 3px #fff;z-index:2}
+.ssx{cursor:default}.ssx span{position:absolute;left:2px;top:1px;font:700 10px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}.ssx:hover{box-shadow:0 0 0 2px #fff;z-index:2}
+.sstip{position:fixed;z-index:9999;max-width:340px;padding:8px 10px;background:var(--bg,#14150f);border:1px solid var(--line);border-radius:6px;font-size:12.5px;line-height:1.45;pointer-events:none;box-shadow:0 6px 20px #0009}.sstip .ssv{font-weight:600;margin:2px 0 4px}
 .sbx img{position:absolute;left:2px;bottom:2px;width:min(18px,40%);aspect-ratio:1;border-radius:50%;border:1px solid #000;object-fit:cover}.trimg{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}.stl b{min-width:62px;color:var(--mut);font-weight:600}
 .sttest{position:relative;display:inline-block;max-width:100%;margin-top:6px;cursor:crosshair}.sttest img{max-width:100%;display:block;border-radius:6px}
 .stdot{position:absolute;width:14px;height:14px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #000a;pointer-events:none}
@@ -1212,9 +1214,9 @@ function vQuestData(){
    <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
    <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),story:()=>vStory(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},buildmaker:()=>{GN.sub='maker';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),stashscan:()=>admTabs('stashscan')+vStashScan(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),story:()=>vStory(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},buildmaker:()=>{GN.sub='maker';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
-const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data']];
+const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data'],['stashscan','Stash scan']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
 function admTabs(cur){LS.set('tsb-admtab',cur);return `<nav class="subtabs" aria-label="Admin">${ADMTABS.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('')}${N2&&N2.mapRefresh?`<button class="btn sm" data-act="tdrefresh" style="margin-left:auto"${S.tdBusy?' disabled':''} title="Download Tarkov.dev's map data again (extracts, transits, bosses, switches, quest spots), reload the building outlines and the map pictures, and list the buildings again">${S.tdBusy?'Checking Tarkov.dev…':'Recheck Tarkov.dev map data'}</button>`:''}</nav>${S.tdMsg?`<p class="note" role="status" style="margin:6px 0 10px">${esc(S.tdMsg)}</p>`:''}`}
 /* Admin: a hard recheck of everything map-related from Tarkov.dev, so a changed map picture or new Tarkov.dev data shows up */
@@ -3167,14 +3169,45 @@ var LIVE={on:false,busy:false};
 const kRub=v=>v>=1e6?'₽'+(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?'₽'+Math.round(v/1e3)+'k':'₽'+Math.round(v);
 if(N2&&N2.stashLive){loadStash().then(()=>{if(ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]})}).catch(()=>{})}
 if(N2&&N2.onStashLiveState)N2.onStashLiveState(v=>{LIVE.on=!!v;if(v&&ST.idx)N2.stashLive(null,{shorts:[...ST.idx.short.keys()]})});
-if(N2&&N2.onStashLive)N2.onStashLive(async r=>{let boxes=[];LIVE.last=[];
-  try{if(!ST.data)await loadStash();if(ST.idx){const fs=await shotFinds(r),sc=r.sc||1;
+if(N2&&N2.onStashLive)N2.onStashLive(async r=>{let boxes=[],found=null;LIVE.last=[];
+  try{if(!ST.data)await loadStash();if(ST.idx){const fs=found=await shotFinds(r),sc=r.sc||1;
     boxes=fs.map(f=>{const c=cardFor({items:[f.item]},r);if(!c||c.state!=='result')return null;const per=c.best?c.best/(c.slots||1):0;
       (LIVE.last=LIVE.last||[]).push({id:f.item.id,v:c.best||0,col:c.color,by:c.bestBy==='keep'?'keep':c.bestBy||'',keep:c.bestBy==='keep'});
       return {x:Math.round(f.x0/sc),y:Math.round(f.y0/sc),w:Math.round((f.x1-f.x0)/sc),h:Math.round((f.y1-f.y0)/sc),color:c.color,keep:c.bestBy==='keep',label:c.bestBy==='keep'?'KEEP':per?kRub(per):'—'}}).filter(Boolean)}}
   catch(e){boxes=[]}
   N2.stashLiveBoxes({seq:r.seq,boxes});
+  try{if(isDev()&&r.image&&found)await keepScan(r,found)}catch(e){}
   if(LIVE.last&&LIVE.last.length){const g=new Map();LIVE.last.forEach(x=>{const o=g.get(x.id)||{id:x.id,n:0,v:x.v,col:x.col,by:x.by,keep:x.keep};o.n++;g.set(x.id,o)});LS.set('tsb-overlaylast',{at:Date.now(),items:[...g.values()]});if(view()==='stash')render()}});
+/* ---- Stash scan (admins): each Alt+Shift+O read keeps its screenshot, with the overlay's coloured boxes on it.
+   Hovering a box says why the item is kept (the quests and hideout levels that need it) or where to sell it. ---- */
+var SSCAN=null;
+async function keepScan(r,fs){
+  const boxes=fs.map(f=>{const c=cardFor({items:[f.item]},r);if(!c||c.state!=='result')return null;const j=judgeItem(f.item),keep=c.bestBy==='keep',per=c.best?c.best/(c.slots||1):0;
+    return {x0:f.x0,y0:f.y0,x1:f.x1,y1:f.y1,color:c.color,n:f.item.n,keep,label:keep?'KEEP':per?kRub(per):'—',
+      why:j.lines.filter(l=>l.k==='Quest'||l.k==='Hideout'||l.k==='Stored').map(l=>({k:l.k,v:l.v})),
+      sell:j.lines.filter(l=>l.k==='Flea'||l.k==='Trader').map(l=>({k:l.k,v:l.v}))}}).filter(Boolean);
+  SSCAN={image:r.image,W:r.W,H:r.H,at:Date.now(),boxes};
+  // open the page, unless the window is floating over the game as the map
+  let fl=false;try{fl=N2.isOverlay?await N2.isOverlay():false}catch(e){}
+  if(!fl&&view()!=='stashscan')location.hash='#stashscan';else if(view()==='stashscan')render()}
+function vStashScan(){
+  if(!isDev())return `<div class="empty"><h2>Stash scan</h2><p>Only admins can use the stash scan.</p></div>`;
+  const z=SSCAN;
+  const key=`<p class="sum"><span style="color:${KEEPCOL.q}">■</span> keep for quests · <span style="color:${KEEPCOL.h}">■</span> keep for the hideout · <span style="color:#5f93cf">■</span> sell on the flea · <span style="color:#d6a21e">■</span> sell to a trader · <span style="color:#8a8a7a">■</span> no buyer</p>`;
+  if(!z)return `<section class="step"><h3>Stash scan</h3><p>Open your stash or inventory in game and press <b>Alt+Shift+O</b>. The screenshot comes up here with every item coloured like the overlay. Hover an item to see why you need it.</p>${key}</section>`;
+  const keepN=z.boxes.filter(b=>b.keep).length;
+  const bx=z.boxes.map((b,i)=>`<div class="sbx ssx" data-ss="${i}" style="left:${(b.x0/z.W*100).toFixed(3)}%;top:${(b.y0/z.H*100).toFixed(3)}%;width:${((b.x1-b.x0)/z.W*100).toFixed(3)}%;height:${((b.y1-b.y0)/z.H*100).toFixed(3)}%;--c:${b.color}"><span>${esc(b.label)}</span></div>`).join('');
+  return `<section class="step"><h3>Stash scan</h3>
+   <p class="sum">${z.boxes.length} items read at ${esc(new Date(z.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))} · <b>${keepN}</b> to keep. Press Alt+Shift+O in game for a new scan.</p>${key}
+   <div class="sbview"><img src="${z.image}" alt="Your stash screenshot">${bx}</div></section>`}
+function ssTipHTML(b){const rows=b.keep?b.why:b.sell;
+  return `<b>${esc(b.n)}</b><div class="ssv" style="color:${b.color}">${b.keep?'Keep: you still need it':'Not needed: sell it'}</div>${rows.map(l=>`<div><span class="muted">${esc(l.k)}</span> ${esc(l.v)}</div>`).join('')||'<div class="muted">No details</div>'}`}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-ss]');let t=document.getElementById('ssTip');
+  if(!el||!SSCAN){if(t)t.hidden=true;return}
+  const b=SSCAN.boxes[+el.dataset.ss];if(!b)return;
+  if(!t){t=document.createElement('div');t.id='ssTip';t.className='sstip';document.body.appendChild(t)}
+  t.innerHTML=ssTipHTML(b);t.hidden=false;const R=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  let x=R.right+8,y=R.top;if(x+w>innerWidth-6)x=Math.max(6,R.left-w-8);if(y+h>innerHeight-6)y=Math.max(6,innerHeight-h-6);t.style.left=x+'px';t.style.top=y+'px'});
 document.addEventListener('change',e=>{if(e.target.id!=='cardOffIn')return;LS.set('tsb-cardoff',e.target.checked);if(N2&&N2.stashCardOff)N2.stashCardOff(e.target.checked)});
 if(N2&&N2.stashCardOff&&LS.get('tsb-cardoff'))N2.stashCardOff(true).catch(()=>{});
 function vStashSettings(){
