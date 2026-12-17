@@ -48,6 +48,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - Boss spawns (click one for its spawn chance), power switches, hazards and the best keys on the map.
 - **Stashes:** buried and hidden stashes.
 - **My keys:** press **Pick my keys** and tick the ones you own. Every door they open turns green.
+- **Lootables:** press **Pick lootables** to choose which containers show (safes, PC blocks, weapon boxes, jackets…) and turn on loose loot spots. Type an item name to see only the spots that can spawn it.
 - Labs keycards are coloured like the card.
 - **Reserve:** the buildings named after chess pieces.
 - Markers on a different floor fade out.
@@ -70,6 +71,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - **Refresh prices** fetches the latest from Tarkov.dev (PvE or PvP, whichever you play).
 - **One item in game:** hover it and press **Alt+Shift+I** for a card with both prices, coloured the same way. **Item details** shows every trader offer and what still needs it.
 - **Money:** roubles, euros and dollars, read from any screenshot of your character or a trader.
+- **Barter costs:** add the trader barters you plan to do, type what each item costs you, and get the total, with a combined list of everything they take. Costs are saved per item, and blanks can use the lowest flea price.
 
 ![Prices tab listing items by value per slot](docs/screenshots/prices.jpg)
 

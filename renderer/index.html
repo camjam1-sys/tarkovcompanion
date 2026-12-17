@@ -41,6 +41,11 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--acc)
 .btn{font:600 14px var(--sans);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px;padding:9px 14px;min-height:40px;cursor:pointer}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}.btn:not(:disabled):hover{border-color:var(--mut)}.btn.pri:not(:disabled):hover{filter:brightness(1.08);border-color:var(--acc)}
 .btn.sm{min-height:36px;padding:5px 10px;font-size:14px}
+/* polish: labels styled as buttons line up with real buttons; key buttons share one width; progress counts share one column */
+label.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.btn.keycap{min-width:9.5em;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.row .num{min-width:3.6em}
+.lst+.sum{margin-top:10px}
 .btn:disabled{opacity:.5;cursor:default}
 .seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .seg button{border:0;border-left:1px solid var(--line);background:var(--panel);color:var(--mut);padding:0 13px;min-height:40px;font:600 14px var(--sans);cursor:pointer}
@@ -48,6 +53,8 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--acc)
 .chk{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
 .sum{color:var(--mut);font-size:14px;margin:-4px 0 12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+/* off-screen cards skip layout and paint until scrolled to (the quest list is thousands of elements) */
+.card{content-visibility:auto;contain-intrinsic-size:auto 150px}
 .card.done{opacity:.62}
 .card h3{font-size:19px}.card h3 a{color:inherit;text-decoration:none}
 .meta{color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -186,6 +193,9 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .lym.bo{cursor:pointer}.lym b{font:600 11px var(--sans);color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 .lym.tr i{background:#2c7fbf;color:#fff}.lym.bo i{background:#a3202a;color:#fff}.lym.sw i{background:none;box-shadow:none;color:#ffd84a;font-size:16px;text-shadow:0 0 2px #000,0 0 3px #000,0 0 1px #000}.lym.hz i{background:#e1602f;color:#fff}.lym.offfloor,.exm.offfloor,.dth.offfloor,.ping.offfloor,.sqpos.offfloor,.mk.ofl,.area.ofl{opacity:.35}.lym.offfloor:hover,.exm.offfloor:hover,.dth.offfloor:hover,.ping.offfloor:hover,.sqpos.offfloor:hover,.mk.ofl:hover{opacity:.9}
 .lym.ky i{background:#e7c35a;font-size:9px;width:16px;height:16px}.lym.stash i{width:14px;height:14px;font-size:9px;background:#6b4f2a;color:#f3e2c0;box-shadow:0 0 0 1.5px #000a}.lym.stash.hidden i{background:#3f5a2e;color:#dff0c8}
+.lym.lt i{width:15px;height:15px;font-size:8.5px;font-weight:700;background:#888;color:#fff;box-shadow:0 0 0 1.5px #000b}.lym.lt.lo i{width:8px;height:8px;font-size:0;background:#f2f2f2;box-shadow:0 0 0 1.5px #000c}.lym.lt{transform:translate(-7px,-50%)}
+.lti{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:700;background:var(--lc,#888);color:#fff;vertical-align:middle}.lti.lo{width:9px;height:9px;background:#f2f2f2;box-shadow:0 0 0 1px #000}
+.ctxdot[data-pi],.area.ctx[data-pi]{pointer-events:auto;cursor:context-menu}
 .lym.ky.mine i{background:#4cc96a;box-shadow:0 0 0 2px #0f7a2c}
 .kpick{border:1px solid var(--line,#2a2d31);border-radius:8px;padding:8px 10px;margin:0 0 8px}.kplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 12px;max-height:260px;overflow:auto}.kplist label.on{color:#8fe08f}
 .lym.ky.kc-red i{background:#e0443a}.lym.ky.kc-blue i{background:#3d7fe0}.lym.ky.kc-green i{background:#3fae4f}.lym.ky.kc-yellow i{background:#f0d23c}.lym.ky.kc-violet i{background:#9a5ad8}.lym.ky.kc-black i{background:#141516;box-shadow:0 0 0 2px #ddd}
@@ -255,6 +265,7 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .sbview{position:relative;margin-top:8px;border-radius:4px;overflow:hidden;line-height:0}.sbview>img{width:100%;display:block}
 .sbx{position:absolute;padding:0;margin:0;min-height:0;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:3px;cursor:pointer}
 .sbx[data-both]{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c2);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 26%,transparent) 50%,color-mix(in srgb,var(--c2) 26%,transparent) 50%)}.sbx.dim{opacity:.12}.sbx.on{box-shadow:0 0 0 3px #fff;z-index:2}
+.bttab{width:100%;border-collapse:collapse;font-size:13px}.bttab th{text-align:left;color:var(--mut);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}.bttab td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.btreq{display:flex;flex-wrap:wrap;gap:4px 10px}.btri{display:inline-flex;align-items:center;gap:4px}.btri img{width:22px;height:22px;object-fit:contain}.btc{width:110px}.btc.sm{width:70px}.bttot{font-size:15px;margin:10px 0 6px}.btest h4{margin:12px 0 4px}
 .ssx{cursor:default}.ssx span{position:absolute;left:2px;top:1px;font:700 10px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}.ssx:hover{box-shadow:0 0 0 2px #fff;z-index:2}
 .sstip{position:fixed;z-index:9999;max-width:340px;padding:8px 10px;background:var(--bg,#14150f);border:1px solid var(--line);border-radius:6px;font-size:12.5px;line-height:1.45;pointer-events:none;box-shadow:0 6px 20px #0009}.sstip .ssv{font-weight:600;margin:2px 0 4px}
 .sbx img{position:absolute;left:2px;bottom:2px;width:min(18px,40%);aspect-ratio:1;border-radius:50%;border:1px solid #000;object-fit:cover}.trimg{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}.stl b{min-width:62px;color:var(--mut);font-weight:600}
@@ -492,7 +503,10 @@ const ENEMIES=[[/\brogues?\b/i,/rogue|exusec/i],[/\braiders?\b/i,/raider|pmcbot/
 function spawnsOn(o,map){if(!/^(eliminate|kill|neutralize|shoot|locate and (neutralize|eliminate|kill))\b/i.test(o.d))return true;const want=ENEMIES.filter(([re])=>re.test(o.d));if(!want.length)return true;
   const L=S.layers&&S.layers[slug(map)];if(!L||!Array.isArray(L.bosses))return true;return want.some(([,b])=>L.bosses.some(x=>b.test(String(x.label||''))))}
 const onMap=(t,o,map)=>o.mp.length?o.mp.includes(map)&&spawnsOn(o,map):t.m===map;
-function allMaps(){const s=new Set();S.tasks.forEach(t=>{if(t.m)s.add(t.m);t.o.forEach(o=>o.mp.forEach(m=>s.add(m)))});
+// cached until the quest list or Tarkov.dev's map list changes (it was rebuilt for every quest card)
+let AMC={t:null,e:null,v:null};
+function allMaps(){if(AMC.t===S.tasks&&AMC.e===S.ext&&AMC.v)return AMC.v;AMC.t=S.tasks;AMC.e=S.ext;return AMC.v=allMaps0()}
+function allMaps0(){const s=new Set();S.tasks.forEach(t=>{if(t.m)s.add(t.m);t.o.forEach(o=>o.mp.forEach(m=>s.add(m)))});
   // maps with no quests (Terminal, …) come from Tarkov.dev's map list
   const have=new Set([...s].map(slug));Object.keys(S.ext||{}).forEach(k=>{if(have.has(k)||!/^[a-z0-9-]+$/.test(k))return;have.add(k);s.add(k.split('-').map((w,i)=>i&&/^(of|the)$/.test(w)?w:w[0].toUpperCase()+w.slice(1)).join(' '))});
   return [...s].filter(m=>!/infect|tutorial|arena|dark/i.test(m)).sort()}
@@ -1011,12 +1025,12 @@ function vMaps(setup=false){
       const on=S.focus===r.t.id?' on':'';
       if(!m&&anyOf(o,map))return;
       if(isArea(o,map)||zoneMark(m)){const kt=killWho(o.d),kc=kt?' kill':'',kb=(x,y)=>kt?`<span class="kbadge" style="left:${x}%;top:calc(${y}% - 20px)">${esc(kt)}</span>`:'';
-        if(m)areasOf(m).forEach(a=>{const w=Math.max(.006,+a.r||.05)*200,F=flMark(map,a.fl!=null?a.fl:m.fl);marks+=`<span class="area${kc}${on}${F.c}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${w.toFixed(2)}%;--c:${col}"></span>${kb((a.x*100).toFixed(2),(a.y*100).toFixed(2),0)}<button class="mk sm${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}${F.b}</button>`});
+        if(m)areasOf(m).forEach((a,pi,all)=>{const w=Math.max(.006,+a.r||.05)*200,F=flMark(map,a.fl!=null?a.fl:m.fl);marks+=`<span class="area${kc}${on}${F.c}" style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;width:${w.toFixed(2)}%;--c:${col}"></span>${kb((a.x*100).toFixed(2),(a.y*100).toFixed(2),0)}<button class="mk sm${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}"${canMark&&all.length>1?` data-pi="${pi}"`:''} style="left:${(a.x*100).toFixed(2)}%;top:${(a.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${i+1}${F.b}</button>`});
         else if(fit.f&&hasZ(o,map))o.z[map].forEach(([X,Z,Y])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;const F=flMark(map,estFl(map,X,Z,Y));
           marks+=`<span class="area est${kc}${on}${F.c}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;width:8%;--c:${col}"></span>${kb((u*100).toFixed(2),(v*100).toFixed(2),0)}<button class="mk sm est${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated area)">${i+1}${F.b}</button>`});
         return}
       const ex=EXITRX.test(o.d),xc=ex?' exit':'',lbl=ex?`${ICON.exfil}<b>${i+1}</b>`:`${i+1}`;
-      if(m)areasOf(m).forEach(p=>{const F=flMark(map,p.fl!=null?p.fl:m.fl);marks+=`<button class="mk${xc}${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}${F.b}</button>`});
+      if(m)areasOf(m).forEach((p,pi,all)=>{const F=flMark(map,p.fl!=null?p.fl:m.fl);marks+=`<button class="mk${xc}${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}"${canMark&&all.length>1?` data-pi="${pi}"`:''} style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;--c:${col}" title="${esc(tip)}">${lbl}${F.b}</button>`});
       else if(fit.f&&o.z&&o.z[map])o.z[map].forEach(([X,Z,Y])=>{if(!inPlay(map,X,Z)){nOff++;return}const [u,v]=fit.f(X,Z);if(u<-.01||u>1.01||v<-.01||v>1.01)return;nEst++;const F=flMark(map,estFl(map,X,Z,Y));
         marks+=`<button class="mk est${xc}${on}${F.c}" data-act="focus" data-id="${esc(r.t.id)}" data-o="${esc(o.id)}" data-n="${i+1}" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(tip)} (estimated)">${lbl}${F.b}</button>`})})});
     // quests your squadmates planned (and you didn't): a faint, unnumbered mark in the planner's colour
@@ -1024,8 +1038,8 @@ function vMaps(setup=false){
       sq.forEach(x=>{if(inShown.has(x.q)||seen.has(x.q))return;seen.add(x.q);const t=S.byId.get(x.q);if(!t)return;const who=sq.filter(y=>y.q===x.q).map(y=>ps.find(p=>p.id===y.by)).filter(Boolean),col=who[0]?who[0].color:'#ccc',nm=who.map(pname).join(', ');
         t.o.forEach(o=>{if(o.opt||!onMap(t,o,map))return;const m=markOf(s,o,map),put=(u,v)=>{marks+=`<span class="sqm" style="left:${(u*100).toFixed(2)}%;top:${(v*100).toFixed(2)}%;--c:${col}" title="${esc(`${nm||'Squad'} planned: ${t.n}: ${o.d}`)}"></span>`};
           if(m)areasOf(m).forEach(p=>put(+p.x,+p.y));else if(fit.f&&o.z&&o.z[map])o.z[map].forEach(([X,Z])=>{if(!inPlay(map,X,Z))return;const [u,v]=fit.f(X,Z);if(u>=0&&u<=1&&v>=0&&v<=1)put(u,v)})})})}
-    if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)&&!/^(bld|flr|tdf|flh|cmp)-/.test(String(m.obj||''))).forEach(m=>areasOf(m).forEach(p=>{
-      marks+=zoneMark(m)?`<span class="area ctx" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
+    if(setup){const ids=new Set(listed.flatMap(r=>r.objs.map(o=>o.id)));S.marks.filter(m=>m.map===s&&!ids.has(m.obj)&&!/^(bld|flr|tdf|flh|cmp)-/.test(String(m.obj||''))).forEach(m=>areasOf(m).forEach((p,pi,all)=>{const rm=canMark&&all.length>1?` data-o="${esc(m.obj)}" data-pi="${pi}" title="Spot ${pi+1} of ${all.length} · right-click to remove just this one"`:'';
+      marks+=zoneMark(m)?`<span class="area ctx"${rm} style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;width:${(Math.max(.006,+p.r||.05)*200).toFixed(2)}%"></span>`:`<span class="ctxdot"${rm} style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%"></span>`}))}
     S.pins.filter(p=>p.map===map).forEach(p=>{const pl=ps.find(x=>x.id===p.by);marks+=`<span class="pin" style="left:${(+p.x*100).toFixed(2)}%;top:${(+p.y*100).toFixed(2)}%;background:${pl?pl.color:'#888'}" title="${esc(p.note||'Note')}"></span>`});
     marks+=posMarks(map,fit,ps,setup);if(!setup)marks+=deathMarks(map,fit)+dropMarks(map,fit)+pingMarks(map,fit,ps);
     if(setup)marks+=geoOverlay(map,fit)+calMarks(map,imgKey(map),fit)+(S.lmEdit?layerMarks(s,fit,true):'');else{const qx=questExtracts(s,shown);if(S.showEx||qx.size)marks+=exMarks(s,fit,qx,!!S.showEx);marks+=layerMarks(s,fit)+routeLine(map,s,fit)}
@@ -1046,7 +1060,7 @@ function vMaps(setup=false){
   const mapPart=src?`<div class="fstop">${fsbar}${layerHTML}${fsw||bldChip?`<div class="bar floorbar">${fsw}${bldChip}${setup&&fk&&!hasFloorImg(map,fk)?`<span class="muted">No picture for this floor yet: showing the main one. Upload it with Replace map image: the same canvas as the main picture, or just the building (then place it here).</span>`:''}</div>`:''}${setup&&fk?fpBar(map,fk):''}</div>${armBar}${compassHTML(map,fit,setup)}<div class="mapscroll${zoom===1?' z1':''}"><div class="mapin${arm?' arm':''}" style="--z:${zoom}"><img id="mapimg"${floorOver(map,fk,setup)?' class="dimmed"':''} src="${src}" alt="${esc(map)} map" draggable="false">${floorOver(map,fk,setup)}${marks}${objPop(map)}</div></div>
     <div class="bar nofs"><div class="seg" role="group" aria-label="Zoom"><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><button aria-pressed="true" disabled>${zoom}×</button><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></div>
     <button class="btn" data-act="fs">Fullscreen</button>${!setup?pingBar(map,fit)+dropBar(map):''}${!setup&&(S.ext[slug(map)]||[]).length?`<label class="chk"><input type="checkbox" id="exTog"${S.showEx?' checked':''}> Extracts</label>`:''}${canMark?'<button class="btn pri" data-act="quick">Quick mark</button><button class="btn" data-act="armnote">Add a note pin</button>':''}${setup&&S.assets&&N2&&N2.tilesGet&&TILESETS[slug(map)]?`<button class="btn" data-act="tdtiles" title="Make ${esc(map)}'s map and floor pictures from Tarkov.dev (its abstract map where it has one), lined up exactly">Build from Tarkov.dev</button>`:''}${setup&&S.assets?`<label class="btn" title="A saved Tarkov.dev map page (.html) holds every floor: make all of ${esc(map)}'s floor pictures from it at once">All floors from a page<input type="file" id="mapupall" accept=".html,.htm,.svg" hidden></label><label class="btn">Replace map image<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${hiddenFloors(slug(map)).length?`<button class="btn ghost" data-act="flunhide" title="Show the built-in floors removed by a Tarkov.dev tiles build again">Bring back removed floors (${hiddenFloors(slug(map)).length})</button>`:''}${/^cf/.test(curFloor(map))?`<button class="btn ghost" data-act="cfdel" title="Delete this floor you created (its tab and its picture setting)">Delete this floor</button>`:''}${imgOf(imgKey(map))?`<button class="btn ghost" data-act="imgdel" title="Delete the uploaded picture for ${esc(curFloor(map)?((floorsOf(map)||[]).find(x=>x.k===curFloor(map))||{}).n||'this floor':map)}: the one before it (or the built-in one) comes back">Remove this picture</button>`:''}`:''}${setup&&S.assets&&src?'<button class="btn" data-act="lmedit" aria-pressed="'+!!S.lmEdit+'" title="Shows every key and boss spot: drag one that is off to where it really is">'+(S.lmEdit?'Done moving markers':'Move keys &amp; bosses')+'</button><button class="btn" data-act="maprot" title="Turns the map picture a quarter turn clockwise. Tap the extracts again afterwards.">Rotate 90°</button>':''}${setup&&S.upMsg?`<span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}${setup?allFloorsHTML(map):''}
-    <span class="sum nofs" style="margin:0">${setup?'White dots = already marked':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
+    <span class="sum nofs" style="margin:0">${setup?'White dots = already marked · right-click a numbered spot to remove just that one':'Solid = marked by the squad · dashed = estimated from Tarkov.dev'}</span></div>`
     :`<div class="empty">No map image for ${esc(map)} yet.${setup&&S.assets?`<br><br><label class="btn pri">Upload a ${esc(map)} map<input type="file" id="mapup" accept="image/*,.svg,.html,.htm" hidden></label>${N2&&N2.tilesGet&&TILESETS[slug(map)]?` <button class="btn" data-act="tdtiles">Build from Tarkov.dev</button>`:''}${allFloorsHTML(map)}${S.upMsg?`<br><span class="upmsg" role="status">${esc(S.upMsg)}</span>`:''}`:' An admin can add one.'}</div>`;
   let calib='';
   if(setup&&src&&canMark)calib=calSection(map,imgKey(map),fit);
@@ -2077,18 +2091,48 @@ function keyPicker(s){if(!S.keyPick)return '';
   const K=mapKeys(s),q=(S.keyQ||'').trim().toLowerCase(),show=K.filter(k=>!q||(k.it.n+' '+k.it.s).toLowerCase().includes(q)),mine=K.filter(k=>MYK.has(k.it.id)).length;
   return `<div class="kpick"><div class="bar"><b>Keys on this map</b><span class="muted">${mine} of ${K.length} ticked</span><input id="keyQ" placeholder="Search keys" value="${esc(S.keyQ||'')}" style="flex:1 1 180px"><button class="btn sm" data-act="keypick">Done</button></div>
     <div class="kplist">${show.map(k=>`<label class="chk${MYK.has(k.it.id)?' on':''}"><input type="checkbox" data-mykey="${esc(k.it.id)}"${MYK.has(k.it.id)?' checked':''}> ${esc(k.it.n)} <span class="muted">${k.n} door${k.n===1?'':'s'}${k.power?' · needs power':''}</span></label>`).join('')||'<span class="muted">No keys match.</span>'}</div></div>`}
+/* ---- Lootables: the containers (by type) and loose-loot spots Tarkov.dev has for each map. You pick which types
+   show; loose spots can be narrowed to the ones that can spawn items you're after. ---- */
+const LOOT=Object.assign({c:['Safe','PC block','Weapon box','Technical supply crate','Medcase','Jacket'],loose:false,items:[]},LS.get('tsb-loot')||{});
+const lootSave=()=>LS.set('tsb-loot',LOOT);
+const LOOTICO=[[/bank safe|safe/i,'$','#c9a227'],[/pc block/i,'PC','#5b7fb0'],[/weapon box|ammo box/i,'W','#7a8a3a'],[/grenade/i,'G','#6d7a2e'],[/technical supply/i,'T','#3f8f8f'],[/medical supply|medcase|medbag/i,'+','#c0392b'],[/ration/i,'R','#b0703a'],[/jacket/i,'J','#6a5acd'],[/duffle|sport bag|suitcase/i,'B','#8b6b4a'],[/toolbox/i,'⚒','#b5651d'],[/drawer|filing/i,'D','#7f8c8d'],[/cash register/i,'₽','#2e8b57'],[/wooden crate/i,'C','#8b5a2b'],[/body|scav/i,'☠','#555']];
+const lootIco=n=>{const m=LOOTICO.find(([r])=>r.test(n));return m?[m[1],m[2]]:['•','#888']};
+{const st=document.createElement('style');st.textContent=LOOTICO.map(([,,c],i)=>`.lym.lt.lc${i} i{background:${c}}`).join('');document.head.appendChild(st)}
+function lootPicker(s){if(!S.lay.loot||!S.lootPick)return '';const L=S.layers[s]||{},cnt=new Map();(L.loot||[]).forEach(x=>cnt.set(x.c,(cnt.get(x.c)||0)+1));
+  const types=[...cnt].sort((a,b)=>a[0].localeCompare(b[0])),nl=(L.loose||[]).length;
+  const by=ST.data?(ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))):null,q=(S.lootQ||'').trim().toLowerCase();
+  let sug='';if(q.length>1&&by){const here=new Set();(L.loose||[]).forEach(x=>x.it.forEach(i=>here.add(i)));
+    sug=[...here].map(i=>by.get(i)).filter(it=>it&&!LOOT.items.includes(it.id)&&(it.n+' '+(it.s||'')).toLowerCase().includes(q)).slice(0,12).map(it=>`<button class="btn sm ghost" data-act="lootitem" data-v="${esc(it.id)}">+ ${esc(it.n)}</button>`).join('')||'<span class="muted">No loose spawns of that on this map.</span>'}
+  const nm=i=>{const it=by&&by.get(i);return it?it.s||it.n:'item'};
+  return `<div class="kpick lpick"><div class="bar"><b>Lootables</b><span class="muted">pick what shows</span><button class="btn sm ghost" data-act="lootall">All</button><button class="btn sm ghost" data-act="lootnone">None</button><button class="btn sm" data-act="lootpick">Done</button></div>
+    <div class="kplist">${types.map(([c,n])=>{const [g,col]=lootIco(c),on=LOOT.c.includes(c);return `<label class="chk${on?' on':''}"><input type="checkbox" data-lootc="${esc(c)}"${on?' checked':''}> <i class="lti" style="--lc:${col}">${esc(g)}</i> ${esc(c)} <span class="muted">${n}</span></label>`}).join('')||'<span class="muted">No container data for this map.</span>'}</div>
+    ${nl?`<div class="bar"><label class="chk${LOOT.loose?' on':''}"><input type="checkbox" id="lootLoose"${LOOT.loose?' checked':''}> <i class="lti lo">•</i> Loose loot spots <span class="muted">${nl}</span></label>
+      <input id="lootQ" placeholder="Only spots that can spawn… (item name)" value="${esc(S.lootQ||'')}" style="flex:1 1 220px" autocomplete="off"></div>
+      ${LOOT.items.length?`<div class="bar">${LOOT.items.map(i=>`<button class="btn sm" data-act="lootitemx" data-v="${esc(i)}" title="Remove">${esc(nm(i))} ✕</button>`).join('')}</div>`:''}${sug?`<div class="bar">${sug}</div>`:''}`:''}</div>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lootc){const c=t.dataset.lootc;LOOT.c=LOOT.c.filter(x=>x!==c);if(t.checked)LOOT.c.push(c);lootSave();render()}else if(t.id==='lootLoose'){LOOT.loose=t.checked;lootSave();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="loot"]');if(!b)return;const a=b.dataset.act,s=slug(S.mapv&&S.mapv.map||'');
+  if(a==='lootall'){LOOT.c=[...new Set(((S.layers[s]||{}).loot||[]).map(x=>x.c).concat(LOOT.c))];LOOT.loose=true}else if(a==='lootnone'){LOOT.c=[];LOOT.loose=false;LOOT.items=[]}
+  else if(a==='lootpick'){S.lootPick=!S.lootPick;render();return}
+  else if(a==='lootitem'){if(!LOOT.items.includes(b.dataset.v))LOOT.items.push(b.dataset.v);LOOT.loose=true;S.lootQ=''}else if(a==='lootitemx'){LOOT.items=LOOT.items.filter(x=>x!==b.dataset.v)}else return;lootSave();render()});
+document.addEventListener('input',e=>{if(e.target.id!=='lootQ')return;S.lootQ=e.target.value;const p=e.target.selectionStart;clearTimeout(S.lootT);S.lootT=setTimeout(()=>{render();const i=$('#lootQ');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}},180)});
+function lootMarks(s,put){if(!S.lay.loot)return;const L=S.layers[s]||{},want=new Set(LOOT.c);
+  (L.loot||[]).forEach(x=>{if(!want.has(x.c))return;const k=LOOTICO.findIndex(([r])=>r.test(x.c));put(x,'lt lc'+(k<0?'x':k),k<0?'•':LOOTICO[k][1],'',x.c)});
+  if(!LOOT.loose)return;const by=ST.data?(ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))):null,pick=LOOT.items.length?new Set(LOOT.items):null;
+  (L.loose||[]).forEach(x=>{const hit=pick?x.it.filter(i=>pick.has(i)):x.it;if(pick&&!hit.length)return;const names=by?hit.map(i=>{const it=by.get(i);return it?it.n:''}).filter(Boolean):[];
+    put(x,'lt lo','•','',`Loose loot${names.length?': '+names.slice(0,8).join(', ')+(names.length>8?` +${names.length-8} more`:''):''}`)})}
 function layerBar(s){const L=S.layers[s]||{};const have=LAYERS.filter(([k])=>k==='keys'?(L.locks||[]).length:(L[k]||[]).length);if(CHESS[s])have.push(['chess','Chess pieces']);if(dropMap(s)&&S.db)have.push(['airdrops',`Airdrops${dropSpots(s).length?` (${dropSpots(s).length})`:''}`]);
   if((L.locks||[]).length){const n=mapKeys(s).filter(k=>MYK.has(k.it.id)).length;have.push(['mykeys',`My keys${n?` (${n})`:''}`])}
+  if((L.loot||[]).length||(L.loose||[]).length)have.push(['loot','Lootables']);
 
   const ex=(S.ext[s]||[]).length||(L.transits||[]).length?`<button data-act="layer" data-v="ex" aria-pressed="${!!S.showEx}">Extracts &amp; transits</button>`:'';
   if(!have.length&&!ex)return '';
-  return `<div class="bar layerbar"><div class="seg" role="group" aria-label="Show on the map">${ex}${have.map(([k,n])=>`<button data-act="layer" data-v="${k}" aria-pressed="${!!S.lay[k]}">${n}</button>`).join('')}</div>${(L.locks||[]).length?`<button class="btn sm${S.keyPick?' pri':''}" data-act="keypick" title="Tick the keys you have; their doors show on the map">Pick my keys</button>`:''}${S.route?`<span class="muted">${esc(S.routeMsg||'')}</span><button class="btn sm" data-act="routex">Clear line</button>`:''}</div>${keyPicker(s)}`}
+  return `<div class="bar layerbar"><div class="seg" role="group" aria-label="Show on the map">${ex}${have.map(([k,n])=>`<button data-act="layer" data-v="${k}" aria-pressed="${!!S.lay[k]}">${n}</button>`).join('')}</div>${(L.locks||[]).length?`<button class="btn sm${S.keyPick?' pri':''}" data-act="keypick" title="Tick the keys you have; their doors show on the map">Pick my keys</button>`:''}${S.lay.loot&&((L.loot||[]).length||(L.loose||[]).length)?`<button class="btn sm${S.lootPick?' pri':''}" data-act="lootpick" title="Choose which containers and loose loot show">Pick lootables</button>`:''}${S.route?`<span class="muted">${esc(S.routeMsg||'')}</span><button class="btn sm" data-act="routex">Clear line</button>`:''}</div>${keyPicker(s)}${lootPicker(s)}`}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-act="keypick"]'))return;S.keyPick=!S.keyPick;if(S.keyPick&&!S.lay.mykeys){S.lay.mykeys=true;LS.set('tsb-layers',S.lay)}render()});
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.mykey;if(!id)return;e.target.checked?MYK.add(id):MYK.delete(id);mykSave();render()});
 document.addEventListener('input',e=>{if(e.target.id!=='keyQ')return;S.keyQ=e.target.value;const p=e.target.selectionStart;render();const i=$('#keyQ');if(i){i.focus({preventScroll:true});try{i.setSelectionRange(p,p)}catch(err){}}});
 
 document.addEventListener('click',e=>{const bi=e.target.closest('[data-act="bossinfo"]');if(bi){S.bossOpen=S.bossOpen||new Set();const k=bi.dataset.v;S.bossOpen.has(k)?S.bossOpen.delete(k):S.bossOpen.add(k);render();return}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="layer"]');if(b){const k=b.dataset.v;if(k==='ex'){S.showEx=!S.showEx;LS.set('tsb-showex',S.showEx)}else{S.lay[k]=!S.lay[k];LS.set('tsb-layers',S.lay)}render();return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="layer"]');if(b){const k=b.dataset.v;if(k==='ex'){S.showEx=!S.showEx;LS.set('tsb-showex',S.showEx)}else{S.lay[k]=!S.lay[k];LS.set('tsb-layers',S.lay);if(k==='loot')S.lootPick=S.lay.loot}render();return}
   if(e.target.closest('[data-act="routex"]')){S.route=null;render();return}
   const x=e.target.closest('[data-act="exroute"]');if(x){S.route=S.route&&S.route.id===x.dataset.id?null:{id:x.dataset.id};render()}});
 // keys worth carrying: the most valuable keys for locks on this map (key price stands in for what's behind the door)
@@ -2107,6 +2151,7 @@ function layerMarks(s,fit,edit){if(!fit.f)return '';const L=S.layers[s]||{};let 
   (L.stashes||[]).forEach(x=>{if(S.lay.stashes)put(x,'stash '+x.kind,x.kind==='buried'?'⛏':'◆','',x.kind==='buried'?'Buried stash (dig it up)':'Hidden stash (ground cache)')});
   if(S.lay.switches)(L.switches||[]).forEach(w=>put(w,'sw','⚡','',`${w.label}${w.type?' · '+w.type:''}`));
   if(S.lay.hazards)(L.hazards||[]).forEach(z=>put(z,'hz','⚠','',z.label));
+  lootMarks(s,put);
   // keycards (Labs) coloured like the card: Red, Blue, Green, Yellow, Violet, Black
   const kcol=n=>{const m=/\b(red|blue|green|yellow|violet|purple|black)\b/i.exec(String(n||''));return m&&/keycard|key card/i.test(n)?' kc-'+m[1].toLowerCase().replace('purple','violet'):''};
   // a key's door on another floor than the one showing: see-through
@@ -2127,6 +2172,15 @@ document.addEventListener('pointerdown',e=>{const o=e.target.closest('.lym.lmedi
   const mv=ev=>{o.style.left=((ev.clientX-box.left)/box.width*100)+'%';o.style.top=((ev.clientY-box.top)/box.height*100)+'%'};
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);const cl=v=>Math.max(0,Math.min(1,v));lmSave(slug(S.mapv.map),o.dataset.lm,cl((ev.clientX-box.left)/box.width),cl((ev.clientY-box.top)/box.height))};addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-act="lmedit"]'))return;S.lmEdit=!S.lmEdit;render()});
+/* Map Setup: right-click one spot of an objective that has several to remove just that spot. Only that objective's
+   own marker is rewritten; every other marker, and the map's line-up, stay as they are. */
+document.addEventListener('contextmenu',async e=>{const b=e.target.closest('.mk[data-pi],.ctxdot[data-pi],.area.ctx[data-pi]');if(!b||view()!=='mapsetup'||!S.db||!S.canWrite)return;e.preventDefault();e.stopPropagation();
+  const s=slug(S.mapv.map),key=s+'--'+b.dataset.o,m=S.markBy[key],pi=+b.dataset.pi;if(!m)return;const pts=areasOf(m);if(pts.length<2||!(pi>=0&&pi<pts.length))return;
+  if(!confirm(`Remove spot ${pi+1} of ${pts.length} from this objective? The other spots stay.`))return;
+  const rest=pts.filter((_,i)=>i!==pi).map(p=>({...p})),doc={...m,pts:rest,x:rest[0].x,y:rest[0].y,...(rest[0].r!=null?{r:rest[0].r}:{}),by:S.meId||'',at:Date.now()};delete doc.id;
+  if(rest[0].r==null)delete doc.r;
+  S.markBy[key]=doc;S.marks=S.marks.filter(x=>x.id!==key).concat([{id:key,...doc}]);render();
+  try{await S.db.collection('marks').doc(key).set(doc)}catch(err){S.note='That could not be saved ('+(err&&err.code||'error')+').';render()}},true);
 document.addEventListener('contextmenu',e=>{const o=e.target.closest('.lym.lmedit.moved');if(!o)return;e.preventDefault();lmSave(slug(S.mapv.map),o.dataset.lm,null)});
 // what an extract needs: a power switch from Tarkov.dev's data, plus well-known requirements by name
 const EXREQ=[[/v-ex|vehicle/i,'Car: pay roubles; one group at a time'],[/cliff descent|alpinist/i,'Needs a Red Rebel ice pick and a paracord; no armor vest'],[/co-?op/i,'Scav co-op: needs a scav on the other side and money'],[/armou?red train/i,'Only when the train arrives'],[/smugglers'? (boat|path)|boat/i,'Only when the boat is there'],[/flare|green smoke/i,'Fire a green flare'],[/power|elevator|gate/i,'May need the power on'],[/key|keycard/i,'Needs a key or keycard']];
@@ -3031,10 +3085,60 @@ document.addEventListener('input',e=>{if(e.target.id!=='prQ')return;PR.q=e.targe
 function vStash(){
   if(!N2||!N2.stashData)return '<section class="step"><h3>Prices</h3><p>Item prices are part of the desktop app.</p></section>';
   // the stash scanner (Sort stash, Containers) is retired from here; prices for every item replace it
-  const sub=SB.sub==='items'?'items':'prices';
-  const head=`<div class="bar stashtabs"><div class="seg" role="group" aria-label="Price pages"><button data-act="sbsub" data-v="prices" aria-pressed="${sub==='prices'}">All items</button><button data-act="sbsub" data-v="items" aria-pressed="${sub==='items'}">Item details</button></div>
+  const sub=SB.sub==='items'?'items':SB.sub==='barters'?'barters':'prices';
+  const head=`<div class="bar stashtabs"><div class="seg" role="group" aria-label="Price pages"><button data-act="sbsub" data-v="prices" aria-pressed="${sub==='prices'}">All items</button><button data-act="sbsub" data-v="items" aria-pressed="${sub==='items'}">Item details</button><button data-act="sbsub" data-v="barters" aria-pressed="${sub==='barters'}">Barter costs</button></div>
     ${sub==='items'?`<div class="isearch"><input id="itemQ" type="search" placeholder="Look up an item…" value="${esc(IT.q||'')}" aria-label="Look up an item" autocomplete="off"></div>`:''}</div>`;
-  return head+(sub==='items'?vItemDetails():vPrices())}
+  return head+(sub==='items'?vItemDetails():sub==='barters'?vBarters():vPrices())}
+/* ---- Barter costs: pick trader barters, type what each input costs you, and see the total.
+   Costs are per item and remembered, so an item priced once is priced in every barter that takes it. ---- */
+const BT={q:LS.get('tsb-btq')||'',tr:LS.get('tsb-bttr')||'',n:60,
+  cost:LS.get('tsb-bcost')||{},          // item id -> what one costs you (typed in)
+  list:LS.get('tsb-blist')||{},          // barter id -> how many times you'll do it
+  fill:!!LS.get('tsb-bfill')};           // fill blank costs with the flea price
+const btSave=()=>{LS.set('tsb-bcost',BT.cost);LS.set('tsb-blist',BT.list);LS.set('tsb-bfill',BT.fill)};
+const btIcon=id=>/^[0-9a-f]{24}$/.test(id)?`<img src="https://assets.tarkov.dev/${id}-icon.webp" alt="" loading="lazy" onerror="this.remove()">`:'';
+// what one of an item costs: what you typed, else (if asked) the lowest flea price; null when unknown
+function btUnit(id){if(BT.cost[id]!=null&&BT.cost[id]!=='')return +BT.cost[id];if(!BT.fill)return null;const it=ST.byId.get(id);return it&&!it.noFlea&&+it.low>0?+it.low:null}
+function btCost(b){let t=0,miss=0;for(const [id,n] of b.req){const u=btUnit(id);if(u==null)miss++;else t+=u*n}return {t,miss}}
+function btWorth(b){const it=ST.byId.get(b.r);if(!it)return 0;const v=!it.noFlea&&+it.low>0?+it.low:(it.sell&&it.sell[0]?+it.sell[0][1]:0);return v*b.n}
+function vBarters(){const d=ST.data;if(!d)return `<p class="sum">${esc(ST.err||'Loading prices from Tarkov.dev…')}</p>`;
+  if(!d.barters)return `<p class="sum">Barter data is loading. Press <b>Refresh prices</b> on the All items page if this doesn't change.</p>`;
+  const by=ST.byId||(ST.byId=new Map(d.items.map(i=>[i.id,i]))),nm=id=>{const it=by.get(id);return it?it.n:'Unknown item'},sn=id=>{const it=by.get(id);return it?it.s||it.n:'item'};
+  const B=new Map(d.barters.map(b=>[b.id,b]));
+  // the estimate: barters you added, the items they take altogether, and the grand total
+  const picked=Object.entries(BT.list).map(([id,k])=>({b:B.get(id),k:+k||0})).filter(x=>x.b&&x.k>0);
+  const need=new Map();picked.forEach(({b,k})=>b.req.forEach(([id,n])=>need.set(id,(need.get(id)||0)+n*k)));
+  let tot=0,miss=0;for(const [id,n] of need){const u=btUnit(id);if(u==null)miss++;else tot+=u*n}
+  const worth=picked.reduce((s,{b,k})=>s+btWorth(b)*k,0);
+  const costIn=(id,big)=>{const it=by.get(id),hint=it&&!it.noFlea&&+it.low>0?+it.low:0;return `<input class="btc${big?'':' sm'}" type="number" min="0" step="1" inputmode="numeric" data-bc="${esc(id)}" value="${BT.cost[id]!=null?esc(String(BT.cost[id])):''}" placeholder="${hint?'flea '+Math.round(hint).toLocaleString():'₽ each'}" aria-label="What one ${esc(nm(id))} costs you" title="What one ${esc(nm(id))} costs you, in roubles${hint?`. Lowest flea price now: ₽${Math.round(hint).toLocaleString()}`:''}">`};
+  const est=picked.length?`<section class="step btest"><h3>Your estimate</h3>
+    <table class="bttab"><thead><tr><th>Barter</th><th>Times</th><th>Cost</th><th></th></tr></thead><tbody>${picked.map(({b,k})=>{const c=btCost(b);return `<tr><td><div class="prname">${btIcon(b.r)}<div><b>${b.n>1?b.n+'× ':''}${esc(nm(b.r))}</b><small>${esc(b.tr)} LL${b.ll}</small></div></div></td>
+      <td><input class="btc sm" type="number" min="0" max="999" step="1" data-bk="${esc(b.id)}" value="${k}" aria-label="Times"></td><td>${c.miss?`<span class="muted">${c.miss} cost${c.miss>1?'s':''} missing</span>`:rub(c.t*k)}</td><td><button class="btn sm ghost" data-act="btrm" data-id="${esc(b.id)}" aria-label="Remove">✕</button></td></tr>`}).join('')}</tbody></table>
+    <h4>What it all takes</h4><table class="bttab"><thead><tr><th>Item</th><th>Needed</th><th>Cost each</th><th>Subtotal</th></tr></thead><tbody>${[...need].sort((a,b)=>nm(a[0]).localeCompare(nm(b[0]))).map(([id,n])=>{const u=btUnit(id);return `<tr><td><div class="prname">${btIcon(id)}<div><b>${esc(sn(id))}</b><small>${esc(nm(id))}</small></div></div></td><td>${n}</td><td>${costIn(id,true)}${BT.cost[id]==null||BT.cost[id]===''?(u!=null?' <span class="muted">flea</span>':''):''}</td><td>${u==null?'<span class="muted">—</span>':rub(u*n)}</td></tr>`}).join('')}</tbody></table>
+    <p class="bttot">Total: <b>${rub(tot)}</b>${miss?` <span class="muted">+ ${miss} item${miss>1?'s':''} without a cost</span>`:''}${worth&&!miss?` · what you get is worth about ${rub(worth)} on the market (${worth>=tot?'saves '+rub(worth-tot):'costs '+rub(tot-worth)+' more'})`:''}</p>
+    <div class="bar"><label class="chk"><input type="checkbox" id="btFill"${BT.fill?' checked':''}> Fill blank costs with the lowest flea price</label><button class="btn sm ghost" data-act="btclear">Clear estimate</button></div></section>`
+    :`<section class="step"><h3>Barter costs</h3><p class="sum">Add the trader barters you plan to do, type what each item costs you, and get the total. Costs are saved per item, so an item you price once is priced in every barter.</p><label class="chk"><input type="checkbox" id="btFill"${BT.fill?' checked':''}> Fill blank costs with the lowest flea price</label></section>`;
+  const q=BT.q.trim().toLowerCase(),trs=[...new Set(d.barters.map(b=>b.tr))].sort();
+  const L=d.barters.filter(b=>(!BT.tr||b.tr===BT.tr)&&(!q||nm(b.r).toLowerCase().includes(q)||sn(b.r).toLowerCase().includes(q)||b.req.some(([id])=>nm(id).toLowerCase().includes(q))))
+    .sort((a,b)=>a.tr.localeCompare(b.tr)||a.ll-b.ll||nm(a.r).localeCompare(nm(b.r)));
+  const rows=L.slice(0,BT.n).map(b=>{const c=btCost(b),k=+BT.list[b.id]||0;return `<tr><td><div class="prname">${btIcon(b.r)}<div><b>${b.n>1?b.n+'× ':''}${esc(nm(b.r))}</b><small>${esc(b.tr)} LL${b.ll}${b.task?` · ${qLocked(b)?'🔒 locked until':'unlocked by'} ${esc(qName(b))}`:''}</small></div></div></td>
+    <td><div class="btreq">${b.req.map(([id,n])=>`<span class="btri">${btIcon(id)}${n>1?n+'× ':''}${esc(sn(id))}</span>`).join('')}</div></td>
+    <td>${c.miss?`<span class="muted">${c.miss===b.req.length?'—':c.miss+' missing'}</span>`:rub(c.t)}</td>
+    <td>${k?`<span class="muted">×${k} added</span>`:`<button class="btn sm" data-act="btadd" data-id="${esc(b.id)}">Add</button>`}</td></tr>`}).join('');
+  return est+`<section class="step"><div class="bar"><input id="btQ" type="search" placeholder="Search barters (item or what it takes)…" value="${esc(BT.q)}" aria-label="Search barters" autocomplete="off">
+    <select id="btTr" aria-label="Trader"><option value="">All traders</option>${trs.map(t=>`<option${t===BT.tr?' selected':''}>${esc(t)}</option>`).join('')}</select><span class="muted">${L.length} barters</span></div>
+    <table class="bttab"><thead><tr><th>You get</th><th>It takes</th><th>Cost</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="muted">No barters match.</td></tr>'}</tbody></table>
+    ${L.length>BT.n?`<button class="btn sm ghost" data-act="btmore">Show more</button>`:''}</section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="bt"]');if(!b)return;const a=b.dataset.act;
+  if(a==='btadd'){BT.list[b.dataset.id]=1}else if(a==='btrm'){delete BT.list[b.dataset.id]}
+  else if(a==='btclear'){if(!confirm('Clear the barters in your estimate? The costs you typed are kept.'))return;BT.list={}}
+  else if(a==='btmore'){BT.n+=60;render();return}else return;btSave();render()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='btFill'){BT.fill=t.checked;btSave();render()}
+  else if(t.id==='btTr'){BT.tr=t.value;LS.set('tsb-bttr',BT.tr);BT.n=60;render()}
+  else if(t.dataset&&t.dataset.bc){const v=t.value.trim();if(v==='')delete BT.cost[t.dataset.bc];else BT.cost[t.dataset.bc]=Math.max(0,Math.round(+v)||0);btSave();render()}
+  else if(t.dataset&&t.dataset.bk){const v=Math.max(0,Math.min(999,Math.round(+t.value)||0));if(v)BT.list[t.dataset.bk]=v;else delete BT.list[t.dataset.bk];btSave();render()}});
+document.addEventListener('input',e=>{if(e.target.id!=='btQ')return;BT.q=e.target.value;LS.set('tsb-btq',BT.q);BT.n=60;clearTimeout(BT.t);BT.t=setTimeout(()=>{const el=$('#btQ'),pos=el&&el.selectionStart;render();const n=$('#btQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},200)});
 /* Item details: the item you looked up, every Alt+Shift+I lookup, and what the last stash overlay read */
 function vItemDetails(){if(!ST.data)return `<p class="sum">${esc(ST.err||'Loading prices from Tarkov.dev…')}</p>`;
   const L=LS.get('tsb-itemlog')||[],O=LS.get('tsb-overlaylast');

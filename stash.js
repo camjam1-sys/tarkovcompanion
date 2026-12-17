@@ -870,12 +870,12 @@ async function stashData(mode, fresh) {
   const fresh2 = fresh && !(mem[mode] && Date.now() - mem[mode].at < 120e3); // the Prices page's refresh button, at most every 2 minutes
   if (!fresh2 && mem[mode] && Date.now() - mem[mode].at < 3600e3) return mem[mode];
   let cached = null;
-  if (!fresh2) try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 13 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
+  if (!fresh2) try { cached = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (cached.v === 14 && Date.now() - cached.at < 3600e3) return (mem[mode] = cached); } catch { /* none */ }
   const get = async (f) => { const r = await net.fetch(`https://json.tarkov.dev/${mode}/${f}`); if (!r.ok) throw new Error(`Tarkov.dev answered ${r.status} for ${f}`); const j = await r.json(); return j.data || j; };
   try {
     const [items, itemsEn, tradersEn, hideout, hideoutEn, tasks, tasksEn, traders, maps, barters, crafts] = await Promise.all(['items', 'items_en', 'traders_en', 'hideout', 'hideout_en', 'tasks', 'tasks_en', 'traders', 'maps', 'barters', 'crafts'].map((f) => get(f).catch((e) => (f.endsWith('_en') || f === 'traders' || f === 'maps' || f === 'barters' || f === 'crafts' ? {} : Promise.reject(e)))));
     const T = (k) => itemsEn[k], TR = (id) => tradersEn[id + ' Nickname'] || '';
-    const out = { v: 13, hb: {}, guns: [], taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
+    const out = { v: 14, barters: [], hb: {}, guns: [], taskGear: {}, taskReq: {}, taskFail: {}, objZones: {}, mapIds: {}, ammo: [], at: Date.now(), mode, flea: { min: 15, ro: 0.05, rr: 0.05 }, items: [], hideout: [], taskItems: [], traders: [] };
     const img = {};
     for (const t of Object.values((traders && (traders.traders || traders)) || {})) {
       if (!t || !t.id) continue;
@@ -938,6 +938,11 @@ async function stashData(mode, fresh) {
           const a = ammo.get(idOf(rw.item)); if (!a) continue;
           (a.barters ||= []).push({ tr: TR(idOf(b.trader)) || 'Trader', ll: +b.minTraderLevel || +b.level || 1, n: +rw.count || 1, req: reqs(b.requiredItems), ...lock(b) });
         }
+      }
+      // every trader barter, for the barter cost estimator
+      for (const b of list(barters)) {
+        const rw = list(b.rewardItems && b.rewardItems.length ? b.rewardItems : [b.offeredItem]).filter(Boolean)[0], rid = rw && idOf(rw.item);
+        if (rid) out.barters.push({ id: String(b.id || out.barters.length), r: rid, n: +rw.count || 1, tr: TR(idOf(b.trader)) || 'Trader', ll: +b.minTraderLevel || +b.level || 1, req: reqs(b.requiredItems), ...lock(b) });
       }
     }
     for (const t of Object.values(tasks.tasks || tasks || {})) {

@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-16a",
+    "title": "Lootables on the map",
+    "items": [
+      "New Lootables layer: pick which containers show, plus loose loot spots you can filter by item.",
+      "Quests and Maps pages redraw about twice as fast; small layout fixes in Settings, Squad and Maps."
+    ]
+  },
+  {
+    "id": "2026-12-15a",
+    "title": "Barter costs",
+    "items": [
+      "Prices → Barter costs: add trader barters, type what each item costs you, and see the total."
+    ]
+  },
+  {
     "id": "2026-12-12b",
     "title": "Removed buggy screenshot features",
     "items": [
