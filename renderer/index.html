@@ -196,6 +196,22 @@ button.req{cursor:pointer;border-bottom:1px dotted currentColor}
 .lym.lt i{width:15px;height:15px;font-size:8.5px;font-weight:700;background:#888;color:#fff;box-shadow:0 0 0 1.5px #000b}.lym.lt.lo i{width:8px;height:8px;font-size:0;background:#f2f2f2;box-shadow:0 0 0 1.5px #000c}.lym.lt{transform:translate(-7px,-50%)}
 .lti{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:700;background:var(--lc,#888);color:#fff;vertical-align:middle}.lti.lo{width:9px;height:9px;background:#f2f2f2;box-shadow:0 0 0 1px #000}
 .ctxdot[data-pi],.area.ctx[data-pi]{pointer-events:auto;cursor:context-menu}
+.qttabs{flex-wrap:wrap;margin-bottom:10px}.qttabs small{opacity:.7;margin-left:3px}
+.qth{margin:14px 0 4px}.qtsolo{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 18px}
+.qtree ul{list-style:none;margin:0;padding:0 0 0 22px;border-left:1px dashed var(--line)}.qtree ul.qtroot{padding-left:0;border-left:0}
+.qtree li{position:relative;margin:2px 0;padding:3px 0}.qtree ul ul>li::before{content:'';position:absolute;left:-22px;top:15px;width:16px;border-top:1px dashed var(--line)}
+.qtn{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.qtname{background:none;border:0;padding:2px 0;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-align:left}.qtname:hover{text-decoration:underline}
+.qttog{width:20px;height:20px;border:0;background:none;color:var(--mut);cursor:pointer;padding:0;font-size:13px;flex:none}
+.qtst{width:10px;height:10px;border-radius:50%;flex:none;background:#777;display:inline-block}
+.qt-done>.qtn .qtst,.qtst.k-done{background:#5aa25a}.qt-avail>.qtn .qtst,.qtst.k-avail{background:#e0b33a}.qt-level>.qtn .qtst,.qtst.k-level{background:#5f93cf}.qt-locked>.qtn .qtst,.qt-gated>.qtn .qtst,.qtst.k-locked{background:#6b6b6b}.qt-failed>.qtn .qtst,.qtst.k-failed{background:#c0392b}
+.qt-done>.qtn .qtname{color:var(--mut);font-weight:500}.qthit>.qtn .qtname{background:color-mix(in srgb,var(--acc) 25%,transparent);border-radius:3px;padding:2px 4px}
+.qtreq{display:flex;flex-wrap:wrap;gap:4px 12px;margin:1px 0 2px 37px;font-size:12.5px}.qtreq .ok{color:#7fb77f}.qtreq .no{color:#d88a7a}.qtreq .key{color:var(--mut)}
+.qtdot{width:9px;height:9px;border-radius:50%;display:inline-block}.qtkey{display:inline-flex;gap:5px;align-items:center;margin-left:8px;font-size:12px;color:var(--mut)}.qtkey .qtst{margin-left:6px}
+.qtb{font-size:10.5px;font-weight:700;padding:0 6px;line-height:17px;border-radius:9px;background:color-mix(in srgb,#c9a227 30%,transparent);color:#e6c35a}.qtb.lk{background:color-mix(in srgb,#5f93cf 30%,transparent);color:#8db6e6}
+.qtree ul.qtroot>li::before{display:none}
+.qtcont::after{content:'';position:absolute;left:14px;top:-9px;height:11px;border-left:2px solid var(--line)}
+.qtgrp{border:1px solid var(--line);border-radius:6px;padding:6px 10px!important;margin:0 0 8px!important;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.qtchains{display:block}
 .lym.ky.mine i{background:#4cc96a;box-shadow:0 0 0 2px #0f7a2c}
 .kpick{border:1px solid var(--line,#2a2d31);border-radius:8px;padding:8px 10px;margin:0 0 8px}.kplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 12px;max-height:260px;overflow:auto}.kplist label.on{color:#8fe08f}
 .lym.ky.kc-red i{background:#e0443a}.lym.ky.kc-blue i{background:#3d7fe0}.lym.ky.kc-green i{background:#3fae4f}.lym.ky.kc-yellow i{background:#f0d23c}.lym.ky.kc-violet i{background:#9a5ad8}.lym.ky.kc-black i{background:#141516;box-shadow:0 0 0 2px #ddd}
@@ -1228,7 +1244,7 @@ function vQuestData(){
    <div class="drop" id="drop">Drop .json files here or <label style="text-decoration:underline;cursor:pointer;color:var(--acc)">choose files<input type="file" id="fileIn" accept=".json,application/json,text/plain" multiple hidden></label></div>
    <textarea id="paste" placeholder='Or paste the JSON here: {"data":{"tasks":[…]}}' aria-label="Paste JSON" style="margin-top:10px"></textarea>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-act="load">Load</button><button class="btn" data-act="copyq">Copy query</button><span id="impMsg" class="muted"></span></div></details></section></div>`}
-const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),stashscan:()=>admTabs('stashscan')+vStashScan(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),story:()=>vStory(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},buildmaker:()=>{GN.sub='maker';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
+const VIEWS={quests:vQuests,maps:()=>vMaps(false),mapsetup:()=>admTabs('mapsetup')+vMaps(true),buildings:()=>admTabs('buildings')+vBuildings(),questdata:()=>admTabs('questdata')+vQuestData(),stashscan:()=>admTabs('stashscan')+vStashScan(),admin:()=>{const t=ADMTABS.some(x=>x[0]===LS.get('tsb-admtab'))?LS.get('tsb-admtab'):'mapsetup';setTimeout(()=>location.replace('#'+t));return ''},squad:vSquad,setup:vSetup,stash:()=>vStash(),hideout:()=>vHideout()+(N2&&N2.stashData&&ST.data?vTraders():''),ammo:()=>vAmmo(),cultist:()=>vCultist(),kappa:()=>vKappa(),tree:()=>vTree(),story:()=>vStory(),changes:()=>vChanges(),guns:()=>{GN.sub='tiers';return vGuns()},builds:()=>{GN.sub='builds';return vGuns()},buildmaker:()=>{GN.sub='maker';return vGuns()},item:()=>{setTimeout(()=>location.replace('#stash'));return ''}};
 /* ---------- Admin: one tab, with its own sub tabs ---------- */
 const ADMTABS=[['mapsetup','Map Setup'],['buildings','Buildings'],['questdata','Quest data'],['stashscan','Stash scan']];
 const isAdmView=v=>v==='admin'||ADMTABS.some(x=>x[0]===v);
@@ -1246,8 +1262,8 @@ async function tdRefresh(){if(S.tdBusy||!N2||!N2.mapRefresh)return;S.tdBusy=true
   S.tdBusy=false;S.tdMsg='Rechecked Tarkov.dev: '+out.join(' · ')+'. The Buildings list is rebuilt from these.';render()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tdrefresh"]')){e.preventDefault();tdRefresh()}});
 /* related pages share one top tab, with a sub-tab bar; each top tab reopens the sub-tab you used last */
-const NAVG={quests:['quests','story','kappa'],hideout:['hideout','cultist'],gear:['guns','buildmaker','builds','ammo']};
-const NAVL={quests:'Quests',story:'Story',kappa:'Kappa items',hideout:'Stations',cultist:'Cultist Circle & Scav Case',guns:'Gun tier lists',buildmaker:'Build maker',builds:'Build from screenshot',ammo:'Ammo'};
+const NAVG={quests:['quests','tree','story','kappa'],hideout:['hideout','cultist'],gear:['guns','buildmaker','builds','ammo']};
+const NAVL={quests:'Quests',tree:'Quest tree',story:'Story',kappa:'Kappa items',hideout:'Stations',cultist:'Cultist Circle & Scav Case',guns:'Gun tier lists',buildmaker:'Build maker',builds:'Build from screenshot',ammo:'Ammo'};
 const groupOf=v=>Object.keys(NAVG).find(g=>NAVG[g].includes(v))||'';
 function subNav(v){const g=groupOf(v);if(!g)return '';const desk=!!(N2&&N2.stashData),list=NAVG[g].filter(k=>desk||k==='quests'||k==='kappa');if(list.length<2)return '';
   return `<nav class="subtabs pagetabs" aria-label="${esc(g)}">${list.map(k=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${esc(NAVL[k])}</a>`).join('')}</nav>`}
@@ -3102,7 +3118,7 @@ function btUnit(id){if(BT.cost[id]!=null&&BT.cost[id]!=='')return +BT.cost[id];i
 function btCost(b){let t=0,miss=0;for(const [id,n] of b.req){const u=btUnit(id);if(u==null)miss++;else t+=u*n}return {t,miss}}
 function btWorth(b){const it=ST.byId.get(b.r);if(!it)return 0;const v=!it.noFlea&&+it.low>0?+it.low:(it.sell&&it.sell[0]?+it.sell[0][1]:0);return v*b.n}
 function vBarters(){const d=ST.data;if(!d)return `<p class="sum">${esc(ST.err||'Loading prices from Tarkov.dev…')}</p>`;
-  if(!d.barters)return `<p class="sum">Barter data is loading. Press <b>Refresh prices</b> on the All items page if this doesn't change.</p>`;
+  if(!d.barters)return `<p class="sum">${d.stale?'Tarkov.dev couldn\'t be reached, so these are your last saved prices, which don\'t include barters yet.':'Your saved prices are from before barters were added.'} <button class="btn sm" data-act="prfresh">Refresh prices</button></p>`;
   const by=ST.byId||(ST.byId=new Map(d.items.map(i=>[i.id,i]))),nm=id=>{const it=by.get(id);return it?it.n:'Unknown item'},sn=id=>{const it=by.get(id);return it?it.s||it.n:'item'};
   const B=new Map(d.barters.map(b=>[b.id,b]));
   // the estimate: barters you added, the items they take altogether, and the grand total
@@ -3564,6 +3580,64 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="stor
   else if(a==='storyicon'&&S.storyPrompt){const m=LS.get('tsb-storyicons')||{};m[S.storyPrompt.icon]=id;LS.set('tsb-storyicons',m);STORY_ICONS[S.storyPrompt.icon]=id;S.storyPrompt={...S.storyPrompt,id};STORY.open=id}
   else if(a==='storyok')S.storyPrompt=null;
   else return;render()});
+/* ---- Quest tree: each trader's quests as branches. A quest hangs under the same-trader quest it unlocks after
+   (the deepest one, when it needs several); anything else it needs (level, other traders' quests, keys) is listed on it. ---- */
+const TREE=Object.assign({tr:'Prapor',hide:false,kappa:false,q:''},LS.get('tsb-tree')||{});TREE.closed=new Set(TREE.closed||[]);
+const treeSave=()=>LS.set('tsb-tree',{tr:TREE.tr,hide:TREE.hide,kappa:TREE.kappa,closed:[...TREE.closed]});
+const TRORDER=['Prapor','Therapist','Fence','Skier','Peacekeeper','Mechanic','Ragman','Jaeger','Ref','Lightkeeper','BTR Driver'];
+function vTree(){const all=(S.tasks||[]).filter(t=>!t.story);if(!all.length)return `<section class="step"><h3>Quest tree</h3><p>Loading quests…</p></section>`;
+  const ps=players(),me=ps[0],mates=ps.filter(p=>!p.isMe);
+  const trs=[...new Set(all.map(t=>t.t))].sort((a,b)=>{const i=TRORDER.indexOf(a),j=TRORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b)});
+  if(!trs.includes(TREE.tr))TREE.tr=trs[0];
+  const mine=all.filter(t=>t.t===TREE.tr),ids=new Set(mine.map(t=>t.id));
+  // depth of each quest inside this trader's chain, to hang it under its deepest same-trader prerequisite
+  const dep=new Map(),depth=(t,seen=new Set())=>{if(dep.has(t.id))return dep.get(t.id);if(seen.has(t.id))return 0;seen.add(t.id);
+    let d=0;for(const [rid] of t.rq)if(ids.has(rid)){const p=S.byId.get(rid);if(p)d=Math.max(d,depth(p,seen)+1)}dep.set(t.id,d);return d};
+  mine.forEach(t=>depth(t));
+  const parent=new Map(),kids=new Map();
+  for(const t of mine){let best=null;for(const [rid] of t.rq)if(ids.has(rid)&&(!best||dep.get(rid)>dep.get(best)))best=rid;
+    if(best){parent.set(t.id,best);(kids.get(best)||kids.set(best,[]).get(best)).push(t)}}
+  const ord=(a,b)=>a.l-b.l||a.n.localeCompare(b.n);
+  const roots=mine.filter(t=>!parent.has(t.id)).sort(ord);kids.forEach(k=>k.sort(ord));
+  const st=t=>status(t,me),done=t=>st(t)==='done';
+  const allDone=new Map(),subDone=t=>{if(allDone.has(t.id))return allDone.get(t.id);const v=done(t)&&(kids.get(t.id)||[]).every(subDone);allDone.set(t.id,v);return v};
+  const q=TREE.q.trim().toLowerCase(),hit=new Set();
+  if(q){mine.forEach(t=>{if(t.n.toLowerCase().includes(q)){let c=t.id;while(c){hit.add(c);c=parent.get(c)}}})}
+  const kappaPath=new Set();if(TREE.kappa)mine.forEach(t=>{if(t.k){let c=t.id;while(c){kappaPath.add(c);c=parent.get(c)}}});
+  const LBL={done:'Done',avail:'Available',level:'Needs a higher level',locked:'Locked',failed:'Failed',gated:'Locked'};
+  const node=(t,cont)=>{const s0=st(t),ch=(kids.get(t.id)||[]).filter(c=>(!TREE.hide||!subDone(c))&&(!q||hit.has(c.id))&&(!TREE.kappa||kappaPath.has(c.id))),open=!TREE.closed.has(t.id)||!!q;
+    const req=[];if(t.l>1)req.push(`<span class="${me.lvl>=t.l?'ok':'no'}">Lv ${t.l}</span>`);
+    for(const [rid,rs] of t.rq){if(rid===parent.get(t.id))continue;const r=S.byId.get(rid);if(!r)continue;const ok=rs.includes('complete')?me.done.has(rid):(me.done.has(rid)||unlockedBy(rid,me));
+      req.push(`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${esc(r.n)}${r.t!==t.t?` <small>(${esc(r.t)})</small>`:''}${rs.includes('complete')?'':' <small>started</small>'}</span>`)}
+    (t.kk||[]).forEach(k=>req.push(`<span class="key">🔑 ${esc(k)}</span>`));
+    const who=mates.filter(p=>p.done.has(t.id)).map(p=>`<i class="qtdot" style="background:${p.color}" title="${esc(pname(p))} has done it"></i>`).join('');
+    const nd=(kids.get(t.id)||[]).length;
+    const one=ch.length===1&&open;
+    return `<li class="qt-${s0}${cont?' qtcont':''}${q&&t.n.toLowerCase().includes(q)?' qthit':''}"><div class="qtn">${nd?`<button class="qttog" data-act="treetog" data-id="${esc(t.id)}" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'}">${open?'▾':'▸'}</button>`:'<span class="qttog"></span>'}
+      <span class="qtst" title="${esc(LBL[s0]||s0)}"></span><button class="qtname" data-act="treeopen" data-v="${esc(t.n)}" title="Open in Quests">${esc(t.n)}</button>
+      ${t.k?'<span class="qtb" title="Needed for Kappa">Kappa</span>':''}${t.lk?'<span class="qtb lk" title="Needed for Lightkeeper">LK</span>':''}<small class="muted">${esc(t.m||'Any map')}</small>${who}${!open&&nd?`<small class="muted">+${nd} more</small>`:''}</div>
+      ${req.length?`<div class="qtreq">${req.join('')}</div>`:''}${ch.length&&open&&!one?`<ul>${ch.map(c=>node(c)).join('')}</ul>`:''}</li>${one?node(ch[0],true):''}`};
+  const shown=roots.filter(t=>(!TREE.hide||!subDone(t))&&(!q||hit.has(t.id))&&(!TREE.kappa||kappaPath.has(t.id)));
+  const nDone=mine.filter(done).length,nAv=mine.filter(t=>st(t)==='avail').length;
+  const tabs=trs.map(tr=>{const L=all.filter(t=>t.t===tr),d=L.filter(done).length;return `<button data-act="treetr" data-v="${esc(tr)}" aria-pressed="${tr===TREE.tr}">${esc(tr)} <small>${d}/${L.length}</small></button>`}).join('');
+  return `<section class="step qtree"><h3>Quest tree</h3>
+    <div class="seg qttabs">${tabs}</div>
+    <div class="bar"><input id="treeQ" type="search" placeholder="Find a quest…" value="${esc(TREE.q)}" aria-label="Find a quest" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="treeHide"${TREE.hide?' checked':''}> Hide finished branches</label>
+      <label class="chk"><input type="checkbox" id="treeKappa"${TREE.kappa?' checked':''}> Kappa quests only</label>
+      <button class="btn sm ghost" data-act="treeall">Expand all</button><button class="btn sm ghost" data-act="treenone">Collapse all</button></div>
+    <p class="sum">${esc(TREE.tr)}: <b>${nDone}</b> of ${mine.length} done · <b>${nAv}</b> available now. Each quest sits under the one that unlocks it; anything else it needs is listed under its name.
+      <span class="qtkey"><span class="qtst k-done"></span>done <span class="qtst k-avail"></span>available <span class="qtst k-level"></span>needs level <span class="qtst k-locked"></span>locked <span class="qtst k-failed"></span>failed</span></p>
+    ${(()=>{if(!shown.length)return `<p class="muted">${q?'No quest of '+esc(TREE.tr)+' matches that.':'Nothing to show with these filters.'}</p>`;
+      // chains first (quests that lead somewhere), then the quests that stand alone
+      const chains=shown.filter(t=>(kids.get(t.id)||[]).length),solo=shown.filter(t=>!(kids.get(t.id)||[]).length);
+      return (chains.length?`<h4 class="qth">Quest chains</h4><ul class="qtroot qtchains">${chains.map(t=>`<li class="qtgrp"><ul class="qtroot">${node(t)}</ul></li>`).join('')}</ul>`:'')+(solo.length?`<h4 class="qth">Standalone quests <small class="muted">nothing follows them</small></h4><ul class="qtroot qtsolo">${solo.map(t=>node(t)).join('')}</ul>`:'')})()}</section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="tree"]');if(!b)return;const a=b.dataset.act;
+  if(a==='treetr'){TREE.tr=b.dataset.v;TREE.q=''}else if(a==='treetog'){const id=b.dataset.id;TREE.closed.has(id)?TREE.closed.delete(id):TREE.closed.add(id)}
+  else if(a==='treeall'){TREE.closed.clear()}else if(a==='treenone'){(S.tasks||[]).forEach(t=>{if(t.t===TREE.tr)TREE.closed.add(t.id)})}
+  else if(a==='treeopen'){S.f.q=b.dataset.v;S.f.status='all';S.f.trader='';S.f.limit=120;location.hash='#quests';return}else return;treeSave();render()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='treeHide'){TREE.hide=t.checked}else if(t.id==='treeKappa'){TREE.kappa=t.checked}else return;treeSave();render()});
+document.addEventListener('input',e=>{if(e.target.id!=='treeQ')return;TREE.q=e.target.value;clearTimeout(TREE.t);TREE.t=setTimeout(()=>{const el=$('#treeQ'),p=el&&el.selectionStart;render();const n=$('#treeQ');if(n){n.focus({preventScroll:true});try{n.setSelectionRange(p,p)}catch(_){}}},180)});
 function vKappa(){const C=collector();
   if(!C)return `<section class="step"><h3>Kappa items</h3><p>${(S.tasks||[]).length?"The Collector quest isn't in the quest list yet.":'Loading quests…'}</p></section>`;
   const ps=players(),mates=ps.filter(p=>!p.isMe),by=ST.data&&(ST.byId||(ST.byId=new Map(ST.data.items.map(i=>[i.id,i])))),ti=new Map(((ST.data&&ST.data.taskItems)||[]).filter(x=>x.t===C.id).map(x=>[x.o,x]));

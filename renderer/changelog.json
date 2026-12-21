@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-20a",
+    "title": "Quest tree, and fixes for Barter costs and Build maker",
+    "items": [
+      "Barter costs now loads, and Build maker gets every gun's attachment slots again.",
+      "New Quests → Quest tree: every trader's quests as branches, with what each one needs."
+    ]
+  },
+  {
     "id": "2026-12-16a",
     "title": "Lootables on the map",
     "items": [

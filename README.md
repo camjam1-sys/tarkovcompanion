@@ -15,6 +15,10 @@ A desktop companion for Escape from Tarkov squads. Sign in once and your squad s
 
 ![Quests tab with started tags from the game log](docs/screenshots/quests.jpg)
 
+### Quest tree
+
+**Quests → Quest tree** shows each trader's quests as branches: every quest sits under the one that unlocks it, and anything else it needs (your level, another trader's quest, a key) is listed under its name in green or red. Dots show done, available, needs level, locked and failed; squadmates who've finished a quest show as coloured dots. Filter to Kappa quests, hide finished branches, or search for a quest to see the path to it. Click a quest to open it on the Quests page.
+
 ### Story
 
 - **Every story chapter** (Tour, Falling Skies, Boreas, The Ticket and the rest), read from the wiki: how to start it, every step, and the wiki's tip for each one.
