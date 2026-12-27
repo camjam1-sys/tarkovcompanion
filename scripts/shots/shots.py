@@ -34,13 +34,21 @@ def save(pg, name, full=False):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    def art(r):
+        f = os.path.join(os.environ['SHOT_ART'], r.request.url.split('/images/')[-1].split('/')[2].rsplit('.', 1)[0] + '.jpg')
+        r.fulfill(path=f) if os.path.exists(f) else r.abort()
+
     def page(items='items-sample.json', extra=''):
         pg = b.new_page(viewport={'width': 1400, 'height': 900}, device_scale_factor=1)
         pg.route('**/vendor/supabase.js', lambda r: r.fulfill(body=read('stub-supabase.js'), content_type='application/javascript'))
         pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
+        # SHOT_ART: a folder of the wiki pictures (Customs_Banner.jpg ...) and rank.png, for machines that can't reach them
+        if os.environ.get('SHOT_ART'):
+            pg.route('https://static.wikia.nocookie.net/**', art)
+            pg.route('https://assets.tarkov.dev/player-level**', lambda r: r.fulfill(path=os.path.join(os.environ['SHOT_ART'], 'rank.png')))
         pg.add_init_script(init(items, extra))
         # admin pages stay out of the README
-        pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#navAdmin{display:none!important}';document.head.appendChild(st)})")
+        pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#navAdmin{display:none!important}@media(min-width:1371px){#nav a:not(.navadm)::before{display:inline-block!important}}';document.head.appendChild(st)})")
         return pg
     # Quests, with two quests tagged as started from the game log
     pg = page(); pg.goto(URL + '#quests'); pg.wait_for_timeout(3500)
