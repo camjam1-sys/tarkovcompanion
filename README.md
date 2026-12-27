@@ -35,7 +35,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - Press Print Screen in raid and your dot shows up, facing the way you are. Your squad sees it too.
 - The map follows your floor on Factory, Labs, Interchange, Reserve, Shoreline, Icebreaker and Streets, and zooms in on the building you're in.
 - A compass in the corner points north.
-- When a raid loads, that map opens full screen.
+- When a raid loads, that map opens full screen. When the raid ends, it leaves full screen.
 
 **Extracts**
 - Extracts and transits on every map. Transits use a pink extract sign.

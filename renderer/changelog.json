@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-27a",
+    "title": "Raid end",
+    "items": [
+      "The map leaves full screen when your raid ends."
+    ]
+  },
+  {
     "id": "2026-12-20a",
     "title": "Quest tree, and fixes for Barter costs and Build maker",
     "items": [

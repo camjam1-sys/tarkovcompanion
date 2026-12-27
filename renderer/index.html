@@ -1888,6 +1888,8 @@ function raidState(text){let load=-1,on=-1,off=-1;for(const m of text.matchAll(/
   if(D.inRaid&&!wasIn&&D.logPrimed&&D.raidMap)S.note=`In raid: ${D.raidMap}.`;
   // the raid just ended: go to the Stash tab to sort what you brought back
   if(wasIn&&!D.inRaid&&off>=0&&off!==D.endKey&&D.logPrimed&&LS.get('tsb-autostash')===true&&N2&&N2.stashData){D.endKey=off;setFs(false);location.hash='#stash';S.note='Raid over: take a screenshot of your stash to sort it.'}
+  // the raid just ended: the map leaves full screen, once per raid (the floating overlay stays as it is)
+  if(on>=0&&off>on&&D.fsEndKey!==load){D.fsEndKey=load;if(D.logPrimed&&S.fs&&!D.overlay){if(/^(In raid|Raid loading): /.test(S.note||''))S.note='Raid over.';setFs(false)}}
   if(off>=0)D.endKey=D.endKey||off;render()}
 /* Which map the newest raid in an application log is on. Older game versions write "Location: bigmap";
    1.3 writes "scene preset path:maps/woods_preset.bundle" while loading and "Locations:Woods ->" once in raid. */
@@ -1920,7 +1922,7 @@ async function tickShots(){if(!D.shotDir)return;const b=await newestShot();if(!b
   // in raid: show and share your position straight away, then check for an open inventory (the only menu you can have there)
   // spectating a squadmate after you died (in raid, or soon after your raid ended): their position, not yours
   if((D.inRaid||(D.raidEnd&&Date.now()-D.raidEnd<20*60000))&&await spectatedShot(path,map,p,b.t)){showMapFs(map);return}
-  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';showMapFs(map);if(window.tsbWake)window.tsbWake();readMenuShot(path,true).then(()=>{if(D.lastMenuKind==='inventory'||D.lastMenuKind==='tasks')return;showMapFs(map)});return}
+  if(D.inRaid){if(map){D.raidShots=(D.raidShots||[]).concat([{n:b.n,t:b.t,map,x:p.x,y:p.y,z:p.z}]).slice(-20);deathCheck()}if(map&&D.sync.pos)sharePos(map,p);D.lastMenuKind='';showMapFs(map);if(window.tsbWake)window.tsbWake();readMenuShot(path,true).then(()=>{if(!D.inRaid||D.lastMenuKind==='inventory'||D.lastMenuKind==='tasks')return;showMapFs(map)});return}
   // out of raid, screenshots in the hideout or on menus also carry a position: read them as menu screens and don't share them
   if(await readMenuShot(path))return;
   if(map&&D.sync.pos)await sharePos(map,p)}
