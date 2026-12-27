@@ -102,8 +102,8 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - Each item shows which squadmates still need it.
 
 ### Bosses
-- Every boss with a picture, and its spawn chance on each map in PvP and PvE.
-- How many guards come along, and health per body part for the boss and the guards.
+- Every boss with a full-body picture, and its spawn chance on each map in PvP and PvE.
+- How many guards come along. Health is laid out like the in-game health screen, for the boss and each kind of guard.
 - The rare items each one can have, how often, and what they're worth.
 - Pick a map to see only who spawns there. The numbers come from Tarkov.dev and refresh hourly.
 
@@ -112,8 +112,6 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - **Modifiers:** plan a seasonal character. It adds up your points and blocks picks that can't go together.
 - **Achievements:** a checklist, with the modifiers each one needs.
 - Your picks and ticks stay on your computer.
-
-![Season tab with the modifier planner](docs/screenshots/season.jpg)
 
 ### Cultist Circle and Scav Case
 - Every Cultist Circle tier with its timer and rewards.

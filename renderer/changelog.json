@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-27b",
+    "title": "Season tab makeover, and better boss pages",
+    "items": [
+      "Bosses: full-body pictures, and health laid out like the in-game health screen, for guards too.",
+      "The Season tab now has the season's art, with an icon for every modifier, document and achievement.",
+      "Two more UNTAR tasks: Decapitate the Hydra, and In and Out."
+    ]
+  },
+  {
     "id": "2026-12-27a",
     "title": "Season and Bosses tabs",
     "items": [

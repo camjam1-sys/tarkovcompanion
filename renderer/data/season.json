@@ -10,96 +10,78 @@
  "globals": [
   [
    "UNTAR Control",
-   "UN troops patrol, seal off areas and bring in airdrops. They shoot Scavs, and any PMC who breaks their rules."
+   "UN troops patrol, seal off areas and bring in airdrops. They shoot Scavs, and any PMC who breaks their rules.",
+   "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d6/UNTAR_Control_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   ],
   [
    "Tough Times",
-   "Many extracts are limited, and your Scav takes much longer to come back early in the season."
+   "Many extracts are limited, and your Scav takes much longer to come back early in the season.",
+   "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ad/Tough_Times_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   ],
   [
    "Peace Market",
-   "No flea market until everyone finishes Peacekeeper's fuel task. It trades in euros."
+   "No flea market until everyone finishes Peacekeeper's fuel task. It trades in euros.",
+   "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fb/Peace_Market_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   ],
   [
    "No Insurance",
-   "You can't insure gear, unless you pick Peacekeeper's Insurance."
+   "You can't insure gear, unless you pick Peacekeeper's Insurance.",
+   "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/e9/No_Insurance_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   ],
   [
    "Supply Shortage",
-   "Traders are short on food, meds, big backpacks and explosives. Peacekeeper sells some."
+   "Traders are short on food, meds, big backpacks and explosives. Peacekeeper sells some.",
+   "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cf/Supply_Shortage_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   ],
   [
    "Smart PMCs",
-   "Skills level 25% faster, on top of any modifier you pick."
+   "Skills level 25% faster, on top of any modifier you pick.",
+   "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/9e/Smart_PMCs_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   ]
- ],
- "info": [
-  {
-   "t": "Staying on the UN's good side",
-   "l": [
-    "Take Peacekeeper's first task, buy the UNTAR radio from him (91 euros) and put it in a special slot before your first raid.",
-    "With the radio on, the UN checks each kill. Scavs and anyone who shot first are forgiven.",
-    "Without the radio, any kill makes the UN hostile to you for the rest of the raid.",
-    "So does hitting a soldier, ignoring a warning, walking into a sealed area or opening a UN crate."
-   ]
-  },
-  {
-   "t": "Extracts",
-   "l": [
-    "Changed on Ground Zero, Interchange, Customs, Woods, Shoreline, Lighthouse and Streets.",
-    "Some are run by the UN and closed to you if they're hostile.",
-    "Others open later in the raid, are solo only, or need a skill level or certain gear.",
-    "Car extracts cost euros and no longer raise Fence reputation.",
-    "The map in this app doesn't show these season rules yet."
-   ]
-  },
-  {
-   "t": "Flea market",
-   "l": [
-    "Closed until players hand Peacekeeper 1,000,000 Expeditionary and 1,000,000 Metal fuel tanks between them (8 million litres). Tanks must be full.",
-    "Then it opens for everyone, in euros, with no level limit on what you can list.",
-    "Fees start high and offer slots start low, and both get better in later stages."
-   ]
-  },
-  {
-   "t": "What you keep",
-   "l": [
-    "When the season ends, only your seasonal character resets. Your PvP and PvE characters aren't touched.",
-    "Battle Pass rewards you've unlocked and seasonal achievements stay on your account."
-   ]
-  },
-  {
-   "t": "New in every mode",
-   "l": [
-    "End of the Line: a bunker map, reached through The Guiding Hand tasks, with a new boss, Povodyr.",
-    "New guns: FAMAS G2, HK G3 SEF and a black HK 417A2.",
-    "Groups are 4 players at most.",
-    "Peacekeeper trades in euros. Ragman sells a GPS that points to an extract."
-   ]
-  }
  ],
  "tasks": [
   {
    "id": "t1",
    "n": "Peace Begins with Me",
    "d": "Kill 5 Scavs on Ground Zero, Interchange, Streets, Customs, Woods, Shoreline or Lighthouse. Factory and Reserve don't count.",
-   "r": "8,000 XP, 150 euros, an M4A1, 3 magazines, 120 M855"
+   "r": "8,000 XP, 150 euros, an M4A1, 3 magazines, 120 M855",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/82/UNTAR_Soldier.png/revision/latest/scale-to-width-down/550",
+   "w": "https://escapefromtarkov.fandom.com/wiki/Peace_Begins_with_Me"
   },
   {
    "id": "t2",
    "n": "Lay the Cable",
    "d": "Stash one electronics or battery item at each of 4 spots. Customs: the UNTAR observation post shack and the UN checkpoint cabin. Interchange: the UNTAR camp storage and the tables by the Ural truck at the Customs transit.",
-   "r": "13,000 XP, 750 euros, 2 whiskey, 2 Salewas, a poster"
+   "r": "13,000 XP, 750 euros, 2 whiskey, 2 Salewas, a poster",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/68/The_storage_area_of_the_UNTAR_camp.png/revision/latest/scale-to-width-down/560",
+   "w": "https://escapefromtarkov.fandom.com/wiki/Lay_the_Cable"
   },
   {
    "id": "t3",
    "n": "Rerouting…",
-   "d": "Woods: find a UN unit's intelligence reports, hand them in, and kill 10 targets.",
-   "r": "14,000 XP, grenades, smokes, a document case",
-   "q": true
+   "d": "Woods: find the UN mobile unit's intelligence reports, hand them in, and kill any 10 targets. You lose the reports if you don't extract.",
+   "r": "14,000 XP, 1,050 euros, 5 M67 grenades, 3 green smokes, a document briefcase",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/73/Rerouting..._Banner.png/revision/latest/scale-to-width-down/430",
+   "w": "https://escapefromtarkov.fandom.com/wiki/Rerouting..."
+  },
+  {
+   "id": "t4",
+   "n": "Decapitate the Hydra",
+   "d": "Kill any 3 bosses, on any map.",
+   "r": "35,000 XP, euros, 2 Interceptor OTV. Peacekeeper starts selling the AFAK and Surv12",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/01/Decapitate_the_hydra.png/revision/latest/scale-to-width-down/427",
+   "w": "https://escapefromtarkov.fandom.com/wiki/Decapitate_the_Hydra"
+  },
+  {
+   "id": "t5",
+   "n": "In and Out",
+   "d": "Reserve: leave an RB-PSP1 or RB-PSP2 key in the lockers between the PSP warehouses, and an RB-PSV1 or RB-PSV2 key in the yellow forklift near PSV2. Then leave by Exit to Woods.",
+   "r": "35,000 XP, roubles, 2 HighCom Trooper",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/55/Untar_control_in_and_out.png/revision/latest/scale-to-width-down/426",
+   "w": "https://escapefromtarkov.fandom.com/wiki/In_and_Out_(UNTAR_Control)"
   }
  ],
- "tasknote": "Attacking UN soldiers fails these tasks. More come later in the line: trader offers for UN cases unlock from tasks at levels 15, 20, 25 and 30, but nobody has published those tasks in full yet.",
+ "tasknote": "Attacking the UN fails the first three, and they start over. Rerouting opens both of the last two. More tasks come after these, but the wiki doesn't have them yet.",
  "pass": {
   "d": [
    "Free, with 11 pages of rewards. Progress is shared between PvP Season, PvP and PvE.",
@@ -131,7 +113,8 @@
      "Interchange",
      "Factory",
      "The Labyrinth"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/62/Interactive_Map_Blueprints_and_Technical_Documentation_Icon.png/revision/latest/scale-to-width-down/64"
    ],
    [
     "Financial",
@@ -139,7 +122,8 @@
      "Customs",
      "Streets of Tarkov",
      "Interchange"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8f/Interactive_Map_Financial_Documents_Icon.png/revision/latest/scale-to-width-down/64"
    ],
    [
     "Medical",
@@ -147,7 +131,8 @@
      "The Lab",
      "Ground Zero",
      "The Labyrinth"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/70/Interactive_Map_Medical_Documents_Icon.png/revision/latest/scale-to-width-down/64"
    ],
    [
     "PMC personnel files",
@@ -155,7 +140,8 @@
      "Reserve",
      "Lighthouse",
      "Icebreaker"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c3/Interactive_Map_PMC_Personnel_Files_Icon.png/revision/latest/scale-to-width-down/64"
    ],
    [
     "Project",
@@ -163,7 +149,8 @@
      "Factory",
      "Reserve",
      "Customs"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/ee/Interactive_Map_Project_Documentation_Icon.png/revision/latest/scale-to-width-down/64"
    ],
    [
     "Technical",
@@ -171,7 +158,8 @@
      "Shoreline",
      "Woods",
      "Lighthouse"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/81/Interactive_Map_Technical_Documentation_Icon.png/revision/latest/scale-to-width-down/64"
    ],
    [
     "Test",
@@ -179,7 +167,8 @@
      "Shoreline",
      "Woods",
      "Icebreaker"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/78/Interactive_Map_Test_Documentation_Icon.png/revision/latest/scale-to-width-down/64"
    ],
    [
     "User",
@@ -187,292 +176,350 @@
      "Ground Zero",
      "Streets of Tarkov",
      "The Lab"
-    ]
+    ],
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c0/Interactive_Map_User_Documentation_Icon.png/revision/latest/scale-to-width-down/64"
    ]
-  ]
+  ],
+  "pages": 11
  },
  "pos": [
   {
    "n": "Lockpicker",
    "p": 1,
-   "d": "Pick padlocks with a multitool"
+   "d": "Pick padlocks with a multitool",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/48/Lockpicker_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Introvert",
    "p": 1,
-   "d": "Skills level 30% faster when you play solo"
+   "d": "Skills level 30% faster when you play solo",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c3/Introvert_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Tap, Rack, Roll",
    "p": 1,
-   "d": "Troubleshooting starts at 40, and you clear jams without inspecting"
+   "d": "Troubleshooting starts at 40, and you clear jams without inspecting",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/49/Tap%2C_Rack%2C_Roll_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Juice Time",
    "p": 1,
-   "d": "Pineapple juice works as a painkiller for 240 s"
+   "d": "Pineapple juice works as a painkiller for 240 s",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d9/Juice_Time_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Diet",
    "p": 1,
-   "d": "Food and drink use half as much"
+   "d": "Food and drink use half as much",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/67/Diet_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Lucky",
    "p": 1,
-   "d": "The game doesn't say what it does"
+   "d": "The game doesn't say what it does",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c0/Lucky_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Enhanced Secure Container",
    "p": 2,
-   "d": "Start with an Epsilon X. Items in it stay found in raid if you die"
+   "d": "Start with an Epsilon X. Items in it stay found in raid if you die",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d1/Enhanced_Secure_Container_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Fast Crafting",
    "p": 2,
-   "d": "Crafting starts at 40 and levels twice as fast"
+   "d": "Crafting starts at 40 and levels twice as fast",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6b/Fast_Crafting_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Ref's Builders",
    "p": 2,
-   "d": "Hideout is built with GP coins and Lega medals only (not the stash)"
+   "d": "Hideout is built with GP coins and Lega medals only (not the stash)",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/79/Ref%27s_Builders_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Kleptomaniac",
    "p": 2,
-   "d": "Search starts at 40 and levels twice as fast"
+   "d": "Search starts at 40 and levels twice as fast",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/21/Kleptomaniac_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Friend's Extract",
    "p": 2,
-   "d": "One extra Scav extract each PMC raid, where the map has them"
+   "d": "One extra Scav extract each PMC raid, where the map has them",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/33/Friend%27s_Extract_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Heavyweight",
    "p": 2,
-   "d": "Carry 30 kg more, move 5% slower"
+   "d": "Carry 30 kg more, move 5% slower",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/db/Heavyweight_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Sailor's Nostalgia",
    "p": 2,
-   "d": "Canned fish heals you slowly for a while"
+   "d": "Canned fish heals you slowly for a while",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/7a/Sailor%27s_Nostalgia_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Street Tax",
    "p": 2,
-   "d": "Once a week, some Scavs pay you protection money"
+   "d": "Once a week, some Scavs pay you protection money",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3f/Street_Tax_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "The Tarkov Shooter",
    "p": 2,
-   "d": "Bolt-action skill starts at 51"
+   "d": "Bolt-action skill starts at 51",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/70/The_Tarkov_Shooter_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Hypodipsia",
    "p": 2,
-   "d": "Hydration drains 50% slower"
+   "d": "Hydration drains 50% slower",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/e2/Hypodipsia_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Polyphagia",
    "p": 2,
-   "d": "Energy drains 45% slower"
+   "d": "Energy drains 45% slower",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/73/Polyphagia_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Sturdy Bones",
    "p": 2,
-   "d": "Half the fracture chance, 30% less fall damage"
+   "d": "Half the fracture chance, 30% less fall damage",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f7/Sturdy_Bones_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Cold-Blooded",
    "p": 2,
-   "d": "Harder to see through thermals"
+   "d": "Harder to see through thermals",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/ff/Cold-Blooded_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Peacekeeper's Insurance",
    "p": 3,
-   "d": "Insure gear with Peacekeeper, for euros"
+   "d": "Insure gear with Peacekeeper, for euros",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/26/Peacekeeper%27s_Insurance_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Prodigy",
    "p": 3,
-   "d": "Skills level 20% faster"
+   "d": "Skills level 20% faster",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5a/Prodigy_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Advanced Hideout",
    "p": 4,
-   "d": "Start with several zones built, including Bitcoin Farm, Gym and Scav Case"
+   "d": "Start with several zones built, including Bitcoin Farm, Gym and Scav Case",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/61/Advanced_Hideout_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Safecracker",
    "p": 4,
-   "d": "40% chance a key or keycard doesn't lose a use"
+   "d": "40% chance a key or keycard doesn't lose a use",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/4b/Safecracker_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Bushborne",
    "p": 4,
-   "d": "Bushes are 75% quieter and don't slow you"
+   "d": "Bushes are 75% quieter and don't slow you",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cb/Bushborne_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Sprinter",
    "p": 4,
-   "d": "Run 15% faster"
+   "d": "Run 15% faster",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8b/Sprinter_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Marathon Runner",
    "p": 5,
-   "d": "Arm and leg stamina drain 25% slower"
+   "d": "Arm and leg stamina drain 25% slower",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a0/Marathon_Runner_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Youth",
    "p": 6,
-   "d": "25 more arm and leg stamina, energy drains 20% slower"
+   "d": "25 more arm and leg stamina, energy drains 20% slower",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a2/Youth_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Hercules",
    "p": 6,
-   "d": "Strength and Endurance start at 20"
+   "d": "Strength and Endurance start at 20",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/75/Hercules_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Thrombophilia",
    "p": 6,
-   "d": "You don't bleed"
+   "d": "You don't bleed",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a9/Thrombophilia_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Average",
    "p": 8,
-   "d": "Every skill is 30 and stays there"
+   "d": "Every skill is 30 and stays there",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c7/Average_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Kappa Protocol",
    "p": 8,
-   "d": "Start with a Kappa container"
+   "d": "Start with a Kappa container",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5c/Kappa_Protocol_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   }
  ],
  "neg": [
   {
    "n": "Polydipsia",
    "p": 1,
-   "d": "Hydration drains 25% faster"
+   "d": "Hydration drains 25% faster",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b6/Polydipsia_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Chronic Fatigue Syndrome",
    "p": 1,
-   "d": "Energy drains 20% faster"
+   "d": "Energy drains 20% faster",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5f/Chronic_Fatigue_Syndrome_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Well That Hurt!",
    "p": 1,
-   "d": "Medkits use 33% more"
+   "d": "Medkits use 33% more",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8b/Well_That_Hurt%21_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Third Leg",
    "p": 1,
-   "d": "Move 2% slower, but Therapist is 5% cheaper"
+   "d": "Move 2% slower, but Therapist is 5% cheaper",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/dc/Third_Leg_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Unlucky",
    "p": 1,
-   "d": "The game doesn't say what it does"
+   "d": "The game doesn't say what it does",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/df/Unlucky_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Extrovert",
    "p": 1,
-   "d": "Skills level 30% slower when you play solo"
+   "d": "Skills level 30% slower when you play solo",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/ed/Extrovert_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Schizo",
    "p": 2,
-   "d": "You sometimes hear things that aren't there"
+   "d": "You sometimes hear things that aren't there",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/53/Schizo_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "No Repairs",
    "p": 2,
-   "d": "Traders won't repair your gear"
+   "d": "Traders won't repair your gear",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cd/No_Repairs_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Loose Tongue",
    "p": 2,
-   "d": "Your character sometimes talks after doing things"
+   "d": "Your character sometimes talks after doing things",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/17/Loose_Tongue_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Three-Fingered",
    "p": 2,
-   "d": "15% chance to drop the magazine when you reload"
+   "d": "15% chance to drop the magazine when you reload",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f0/Three-Fingered_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "No Love From Fence",
    "p": 2,
-   "d": "Fence reputation starts at -7"
+   "d": "Fence reputation starts at -7",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cb/No_Love_from_Fence_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Zero to Hero",
    "p": 2,
-   "d": "Start with nothing, not even a secure container"
+   "d": "Start with nothing, not even a secure container",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/42/Zero_to_Hero_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Hemophilia",
    "p": 2,
-   "d": "70% more likely to bleed"
+   "d": "70% more likely to bleed",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f0/Hemophilia_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Osteoporosis",
    "p": 2,
-   "d": "50% more fractures and fall damage"
+   "d": "50% more fractures and fall damage",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/dd/Osteoporosis_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Dr. Jekyll",
    "p": 2,
-   "d": "Fresh Wound lasts the whole raid"
+   "d": "Fresh Wound lasts the whole raid",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/46/Dr._Jekyll_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Allergic",
    "p": 2,
-   "d": "Allergic to 4 random foods or meds"
+   "d": "Allergic to 4 random foods or meds",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6b/Allergic_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Shaky Aim",
    "p": 3,
-   "d": "Aiming for over 3 s gives you tremors, pain and tunnel vision"
+   "d": "Aiming for over 3 s gives you tremors, pain and tunnel vision",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d8/Shaky_Aim_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "No Scav Runs",
    "p": 3,
-   "d": "You can't play your Scav"
+   "d": "You can't play your Scav",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8e/No_Scav_Runs_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Coagulopathy",
    "p": 3,
-   "d": "Every bleed is a heavy bleed"
+   "d": "Every bleed is a heavy bleed",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/60/Coagulopathy_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Deadline",
    "p": 3,
-   "d": "Reach an ending within 30 days or the character is wiped"
+   "d": "Reach an ending within 30 days or the character is wiped",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d4/Deadline_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Exhaustion",
    "p": 4,
-   "d": "20 less arm and leg stamina"
+   "d": "20 less arm and leg stamina",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/db/Exhaustion_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Personality Vacuum",
    "p": 5,
-   "d": "Charisma can't level, and traders cost 50% more"
+   "d": "Charisma can't level, and traders cost 50% more",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6f/Personality_Vacuum_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Broken Secure Container",
    "p": 6,
-   "d": "It only holds money, keys, dogtags, stims, special gear, some cases and Battle Pass documents"
+   "d": "It only holds money, keys, dogtags, stims, special gear, some cases and Battle Pass documents",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/44/Broken_Secure_Container_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Incompetent",
    "p": 8,
-   "d": "Skill levelling is slowed by 100%"
+   "d": "Skill levelling is slowed by 100%",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/ee/Incompetent_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "No Flea Market",
    "p": 8,
-   "d": "You can't use the flea market"
+   "d": "You can't use the flea market",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/22/No_Flea_Market_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   }
  ],
  "block": {
@@ -557,45 +604,52 @@
   {
    "n": "Hunter of Justice",
    "d": "Kill 100 UNTAR soldiers while wearing UNTAR gear",
-   "m": []
+   "m": [],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/88/UNTAR_Emblem.png/revision/latest/scale-to-width-down/240"
   },
   {
    "n": "Peace Market",
    "d": "Help Peacekeeper reopen the flea market",
-   "m": []
+   "m": [],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fb/Peace_Market_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Benefit of the Doubt",
    "d": "Finish the UNTAR Control task line",
-   "m": []
+   "m": [],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d6/UNTAR_Control_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Speedrun",
    "d": "Finish The Ticket within 30 days",
    "m": [
     "Deadline"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d4/Deadline_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "I Will Survive",
    "d": "Survive 200 raids",
    "m": [
     "Schizo"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/53/Schizo_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "I Like Your Funny Words",
    "d": "Reach level 30",
    "m": [
     "Loose Tongue"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/17/Loose_Tongue_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Finders Keepers",
    "d": "Find a LEDX, graphics card or coloured keycard, then die in that raid with a secure container on",
    "m": [
     "Enhanced Secure Container"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d1/Enhanced_Secure_Container_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "I Feel Quite Hungry",
@@ -603,21 +657,24 @@
    "m": [
     "Allergic",
     "Diet"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6b/Allergic_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Predator",
    "d": "Kill every boss at night (not Wedge or Shadow of Tagilla)",
    "m": [
     "Cold-Blooded"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/ff/Cold-Blooded_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Resourceful",
    "d": "Own 5 T H I C C cases at once",
    "m": [
     "Kleptomaniac"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/21/Kleptomaniac_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Sniper School Dropout",
@@ -625,7 +682,8 @@
    "m": [
     "Shaky Aim",
     "The Tarkov Shooter"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d8/Shaky_Aim_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Injured Hands",
@@ -633,7 +691,8 @@
    "m": [
     "Three-Fingered",
     "Shaky Aim"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f0/Three-Fingered_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Arena Champion",
@@ -641,7 +700,8 @@
    "m": [
     "Average",
     "Ref's Builders"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c7/Average_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Easy Start",
@@ -652,12 +712,14 @@
     "Fast Crafting",
     "Kleptomaniac",
     "Hercules"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/70/The_Tarkov_Shooter_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Fit for Duty",
    "d": "Get the Kappa container from Collector, with any 5 of the 7 modifiers the game lists",
-   "m": []
+   "m": [],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5c/Kappa_Protocol_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Lone Wolf",
@@ -667,12 +729,14 @@
     "Introvert",
     "Tap, Rack, Roll",
     "Hercules"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/db/Heavyweight_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "A Season's Journey",
    "d": "Finish The Ticket with at least 4 positive and 4 negative modifiers",
-   "m": []
+   "m": [],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/81/Season_icon.png/revision/latest/scale-to-width-down/62"
   },
   {
    "n": "True Hardcore",
@@ -683,7 +747,8 @@
     "No Flea Market",
     "Broken Secure Container",
     "No Repairs"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/42/Zero_to_Hero_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Keymaster",
@@ -691,7 +756,8 @@
    "m": [
     "Safecracker",
     "Lockpicker"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/4b/Safecracker_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Against All Odds",
@@ -702,7 +768,8 @@
     "No Flea Market",
     "Kleptomaniac",
     "Personality Vacuum"
-   ]
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/df/Unlucky_Modifier_icon.png/revision/latest/scale-to-width-down/136"
   },
   {
    "n": "Rise from the Bottom",
@@ -710,7 +777,88 @@
    "m": [
     "No Love From Fence",
     "Zero to Hero"
+   ],
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cb/No_Love_from_Fence_Modifier_icon.png/revision/latest/scale-to-width-down/136"
+  }
+ ],
+ "img": {
+  "hero": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/10/Season_2_UNTAR_Control_Banner.jpg/revision/latest/scale-to-width-down/1600",
+  "soldier": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/82/UNTAR_Soldier.png/revision/latest/scale-to-width-down/550",
+  "emblem": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/88/UNTAR_Emblem.png/revision/latest/scale-to-width-down/240",
+  "season": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/81/Season_icon.png/revision/latest/scale-to-width-down/62",
+  "bunker": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/80/End_of_Line_Showcase_26.jpg/revision/latest/scale-to-width-down/1200",
+  "boss": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d7/Povodyr_Portrait.png/revision/latest/scale-to-width-down/350",
+  "pk": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/08/Peacekeeper_Portrait.png/revision/latest/scale-to-width-down/128"
+ },
+ "un": {
+  "do": [
+   "Take Peacekeeper's first task and buy the UNTAR radio (91 euros)",
+   "Put the radio in a special slot before your first raid",
+   "With the radio on, the UN checks each kill. Scavs and anyone who shot first are forgiven"
+  ],
+  "dont": [
+   "Kill anyone without the radio on",
+   "Hit a UN soldier or ignore a warning",
+   "Walk into a sealed area",
+   "Open a UN crate"
+  ],
+  "end": "Do any of those and the UN is hostile to you for the rest of the raid."
+ },
+ "cards": [
+  {
+   "t": "Extracts",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ad/Tough_Times_Modifier_icon.png/revision/latest/scale-to-width-down/136",
+   "l": [
+    "Changed on Ground Zero, Interchange, Customs, Woods, Shoreline, Lighthouse and Streets",
+    "UN-run extracts are closed to you if they're hostile",
+    "Others open later, are solo only, or need a skill level or certain gear",
+    "Car extracts cost euros and no longer raise Fence reputation"
+   ],
+   "n": "The map in this app doesn't show these season rules yet."
+  },
+  {
+   "t": "Flea market",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fb/Peace_Market_Modifier_icon.png/revision/latest/scale-to-width-down/136",
+   "big": "8 million litres",
+   "sub": "of fuel opens it for everyone",
+   "l": [
+    "1,000,000 Expeditionary and 1,000,000 Metal fuel tanks, handed to Peacekeeper full",
+    "It trades in euros, with no level limit on what you can list",
+    "Fees start high and offer slots start low, then improve in stages"
+   ]
+  },
+  {
+   "t": "What you keep",
+   "i": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/81/Season_icon.png/revision/latest/scale-to-width-down/62",
+   "l": [
+    "Only your seasonal character resets when the season ends",
+    "Your PvP and PvE characters aren't touched",
+    "Battle Pass rewards you've unlocked and seasonal achievements stay"
    ]
   }
- ]
+ ],
+ "new": {
+  "t": "End of the Line",
+  "d": "A new bunker map in every mode. You get in through The Guiding Hand tasks.",
+  "boss": "Povodyr",
+  "bd": "The new boss down there",
+  "more": "Groups are now 4 players at most. Ragman sells a GPS that points to an extract.",
+  "guns": [
+   [
+    "FAMAS G2",
+    "5.56x45",
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/10/GIAT_FAMAS_G2_5.56x45_assault_rifle_image.png/revision/latest/scale-to-width-down/420"
+   ],
+   [
+    "HK G3 SEF",
+    "7.62x51",
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/e6/HK_G3_SEF_7.62x51_battle_rifle_image.png/revision/latest/scale-to-width-down/420"
+   ],
+   [
+    "HK 417A2",
+    "7.62x51, now in black",
+    "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/48/HK_417A2_7.62x51_battle_rifle_image.png/revision/latest/scale-to-width-down/420"
+   ]
+  ]
+ }
 }

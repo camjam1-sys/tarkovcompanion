@@ -71,9 +71,6 @@ with sync_playwright() as p:
     pg = page(extra="localStorage.setItem('tsb-sbsub',JSON.stringify('prices'));localStorage.setItem('tsb-prview',JSON.stringify('list'));"); pg.goto(URL + '#stash'); pg.wait_for_timeout(3500)
     if pg.locator('#wnOk').count(): pg.click('#wnOk')
     pg.click('.chip[data-v="Barter items"]'); pg.wait_for_timeout(400); save(pg, 'prices'); pg.close()
-    # Season: the modifier planner with a few picks
-    pg = page(extra="localStorage.setItem('tsb-seasub',JSON.stringify('mods'));localStorage.setItem('tsb-season',JSON.stringify({s2:{mods:['Shaky Aim','No Scav Runs','Introvert','Kleptomaniac','Diet']}}));")
-    pg.goto(URL + '#season'); pg.wait_for_timeout(3500); save(pg, 'season'); pg.close()
     # Settings
     pg = page(); pg.goto(URL + '#setup'); pg.wait_for_timeout(3500); save(pg, 'settings'); pg.close()
     b.close()
