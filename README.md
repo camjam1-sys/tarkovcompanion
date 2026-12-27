@@ -104,6 +104,7 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 
 ### Bosses
 - Every boss with a full-body picture, and its spawn chance on each map in PvP and PvE.
+- When and where cultists spawn, with a live clock for both raid times.
 - How many guards come along. Health is laid out like the in-game health screen, for the boss and each kind of guard.
 - The rare items each one can have, how often, and what they're worth.
 - Pick a map to see only who spawns there. The numbers come from Tarkov.dev and refresh hourly.

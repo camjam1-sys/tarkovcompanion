@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-27e",
+    "title": "Cultist spawn times",
+    "items": [
+      "Bosses: the Cultist Priest now shows when and where cultists spawn, and whether they can spawn in either raid time right now.",
+      "Cultist markers on the map show their hours too."
+    ]
+  },
+  {
     "id": "2026-12-27d",
     "title": "Missing quests added",
     "items": [
