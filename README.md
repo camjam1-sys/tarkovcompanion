@@ -101,6 +101,14 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - Mark items **Found** when they're in your stash, and **Hand in** when you give them to Fence. Your squad sees what you hand in.
 - Each item shows which squadmates still need it.
 
+### Season
+- The current PvP season (Season 2, UNTAR Control): time left, the rules, the UNTAR tasks, extracts, the flea market, and where Battle Pass documents drop.
+- **Modifiers:** plan a seasonal character. It adds up your points and blocks picks that can't go together.
+- **Achievements:** a checklist, with the modifiers each one needs.
+- Your picks and ticks stay on your computer.
+
+![Season tab with the modifier planner](docs/screenshots/season.jpg)
+
 ### Cultist Circle and Scav Case
 - Every Cultist Circle tier with its timer and rewards.
 - **Sacrifice calculator:** add up to 5 items and see the value, tier and timer. Pick the tier you're aiming for and it finds the cheapest items to get there. It warns you before you sacrifice something you still need.

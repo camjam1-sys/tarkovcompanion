@@ -1,0 +1,716 @@
+{
+ "id": "s2",
+ "num": 2,
+ "name": "UNTAR Control",
+ "patch": "1.4.0.0",
+ "start": "2026-12-26T15:35:00Z",
+ "end": "2027-06-30T09:00:00Z",
+ "checked": "2026-12-27",
+ "wiki": "https://escapefromtarkov.fandom.com/wiki/Season_2:_UNTAR_Control",
+ "globals": [
+  [
+   "UNTAR Control",
+   "UN troops patrol, seal off areas and bring in airdrops. They shoot Scavs, and any PMC who breaks their rules."
+  ],
+  [
+   "Tough Times",
+   "Many extracts are limited, and your Scav takes much longer to come back early in the season."
+  ],
+  [
+   "Peace Market",
+   "No flea market until everyone finishes Peacekeeper's fuel task. It trades in euros."
+  ],
+  [
+   "No Insurance",
+   "You can't insure gear, unless you pick Peacekeeper's Insurance."
+  ],
+  [
+   "Supply Shortage",
+   "Traders are short on food, meds, big backpacks and explosives. Peacekeeper sells some."
+  ],
+  [
+   "Smart PMCs",
+   "Skills level 25% faster, on top of any modifier you pick."
+  ]
+ ],
+ "info": [
+  {
+   "t": "Staying on the UN's good side",
+   "l": [
+    "Take Peacekeeper's first task, buy the UNTAR radio from him (91 euros) and put it in a special slot before your first raid.",
+    "With the radio on, the UN checks each kill. Scavs and anyone who shot first are forgiven.",
+    "Without the radio, any kill makes the UN hostile to you for the rest of the raid.",
+    "So does hitting a soldier, ignoring a warning, walking into a sealed area or opening a UN crate."
+   ]
+  },
+  {
+   "t": "Extracts",
+   "l": [
+    "Changed on Ground Zero, Interchange, Customs, Woods, Shoreline, Lighthouse and Streets.",
+    "Some are run by the UN and closed to you if they're hostile.",
+    "Others open later in the raid, are solo only, or need a skill level or certain gear.",
+    "Car extracts cost euros and no longer raise Fence reputation.",
+    "The map in this app doesn't show these season rules yet."
+   ]
+  },
+  {
+   "t": "Flea market",
+   "l": [
+    "Closed until players hand Peacekeeper 1,000,000 Expeditionary and 1,000,000 Metal fuel tanks between them (8 million litres). Tanks must be full.",
+    "Then it opens for everyone, in euros, with no level limit on what you can list.",
+    "Fees start high and offer slots start low, and both get better in later stages."
+   ]
+  },
+  {
+   "t": "What you keep",
+   "l": [
+    "When the season ends, only your seasonal character resets. Your PvP and PvE characters aren't touched.",
+    "Battle Pass rewards you've unlocked and seasonal achievements stay on your account."
+   ]
+  },
+  {
+   "t": "New in every mode",
+   "l": [
+    "End of the Line: a bunker map, reached through The Guiding Hand tasks, with a new boss, Povodyr.",
+    "New guns: FAMAS G2, HK G3 SEF and a black HK 417A2.",
+    "Groups are 4 players at most.",
+    "Peacekeeper trades in euros. Ragman sells a GPS that points to an extract."
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "t1",
+   "n": "Peace Begins with Me",
+   "d": "Kill 5 Scavs on Ground Zero, Interchange, Streets, Customs, Woods, Shoreline or Lighthouse. Factory and Reserve don't count.",
+   "r": "8,000 XP, 150 euros, an M4A1, 3 magazines, 120 M855"
+  },
+  {
+   "id": "t2",
+   "n": "Lay the Cable",
+   "d": "Stash one electronics or battery item at each of 4 spots. Customs: the UNTAR observation post shack and the UN checkpoint cabin. Interchange: the UNTAR camp storage and the tables by the Ural truck at the Customs transit.",
+   "r": "13,000 XP, 750 euros, 2 whiskey, 2 Salewas, a poster"
+  },
+  {
+   "id": "t3",
+   "n": "Rerouting…",
+   "d": "Woods: find a UN unit's intelligence reports, hand them in, and kill 10 targets.",
+   "r": "14,000 XP, grenades, smokes, a document case",
+   "q": true
+  }
+ ],
+ "tasknote": "Attacking UN soldiers fails these tasks. More come later in the line: trader offers for UN cases unlock from tasks at levels 15, 20, 25 and 30, but nobody has published those tasks in full yet.",
+ "pass": {
+  "d": [
+   "Free, with 11 pages of rewards. Progress is shared between PvP Season, PvP and PvE.",
+   "You pay for rewards with Season 2 TerraGroup documents, found in raid or earned from the UNTAR Control tasks. There's a daily limit across all modes.",
+   "Make UNTAR Control your active Battle Pass, or its documents won't show up in raid."
+  ],
+  "big": [
+   [
+    4,
+    "GIGN knife"
+   ],
+   [
+    6,
+    "FAMAS G2 trade"
+   ],
+   [
+    9,
+    "Black FCPC V5 plate carrier trade"
+   ],
+   [
+    11,
+    "HK G3 SEF trade"
+   ]
+  ],
+  "docs": [
+   [
+    "Blueprints",
+    [
+     "Interchange",
+     "Factory",
+     "The Labyrinth"
+    ]
+   ],
+   [
+    "Financial",
+    [
+     "Customs",
+     "Streets of Tarkov",
+     "Interchange"
+    ]
+   ],
+   [
+    "Medical",
+    [
+     "The Lab",
+     "Ground Zero",
+     "The Labyrinth"
+    ]
+   ],
+   [
+    "PMC personnel files",
+    [
+     "Reserve",
+     "Lighthouse",
+     "Icebreaker"
+    ]
+   ],
+   [
+    "Project",
+    [
+     "Factory",
+     "Reserve",
+     "Customs"
+    ]
+   ],
+   [
+    "Technical",
+    [
+     "Shoreline",
+     "Woods",
+     "Lighthouse"
+    ]
+   ],
+   [
+    "Test",
+    [
+     "Shoreline",
+     "Woods",
+     "Icebreaker"
+    ]
+   ],
+   [
+    "User",
+    [
+     "Ground Zero",
+     "Streets of Tarkov",
+     "The Lab"
+    ]
+   ]
+  ]
+ },
+ "pos": [
+  {
+   "n": "Lockpicker",
+   "p": 1,
+   "d": "Pick padlocks with a multitool"
+  },
+  {
+   "n": "Introvert",
+   "p": 1,
+   "d": "Skills level 30% faster when you play solo"
+  },
+  {
+   "n": "Tap, Rack, Roll",
+   "p": 1,
+   "d": "Troubleshooting starts at 40, and you clear jams without inspecting"
+  },
+  {
+   "n": "Juice Time",
+   "p": 1,
+   "d": "Pineapple juice works as a painkiller for 240 s"
+  },
+  {
+   "n": "Diet",
+   "p": 1,
+   "d": "Food and drink use half as much"
+  },
+  {
+   "n": "Lucky",
+   "p": 1,
+   "d": "The game doesn't say what it does"
+  },
+  {
+   "n": "Enhanced Secure Container",
+   "p": 2,
+   "d": "Start with an Epsilon X. Items in it stay found in raid if you die"
+  },
+  {
+   "n": "Fast Crafting",
+   "p": 2,
+   "d": "Crafting starts at 40 and levels twice as fast"
+  },
+  {
+   "n": "Ref's Builders",
+   "p": 2,
+   "d": "Hideout is built with GP coins and Lega medals only (not the stash)"
+  },
+  {
+   "n": "Kleptomaniac",
+   "p": 2,
+   "d": "Search starts at 40 and levels twice as fast"
+  },
+  {
+   "n": "Friend's Extract",
+   "p": 2,
+   "d": "One extra Scav extract each PMC raid, where the map has them"
+  },
+  {
+   "n": "Heavyweight",
+   "p": 2,
+   "d": "Carry 30 kg more, move 5% slower"
+  },
+  {
+   "n": "Sailor's Nostalgia",
+   "p": 2,
+   "d": "Canned fish heals you slowly for a while"
+  },
+  {
+   "n": "Street Tax",
+   "p": 2,
+   "d": "Once a week, some Scavs pay you protection money"
+  },
+  {
+   "n": "The Tarkov Shooter",
+   "p": 2,
+   "d": "Bolt-action skill starts at 51"
+  },
+  {
+   "n": "Hypodipsia",
+   "p": 2,
+   "d": "Hydration drains 50% slower"
+  },
+  {
+   "n": "Polyphagia",
+   "p": 2,
+   "d": "Energy drains 45% slower"
+  },
+  {
+   "n": "Sturdy Bones",
+   "p": 2,
+   "d": "Half the fracture chance, 30% less fall damage"
+  },
+  {
+   "n": "Cold-Blooded",
+   "p": 2,
+   "d": "Harder to see through thermals"
+  },
+  {
+   "n": "Peacekeeper's Insurance",
+   "p": 3,
+   "d": "Insure gear with Peacekeeper, for euros"
+  },
+  {
+   "n": "Prodigy",
+   "p": 3,
+   "d": "Skills level 20% faster"
+  },
+  {
+   "n": "Advanced Hideout",
+   "p": 4,
+   "d": "Start with several zones built, including Bitcoin Farm, Gym and Scav Case"
+  },
+  {
+   "n": "Safecracker",
+   "p": 4,
+   "d": "40% chance a key or keycard doesn't lose a use"
+  },
+  {
+   "n": "Bushborne",
+   "p": 4,
+   "d": "Bushes are 75% quieter and don't slow you"
+  },
+  {
+   "n": "Sprinter",
+   "p": 4,
+   "d": "Run 15% faster"
+  },
+  {
+   "n": "Marathon Runner",
+   "p": 5,
+   "d": "Arm and leg stamina drain 25% slower"
+  },
+  {
+   "n": "Youth",
+   "p": 6,
+   "d": "25 more arm and leg stamina, energy drains 20% slower"
+  },
+  {
+   "n": "Hercules",
+   "p": 6,
+   "d": "Strength and Endurance start at 20"
+  },
+  {
+   "n": "Thrombophilia",
+   "p": 6,
+   "d": "You don't bleed"
+  },
+  {
+   "n": "Average",
+   "p": 8,
+   "d": "Every skill is 30 and stays there"
+  },
+  {
+   "n": "Kappa Protocol",
+   "p": 8,
+   "d": "Start with a Kappa container"
+  }
+ ],
+ "neg": [
+  {
+   "n": "Polydipsia",
+   "p": 1,
+   "d": "Hydration drains 25% faster"
+  },
+  {
+   "n": "Chronic Fatigue Syndrome",
+   "p": 1,
+   "d": "Energy drains 20% faster"
+  },
+  {
+   "n": "Well That Hurt!",
+   "p": 1,
+   "d": "Medkits use 33% more"
+  },
+  {
+   "n": "Third Leg",
+   "p": 1,
+   "d": "Move 2% slower, but Therapist is 5% cheaper"
+  },
+  {
+   "n": "Unlucky",
+   "p": 1,
+   "d": "The game doesn't say what it does"
+  },
+  {
+   "n": "Extrovert",
+   "p": 1,
+   "d": "Skills level 30% slower when you play solo"
+  },
+  {
+   "n": "Schizo",
+   "p": 2,
+   "d": "You sometimes hear things that aren't there"
+  },
+  {
+   "n": "No Repairs",
+   "p": 2,
+   "d": "Traders won't repair your gear"
+  },
+  {
+   "n": "Loose Tongue",
+   "p": 2,
+   "d": "Your character sometimes talks after doing things"
+  },
+  {
+   "n": "Three-Fingered",
+   "p": 2,
+   "d": "15% chance to drop the magazine when you reload"
+  },
+  {
+   "n": "No Love From Fence",
+   "p": 2,
+   "d": "Fence reputation starts at -7"
+  },
+  {
+   "n": "Zero to Hero",
+   "p": 2,
+   "d": "Start with nothing, not even a secure container"
+  },
+  {
+   "n": "Hemophilia",
+   "p": 2,
+   "d": "70% more likely to bleed"
+  },
+  {
+   "n": "Osteoporosis",
+   "p": 2,
+   "d": "50% more fractures and fall damage"
+  },
+  {
+   "n": "Dr. Jekyll",
+   "p": 2,
+   "d": "Fresh Wound lasts the whole raid"
+  },
+  {
+   "n": "Allergic",
+   "p": 2,
+   "d": "Allergic to 4 random foods or meds"
+  },
+  {
+   "n": "Shaky Aim",
+   "p": 3,
+   "d": "Aiming for over 3 s gives you tremors, pain and tunnel vision"
+  },
+  {
+   "n": "No Scav Runs",
+   "p": 3,
+   "d": "You can't play your Scav"
+  },
+  {
+   "n": "Coagulopathy",
+   "p": 3,
+   "d": "Every bleed is a heavy bleed"
+  },
+  {
+   "n": "Deadline",
+   "p": 3,
+   "d": "Reach an ending within 30 days or the character is wiped"
+  },
+  {
+   "n": "Exhaustion",
+   "p": 4,
+   "d": "20 less arm and leg stamina"
+  },
+  {
+   "n": "Personality Vacuum",
+   "p": 5,
+   "d": "Charisma can't level, and traders cost 50% more"
+  },
+  {
+   "n": "Broken Secure Container",
+   "p": 6,
+   "d": "It only holds money, keys, dogtags, stims, special gear, some cases and Battle Pass documents"
+  },
+  {
+   "n": "Incompetent",
+   "p": 8,
+   "d": "Skill levelling is slowed by 100%"
+  },
+  {
+   "n": "No Flea Market",
+   "p": 8,
+   "d": "You can't use the flea market"
+  }
+ ],
+ "block": {
+  "Introvert": [
+   "Extrovert",
+   "Average",
+   "Prodigy",
+   "Incompetent"
+  ],
+  "Prodigy": [
+   "Extrovert",
+   "Average",
+   "Incompetent"
+  ],
+  "Extrovert": [
+   "Average",
+   "Incompetent"
+  ],
+  "Average": [
+   "Incompetent",
+   "Hercules",
+   "Fast Crafting",
+   "The Tarkov Shooter",
+   "Kleptomaniac",
+   "Tap, Rack, Roll",
+   "Zero to Hero"
+  ],
+  "Zero to Hero": [
+   "Kappa Protocol",
+   "Enhanced Secure Container",
+   "Kleptomaniac",
+   "Hercules",
+   "Fast Crafting",
+   "The Tarkov Shooter",
+   "Tap, Rack, Roll",
+   "Street Tax"
+  ],
+  "Kappa Protocol": [
+   "Enhanced Secure Container"
+  ],
+  "Fast Crafting": [
+   "Ref's Builders",
+   "Advanced Hideout"
+  ],
+  "Ref's Builders": [
+   "Advanced Hideout"
+  ],
+  "Heavyweight": [
+   "Sprinter",
+   "Third Leg"
+  ],
+  "Sprinter": [
+   "Marathon Runner",
+   "Third Leg"
+  ],
+  "Exhaustion": [
+   "Marathon Runner",
+   "Youth"
+  ],
+  "Youth": [
+   "Polyphagia",
+   "Chronic Fatigue Syndrome"
+  ],
+  "Thrombophilia": [
+   "Coagulopathy",
+   "Hemophilia",
+   "Dr. Jekyll"
+  ],
+  "Coagulopathy": [
+   "Hemophilia"
+  ],
+  "Personality Vacuum": [
+   "Third Leg",
+   "Heavyweight",
+   "Sprinter"
+  ],
+  "Lucky": [
+   "Unlucky"
+  ]
+ },
+ "ach": [
+  {
+   "n": "Hunter of Justice",
+   "d": "Kill 100 UNTAR soldiers while wearing UNTAR gear",
+   "m": []
+  },
+  {
+   "n": "Peace Market",
+   "d": "Help Peacekeeper reopen the flea market",
+   "m": []
+  },
+  {
+   "n": "Benefit of the Doubt",
+   "d": "Finish the UNTAR Control task line",
+   "m": []
+  },
+  {
+   "n": "Speedrun",
+   "d": "Finish The Ticket within 30 days",
+   "m": [
+    "Deadline"
+   ]
+  },
+  {
+   "n": "I Will Survive",
+   "d": "Survive 200 raids",
+   "m": [
+    "Schizo"
+   ]
+  },
+  {
+   "n": "I Like Your Funny Words",
+   "d": "Reach level 30",
+   "m": [
+    "Loose Tongue"
+   ]
+  },
+  {
+   "n": "Finders Keepers",
+   "d": "Find a LEDX, graphics card or coloured keycard, then die in that raid with a secure container on",
+   "m": [
+    "Enhanced Secure Container"
+   ]
+  },
+  {
+   "n": "I Feel Quite Hungry",
+   "d": "Eat and drink every kind of food and drink",
+   "m": [
+    "Allergic",
+    "Diet"
+   ]
+  },
+  {
+   "n": "Predator",
+   "d": "Kill every boss at night (not Wedge or Shadow of Tagilla)",
+   "m": [
+    "Cold-Blooded"
+   ]
+  },
+  {
+   "n": "Resourceful",
+   "d": "Own 5 T H I C C cases at once",
+   "m": [
+    "Kleptomaniac"
+   ]
+  },
+  {
+   "n": "Sniper School Dropout",
+   "d": "50 bolt-action kills from over 200 m",
+   "m": [
+    "Shaky Aim",
+    "The Tarkov Shooter"
+   ]
+  },
+  {
+   "n": "Injured Hands",
+   "d": "Reach level 30",
+   "m": [
+    "Three-Fingered",
+    "Shaky Aim"
+   ]
+  },
+  {
+   "n": "Arena Champion",
+   "d": "Max the hideout, get 1,000 kills and finish all of Ref's tasks",
+   "m": [
+    "Average",
+    "Ref's Builders"
+   ]
+  },
+  {
+   "n": "Easy Start",
+   "d": "Reach level 30",
+   "m": [
+    "The Tarkov Shooter",
+    "Tap, Rack, Roll",
+    "Fast Crafting",
+    "Kleptomaniac",
+    "Hercules"
+   ]
+  },
+  {
+   "n": "Fit for Duty",
+   "d": "Get the Kappa container from Collector, with any 5 of the 7 modifiers the game lists",
+   "m": []
+  },
+  {
+   "n": "Lone Wolf",
+   "d": "Get the Kappa container from Collector",
+   "m": [
+    "Heavyweight",
+    "Introvert",
+    "Tap, Rack, Roll",
+    "Hercules"
+   ]
+  },
+  {
+   "n": "A Season's Journey",
+   "d": "Finish The Ticket with at least 4 positive and 4 negative modifiers",
+   "m": []
+  },
+  {
+   "n": "True Hardcore",
+   "d": "Finish The Ticket with no positive modifiers",
+   "m": [
+    "Zero to Hero",
+    "No Scav Runs",
+    "No Flea Market",
+    "Broken Secure Container",
+    "No Repairs"
+   ]
+  },
+  {
+   "n": "Keymaster",
+   "d": "Have 128 found-in-raid mechanical keys in your stash",
+   "m": [
+    "Safecracker",
+    "Lockpicker"
+   ]
+  },
+  {
+   "n": "Against All Odds",
+   "d": "Hold 20M roubles, 50K dollars and 50K euros at once, selling only Bitcoin to traders",
+   "m": [
+    "Unlucky",
+    "Street Tax",
+    "No Flea Market",
+    "Kleptomaniac",
+    "Personality Vacuum"
+   ]
+  },
+  {
+   "n": "Rise from the Bottom",
+   "d": "Reach 6.0 Fence reputation",
+   "m": [
+    "No Love From Fence",
+    "Zero to Hero"
+   ]
+  }
+ ]
+}
