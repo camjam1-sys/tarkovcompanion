@@ -1,0 +1,1928 @@
+{
+"builtAt": "2026-12-27",
+"sources": [
+"escapefromtarkov.fandom.com",
+"SP-Tushonka/server-csharp (quest ids)",
+"miwidot/stammtisch-tracker-overlay (Make Amends spots, prestige ids)"
+],
+"patch": {
+"63966faeea19ac7ed845db2c": {
+"rq": [
+[
+"625d700cc48e6c62a440fab5",
+"complete"
+]
+]
+}
+},
+"tasks": [
+{
+"id": "6a880acc9216d0f5aa078305",
+"n": "To the Light - Trust but Verify",
+"t": "Mechanic",
+"m": "The Lab",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Trust_but_Verify",
+"x": 35000,
+"rq": [],
+"o": [
+{
+"id": "6a880bd44001082437c05d53",
+"d": "Stash the hard drive with false data in the server room near the weapon testing area in The Lab (In one raid)",
+"mp": [
+"The Lab"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a880c1633a2b62af22085cf",
+"d": "Extract from The Lab through the Ventilation Shaft, without a backpack (In one raid)",
+"mp": [
+"The Lab"
+],
+"f": false,
+"c": 1
+}
+],
+"need": "Ask Mechanic about Lightkeeper during the Tour story chapter",
+"trq": [
+{
+"n": "Therapist",
+"ty": "level",
+"cmp": ">=",
+"v": 3
+},
+{
+"n": "Skier",
+"ty": "level",
+"cmp": ">=",
+"v": 3
+},
+{
+"n": "Peacekeeper",
+"ty": "level",
+"cmp": ">=",
+"v": 3
+},
+{
+"n": "Mechanic",
+"ty": "level",
+"cmp": ">=",
+"v": 3
+},
+{
+"n": "Ragman",
+"ty": "level",
+"cmp": ">=",
+"v": 3
+},
+{
+"n": "Jaeger",
+"ty": "level",
+"cmp": ">=",
+"v": 3
+}
+]
+},
+{
+"id": "6a880f5d9438980c42076efe",
+"n": "To the Light - False Call",
+"t": "Mechanic",
+"m": "Customs",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_False_Call",
+"x": 30000,
+"rq": [
+[
+"6a880acc9216d0f5aa078305",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a88103d0ee84846e1e5082e",
+"d": "Eliminate Scavs during 21:00-06:00 on Customs (In one raid)",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 5
+},
+{
+"id": "6a88104524e9ca5fd7e49390",
+"d": "Eliminate PMC operatives during 21:00-06:00 on Customs (In one raid)",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a8811ef8bf6d40f4d233b16",
+"d": "Hide a Wi-Fi Camera at the AC unit at the convenience store near the bridge on Customs (In one raid)",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1,
+"z": {
+"Customs": [
+[
+12,
+36
+]
+]
+}
+},
+{
+"id": "6a884c7b2b8b030e6ab462b8",
+"d": "Launch a yellow signal flare next to the bus behind the gate at the Shoreline transit on Customs (In one raid)",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1
+}
+],
+"cam": 1
+},
+{
+"id": "6a88270efbd24b6243010e6d",
+"n": "To the Light - Someone Called?",
+"t": "Mechanic",
+"m": "Customs",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Someone_Called%3F",
+"x": 10000,
+"rq": [
+[
+"6a880f5d9438980c42076efe",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a8d558fab6e67b504260eb7",
+"d": "Return to the Hideout",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "6a8814d20d25ca7b2908e13e",
+"n": "To the Light - Clip Their Wings",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Clip_Their_Wings",
+"x": 45000,
+"rq": [
+[
+"6a88270efbd24b6243010e6d",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a88159cbdede7eda07cc034",
+"d": "Plant a Signal Jammer at the weather station on the mountain on Woods (In one raid)",
+"mp": [
+"Woods"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a88198560482e63f34d17de",
+"d": "Plant a Signal Jammer at the sawmill guardhouse on Woods (In one raid)",
+"mp": [
+"Woods"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a882dd21d79b3fd476e84ee",
+"d": "Use the transit from Woods to Customs (In one raid)",
+"mp": [
+"Woods"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a882f2172a90c8a1ce5a88c",
+"d": "Plant a Signal Jammer on the second floor of the roadside construction site on Customs (In one raid)",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a882f6114e73e55ffe7d539",
+"d": "Use the transit from Customs to Shoreline (In one raid)",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a885119e48c1d77ffbc248d",
+"d": "Plant a Signal Jammer in the second floor archives of the Health Resort admin building on Shoreline (In one raid)",
+"mp": [
+"Shoreline"
+],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "6a884d69d35a46046d0e808a",
+"n": "To the Light - Fallen Bird",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Fallen_Bird",
+"x": 10000,
+"rq": [
+[
+"6a8814d20d25ca7b2908e13e",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a8d55b31114675d5bc5b78a",
+"d": "Return to the Hideout",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "6a8819620d25ca7b2908e14d",
+"n": "To the Light - Dangerous Ambitions",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Dangerous_Ambitions",
+"x": 10000,
+"rq": [
+[
+"6a884d69d35a46046d0e808a",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a881ca757d0f3664a38b173",
+"d": "Hand over the Amulet from Lightkeeper to Peacekeeper (his quest Bite the Dust)",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "6a881bcf20dba6e9d70597a3",
+"n": "To the Light - Bite the Dust",
+"t": "Peacekeeper",
+"m": "",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Bite_the_Dust",
+"x": 10000,
+"rq": [
+[
+"6a8819620d25ca7b2908e14d",
+"active"
+]
+],
+"o": [
+{
+"id": "6a881cff1a7c88e19404feef",
+"d": "Hand over the evidence implicating the person behind the disruptions (Amulet from Lightkeeper)",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "6a8820cb1f2b560baf0408a1",
+"n": "To the Light - A Time to Throw Stones",
+"t": "Mechanic",
+"m": "The Lab",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_A_Time_to_Throw_Stones",
+"x": 55000,
+"rq": [
+[
+"6a8819620d25ca7b2908e14d",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a882169d4e88560a8d502c4",
+"d": "Eliminate PMC operatives in The Lab (In one raid)",
+"mp": [
+"The Lab"
+],
+"f": false,
+"c": 2
+}
+]
+},
+{
+"id": "6a8852bc184783d23e047902",
+"n": "To the Light - A Time to Gather Stones",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_A_Time_to_Gather_Stones",
+"x": 25000,
+"rq": [
+[
+"6a8820cb1f2b560baf0408a1",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a8855a0d3d692d4e7cdc228",
+"d": "Hand over the found in raid PMC dogtags (Level 30 or higher)",
+"mp": [],
+"f": true,
+"c": 2
+}
+]
+},
+{
+"id": "6a88255e8636c03a2d09ba37",
+"n": "To the Light - The Other Side",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_The_Other_Side",
+"x": 65000,
+"rq": [
+[
+"6a8852bc184783d23e047902",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a882691ba99684bb7ee794f",
+"d": "Stash the TerraGroup \"Blue Folders\" materials in any marked room on Reserve",
+"mp": [
+"Reserve"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a8826a6bf5264603897739a",
+"d": "Stash the TerraGroup \"Blue Folders\" materials in any marked room on Streets of Tarkov",
+"mp": [
+"Streets of Tarkov"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a8826b7496918fb7c186c54",
+"d": "Stash the TerraGroup \"Blue Folders\" materials in any marked room on Customs",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "625d700cc48e6c62a440fab5",
+"n": "To the Light - Getting Acquainted",
+"t": "Mechanic",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": true,
+"w": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Getting_Acquainted",
+"x": 32000,
+"rq": [
+[
+"6a88255e8636c03a2d09ba37",
+"complete"
+]
+],
+"o": [
+{
+"id": "6391e2f9e705511c8a4a1b85",
+"d": "Obtain the V3 Flash drive on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+-122,
+94
+],
+[
+-117,
+89
+],
+[
+-65,
+113
+]
+]
+}
+},
+{
+"id": "6391e31bfa894f0a866afdec",
+"d": "Reflash the Radio transmitter using the V3 Flash drive (Intelligence Center level 2)",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "6391e329c115f907b14700b1",
+"d": "Hand over the flash drive",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "63ab727b1287ef0b827d0c95",
+"d": "Visit the Lighthouse building",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+442,
+461
+]
+]
+}
+}
+]
+},
+{
+"id": "626148251ed3bb5bcc5bd9ed",
+"n": "Make Amends - Buyout",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends_-_Buyout",
+"x": 0,
+"rq": [],
+"o": [
+{
+"id": "62616a9ca4eb80027c4f2e12",
+"d": "Hand over Roubles",
+"mp": [],
+"f": false,
+"c": 1000000
+}
+],
+"need": "Only opens if Lightkeeper's transmitter is decoded a first time"
+},
+{
+"id": "6261482fa4eb80027c4f2e11",
+"n": "Make Amends - Equipment",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends_-_Equipment",
+"x": 0,
+"rq": [
+[
+"626148251ed3bb5bcc5bd9ed",
+"complete"
+]
+],
+"o": [
+{
+"id": "62616b17e7578c305945c9c9",
+"d": "Hand over the found in raid SVDS sniper rifles",
+"mp": [],
+"f": true,
+"c": 4
+}
+]
+},
+{
+"id": "626148334149f1149b5b12ca",
+"n": "Make Amends - Security",
+"t": "Mechanic",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends_-_Security",
+"x": 0,
+"rq": [],
+"o": [
+{
+"id": "62668b98ddc94657c21a1628",
+"d": "Place a WI-FI Camera at the yellow bus on the southern bridge approaching the water treatment plant on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+-12,
+-306
+]
+]
+}
+},
+{
+"id": "62668ba11ed3bb5bcc5bd9ef",
+"d": "Place a WI-FI Camera at the yellow bulldozer in the south-eastern part of the water treatment plant on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+-195,
+-431
+]
+]
+}
+},
+{
+"id": "62668ba4aa168e51321d69e0",
+"d": "Place a WI-FI Camera at the police truck in the western part of the water treatment plant on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+83,
+-558
+]
+]
+}
+},
+{
+"id": "62668ba9a4eb80027c4f2e16",
+"d": "Place a WI-FI Camera at the army truck near the industrial zone in the northern part of the water treatment plant on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+-77,
+-790
+]
+]
+}
+}
+],
+"need": "Only opens if Lightkeeper's transmitter is decoded a second time",
+"cam": 4
+},
+{
+"id": "62614836f7308432be1d44cc",
+"n": "Make Amends - Sweep Up",
+"t": "Mechanic",
+"m": "Reserve",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends_-_Sweep_Up",
+"x": 0,
+"rq": [
+[
+"626148334149f1149b5b12ca",
+"complete"
+]
+],
+"o": [
+{
+"id": "626171a0f7308432be1d44cd",
+"d": "Eliminate Raiders on Reserve",
+"mp": [
+"Reserve"
+],
+"f": false,
+"c": 25
+}
+]
+},
+{
+"id": "6261483ac48e6c62a440fab7",
+"n": "Make Amends - Software",
+"t": "Mechanic",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends_-_Software",
+"x": 0,
+"rq": [],
+"o": [
+{
+"id": "626676e1c48e6c62a440faba",
+"d": "Hand over the found in raid Secure Flash drives",
+"mp": [],
+"f": true,
+"c": 15
+}
+],
+"need": "Only opens if Lightkeeper's transmitter is decoded a third time"
+},
+{
+"id": "6261483dc4874104f230c0cd",
+"n": "Make Amends - Quarantine",
+"t": "Mechanic",
+"m": "The Lab",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends_-_Quarantine",
+"x": 0,
+"rq": [
+[
+"6261483ac48e6c62a440fab7",
+"complete"
+]
+],
+"o": [
+{
+"id": "62692a8a161ea75b3470d90e",
+"d": "Place a WI-FI Camera inside the quarantine zone in The Lab",
+"mp": [
+"The Lab"
+],
+"f": false,
+"c": 1,
+"z": {
+"The Lab": [
+[
+-129,
+-359
+]
+]
+},
+"k": [
+"TerraGroup Labs keycard (Black)"
+]
+}
+],
+"cam": 1,
+"kk": [
+"TerraGroup Labs keycard (Black)"
+]
+},
+{
+"id": "6391d90f4ed9512be67647df",
+"n": "Make Amends (after Equipment)",
+"t": "Mechanic",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends",
+"x": 0,
+"rq": [
+[
+"6261482fa4eb80027c4f2e11",
+"complete"
+]
+],
+"o": [
+{
+"id": "6391d9ba4b15ca31f76bc325",
+"d": "Obtain the V3 Flash drive on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+-122,
+94
+],
+[
+-117,
+89
+],
+[
+-65,
+113
+]
+]
+}
+},
+{
+"id": "6391d9e7ee79ee703e3012e5",
+"d": "Reflash the Radio transmitter (Intelligence Center level 2)",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "6391d9fd8ba6894d155e77db",
+"d": "Hand over the flash drive",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "63ab6a89e842787ad2135719",
+"d": "Visit the Lighthouse building",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+442,
+461
+]
+]
+}
+}
+]
+},
+{
+"id": "6391d912f8e5dd32bf4e3ab2",
+"n": "Make Amends (after Sweep Up)",
+"t": "Mechanic",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends",
+"x": 0,
+"rq": [
+[
+"62614836f7308432be1d44cc",
+"complete"
+]
+],
+"o": [
+{
+"id": "6391d9ba4b15ca31f76bc325-2",
+"d": "Obtain the V3 Flash drive on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+-122,
+94
+],
+[
+-117,
+89
+],
+[
+-65,
+113
+]
+]
+}
+},
+{
+"id": "6391d9e7ee79ee703e3012e5-2",
+"d": "Reflash the Radio transmitter (Intelligence Center level 2)",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "6391d9fd8ba6894d155e77db-2",
+"d": "Hand over the flash drive",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "63ab6a89e842787ad2135719-2",
+"d": "Visit the Lighthouse building",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+442,
+461
+]
+]
+}
+}
+]
+},
+{
+"id": "6391d9144b15ca31f76bc323",
+"n": "Make Amends (after Quarantine)",
+"t": "Mechanic",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Make_Amends",
+"x": 0,
+"rq": [
+[
+"6261483dc4874104f230c0cd",
+"complete"
+]
+],
+"o": [
+{
+"id": "6391d9ba4b15ca31f76bc325-3",
+"d": "Obtain the V3 Flash drive on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+-122,
+94
+],
+[
+-117,
+89
+],
+[
+-65,
+113
+]
+]
+}
+},
+{
+"id": "6391d9e7ee79ee703e3012e5-3",
+"d": "Reflash the Radio transmitter (Intelligence Center level 2)",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "6391d9fd8ba6894d155e77db-3",
+"d": "Hand over the flash drive",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "63ab6a89e842787ad2135719-3",
+"d": "Visit the Lighthouse building",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1,
+"z": {
+"Lighthouse": [
+[
+442,
+461
+]
+]
+}
+}
+]
+},
+{
+"id": "6a764077161e4b45b101566e",
+"n": "Honest Review",
+"t": "BTR Driver",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Honest_Review",
+"x": 15000,
+"rq": [],
+"o": [
+{
+"id": "6a764077161e4b45b101566e-1",
+"d": "Scout the intersection at the village on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a764077161e4b45b101566e-2",
+"d": "Scout the UN checkpoint at the main road on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a764077161e4b45b101566e-3",
+"d": "Scout the parking between the two main buildings at the water treatment plant on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "6a764077161e4b45b101566e-4",
+"d": "Share your feedback with the BTR Driver",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "6a76457a80a94c0cbf0b07ae",
+"n": "I'm Something of a BTR Myself",
+"t": "BTR Driver",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/I'm_Something_of_a_BTR_Myself",
+"x": 30000,
+"rq": [
+[
+"6a764077161e4b45b101566e",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a76457a80a94c0cbf0b07b4",
+"d": "Eliminate Scavs with any 7.62x54R caliber weapon on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 15
+},
+{
+"id": "6a76457a80a94c0cbf0b07ae-2",
+"d": "Report back to the BTR Driver",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "6a76466e752258ce02073d07",
+"n": "Cut Down to the Root",
+"t": "Jaeger",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Cut_Down_to_the_Root",
+"x": 30000,
+"rq": [
+[
+"6a763f35ce9a947b4d0918b6",
+"complete"
+]
+],
+"o": [
+{
+"id": "6a76466e752258ce02073d07-1",
+"d": "Eliminate Rogues on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 15
+}
+]
+},
+{
+"id": "6a885ad91006f9d30a0ed61b",
+"n": "Preserve a Valuable Piece",
+"t": "Lightkeeper",
+"m": "Lighthouse",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Preserve_a_Valuable_Piece",
+"x": 40000,
+"rq": [
+[
+"6a76466e752258ce02073d07",
+"active"
+]
+],
+"o": [
+{
+"id": "6a885ad91006f9d30a0ed61b-1",
+"d": "Eliminate PMC operatives on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 7
+}
+]
+},
+{
+"id": "6a8b8266f47489e5720a63b7",
+"n": "Pay the Fare!",
+"t": "Ragman",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Pay_the_Fare!",
+"x": 30000,
+"rq": [],
+"o": [
+{
+"id": "6a8b85fd472a1ffa20ebc8ad",
+"d": "Find the item in raid: Pipe grip wrench",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "6a8b86196df2936915f4992e",
+"d": "Hand over the item",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "6a8b86294804952e81f08998",
+"d": "Find the item in raid: Ratchet wrench",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "6a8b8645c56d6577d750b694",
+"d": "Hand over the item",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "6a8b868a95645f8bdf3cb6dc",
+"d": "Find the item in raid: Electric drill",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "6a8b86a07a27f565f8332f4d",
+"d": "Hand over the item",
+"mp": [],
+"f": true,
+"c": 1
+}
+],
+"need": "Opens in the Boreas story chapter, once you tell Mechanic about the transport to the icebreaker"
+},
+{
+"id": "68d3eabc22a258476b064851",
+"n": "New Beginning",
+"t": "Ragman",
+"m": "",
+"l": 47,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/New_Beginning_(Prestige_5)",
+"x": 0,
+"rq": [],
+"o": [
+{
+"id": "68d3eabc22a258476b064851-1",
+"d": "Eliminate PMC operatives",
+"mp": [],
+"f": false,
+"c": 45
+},
+{
+"id": "68d3eabc22a258476b064851-2",
+"d": "Eliminate Rogues",
+"mp": [],
+"f": false,
+"c": 100
+},
+{
+"id": "68d3eabc22a258476b064851-3",
+"d": "Eliminate any boss",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-4",
+"d": "Use the transit from The Lab to Streets of Tarkov",
+"mp": [
+"The Lab",
+"Streets of Tarkov"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-5",
+"d": "Use the transit from Streets of Tarkov to Interchange",
+"mp": [
+"Streets of Tarkov",
+"Interchange"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-6",
+"d": "Use the transit from Interchange to Customs",
+"mp": [
+"Interchange",
+"Customs"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-7",
+"d": "Survive and extract from Customs",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-8",
+"d": "Hand over the found in raid item: BEAR operative figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-9",
+"d": "Hand over the found in raid item: Politician Mutkevich figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-10",
+"d": "Hand over the found in raid item: Killa figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-11",
+"d": "Hand over the found in raid item: Reshala figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-12",
+"d": "Hand over the found in raid item: Ryzhy figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-13",
+"d": "Hand over the found in raid item: Scav figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-14",
+"d": "Hand over the found in raid item: Tagilla figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-15",
+"d": "Hand over the found in raid item: USEC operative figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-16",
+"d": "Hand over the found in raid item: Cultist figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eabc22a258476b064851-17",
+"d": "Hand over the found in raid item: Den figurine",
+"mp": [],
+"f": true,
+"c": 1
+}
+],
+"need": "Needs Prestige 4",
+"md": "pvp"
+},
+{
+"id": "68d3eb2b2712147eab000f21",
+"n": "New Beginning",
+"t": "Ragman",
+"m": "",
+"l": 47,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/New_Beginning_(Prestige_6)",
+"x": 0,
+"rq": [],
+"o": [
+{
+"id": "68d3eb2b2712147eab000f21-1",
+"d": "Eliminate PMC operatives",
+"mp": [],
+"f": false,
+"c": 50
+},
+{
+"id": "68d3eb2b2712147eab000f21-2",
+"d": "Eliminate Rogues",
+"mp": [],
+"f": false,
+"c": 100
+},
+{
+"id": "68d3eb2b2712147eab000f21-3",
+"d": "Locate and neutralize any boss with a headshot",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-4",
+"d": "Eliminate hooded men",
+"mp": [],
+"f": false,
+"c": 5
+},
+{
+"id": "68d3eb2b2712147eab000f21-5",
+"d": "Use the transit from The Lab to Streets of Tarkov",
+"mp": [
+"The Lab",
+"Streets of Tarkov"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-6",
+"d": "Use the transit from Streets of Tarkov to Interchange",
+"mp": [
+"Streets of Tarkov",
+"Interchange"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-7",
+"d": "Use the transit from Interchange to Customs",
+"mp": [
+"Interchange",
+"Customs"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-8",
+"d": "Use the transit from Customs to Reserve",
+"mp": [
+"Customs",
+"Reserve"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-9",
+"d": "Survive and extract from Reserve",
+"mp": [
+"Reserve"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-10",
+"d": "Hand over the found in raid item: BEAR operative figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-11",
+"d": "Hand over the found in raid item: Politician Mutkevich figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-12",
+"d": "Hand over the found in raid item: Killa figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-13",
+"d": "Hand over the found in raid item: Reshala figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-14",
+"d": "Hand over the found in raid item: Ryzhy figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-15",
+"d": "Hand over the found in raid item: Scav figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-16",
+"d": "Hand over the found in raid item: Tagilla figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-17",
+"d": "Hand over the found in raid item: USEC operative figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-18",
+"d": "Hand over the found in raid item: Cultist figurine",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "68d3eb2b2712147eab000f21-19",
+"d": "Hand over the found in raid item: Den figurine",
+"mp": [],
+"f": true,
+"c": 1
+}
+],
+"need": "Needs Prestige 5",
+"md": "pvp"
+},
+{
+"id": "wiki-guiding-hand-failed-retreat",
+"n": "The Guiding Hand - Failed Retreat",
+"t": "Jaeger",
+"m": "Reserve",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Failed_Retreat",
+"x": 28000,
+"rq": [],
+"o": [
+{
+"id": "wiki-guiding-hand-failed-retreat-1",
+"d": "Investigate the Woods transit area on Reserve",
+"mp": [
+"Reserve"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-failed-retreat-2",
+"d": "Investigate the first guard barracks on Reserve",
+"mp": [
+"Reserve"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-failed-retreat-3",
+"d": "Investigate the second guard barracks on Reserve",
+"mp": [
+"Reserve"
+],
+"f": false,
+"c": 1
+}
+],
+"trq": [
+{
+"n": "Jaeger",
+"ty": "level",
+"cmp": ">=",
+"v": 2
+}
+]
+},
+{
+"id": "wiki-guiding-hand-trails",
+"n": "The Guiding Hand - Trails",
+"t": "Jaeger",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Trails",
+"x": 28000,
+"rq": [
+[
+"wiki-guiding-hand-failed-retreat",
+"complete"
+]
+],
+"o": [
+{
+"id": "wiki-guiding-hand-trails-1",
+"d": "Find traces of Povodyr at the transition area between Lighthouse and Shoreline",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-trails-2",
+"d": "Find traces of Povodyr at the transition area between Woods and Lighthouse",
+"mp": [
+"Woods"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-trails-3",
+"d": "Find traces of Povodyr at the transition area between Customs and Reserve",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "wiki-guiding-hand-the-mark",
+"n": "The Guiding Hand - The Mark",
+"t": "Jaeger",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_The_Mark",
+"x": 28000,
+"rq": [
+[
+"wiki-guiding-hand-trails",
+"complete"
+]
+],
+"o": [
+{
+"id": "wiki-guiding-hand-the-mark-1",
+"d": "Stash a Killer's knife at the sandbags near the Mountain Pass exit on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-the-mark-2",
+"d": "Stash a Killer's knife at the red sand container near the Cliff Descent exit on Reserve",
+"mp": [
+"Reserve"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-the-mark-3",
+"d": "Stash a Killer's knife at the spruce tree next to the Climber's Trail exit on Shoreline",
+"mp": [
+"Shoreline"
+],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "wiki-guiding-hand-blind-ones",
+"n": "The Guiding Hand - Blind Ones",
+"t": "Jaeger",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Blind_Ones",
+"x": 28000,
+"rq": [
+[
+"wiki-guiding-hand-trails",
+"complete"
+]
+],
+"o": [
+{
+"id": "wiki-guiding-hand-blind-ones-1",
+"d": "Eliminate PMC operatives without dying on Woods, Lighthouse or Reserve",
+"mp": [
+"Woods",
+"Lighthouse",
+"Reserve"
+],
+"f": false,
+"c": 2
+}
+]
+},
+{
+"id": "wiki-guiding-hand-master-of-the-dark",
+"n": "The Guiding Hand - Master of The Dark",
+"t": "Jaeger",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Master_of_The_Dark",
+"x": 28000,
+"rq": [
+[
+"wiki-guiding-hand-trails",
+"complete"
+]
+],
+"o": [
+{
+"id": "wiki-guiding-hand-master-of-the-dark-1",
+"d": "Eliminate any target during 22:00-06:00 on Woods",
+"mp": [
+"Woods"
+],
+"f": false,
+"c": 3
+},
+{
+"id": "wiki-guiding-hand-master-of-the-dark-2",
+"d": "Eliminate any target during 22:00-06:00 on Interchange",
+"mp": [
+"Interchange"
+],
+"f": false,
+"c": 3
+},
+{
+"id": "wiki-guiding-hand-master-of-the-dark-3",
+"d": "Eliminate any target during 22:00-06:00 on Lighthouse",
+"mp": [
+"Lighthouse"
+],
+"f": false,
+"c": 3
+},
+{
+"id": "wiki-guiding-hand-master-of-the-dark-4",
+"d": "Eliminate any target during 22:00-06:00 on Customs",
+"mp": [
+"Customs"
+],
+"f": false,
+"c": 3
+}
+]
+},
+{
+"id": "wiki-guiding-hand-in-beasts-skin",
+"n": "The Guiding Hand - In Beast's Skin",
+"t": "Jaeger",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_In_Beast's_Skin",
+"x": 0,
+"rq": [
+[
+"wiki-guiding-hand-trails",
+"complete"
+]
+],
+"o": [
+{
+"id": "wiki-guiding-hand-in-beasts-skin-1",
+"d": "Complete the task The Guiding Hand - The Mark",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-in-beasts-skin-2",
+"d": "Complete the task The Guiding Hand - Master of The Dark",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-in-beasts-skin-3",
+"d": "Complete the task The Guiding Hand - Blind Ones",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "wiki-guiding-hand-invitation",
+"n": "The Guiding Hand - Invitation",
+"t": "Jaeger",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Invitation",
+"x": 65000,
+"rq": [
+[
+"wiki-guiding-hand-in-beasts-skin",
+"complete"
+]
+],
+"o": [
+{
+"id": "wiki-guiding-hand-invitation-1",
+"d": "Use the transit from Woods to End of the Line",
+"mp": [
+"Woods"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-invitation-2",
+"d": "Follow the symbols and find Boris",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-invitation-3",
+"d": "Find Boris's last message",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-invitation-4",
+"d": "Investigate the place where Povodyr held his prisoners",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1,
+"opt": true
+},
+{
+"id": "wiki-guiding-hand-invitation-5",
+"d": "Investigate Povodyr's torture room",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1,
+"opt": true
+},
+{
+"id": "wiki-guiding-hand-invitation-6",
+"d": "Locate and obtain the Rostekhnadzor report on the facility beneath the mountain",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-invitation-7",
+"d": "Locate and obtain a tunnel map providing direct access to the bunker",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1,
+"opt": true
+},
+{
+"id": "wiki-guiding-hand-invitation-8",
+"d": "Hand over the report",
+"mp": [],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-invitation-9",
+"d": "Locate and obtain the internal TerraGroup data on the facility",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-guiding-hand-invitation-10",
+"d": "Hand over the data",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "wiki-junction-station",
+"n": "Junction Station",
+"t": "Ragman",
+"m": "End of the Line",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Junction_Station",
+"x": 28000,
+"rq": [
+[
+"wiki-guiding-hand-invitation",
+"complete"
+]
+],
+"o": [
+{
+"id": "wiki-junction-station-1",
+"d": "Find the item in raid: NODE-3 logistics hub invoices",
+"mp": [
+"End of the Line"
+],
+"f": false,
+"c": 1
+},
+{
+"id": "wiki-junction-station-2",
+"d": "Hand over the found items",
+"mp": [],
+"f": false,
+"c": 1
+}
+]
+},
+{
+"id": "wiki-christmas-dinner-2026",
+"n": "Christmas Dinner",
+"t": "Prapor",
+"m": "",
+"l": 0,
+"k": false,
+"lk": false,
+"w": "https://escapefromtarkov.fandom.com/wiki/Christmas_Dinner_(2026)",
+"x": 10000,
+"rq": [],
+"o": [
+{
+"id": "wiki-christmas-dinner-2026-1",
+"d": "Hand over the found in raid items: Salty Dog beef sausage",
+"mp": [],
+"f": true,
+"c": 5
+},
+{
+"id": "wiki-christmas-dinner-2026-2",
+"d": "Hand over the found in raid items: Can of green peas",
+"mp": [],
+"f": true,
+"c": 5
+},
+{
+"id": "wiki-christmas-dinner-2026-3",
+"d": "Hand over the found in raid items: Jar of DevilDog mayo",
+"mp": [],
+"f": true,
+"c": 5
+},
+{
+"id": "wiki-christmas-dinner-2026-4",
+"d": "Hand over the found in raid items: Bottle of Tarkovskaya vodka",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "wiki-christmas-dinner-2026-5",
+"d": "Hand over the found in raid items: Bottle of Dan Jackiel whiskey",
+"mp": [],
+"f": true,
+"c": 1
+},
+{
+"id": "wiki-christmas-dinner-2026-6",
+"d": "Hand over the found in raid items: Jar of pickles",
+"mp": [],
+"f": true,
+"c": 3
+}
+],
+"ev": true
+}
+]
+}

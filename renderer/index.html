@@ -476,7 +476,19 @@ function augmentTasks(list){const d=ST.data;if(!d||!d.objZones)return;const name
   for(const t of list){const rq=d.taskReq&&d.taskReq[t.id];if(rq)t.trq=rq.map(r=>({...r,n:trN.get(r.tr)||''})).filter(r=>r.n);
     for(const o of t.o){const z=d.objZones[o.id];if(!z)continue;for(const [mid,pts] of Object.entries(z)){const nm=names.get(String(d.mapIds[mid]||'').replace(/^night-/,''));if(!nm||!pts.length)continue;
       if(!(o.mp.includes(nm)||t.m===nm))continue;o.z=o.z||{};if(!o.z[nm]){o.z[nm]=pts;o.zLive=true}}}}}
-function setTasks(arr){const base=(Array.isArray(arr)?arr:[]).filter(t=>!t.story&&!REMOVED.has(t.id));S.baseTasks=base;S.tasks=base.concat(typeof STY!=='undefined'?STY.ch.map(c=>({...c,o:c.o.map(o=>({...o,mp:[...o.mp]}))})):[]);if(typeof STY!=='undefined'&&!STY.st&&base.length)setTimeout(()=>loadStory(),1500);try{augmentTasks(S.tasks)}catch(e){}S.byId=new Map(S.tasks.map(t=>[t.id,t]));OBJ=new Map();S.tasks.forEach(t=>t.o.forEach(o=>OBJ.set(o.id,{t,o})));
+/* quests Tarkov.dev doesn't list (data/quests-extra.json: ids from the game's data, details from the wiki). A "wiki-" id
+   stands in until Tarkov.dev has the quest; then the real one takes over, along with what you'd done and planned. */
+const EXTRA={tasks:[],patch:{}};
+function addExtra(list){if(!list.length)return list;const real=list.filter(t=>!t.xt),ids=new Set(real.map(t=>t.id)),byW=new Map(real.map(t=>[t.w,t])),out=real.slice();let moved=false;
+  EXTRA.tasks.forEach(t=>{if((t.md&&t.md!==S.mode)||ids.has(t.id))return;
+    const live=t.id.startsWith('wiki-')&&byW.get(t.w);
+    if(live){if(meSets.done.delete(t.id)){meSets.done.add(live.id);moved=true}
+      const ql=qlog();if(ql[t.id]){ql[live.id]={...ql[t.id],...ql[live.id]};delete ql[t.id];LS.set('tsb-qlog',ql)}return}
+    out.push({...t,xt:1,o:t.o.map(o=>({...o,mp:[...o.mp]}))})});
+  out.forEach(t=>{const p=EXTRA.patch[t.id];if(p&&!t.rq.length)t.rq=p.rq});
+  if(moved)setTimeout(changed,0);return out}
+async function loadExtra(){try{const r=await fetch('data/quests-extra.json');if(!r.ok)return;const j=await r.json();EXTRA.tasks=j.tasks||[];EXTRA.patch=j.patch||{};if(S.baseTasks&&S.baseTasks.length)setTasks(S.baseTasks)}catch(e){}}
+function setTasks(arr){const base=addExtra((Array.isArray(arr)?arr:[]).filter(t=>!t.story&&!REMOVED.has(t.id)));S.baseTasks=base;S.tasks=base.concat(typeof STY!=='undefined'?STY.ch.map(c=>({...c,o:c.o.map(o=>({...o,mp:[...o.mp]}))})):[]);if(typeof STY!=='undefined'&&!STY.st&&base.length)setTimeout(()=>loadStory(),1500);try{augmentTasks(S.tasks)}catch(e){}S.byId=new Map(S.tasks.map(t=>[t.id,t]));OBJ=new Map();S.tasks.forEach(t=>t.o.forEach(o=>OBJ.set(o.id,{t,o})));
   ANY=new Map();SAME=new Map();S.tasks.forEach(t=>t.o.forEach((o,oi)=>{if(!o.z)return;Object.entries(o.z).forEach(([map,pts])=>{
     const sib=t.o.filter(x=>x!==o&&!x.opt&&x.z&&x.z[map]&&x.z[map].length===1);
     if(pts.length>1){const hit=new Set();if(pts.every(p=>{const m=sib.find(x=>Math.hypot(x.z[map][0][0]-p[0],x.z[map][0][1]-p[1])<5);if(m)hit.add(m.id);return !!m})&&hit.size>1)ANY.set(o.id+'|'+map,[...hit]);return}
@@ -531,9 +543,10 @@ const STORY_GATE={'A Wedge Between Us':'Boreas'};
 const storyDone=()=>LS.get('tsb-story')||{};
 function gate(t,P){if(!P||!P.isMe)return null;const qs=D.app&&typeof qState==='function'?qState(t):null;if(qs)return null;
   if(t.t==='Fence'&&/^Compensation for Damage/i.test(t.n)){const f=(LS.get('tsb-traders')||{}).Fence,rep=f&&f.rep!=null?+f.rep:null;if(rep==null||rep>-1)return {kind:'rep',rep}}
-  const ch=STORY_GATE[t.n];if(ch&&!storyDone()[ch])return {kind:'story',ch};return null}
+  const ch=STORY_GATE[t.n];if(ch&&!storyDone()[ch])return {kind:'story',ch};
+  if(t.need&&!(LS.get('tsb-need')||{})[t.id])return {kind:'need',id:t.id,text:t.need};return null}
 /* quests you choose between: finishing one fails the others (the game fails them for good) */
-const ALT_GROUPS=[['597a0f5686f774273b74f676','597a160786f77477531d39d2','597a171586f77405ba6887d3']]; // Chemical - Part 4 / Out of Curiosity / Big Customer
+const ALT_GROUPS=[['597a0f5686f774273b74f676','597a160786f77477531d39d2','597a171586f77405ba6887d3'],['6a76466e752258ce02073d07','6a885ad91006f9d30a0ed61b']]; // Chemical - Part 4 / Out of Curiosity / Big Customer; Cut Down to the Root / Preserve a Valuable Piece
 const markedFailed=()=>LS.get('tsb-failed')||{};
 function failedWhy(t,P){if(P&&P.isMe&&markedFailed()[t.id])return 'marked';
   for(const g of ALT_GROUPS)if(g.includes(t.id)){const o=g.find(id=>id!==t.id&&P&&P.done.has(id));if(o)return 'alt:'+o}
@@ -697,8 +710,10 @@ function card(t,st,me){
 const when=ts=>{const d=new Date(ts);return d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
 function gateTag(t,st,me){if(st!=='gated')return '';const g=gate(t,me);if(!g)return '';
   if(g.kind==='rep')return `<span class="tag">Needs Fence standing −1 or lower${g.rep!=null?` (yours: ${g.rep})`:' (screenshot the Traders screen)'}</span>`;
+  if(g.kind==='need')return `<span class="tag">${esc(g.text)}</span><button class="btn sm" data-act="needok" data-id="${esc(g.id)}">It's open for me</button>`;
   return `<span class="tag">Needs story: ${esc(g.ch)}</span><button class="btn sm" data-act="storyok" data-v="${esc(g.ch)}">I've reached it</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="storyok"]');if(!b)return;const d=storyDone();d[b.dataset.v]=true;LS.set('tsb-story',d);render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="needok"]');if(!b)return;const d=LS.get('tsb-need')||{};d[b.dataset.id]=1;LS.set('tsb-need',d);render()});
 function failTag(t,P){const w=failedWhy(t,P)||'';const o=w.startsWith('alt:')&&S.byId.get(w.slice(4));
   return `<span class="tag qfail">Failed${o?` · you did ${esc(o.n)}`:w==='marked'?' · marked by you':''}</span>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fail"],[data-act="unfail"]');if(!b)return;const m=markedFailed();if(b.dataset.act==='fail')m[b.dataset.id]=Date.now();else delete m[b.dataset.id];LS.set('tsb-failed',m);setSrc([b.dataset.id],'man');render()});
@@ -4089,7 +4104,7 @@ async function loadBuiltin(){
 }
 const localMe=LS.get('tsb-me');if(localMe)adopt(localMe);
 S.mode=LS.get('tsb-mode')==='pve'?'pve':'pvp';
-render();loadBuiltin();bootDesktop();
+render();loadExtra().then(()=>loadBuiltin());bootDesktop();
 (async()=>{
   const [db,user,assets]=await Promise.all([use('db'),use('user'),use('assets')]);
   S.db=db;S.user=user;S.assets=assets;
