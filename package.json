@@ -27,6 +27,7 @@
       "main.js",
       "preload.js",
       "stash.js",
+      "bosses.js",
       "renderer/**/*",
       "ocr/**/*",
       "package.json"

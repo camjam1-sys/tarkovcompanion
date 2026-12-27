@@ -284,6 +284,26 @@ function tarkovMaps() {
   })().catch((e) => { mapDataP = null; throw e; });
   return mapDataP;
 }
+// Bosses tab: PvP and PvE spawn data from Tarkov.dev, kept for an hour (the last good copy is used if it can't be reached)
+let bossMem = null, bossP = null;
+ipcMain.handle('bosses:data', (_e, fresh) => {
+  if (bossMem && !fresh && Date.now() - bossMem.at < 3600e3) return bossMem;
+  if (bossMem && Date.now() - bossMem.at < 120e3) return bossMem;
+  if (bossP) return bossP;
+  return (bossP = (async () => {
+    const file = path.join(app.getPath('userData'), 'bosses.json'); let old = null;
+    try { old = JSON.parse(await fs.promises.readFile(file, 'utf8')); if (old.v !== 1) old = null; } catch { /* none cached */ }
+    if (old && !fresh && Date.now() - old.at < 3600e3) return (bossMem = old);
+    const get = async (f) => { const r = await net.fetch('https://json.tarkov.dev/' + f); if (!r.ok) throw new Error('Tarkov.dev answered ' + r.status); return r.json(); };
+    try {
+      const [pvp, pve, en] = await Promise.all([get('regular/maps'), get('pve/maps').catch(() => null), get('regular/maps_en').catch(() => ({}))]);
+      const out = { v: 1, at: Date.now(), ...require('./bosses').build(pvp, pve, en) };
+      if (!out.bosses.length) throw new Error('Tarkov.dev sent no bosses');
+      try { await fs.promises.writeFile(file, JSON.stringify(out)); } catch { /* not fatal */ }
+      return (bossMem = out);
+    } catch (e) { if (old) return { ...old, stale: true }; throw e; }
+  })().finally(() => { bossP = null; }));
+});
 // A map saved from a web page (.html): its map tiles are image files in the page's own folder ("<name>_files").
 // Reads only image files inside the folder the page was saved in.
 // Admin: one floor's map tiles from Tarkov.dev's image server (only its maps folder), a few at a time;

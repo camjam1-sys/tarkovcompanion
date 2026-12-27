@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld('squadNative', {
   extracts: call('tarkovdev:extracts'),
   // stash helper
   mapData: call('tarkovdev:mapdata'),
+  bossData: call('bosses:data'),
   stashData: call('stash:data'),
   stashRefresh: call('stash:refresh'),
   // a map saved as a web page: where the chosen file is, and the tile pictures saved next to it

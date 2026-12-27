@@ -101,6 +101,12 @@ Every location, with extracts, quest spots and your squad on it. Full screen fit
 - Mark items **Found** when they're in your stash, and **Hand in** when you give them to Fence. Your squad sees what you hand in.
 - Each item shows which squadmates still need it.
 
+### Bosses
+- Every boss with a picture, and its spawn chance on each map in PvP and PvE.
+- How many guards come along, and health per body part for the boss and the guards.
+- The rare items each one can have, how often, and what they're worth.
+- Pick a map to see only who spawns there. The numbers come from Tarkov.dev and refresh hourly.
+
 ### Season
 - The current PvP season (Season 2, UNTAR Control): time left, the rules, the UNTAR tasks, extracts, the flea market, and where Battle Pass documents drop.
 - **Modifiers:** plan a seasonal character. It adds up your points and blocks picks that can't go together.
