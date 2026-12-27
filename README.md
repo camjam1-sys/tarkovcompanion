@@ -32,6 +32,7 @@ A desktop companion for Escape from Tarkov squads. Sign in once and your squad s
 Every location, with extracts, quest spots and your squad on it. Full screen fits any monitor, and there's a floating map that stays on top of the game.
 
 **Finding your way**
+- Pick a map on a **Select location** screen laid out like the game's. It shows how many quests you've planned on each map.
 - Press Print Screen in raid and your dot shows up, facing the way you are. Your squad sees it too.
 - The map follows your floor on Factory, Labs, Interchange, Reserve, Shoreline, Icebreaker and Streets, and zooms in on the building you're in.
 - A compass in the corner points north.

@@ -310,6 +310,9 @@ body.dropshot .mapscroll{outline:4px dashed var(--acc);outline-offset:-4px}
 .story .stbar{width:120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}.story .stbar i{display:block;height:100%;background:var(--ok)}.story.fin .sthead h3{color:var(--ok)}
 .stlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}.stp{padding:4px 6px;border-radius:4px}.stp.br{margin-left:16px}.stp label{display:inline-flex;gap:6px;align-items:baseline;cursor:pointer}.stx{background:none;border:0;padding:0 0 0 4px;color:inherit;font:inherit;text-align:left;cursor:pointer}.stx:hover,.stx[aria-expanded=true]{color:var(--acc,#c8a25a);text-decoration:underline}.stp.done .stx{text-decoration:line-through;opacity:.6}.stmore{margin:6px 0 4px 26px;font-size:13px}.stmore p{margin:0 0 6px;color:var(--mut)}
 .stmaps{margin-left:8px}.stmaps .tag{font-size:11px}.stp details{margin:2px 0 0 24px;font-size:13px;color:var(--mut)}.stp details p{margin:4px 0}.stbr{margin-top:8px;font-size:12px;font-weight:700;color:#e0a23a}.stbr.main{color:var(--mut)}
+.pick{background:#050a0c;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:#c9c5b4}.pmap{position:relative;aspect-ratio:1000/811;max-width:min(100%,calc((100vh - var(--navh,0px) - 130px)*1.233));min-width:min(100%,560px);margin:0 auto;background:linear-gradient(90deg,#050a0c,transparent 9%,transparent 91%,#050a0c),url(maps/select-location.jpg) center/100% 100%;container-type:inline-size}.phead{position:absolute;right:5.3%;top:1.6%;text-align:right}.phead h2{margin:0;font:400 max(20px,4.3cqw)/1.15 var(--disp);text-transform:uppercase;color:#f0f4f2;letter-spacing:.02em}.phead span{display:block;text-align:center;padding-left:28%;font:400 max(11px,1.8cqw) var(--disp);text-transform:uppercase;color:#a9b6b8}
+.ploc{display:inline-flex;align-items:center;gap:.4em;position:relative;padding:.12em .55em .12em .3em;border:1px dashed transparent;background:none;color:#c9c5b4;font:400 max(13px,2.45cqw)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;cursor:pointer;text-shadow:0 0 6px #000,0 1px 2px #000}.pmap .ploc{position:absolute;transform:translate(-.65em,-50%)}.ploc i{width:.46em;height:.46em;border-radius:50%;background:#c3c7c6;box-shadow:0 0 5px #000;flex:none}.ploc small{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);font:400 max(10px,1.15cqw)/1.2 var(--sans);letter-spacing:0;text-transform:none;color:#9fc0cc}.ploc:hover,.ploc:focus-visible{border-color:#d8d4c2;color:#fff;outline:none}.ploc[aria-current]{background:linear-gradient(#ded8bd,#c4bd9f);color:#14150f;text-shadow:none;clip-path:polygon(0 6%,3% 0,40% 4%,96% 0,100% 12%,98.5% 45%,100% 70%,99% 100%,60% 96%,30% 100%,1% 95%,0 60%)}.ploc[aria-current] i{background:#3a3a30;box-shadow:none}.pmap .ploc[aria-current]:has(small){clip-path:none}.pmap .ploc:hover,.pmap .ploc:focus-visible{z-index:2}
+.pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 18px 14px;border-top:1px solid #1d2a2e}.pfoot .ploc{font-size:17px}.pfoot .ploc small{position:static;transform:none;font-size:11px}.pfoot .btn{margin-left:auto}.mapbtn{cursor:pointer;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600}.mapbtn:hover{border-color:var(--mut)}.mapbtn small{font:600 13px var(--sans);color:var(--acc);margin-left:8px;text-transform:none}
 .bsgrid{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:850px){.bsgrid{grid-template-columns:minmax(0,1fr)}}.bslist{display:grid;gap:4px}.bslist h3{font-size:14px;color:var(--mut);margin:12px 0 4px}.bslist h3:first-child{margin-top:0}
 .bspick{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 10px 5px 5px;color:var(--ink);font:15px var(--sans);cursor:pointer}.bspick:hover{border-color:var(--mut)}.bspick[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}.bspick .bsi{width:46px;height:46px;border-radius:3px;background:var(--line);overflow:hidden}.bspick img{width:100%;height:100%;object-fit:cover;display:block}.bspick b,.bspick small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bspick small{color:var(--mut)}.bspick em{font:700 17px var(--disp);color:var(--acc)}
 .bshead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}.bshead>img{width:300px;max-height:440px;object-fit:cover;object-position:60% 50%;border-radius:5px;background:var(--line)}@media(max-width:600px){.bshead{grid-template-columns:minmax(0,1fr)}.bshead>img{width:100%;max-width:300px}}.bshead h2{margin:0 0 6px}.bscol>.step{margin:0 0 14px}
@@ -1026,7 +1029,7 @@ function sizeFs(){const mi=$('.mapin'),img=$('#mapimg'),sc=$('.mapscroll');if(!m
   /* the CSS does the fitting (it follows every resize); this only tells it the picture's shape */
   const go=()=>{const ar=img.naturalWidth/img.naturalHeight||1;mi.style.width='';mi.style.setProperty('--ar',ar.toFixed(4))};
   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true})}
-async function setFs(on){S.fs=on;document.body.classList.toggle('fsmap',on);
+async function setFs(on){S.fs=on;if(on)S.picking=false;document.body.classList.toggle('fsmap',on);
   try{if(N2&&N2.winFs){await N2.winFs(!!on)} // the desktop app: window full screen, so a tap on Esc stays with the map
     else{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});
     if(!on&&document.fullscreenElement)await document.exitFullscreen()}}catch(e){}
@@ -1044,10 +1047,26 @@ function armQuick(){const q=S.quick;while(q&&q.i<q.queue.length&&S.markBy[slug(q
 const dotOf=p=>`<span class="dot" style="background:${p.color}" title="${esc(pname(p))}">${esc(pname(p).slice(0,1).toUpperCase())}</span>`;
 function needsData(o,map,s,fit){return !noMark(o,map)&&!anyOf(o,map)&&!sameAs(o,map)&&!markOf(s,o,map)&&!(S.setupHideEst&&fit&&fit.f&&hasZ(o,map))}
 function setupRows(map,allRows){const s=slug(map),fit=fitFor(map);return allRows.map(r=>({...r,objs:r.objs.filter(o=>onMap(r.t,o,map)&&needsData(o,map,s,fit))})).filter(r=>r.objs.length)}
+/* ---------- Select location: laid out like the game's own map screen. x,y = the map's dot, in % of the picture ---------- */
+const PICKAT={'the-lab':[64.1,20.1],'ground-zero':[68.8,26.5],'woods':[45.1,33.8],'streets-of-tarkov':[61.7,37.8],'factory':[46.1,48.3],'customs':[52.2,53.3],'lighthouse':[18.3,54.3],'reserve':[37.2,58.1],'interchange':[60.9,63],'shoreline':[26.1,68.9],'terminal':[30.9,82.4]};
+function vPick(maps){const lab=m=>{const at=PICKAT[slug(m)],n=((S.plans[slug(m)]||{}).tasks||[]).length,sub=n?`${n} quest${n===1?'':'s'} planned`:!mapSrc(m)?'No picture yet':'';
+    return `<button class="ploc" data-act="pickmap" data-v="${esc(m)}"${m===S.mapv.map?' aria-current="true"':''}${at?` style="left:${at[0]}%;top:${at[1]}%"`:''}><i></i><span>${esc(m)}</span>${sub?`<small>${sub}</small>`:''}</button>`};
+  const on=maps.filter(m=>PICKAT[slug(m)]),off=maps.filter(m=>!PICKAT[slug(m)]);
+  return `<section class="pick" aria-label="Select location"><div class="pmap"><div class="phead"><h2>Select location</h2><span>${S.mode==='pve'?'PvE':'PvP'} zone</span></div>${on.map(lab).join('')}</div>
+    <div class="pfoot">${off.map(lab).join('')}<button class="btn sm" data-act="pickclose">Back to ${esc(S.mapv.map)}</button></div></section>`}
+// clicking Maps shows it the first time, and again when you're already on the map; anything else that opens a map goes straight there
+document.addEventListener('click',e=>{const n=e.target.closest('#nav a[href="#maps"]');if(n){if(view()==='maps'){S.picking=!S.picking;render()}else if(!S.pickSeen)S.picking=true;S.pickSeen=true;return}
+  const b=e.target.closest('[data-act="pickmap"],[data-act="pickopen"],[data-act="pickclose"]');if(!b)return;const a=b.dataset.act;S.picking=a==='pickopen';S.pickSeen=true;
+  if(a==='pickmap')goMap(b.dataset.v);else render();
+  if(a==='pickopen'){const c=document.querySelector('.ploc[aria-current]');if(c)c.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.picking&&view()==='maps'&&!S.fs){S.picking=false;render()}});
+window.addEventListener('hashchange',()=>{if(view()!=='maps')S.picking=false});
+function goMap(m){S.mapv.map=m;S.marking=null;S.quick=null;S.pending=null;S.focus=null;S.pop=null;render()}
 function vMaps(setup=false){
   if(!S.tasks.length)return emptyData();
   const ps=players(),maps=allMaps().sort((a,b)=>(mapSrc(b)?1:0)-(mapSrc(a)?1:0)||a.localeCompare(b));
   if(!S.mapv.map||!maps.includes(S.mapv.map))S.mapv.map=maps.includes('Customs')?'Customs':maps[0]||'';
+  if(S.picking&&!setup&&!S.fs&&!D.overlay)return vPick(maps);
   const map=S.mapv.map,s=slug(map),src=mapSrc(map),fit=fitFor(map),canW=!!(S.db&&S.canWrite),canMark=setup&&canW;
   const allRows=mapRows(map,ps,true);
   // Map Setup: objectives Tarkov.dev has no position for can only be placed by hand, so they're flagged (and can be listed alone)
@@ -1123,7 +1142,7 @@ function vMaps(setup=false){
   let skipped='';if(setup){const sk=S.skips[s];if(sk&&sk.size){const byT=new Map();sk.forEach(id=>{const e=OBJ.get(id);if(!e)return;if(!byT.has(e.t.id))byT.set(e.t.id,{t:e.t,objs:[]});byT.get(e.t.id).objs.push(e.o)});
     skipped=`<h3 style="margin:22px 0 6px;font-size:22px">Marked as not needing a marker (${byT.size})</h3><ul class="lst">${[...byT.values()].map(x=>`<li><span style="flex:1">${esc(x.t.n)} <span class="muted">· ${x.objs.length} objective${x.objs.length===1?'':'s'}</span></span>${canW?`<button class="btn sm" data-act="unskipq" data-id="${esc(x.t.id)}">Restore</button>`:''}</li>`).join('')}</ul>`}}
   const pinList=S.pins.filter(p=>p.map===map);
-  return `<select id="mapPick" class="mapsel" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>
+  return `${setup?`<select id="mapPick" class="mapsel" aria-label="Map">${maps.map(m=>`<option${m===map?' selected':''}>${esc(m)}</option>`).join('')}</select>`:`<button class="mapsel mapbtn" data-act="pickopen" title="Choose another map">${esc(map)} <small>Change map</small></button>`}
   <div class="mapgrid"><div class="mapcol">${mapPart}${calib}
   ${S.pending&&S.pending.map===map?`<div class="bar"><input id="pinNote" placeholder="What's here? e.g. Dorm 214 key spot" maxlength="120" style="flex:1 1 240px"><button class="btn pri" data-act="pinsave">Save note</button><button class="btn" data-act="pincancel">Cancel</button></div>`:''}
   ${pinList.length?`<ul class="lst" style="margin-bottom:14px">${pinList.map(p=>{const pl=ps.find(x=>x.id===p.by);return `<li><span class="dot" style="background:${pl?pl.color:'#888'}"></span><span style="flex:1">${esc(p.note||'Note')}</span>${p.by===S.meId?`<button class="btn sm" data-act="pindel" data-id="${esc(p.id)}">Remove</button>`:''}</li>`}).join('')}</ul>`:''}
@@ -1897,7 +1916,7 @@ async function tickLogs(){
     else{D.appAt=Date.now();const map=raidMapFrom(text);
       const raid=raidIdFrom(text);
       const rm=[...text.matchAll(/RaidMode: ([A-Za-z]+)/g)];const rmode=rm.length?rm[rm.length-1][1].toLowerCase():'';if(rmode==='local'||rmode==='online'){const want=rmode==='local'?'pve':'pvp';if(want!==S.mode&&!LS.get('tsb-mode-manual'))setMode(want,`Switched to ${want==='pve'?'PvE':'PvP'}, from your game log.`)}const lk=loadKeyFrom(text),newRaid=lk>=0&&lk!==D.loadKey;if(lk>=0)D.loadKey=lk;if(raid&&raid!==D.raidId){D.raidId=raid;render()}
-      if(map&&map!==D.raidMap){D.raidMap=map;if(allMaps().includes(map)&&(D.overlay||view()==='maps')){S.mapv.map=map;S.focus=null}render()}
+      if(map&&map!==D.raidMap){D.raidMap=map;if(D.logPrimed)S.picking=false;if(allMaps().includes(map)&&(D.overlay||view()==='maps')){S.mapv.map=map;S.focus=null}render()}
       // a raid is loading: open its map full screen (not for the log the app finds already there when it starts)
       if(newRaid&&map&&D.logPrimed&&LS.get('tsb-autoraid')!==false&&allMaps().includes(map)){if(view()!=='maps')location.hash='#maps';S.mapv.map=map;S.focus=null;S.mapv.zoom=0;S.floor=S.floor||{};delete S.floor[slug(map)];render();if(!D.overlay)setFs(true);S.note=`Raid loading: ${map}.`}
       raidState(text);
@@ -3002,7 +3021,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     if(!it){S.note='No item matches "'+el.value+'".';render();return}c.items=c.items||{};c.items[it.id]=(c.items[it.id]||0)+1;S.note=`Added ${it.n} to ${c.tag}.`}
   else if(a==='cnew'){const t=String(($('#cnewtag')||{}).value||'').trim(),nm=String(($('#cnewname')||{}).value||'').trim();if(!t)return;if(C.some(x=>x.tag.toLowerCase()===t.toLowerCase())){S.note=t+' is already there.';render();return}C.push({tag:t,title:nm,at:0,items:{}})}
   saveContainers(C);render()});
-document.addEventListener('change',e=>{if(e.target.id!=='mapPick')return;S.mapv.map=e.target.value;S.marking=null;S.quick=null;S.pending=null;S.focus=null;S.pop=null;render()});
+document.addEventListener('change',e=>{if(e.target.id!=='mapPick')return;goMap(e.target.value)});
 document.addEventListener('input',e=>{if(e.target.id==='itemQ'){IT.q=e.target.value;if(SB.sub!=='items'&&IT.q.trim()){SB.sub='items';LS.set('tsb-sbsub','items')}render();const q=document.getElementById('itemQ');if(q){q.focus({preventScroll:true});q.setSelectionRange(q.value.length,q.value.length)}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ckind'))return;const C=containers(),c=C.find(x=>x.tag===t.dataset.tag);if(c){c.kind=t.value;saveContainers(C);render()}});
 /* a quest just completed that took items you stored: offer to take them out (one tap) */
